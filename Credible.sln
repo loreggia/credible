@@ -9,7 +9,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Server.UI", "src\S
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Shared", "src\Shared\Credible.Shared.csproj", "{8B907D92-21D3-4A79-96E7-F80BB8085AAF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credible.CLI", "src\CLI\Credible.CLI.csproj", "{EE6F8FD3-9867-4F93-B126-6503F0E9E633}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.CLI", "src\CLI\Credible.CLI.csproj", "{EE6F8FD3-9867-4F93-B126-6503F0E9E633}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
