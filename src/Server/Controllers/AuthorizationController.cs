@@ -330,8 +330,18 @@ public class AuthorizationController : Controller
                 await _applicationManager.GetDisplayNameAsync(application),
                 Destinations.AccessToken, Destinations.IdentityToken);
 
-            return SignIn(new ClaimsPrincipal(identity),
-                OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+            foreach (var scope in request.GetScopes())
+            {
+                identity.AddClaim(Claims.Scope, scope);
+            }
+
+            var principal = new ClaimsPrincipal(identity);
+            foreach (var claim in identity.Claims)
+            {
+                claim.SetDestinations(GetDestinations(claim, principal));
+            }
+
+            return SignIn(principal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
         throw new InvalidOperationException("The specified grant type is not supported.");

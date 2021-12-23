@@ -4,6 +4,7 @@ using Credible.Server.DataAccess.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Versioning;
 using Microsoft.EntityFrameworkCore;
+using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -26,18 +27,15 @@ void ConfigureServices(IServiceCollection services)
     });
     services.AddDefaultIdentity<ApplicationUser>(options =>
     {
-        options.User.RequireUniqueEmail = true;
         options.SignIn.RequireConfirmedAccount = true;
-    })
-        .AddEntityFrameworkStores<ApplicationDbContext>()
-        .AddDefaultTokenProviders();
+        options.User.RequireUniqueEmail = true;
 
-    services.Configure<IdentityOptions>(options =>
-    {
         options.ClaimsIdentity.UserNameClaimType = Claims.Name;
         options.ClaimsIdentity.UserIdClaimType = Claims.Subject;
         options.ClaimsIdentity.RoleClaimType = Claims.Role;
-    });
+    })
+        .AddEntityFrameworkStores<ApplicationDbContext>()
+        .AddDefaultTokenProviders();
 
     services.AddQuartz(options =>
     {
@@ -79,6 +77,8 @@ void ConfigureServices(IServiceCollection services)
                 .EnableLogoutEndpointPassthrough()
                 .EnableStatusCodePagesIntegration()
                 .EnableTokenEndpointPassthrough();
+
+            options.DisableAccessTokenEncryption();
         })
         .AddValidation(options =>
         {
@@ -88,7 +88,11 @@ void ConfigureServices(IServiceCollection services)
     services.AddHostedService<RegisterClientStartupService>();
 
     services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
-    services.AddAuthorizationCore();
+    services.AddAuthorization(options => options.AddPolicy("ApiScope", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.RequireAssertion(context => context.User.HasScope("api"));
+    }));
 
     services
         .AddOpenApiDocument(options =>

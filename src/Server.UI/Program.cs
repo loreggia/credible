@@ -23,6 +23,7 @@ services.AddOidcAuthentication(options =>
     options.ProviderOptions.Authority = "https://localhost:5063/";
     options.ProviderOptions.ClientId = "Credible.Server.UI";
     options.ProviderOptions.ResponseType = "code";
+    options.ProviderOptions.DefaultScopes.Add("api");
 
     // From: https://github.com/openiddict/openiddict-samples/blob/dev/samples/Balosar/Balosar.Client/Program.cs
     // Note: response_mode=fragment is the best option for a SPA. Unfortunately, the Blazor WASM

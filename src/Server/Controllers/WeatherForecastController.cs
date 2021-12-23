@@ -1,13 +1,10 @@
+using Credible.Server.Infrastructure;
 using Credible.Shared;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Credible.Server.Controllers
 {
-    [ApiController]
-    [Authorize]
-    [Route("[controller]")]
-    public class WeatherForecastController : ControllerBase
+    public class WeatherForecastController : ApiController
     {
         private static readonly string[] Summaries = new[]
         {
