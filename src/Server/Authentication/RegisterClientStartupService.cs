@@ -22,16 +22,16 @@ public class RegisterClientStartupService : IHostedService
 
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
 
-        if (await manager.FindByClientIdAsync("Credible.Server", cancellationToken) is { } serverApp)
+        if (await manager.FindByClientIdAsync("Credible.CLI", cancellationToken) is { } serverApp)
         {
             await manager.DeleteAsync(serverApp, cancellationToken);
         }
 
         await manager.CreateAsync(new OpenIddictApplicationDescriptor
         {
-            ClientId = "Credible.Server",
+            ClientId = "Credible.CLI",
             ClientSecret = "7A15D2E7-2440-4F07-909C-CB4C22B6D415",
-            DisplayName = "Credible.Server",
+            DisplayName = "Credible.CLI",
             Permissions =
             {
                 Permissions.Endpoints.Token,

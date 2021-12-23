@@ -1,2 +1,49 @@
-﻿// See https://aka.ms/new-console-template for more information
-Console.WriteLine("Hello, World!");
+﻿using Credible.Shared;
+using IdentityModel.Client;
+using System.Net.Http.Json;
+
+const string baseUrl = "https://localhost:5063";
+
+using var client = new HttpClient();
+var discoveryResult = await client.GetDiscoveryDocumentAsync(baseUrl);
+if (discoveryResult.IsError)
+{
+    Console.WriteLine(discoveryResult.Error);
+    return;
+}
+
+var tokenRequest = new ClientCredentialsTokenRequest
+{
+    Address = discoveryResult.TokenEndpoint,
+    ClientId = "Credible.CLI",
+    ClientSecret = "7A15D2E7-2440-4F07-909C-CB4C22B6D415",
+    Scope = "api"
+};
+var tokenResponse = await client.RequestClientCredentialsTokenAsync(tokenRequest);
+
+if (tokenResponse.IsError)
+{
+    Console.WriteLine(tokenResponse.Error);
+    return;
+}
+
+using var apiClient = new HttpClient
+{
+    BaseAddress = new Uri(baseUrl),
+};
+apiClient.SetBearerToken(tokenResponse.AccessToken);
+
+var apiResponse = await apiClient.GetAsync("WeatherForecast");
+
+if (!apiResponse.IsSuccessStatusCode)
+{
+    Console.WriteLine(apiResponse.StatusCode);
+    return;
+}
+
+var content = await apiResponse.Content.ReadFromJsonAsync<WeatherForecast[]>();
+foreach (var weatherForecast in content)
+{
+    Console.WriteLine(weatherForecast.Summary);
+}
+Console.ReadLine();
