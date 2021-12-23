@@ -8,18 +8,29 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-builder.Services.AddOptions();
-builder.Services.AddOidcAuthentication(options =>
+var services = builder.Services;
+
+var baseAddress = new Uri(builder.HostEnvironment.BaseAddress);
+services.AddHttpClient("Default", options => options.BaseAddress = baseAddress)
+    .AddHttpMessageHandler<BaseAddressAuthorizationMessageHandler>();
+services.AddHttpClient("Unauthenticated", client => client.BaseAddress = baseAddress);
+
+builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Default"));
+
+services.AddOptions();
+services.AddOidcAuthentication(options =>
 {
     options.ProviderOptions.Authority = "https://localhost:5063/";
     options.ProviderOptions.ClientId = "Credible.Server.UI";
+    options.ProviderOptions.ResponseType = "code";
+
+    // From: https://github.com/openiddict/openiddict-samples/blob/dev/samples/Balosar/Balosar.Client/Program.cs
+    // Note: response_mode=fragment is the best option for a SPA. Unfortunately, the Blazor WASM
+    // authentication stack is impacted by a bug that prevents it from correctly extracting
+    // authorization error responses (e.g error=access_denied responses) from the URL fragment.
+    // For more information about this bug, visit https://github.com/dotnet/aspnetcore/issues/28344.
+    options.ProviderOptions.ResponseMode = "query";
+    options.AuthenticationPaths.RemoteRegisterPath = "https://localhost:44310/Identity/Account/Register";
 });
-builder.Services.AddApiAuthorization();
-
-builder.Services
-    .AddHttpClient("API", options => options.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress))
-    .AddHttpMessageHandler<BaseAddressAuthorizationMessageHandler>();
-
-builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("API"));
 
 await builder.Build().RunAsync();

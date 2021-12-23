@@ -5,109 +5,146 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Versioning;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.Validation.AspNetCore;
+using Quartz;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 var builder = WebApplication.CreateBuilder(args);
+ConfigureServices(builder.Services);
+var app = builder.Build();
+ConfigureApp(app, app.Services, app.Environment);
+app.Run();
 
-// Add services to the container.
-var services = builder.Services;
-
-services.AddControllersWithViews();
-services.AddRazorPages();
-
-services.AddDbContext<ApplicationDbContext>(options =>
+void ConfigureServices(IServiceCollection services)
 {
-    options.UseSqlite(builder.Configuration.GetConnectionString("Default"));
-    options.UseOpenIddict();
-});
-services
-    .AddIdentityCore<ApplicationUser>(options =>
+    services.AddControllersWithViews();
+    services.AddRazorPages();
+
+    services.AddDbContext<ApplicationDbContext>(options =>
+    {
+        options.UseSqlite(builder.Configuration.GetConnectionString("Default"));
+        options.UseOpenIddict();
+    });
+    services.AddDefaultIdentity<ApplicationUser>(options =>
     {
         options.User.RequireUniqueEmail = true;
         options.SignIn.RequireConfirmedAccount = true;
     })
-    .AddRoles<IdentityRole<long>>()
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders()
-    .AddDefaultUI();
+        .AddEntityFrameworkStores<ApplicationDbContext>()
+        .AddDefaultTokenProviders();
 
-services.AddOpenIddict()
-    .AddCore(options =>
+    services.Configure<IdentityOptions>(options =>
     {
-        options.UseEntityFrameworkCore()
-            .UseDbContext<ApplicationDbContext>();
-    })
-    .AddServer(options =>
-    {
-        options.SetTokenEndpointUris("/connect/token");
-        options.AllowClientCredentialsFlow();
-        options.AllowPasswordFlow();
-        options.AddDevelopmentEncryptionCertificate()
-            .AddDevelopmentSigningCertificate();
-        options.UseAspNetCore()
-            .EnableTokenEndpointPassthrough();
-    })
-    .AddValidation(options =>
-    {
-        options.UseLocalServer();
-        options.UseAspNetCore();
-    });
-services.AddHostedService<RegisterClientStartupService>();
-
-services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
-services.AddAuthorizationCore();
-
-services
-    .AddOpenApiDocument(options =>
-    {
-        options.Title = "Credible API";
-        options.ApiGroupNames = new[] { "1" };
-    })
-    .AddEndpointsApiExplorer()
-    .AddApiVersioning(options =>
-    {
-        options.AssumeDefaultVersionWhenUnspecified = true;
-        options.ApiVersionReader = new UrlSegmentApiVersionReader();
-    })
-    .AddVersionedApiExplorer(options =>
-    {
-        options.GroupNameFormat = "VVV";
-        options.SubstituteApiVersionInUrl = true;
+        options.ClaimsIdentity.UserNameClaimType = Claims.Name;
+        options.ClaimsIdentity.UserIdClaimType = Claims.Subject;
+        options.ClaimsIdentity.RoleClaimType = Claims.Role;
     });
 
-var app = builder.Build();
+    services.AddQuartz(options =>
+    {
+        options.UseMicrosoftDependencyInjectionJobFactory();
+        options.UseSimpleTypeLoader();
+        options.UseInMemoryStore();
+    });
 
-using var startupScope = app.Services.CreateScope();
-var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-dbContext.Database.Migrate();
+    services.AddOpenIddict()
+        .AddCore(options =>
+        {
+            options.UseEntityFrameworkCore()
+                .UseDbContext<ApplicationDbContext>();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseApiVersioning();
-    app.UseOpenApi();
-    app.UseSwaggerUi3();
+            // Enable Quartz.NET integration.
+            options.UseQuartz();
+        })
+        .AddServer(options =>
+        {
+            options.SetAuthorizationEndpointUris("/connect/authorize")
+                .SetLogoutEndpointUris("/connect/logout")
+                .SetTokenEndpointUris("/connect/token")
+                .SetUserinfoEndpointUris("/connect/userinfo");
 
-    app.UseWebAssemblyDebugging();
+            options
+                .AllowClientCredentialsFlow()
+                .AllowAuthorizationCodeFlow()
+                .RequireProofKeyForCodeExchange()
+                .AllowRefreshTokenFlow();
+
+            options
+                .AddEphemeralEncryptionKey()
+                .AddEphemeralSigningKey();
+
+            options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, "api");
+
+            options.UseAspNetCore()
+                .EnableAuthorizationEndpointPassthrough()
+                .EnableLogoutEndpointPassthrough()
+                .EnableStatusCodePagesIntegration()
+                .EnableTokenEndpointPassthrough();
+        })
+        .AddValidation(options =>
+        {
+            options.UseLocalServer();
+            options.UseAspNetCore();
+        });
+    services.AddHostedService<RegisterClientStartupService>();
+
+    services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
+    services.AddAuthorizationCore();
+
+    services
+        .AddOpenApiDocument(options =>
+        {
+            options.Title = "Credible API";
+            options.ApiGroupNames = new[] { "1" };
+        })
+        .AddEndpointsApiExplorer()
+        .AddApiVersioning(options =>
+        {
+            options.AssumeDefaultVersionWhenUnspecified = true;
+            options.ApiVersionReader = new UrlSegmentApiVersionReader();
+        })
+        .AddVersionedApiExplorer(options =>
+        {
+            options.GroupNameFormat = "VVV";
+            options.SubstituteApiVersionInUrl = true;
+        });
 }
-else
+
+void ConfigureApp(IApplicationBuilder app, IServiceProvider services, IHostEnvironment environment)
 {
-    app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
+    using var startupScope = services.CreateScope();
+    var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    dbContext.Database.Migrate();
+
+    // Configure the HTTP request pipeline.
+    if (environment.IsDevelopment())
+    {
+        app.UseApiVersioning();
+        app.UseOpenApi();
+        app.UseSwaggerUi3();
+
+        app.UseWebAssemblyDebugging();
+    }
+    else
+    {
+        app.UseExceptionHandler("/Error");
+        // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+        app.UseHsts();
+    }
+
+    app.UseHttpsRedirection();
+
+    app.UseBlazorFrameworkFiles();
+    app.UseStaticFiles();
+
+    app.UseRouting();
+
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    app.UseEndpoints(options =>
+    {
+        options.MapRazorPages();
+        options.MapControllers();
+        options.MapFallbackToFile("index.html");
+    });
 }
-
-app.UseHttpsRedirection();
-
-app.UseBlazorFrameworkFiles();
-app.UseStaticFiles();
-
-app.UseRouting();
-
-app.UseAuthentication();
-app.UseAuthorization();
-
-app.MapRazorPages();
-app.MapControllers();
-app.MapFallbackToFile("index.html");
-
-app.Run();

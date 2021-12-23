@@ -1,6 +1,10 @@
 ﻿@page "/fetchdata"
+
 @using Credible.Shared
 @using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+
+@attribute [Authorize]
+
 @inject HttpClient _http
 
 <PageTitle>Weather forecast</PageTitle>
