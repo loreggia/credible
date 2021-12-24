@@ -13,9 +13,9 @@ public sealed class ApiException : Exception
 
     public HttpStatusCode StatusCode { get; }
 
-    public static ApiException BadRequest(string message = "Bad request") => new ApiException(HttpStatusCode.BadRequest, message);
+    public static ApiException BadRequest(string message = "Bad request") => new(HttpStatusCode.BadRequest, message);
 
-    public static ApiException Error(string message = "Unknown error") => new ApiException(HttpStatusCode.InternalServerError, message);
+    public static ApiException Error(string message = "Unknown error") => new(HttpStatusCode.InternalServerError, message);
 
-    public static ApiException NotFound(string message = "Not found") => new ApiException(HttpStatusCode.NotFound, message);
+    public static ApiException NotFound(string message = "Not found") => new(HttpStatusCode.NotFound, message);
 }

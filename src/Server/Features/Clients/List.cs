@@ -9,12 +9,10 @@ public static class List
     public sealed class Handler : IRequestHandler<ListRequest, ListResponse>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
-        private readonly ILogger<ClientsController> _logger;
 
-        public Handler(IOpenIddictApplicationManager applicationManager, ILogger<ClientsController> logger)
+        public Handler(IOpenIddictApplicationManager applicationManager)
         {
             _applicationManager = applicationManager;
-            _logger = logger;
         }
 
         public async Task<ListResponse> Handle(ListRequest request, CancellationToken cancellationToken)
