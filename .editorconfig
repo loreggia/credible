@@ -135,4 +135,7 @@ csharp_preserve_single_line_blocks = true
 ###############################
 # Analyzers                   #
 ###############################
-dotnet_diagnostic.CA1047.severity=warning
+dotnet_diagnostic.IDE0037.severity=none
+dotnet_diagnostic.RCS1021.severity=none
+dotnet_diagnostic.RCS1090.severity=none
+dotnet_diagnostic.RCS1205.severity=none

@@ -1,9 +1,10 @@
 ﻿@page "/authentication/{action}"
-@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@using System.ComponentModel.DataAnnotations
 
 <RemoteAuthenticatorView Action="@Action" />
 
-@code {
-    [Parameter]
-    public string Action { get; set; }
+@code
+{
+    [Parameter, Required, EditorRequired]
+    public string Action { get; set; } = string.Empty;
 }
