@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="ApplicationDbContext.*" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="9.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="6.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="6.0.1" />
@@ -27,6 +31,5 @@
     <ProjectReference Include="..\Server.UI\Credible.Server.UI.csproj" />
     <ProjectReference Include="..\Shared\Credible.Shared.csproj" />
   </ItemGroup>
-
 
 </Project>
