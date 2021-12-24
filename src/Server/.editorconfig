@@ -1,10 +1,4 @@
-# To learn more about .editorconfig see https://aka.ms/editorconfigdocs
-root = true
+root = false
 
-# All files
-[*]
-indent_style = space
-
-# Xml files
-[*.xml]
-indent_size = 2
+# RCS1090: Call 'ConfigureAwait(false)'.
+dotnet_diagnostic.RCS1090.severity = none
