@@ -1,5 +1,5 @@
-﻿using Credible.Server.DataAccess;
 using Credible.Shared;
+using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -18,30 +18,29 @@ public class RegisterClientStartupService : IHostedService
     {
         using var scope = _serviceProvider.CreateScope();
 
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        await context.Database.EnsureCreatedAsync(cancellationToken);
+        var options = scope.ServiceProvider.GetRequiredService<IOptions<AuthenticationOptions>>();
+        var authority = options.Value.Authority.TrimEnd('/');
+        var uiClientId = options.Value.UiClientId;
+        var uiRedirectUrls = new List<string>(options.Value.UiRedirectUrls)
+        {
+            // add default UI callback URL
+            authority + "/authentication/login-callback",
+            // add swagger callback URL
+            authority + "/swagger/oauth2-redirect.html"
+        };
 
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
 
-        if (await manager.FindByClientIdAsync("Credible.Server.UI", cancellationToken) is { } uiApp)
+        if (await manager.FindByClientIdAsync(uiClientId, cancellationToken) is { } uiApp)
         {
             await manager.DeleteAsync(uiApp, cancellationToken);
         }
 
-        await manager.CreateAsync(new OpenIddictApplicationDescriptor
+        var descriptor = new OpenIddictApplicationDescriptor
         {
-            ClientId = "Credible.Server.UI",
-            DisplayName = "Credible.Server.UI",
-            RedirectUris =
-            {
-                new Uri("https://oauth.pstmn.io/v1/callback"),
-                new Uri("https://localhost:5063/authentication/login-callback"),
-                new Uri("https://localhost:5063/swagger/oauth2-redirect.html")
-            },
-            PostLogoutRedirectUris =
-            {
-                new Uri("https://localhost:5063/authentication/logout-callback")
-            },
+            ClientId = uiClientId,
+            DisplayName = "Credible UI",
+            PostLogoutRedirectUris = { new Uri(authority + "/authentication/logout-callback") },
             Permissions =
             {
                 Permissions.Endpoints.Authorization,
@@ -58,7 +57,14 @@ public class RegisterClientStartupService : IHostedService
             },
             Type = ClientTypes.Public,
             ConsentType = ConsentTypes.Implicit
-        }, cancellationToken);
+        };
+
+        foreach (var url in uiRedirectUrls)
+        {
+            descriptor.RedirectUris.Add(new Uri(url));
+        }
+
+        await manager.CreateAsync(descriptor, cancellationToken);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

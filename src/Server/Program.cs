@@ -135,6 +135,11 @@ void ConfigureServices(IServiceCollection services)
         });
 
     services.AddMediatR(typeof(Program).Assembly);
+
+    services.AddOptions<AuthenticationOptions>()
+        .BindConfiguration(AuthenticationOptions.Section)
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
 }
 
 void ConfigureApp(IApplicationBuilder app, IServiceProvider services, IHostEnvironment environment)

@@ -1,4 +1,8 @@
-﻿namespace Credible.Server;
+global using System;
+global using System.Collections.Generic;
+global using System.ComponentModel.DataAnnotations;
+
+namespace Credible.Server;
 
 public static class ServerGlobals
 {
