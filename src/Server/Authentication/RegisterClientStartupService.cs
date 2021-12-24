@@ -22,25 +22,6 @@ public class RegisterClientStartupService : IHostedService
 
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
 
-        if (await manager.FindByClientIdAsync("Credible.CLI", cancellationToken) is { } serverApp)
-        {
-            await manager.DeleteAsync(serverApp, cancellationToken);
-        }
-
-        await manager.CreateAsync(new OpenIddictApplicationDescriptor
-        {
-            ClientId = "Credible.CLI",
-            ClientSecret = "7A15D2E7-2440-4F07-909C-CB4C22B6D415",
-            DisplayName = "Credible.CLI",
-            Permissions =
-            {
-                Permissions.Endpoints.Token,
-                Permissions.GrantTypes.ClientCredentials,
-                Permissions.Prefixes.Scope + "api"
-            },
-            Type = ClientTypes.Confidential
-        }, cancellationToken);
-
         if (await manager.FindByClientIdAsync("Credible.Server.UI", cancellationToken) is { } uiApp)
         {
             await manager.DeleteAsync(uiApp, cancellationToken);
@@ -53,7 +34,8 @@ public class RegisterClientStartupService : IHostedService
             RedirectUris =
             {
                 new Uri("https://oauth.pstmn.io/v1/callback"),
-                new Uri("https://localhost:5063/authentication/login-callback")
+                new Uri("https://localhost:5063/authentication/login-callback"),
+                new Uri("https://localhost:5063/swagger/oauth2-redirect.html")
             },
             PostLogoutRedirectUris =
             {
@@ -70,7 +52,8 @@ public class RegisterClientStartupService : IHostedService
                 Permissions.Scopes.Email,
                 Permissions.Scopes.Profile,
                 Permissions.Scopes.Roles,
-                Permissions.Prefixes.Scope + "api"
+                Permissions.Prefixes.Scope + Globals.Scopes.Admin,
+                Permissions.Prefixes.Scope + Globals.Scopes.Api
             },
             Type = ClientTypes.Public,
             ConsentType = ConsentTypes.Implicit

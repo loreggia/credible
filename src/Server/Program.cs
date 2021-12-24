@@ -1,9 +1,14 @@
+using Credible.Server;
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Versioning;
 using Microsoft.EntityFrameworkCore;
+using NSwag;
+using NSwag.AspNetCore;
+using NSwag.Generation.Processors.Security;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
@@ -67,10 +72,10 @@ void ConfigureServices(IServiceCollection services)
                 .AllowRefreshTokenFlow();
 
             options
-                .AddEphemeralEncryptionKey()
-                .AddEphemeralSigningKey();
+                .AddDevelopmentEncryptionCertificate()
+                .AddDevelopmentSigningCertificate();
 
-            options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, "api");
+            options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, Globals.Scopes.Api, Globals.Scopes.Admin);
 
             options.UseAspNetCore()
                 .EnableAuthorizationEndpointPassthrough()
@@ -88,17 +93,33 @@ void ConfigureServices(IServiceCollection services)
     services.AddHostedService<RegisterClientStartupService>();
 
     services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
-    services.AddAuthorization(options => options.AddPolicy("ApiScope", policy =>
+    services.AddAuthorization(options =>
     {
-        policy.RequireAuthenticatedUser();
-        policy.RequireAssertion(context => context.User.HasScope("api"));
-    }));
+        options.AddPolicy(Globals.Policies.ApiScope, policy =>
+        {
+            policy.RequireAuthenticatedUser();
+            policy.RequireAssertion(context => context.User.HasScope(Globals.Scopes.Api));
+        });
+        options.AddPolicy(Globals.Policies.AdminScope, policy =>
+        {
+            policy.RequireAuthenticatedUser();
+            policy.RequireAssertion(context => context.User.HasScope(Globals.Scopes.Admin));
+        });
+    });
 
     services
         .AddOpenApiDocument(options =>
         {
             options.Title = "Credible API";
             options.ApiGroupNames = new[] { "1" };
+            options.AddSecurity("Bearer", new OpenApiSecurityScheme
+            {
+                Type = OpenApiSecuritySchemeType.OpenIdConnect,
+                OpenIdConnectUrl = "https://localhost:5063/.well-known/openid-configuration",
+                Name = "Authorization",
+                In = OpenApiSecurityApiKeyLocation.Header
+            });
+            options.OperationProcessors.Add(new OperationSecurityScopeProcessor());
         })
         .AddEndpointsApiExplorer()
         .AddApiVersioning(options =>
@@ -111,6 +132,8 @@ void ConfigureServices(IServiceCollection services)
             options.GroupNameFormat = "VVV";
             options.SubstituteApiVersionInUrl = true;
         });
+
+    services.AddMediatR(typeof(Program).Assembly);
 }
 
 void ConfigureApp(IApplicationBuilder app, IServiceProvider services, IHostEnvironment environment)
@@ -123,8 +146,18 @@ void ConfigureApp(IApplicationBuilder app, IServiceProvider services, IHostEnvir
     if (environment.IsDevelopment())
     {
         app.UseApiVersioning();
+        app.UseSwaggerUi3(options =>
+        {
+            options.OAuth2Client = new OAuth2ClientSettings
+            {
+                AppName = "Credible.Server",
+                ClientId = "Credible.Server.UI",
+                ClientSecret = "",
+                UsePkceWithAuthorizationCodeGrant = true,
+                Scopes = { Globals.Scopes.Api, Globals.Scopes.Admin }
+            };
+        });
         app.UseOpenApi();
-        app.UseSwaggerUi3();
 
         app.UseWebAssemblyDebugging();
     }

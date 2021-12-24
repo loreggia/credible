@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Credible.Server.Infrastructure;
 
 [ApiController]
-[Authorize(Policy = "ApiScope")]
+[Authorize(Globals.Policies.ApiScope)]
 [Route("[controller]")]
 public class ApiController : ControllerBase
 {
