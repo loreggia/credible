@@ -1,4 +1,4 @@
-﻿using Credible.Shared;
+﻿using Credible.Shared.Models.Clients;
 using IdentityModel.Client;
 using System.Net.Http.Json;
 
@@ -8,7 +8,7 @@ await Test();
 
 Console.ReadLine();
 
-async Task Test()
+static async Task Test()
 {
     using var client = new HttpClient();
     var discoveryResult = await client.GetDiscoveryDocumentAsync(baseUrl);
@@ -39,7 +39,7 @@ async Task Test()
     };
     apiClient.SetBearerToken(tokenResponse.AccessToken);
 
-    var apiResponse = await apiClient.GetAsync("WeatherForecast");
+    var apiResponse = await apiClient.GetAsync("Clients");
 
     if (!apiResponse.IsSuccessStatusCode)
     {
@@ -47,9 +47,9 @@ async Task Test()
         return;
     }
 
-    var content = await apiResponse.Content.ReadFromJsonAsync<WeatherForecast[]>();
-    foreach (var weatherForecast in content)
+    var response = await apiResponse.Content.ReadFromJsonAsync<ListResponse>();
+    foreach (var weatherForecast in response!.Items)
     {
-        Console.WriteLine(weatherForecast.Summary);
+        Console.WriteLine(weatherForecast.Name);
     }
 }

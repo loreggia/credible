@@ -1,7 +1,9 @@
 using Credible.Server.UI;
+using Credible.Shared;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using MudBlazor.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
@@ -23,7 +25,8 @@ services.AddOidcAuthentication(options =>
     options.ProviderOptions.Authority = "https://localhost:5063/";
     options.ProviderOptions.ClientId = "Credible.Server.UI";
     options.ProviderOptions.ResponseType = "code";
-    options.ProviderOptions.DefaultScopes.Add("api");
+    options.ProviderOptions.DefaultScopes.Add(Globals.Scopes.Admin);
+    options.ProviderOptions.DefaultScopes.Add(Globals.Scopes.Api);
 
     // From: https://github.com/openiddict/openiddict-samples/blob/dev/samples/Balosar/Balosar.Client/Program.cs
     // Note: response_mode=fragment is the best option for a SPA. Unfortunately, the Blazor WASM
@@ -33,5 +36,7 @@ services.AddOidcAuthentication(options =>
     options.ProviderOptions.ResponseMode = "query";
     options.AuthenticationPaths.RemoteRegisterPath = "https://localhost:44310/Identity/Account/Register";
 });
+
+services.AddMudServices();
 
 await builder.Build().RunAsync();

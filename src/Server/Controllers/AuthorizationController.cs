@@ -50,13 +50,13 @@ public class AuthorizationController : Controller
             throw new InvalidOperationException("The user details cannot be retrieved.");
 
         // Retrieve the application details from the database.
-        var application = await _applicationManager.FindByClientIdAsync(request.ClientId) ??
+        var application = await _applicationManager.FindByClientIdAsync(request.ClientId!) ??
             throw new InvalidOperationException("Details concerning the calling client application cannot be found.");
 
         // Retrieve the permanent authorizations associated with the user and the calling client application.
         var authorizations = await _authorizationManager.FindAsync(
             subject: await _userManager.GetUserIdAsync(user),
-            client: await _applicationManager.GetIdAsync(application),
+            client: (await _applicationManager.GetIdAsync(application))!,
             status: Statuses.Valid,
             type: AuthorizationTypes.Permanent,
             scopes: request.GetScopes()).ToListAsync();
@@ -68,7 +68,7 @@ public class AuthorizationController : Controller
         {
             return Forbid(
                 authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                properties: new AuthenticationProperties(new Dictionary<string, string>
+                properties: new AuthenticationProperties(new Dictionary<string, string?>
                 {
                     [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.ConsentRequired,
                     [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
@@ -92,7 +92,7 @@ public class AuthorizationController : Controller
             authorization = await _authorizationManager.CreateAsync(
                 principal: principal,
                 subject: await _userManager.GetUserIdAsync(user),
-                client: await _applicationManager.GetIdAsync(application),
+                client: (await _applicationManager.GetIdAsync(application))!,
                 type: AuthorizationTypes.Permanent,
                 scopes: principal.GetScopes());
         }
@@ -151,7 +151,7 @@ public class AuthorizationController : Controller
             {
                 return Forbid(
                     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                    properties: new AuthenticationProperties(new Dictionary<string, string>
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
                     {
                         [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.LoginRequired,
                         [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The user is not logged in."
@@ -172,13 +172,13 @@ public class AuthorizationController : Controller
             throw new InvalidOperationException("The user details cannot be retrieved.");
 
         // Retrieve the application details from the database.
-        var application = await _applicationManager.FindByClientIdAsync(request.ClientId) ??
+        var application = await _applicationManager.FindByClientIdAsync(request.ClientId!) ??
             throw new InvalidOperationException("Details concerning the calling client application cannot be found.");
 
         // Retrieve the permanent authorizations associated with the user and the calling client application.
         var authorizations = await _authorizationManager.FindAsync(
             subject: await _userManager.GetUserIdAsync(user),
-            client: await _applicationManager.GetIdAsync(application),
+            client: (await _applicationManager.GetIdAsync(application))!,
             status: Statuses.Valid,
             type: AuthorizationTypes.Permanent,
             scopes: request.GetScopes()).ToListAsync();
@@ -190,7 +190,7 @@ public class AuthorizationController : Controller
             case ConsentTypes.External when !authorizations.Any():
                 return Forbid(
                     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                    properties: new AuthenticationProperties(new Dictionary<string, string>
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
                     {
                         [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.ConsentRequired,
                         [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
@@ -218,7 +218,7 @@ public class AuthorizationController : Controller
                     authorization = await _authorizationManager.CreateAsync(
                         principal: principal,
                         subject: await _userManager.GetUserIdAsync(user),
-                        client: await _applicationManager.GetIdAsync(application),
+                        client: (await _applicationManager.GetIdAsync(application))!,
                         type: AuthorizationTypes.Permanent,
                         scopes: principal.GetScopes());
                 }
@@ -238,7 +238,7 @@ public class AuthorizationController : Controller
             case ConsentTypes.Systematic when request.HasPrompt(Prompts.None):
                 return Forbid(
                     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                    properties: new AuthenticationProperties(new Dictionary<string, string>
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
                     {
                         [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.ConsentRequired,
                         [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
@@ -249,8 +249,8 @@ public class AuthorizationController : Controller
             default:
                 return View(new AuthorizeViewModel
                 {
-                    ApplicationName = await _applicationManager.GetDisplayNameAsync(application),
-                    Scope = request.Scope
+                    ApplicationName = await _applicationManager.GetDisplayNameAsync(application) ?? string.Empty,
+                    Scope = request.Scope ?? string.Empty
                 });
         }
     }
@@ -270,6 +270,11 @@ public class AuthorizationController : Controller
             // Retrieve the claims principal stored in the authorization code/device code/refresh token.
             var principal = (await HttpContext.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme)).Principal;
 
+            if (principal == null)
+            {
+                throw new InvalidOperationException("Invalid token");
+            }
+
             // Retrieve the user profile corresponding to the authorization code/refresh token.
             // Note: if you want to automatically invalidate the authorization code/refresh token
             // when the user password/roles change, use the following line instead:
@@ -279,7 +284,7 @@ public class AuthorizationController : Controller
             {
                 return Forbid(
                     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                    properties: new AuthenticationProperties(new Dictionary<string, string>
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
                     {
                         [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
                         [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The token is no longer valid."
@@ -291,7 +296,7 @@ public class AuthorizationController : Controller
             {
                 return Forbid(
                     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                    properties: new AuthenticationProperties(new Dictionary<string, string>
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
                     {
                         [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
                         [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The user is no longer allowed to sign in."
@@ -323,11 +328,11 @@ public class AuthorizationController : Controller
 
             // Use the client_id as the subject identifier.
             identity.AddClaim(Claims.Subject,
-                await _applicationManager.GetClientIdAsync(application),
+                await _applicationManager.GetClientIdAsync(application) ?? string.Empty,
                 Destinations.AccessToken, Destinations.IdentityToken);
 
             identity.AddClaim(Claims.Name,
-                await _applicationManager.GetDisplayNameAsync(application),
+                await _applicationManager.GetDisplayNameAsync(application) ?? string.Empty,
                 Destinations.AccessToken, Destinations.IdentityToken);
 
             foreach (var scope in request.GetScopes())

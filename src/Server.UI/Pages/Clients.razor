@@ -1,0 +1,54 @@
+﻿@page "/clients"
+
+@using Credible.Shared.Models.Clients
+
+@attribute [Authorize]
+
+@inject HttpClient _http
+
+<PageTitle>Client Applications</PageTitle>
+
+<h1>Client Applications</h1>
+
+@if (_clients == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Temp. (C)</th>
+                <th>Temp. (F)</th>
+                <th>Summary</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var client in _clients.Items)
+            {
+                <tr>
+                    <td>@client.Name</td>
+                    <td>@client.ClientId</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private ListResponse? _clients;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _clients = await _http.GetFromJsonAsync<ListResponse>("Clients");
+        }
+        catch(AccessTokenNotAvailableException exception)
+        {
+            exception.Redirect();
+        }
+    }
+}

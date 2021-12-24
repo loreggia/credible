@@ -2,6 +2,7 @@
 
 namespace Credible.Server.Infrastructure;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1194:Implement exception constructors.", Justification = "Exception is instantiated by factory methods.")]
 public sealed class ApiException : Exception
 {
     public ApiException(HttpStatusCode statusCode, string message)

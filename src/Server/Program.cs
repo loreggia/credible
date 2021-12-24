@@ -2,6 +2,7 @@ using Credible.Server;
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Versioning;
@@ -95,12 +96,12 @@ void ConfigureServices(IServiceCollection services)
     services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
     services.AddAuthorization(options =>
     {
-        options.AddPolicy(Globals.Policies.ApiScope, policy =>
+        options.AddPolicy(ServerGlobals.Policies.ApiScope, policy =>
         {
             policy.RequireAuthenticatedUser();
             policy.RequireAssertion(context => context.User.HasScope(Globals.Scopes.Api));
         });
-        options.AddPolicy(Globals.Policies.AdminScope, policy =>
+        options.AddPolicy(ServerGlobals.Policies.AdminScope, policy =>
         {
             policy.RequireAuthenticatedUser();
             policy.RequireAssertion(context => context.User.HasScope(Globals.Scopes.Admin));

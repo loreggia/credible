@@ -1,4 +1,5 @@
 ﻿using Credible.Server.DataAccess;
+using Credible.Shared;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 

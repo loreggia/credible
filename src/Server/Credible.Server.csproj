@@ -28,9 +28,5 @@
     <ProjectReference Include="..\Shared\Credible.Shared.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Shared\" />
-  </ItemGroup>
-
 
 </Project>
