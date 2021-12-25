@@ -26,7 +26,7 @@ public static class List
             var pagedQuery = query.Paged(request.Offset, request.Count);
 
             var result = await pagedQuery
-                .Select(s => new ListItem(s.Id, s.Name))
+                .Select(s => new ListItem(s.Uid, s.Name))
                 .ToArrayAsync(cancellationToken);
 
             return new ListResponse<ListItem>(totalCount, result);

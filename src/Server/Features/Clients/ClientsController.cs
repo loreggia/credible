@@ -22,6 +22,12 @@ public class ClientsController : ApiController
         return await _mediator.Send(request, cancellationToken);
     }
 
+    [HttpDelete("{id}")]
+    public async Task DeleteAsync([FromRoute] string id, CancellationToken cancellationToken)
+    {
+        await _mediator.Send(new DeleteRequest(id), cancellationToken);
+    }
+
     [HttpGet("")]
     public async Task<ListResponse<ListItem>> ListAsync([FromQuery] ListRequest<ListItem> request, CancellationToken cancellationToken)
     {

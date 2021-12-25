@@ -21,6 +21,7 @@ public static class Create
         {
             var secret = new Secret
             {
+                Uid = Guid.NewGuid(),
                 Name = request.Name,
                 Value = Encoding.UTF8.GetBytes(request.Value)
             };
@@ -29,7 +30,7 @@ public static class Create
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return new CreateResponse(secret.Id, secret.Name);
+            return new CreateResponse(secret.Uid, secret.Name);
         }
     }
 }

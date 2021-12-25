@@ -20,8 +20,14 @@ public class SecretsController : ApiController
         return await _mediator.Send(request, cancellationToken);
     }
 
+    [HttpDelete("{uid:guid}")]
+    public async Task DeleteAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
+    {
+        await _mediator.Send(new DeleteRequest(uid), cancellationToken);
+    }
+
     [HttpGet]
-    public async Task<ListResponse<ListItem>> ListSecretsAsync(ListRequest<ListItem> request, CancellationToken cancellationToken)
+    public async Task<ListResponse<ListItem>> ListSecretsAsync([FromQuery] ListRequest<ListItem> request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }

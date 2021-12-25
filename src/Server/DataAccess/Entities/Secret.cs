@@ -1,6 +1,8 @@
+using Credible.Server.Infrastructure;
+
 namespace Credible.Server.DataAccess.Entities;
 
-public class Secret
+public class Secret : IIdentifiable
 {
     [Key]
     public long Id { get; set; }
