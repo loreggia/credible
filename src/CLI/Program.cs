@@ -1,6 +1,7 @@
-﻿using Credible.Shared.Models.Clients;
-using IdentityModel.Client;
 using System.Net.Http.Json;
+using Credible.Shared.Models;
+using Credible.Shared.Models.Clients;
+using IdentityModel.Client;
 
 const string baseUrl = "https://localhost:5063";
 
@@ -47,7 +48,7 @@ static async Task Test()
         return;
     }
 
-    var response = await apiResponse.Content.ReadFromJsonAsync<ListResponse>();
+    var response = await apiResponse.Content.ReadFromJsonAsync<ListResponse<ListItem>>();
     foreach (var weatherForecast in response!.Items)
     {
         Console.WriteLine(weatherForecast.Name);

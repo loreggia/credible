@@ -1,8 +1,8 @@
-﻿using Credible.Server.Infrastructure;
+using Credible.Server.Infrastructure;
+using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Credible.Server.Features.Clients;
 
@@ -23,7 +23,7 @@ public class ClientsController : ApiController
     }
 
     [HttpGet("")]
-    public async Task<ListResponse> ListAsync([FromQuery] ListRequest request, CancellationToken cancellationToken)
+    public async Task<ListResponse<ListItem>> ListAsync([FromQuery] ListRequest<ListItem> request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }

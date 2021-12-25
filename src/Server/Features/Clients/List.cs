@@ -1,4 +1,5 @@
-﻿using Credible.Shared.Models.Clients;
+using Credible.Shared.Models;
+using Credible.Shared.Models.Clients;
 using MediatR;
 using OpenIddict.Abstractions;
 
@@ -6,7 +7,7 @@ namespace Credible.Server.Features.Clients;
 
 public static class List
 {
-    public sealed class Handler : IRequestHandler<ListRequest, ListResponse>
+    public sealed class Handler : IRequestHandler<ListRequest<ListItem>, ListResponse<ListItem>>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
 
@@ -15,9 +16,9 @@ public static class List
             _applicationManager = applicationManager;
         }
 
-        public async Task<ListResponse> Handle(ListRequest request, CancellationToken cancellationToken)
+        public async Task<ListResponse<ListItem>> Handle(ListRequest<ListItem> request, CancellationToken cancellationToken)
         {
-            var items = new List<ListResponse.Item>(request.Count ?? 1);
+            var items = new List<ListItem>(request.Count ?? 1);
             var count = await _applicationManager.CountAsync(cancellationToken);
             var list = _applicationManager.ListAsync(request.Count, request.Offset, cancellationToken);
 
@@ -26,10 +27,10 @@ public static class List
                 var id = await _applicationManager.GetIdAsync(appObject, cancellationToken);
                 var clientId = await _applicationManager.GetClientIdAsync(appObject, cancellationToken);
                 var name = await _applicationManager.GetDisplayNameAsync(appObject, cancellationToken);
-                items.Add(new ListResponse.Item(id!, clientId!, name));
+                items.Add(new ListItem(id!, clientId!, name));
             }
 
-            return new ListResponse(count, items);
+            return new ListResponse<ListItem>(count, items);
         }
     }
 }

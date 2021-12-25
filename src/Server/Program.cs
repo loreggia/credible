@@ -16,19 +16,19 @@ using Quartz;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 var builder = WebApplication.CreateBuilder(args);
-ConfigureServices(builder.Services);
+ConfigureServices(builder.Services, builder.Configuration);
 var app = builder.Build();
 ConfigureApp(app, app.Services, app.Environment);
 app.Run();
 
-void ConfigureServices(IServiceCollection services)
+static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
 {
     services.AddControllersWithViews();
     services.AddRazorPages();
 
     services.AddDbContext<ApplicationDbContext>(options =>
     {
-        options.UseSqlite(builder.Configuration.GetConnectionString("Default"));
+        options.UseSqlite(configuration.GetConnectionString("Default"));
         options.UseOpenIddict();
     });
     services.AddDefaultIdentity<ApplicationUser>(options =>
@@ -142,7 +142,7 @@ void ConfigureServices(IServiceCollection services)
         .ValidateOnStart();
 }
 
-void ConfigureApp(IApplicationBuilder app, IServiceProvider services, IHostEnvironment environment)
+static void ConfigureApp(IApplicationBuilder app, IServiceProvider services, IHostEnvironment environment)
 {
     using var startupScope = services.CreateScope();
     var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();

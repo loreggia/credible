@@ -1,0 +1,6 @@
+using MediatR;
+
+namespace Credible.Shared.Models;
+
+public record ListRequest<T>(int? Count = null, int? Offset = null) : IRequest<ListResponse<T>>;
+public record ListResponse<T>(long TotalCount, IEnumerable<T> Items);
