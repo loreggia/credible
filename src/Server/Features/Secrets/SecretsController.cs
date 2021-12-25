@@ -14,9 +14,26 @@ public class SecretsController : ApiController
         _mediator = mediator;
     }
 
+    [HttpPost]
+    public async Task<CreateResponse> CreateAsync([FromBody] CreateRequest request, CancellationToken cancellationToken)
+    {
+        return await _mediator.Send(request, cancellationToken);
+    }
+
     [HttpGet]
     public async Task<ListResponse<ListItem>> ListSecretsAsync(ListRequest<ListItem> request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
+    }
+
+    [HttpPut("{uid:guid}")]
+    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateRequest request, CancellationToken cancellationToken)
+    {
+        if (uid != request.Uid)
+        {
+            throw ApiException.BadRequest();
+        }
+
+        await _mediator.Send(request, cancellationToken);
     }
 }

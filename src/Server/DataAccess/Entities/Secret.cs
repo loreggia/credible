@@ -7,5 +7,6 @@ public class Secret
 
     public string Name { get; set; } = null!;
 
+    public Guid Uid { get; set; }
     public byte[]? Value { get; set; }
 }
