@@ -36,7 +36,7 @@ static async Task Test()
 
     using var apiClient = new HttpClient
     {
-        BaseAddress = new Uri(baseUrl),
+        BaseAddress = new Uri(baseUrl + "/api/v1"),
     };
     apiClient.SetBearerToken(tokenResponse.AccessToken);
 
