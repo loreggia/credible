@@ -1,11 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Credible.Server.Infrastructure;
 
 [ApiController]
 [Authorize(ServerGlobals.Policies.ApiScope)]
-[Route("[controller]")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class ApiController : ControllerBase
 {
 }

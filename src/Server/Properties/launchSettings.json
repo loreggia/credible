@@ -31,7 +31,7 @@
       "dotnetRunMessages": true,
       "applicationUrl": "https://localhost:5063",
       "launchBrowser": true,
-      "launchUrl": "/swagger",
+      "launchUrl": "docs",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
