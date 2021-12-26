@@ -18,9 +18,8 @@ public static class Extensions
     /// </summary>
     /// <param name="services">The services.</param>
     /// <param name="configuration">The application configuration.</param>
-    /// <param name="namespaceRoot">If specified, the namespace part after this value is prepended to a schema name.</param>
     /// <param name="controllerAssemblies">Assemblies containing controllers (used for XML comment parsing).</param>
-    /// <returns></returns>
+    /// <param name="namespaceRoot">If specified, the namespace part after this value is prepended to a schema name.</param>
     public static IServiceCollection AddSwaggerDefault(this IServiceCollection services, IConfiguration configuration, Assembly[] controllerAssemblies, string? namespaceRoot = "Models")
     {
         var authOptions = configuration.GetSection(AuthenticationOptions.Section)
