@@ -2,6 +2,7 @@
 
 @using Credible.Shared.Models.Clients
 @using Credible.Shared.Models
+@using Credible.Server.UI.Extensions
 
 @attribute [Authorize]
 
@@ -11,45 +12,66 @@
 
 <h1>Client Applications</h1>
 
-@if (_clients == null)
-{
-    <p><em>Loading...</em></p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Temp. (C)</th>
-                <th>Temp. (F)</th>
-                <th>Summary</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var client in _clients.Items)
-            {
-                <tr>
-                    <td>@client.Name</td>
-                    <td>@client.ClientId</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+<MudTable ServerData="LoadData" Dense="true" Hover="true" @ref="_table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Client Applications</MudText>
+        <MudSpacer />
+        <MudTextField T="string"
+                      ValueChanged="OnSearchValueChanged"
+                      Placeholder="Search"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Filled.Search"
+                      IconSize="Size.Medium"
+                      Class="mt-0"/>
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="name" T="ListItem">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="clientId" T="ListItem">Client ID</MudTableSortLabel></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Name">@context.Name</MudTd>
+        <MudTd DataLabel="Client ID">@context.ClientId</MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        <MudText>No matching records found</MudText>
+    </NoRecordsContent>
+    <LoadingContent>
+        <MudText>Loading...</MudText>
+    </LoadingContent>
+    <PagerContent>
+        <MudTablePager />
+    </PagerContent>
+</MudTable>
 
 @code {
-    private ListResponse<ListItem>? _clients;
+    private MudTable<ListItem> _table = null!;
 
-    protected override async Task OnInitializedAsync()
+    private async Task<TableData<ListItem>> LoadData(TableState state)
     {
+        var result = new TableData<ListItem>();
+
         try
         {
-            _clients = await _http.GetFromJsonAsync<ListResponse<ListItem>>("Clients");
+            var request = new ListRequest<ListItem>(state.PageSize, state.Page * state.PageSize);
+            var clients = await _http.GetFromJsonAsync<ListResponse<ListItem>>("Clients", request);
+
+            if (clients != null)
+            {
+                result.Items = clients.Items;
+                result.TotalItems = (int)clients.TotalCount;
+            }
         }
         catch(AccessTokenNotAvailableException exception)
         {
             exception.Redirect();
         }
+
+        return result;
     }
+
+    private void OnSearchValueChanged(string value)
+    {
+        _table.ReloadServerData();
+    }
+
 }

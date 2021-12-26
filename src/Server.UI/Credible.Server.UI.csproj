@@ -17,4 +17,8 @@
     <ProjectReference Include="..\Shared\Credible.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Extensions\" />
+  </ItemGroup>
+
 </Project>
