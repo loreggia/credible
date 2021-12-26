@@ -12,7 +12,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 var services = builder.Services;
 
-var baseAddress = new Uri(builder.HostEnvironment.BaseAddress);
+var baseAddress = new Uri($"{builder.HostEnvironment.BaseAddress.TrimEnd('/')}/api/v1/");
 services.AddHttpClient("Default", options => options.BaseAddress = baseAddress)
     .AddHttpMessageHandler<BaseAddressAuthorizationMessageHandler>();
 services.AddHttpClient("Unauthenticated", client => client.BaseAddress = baseAddress);
