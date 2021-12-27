@@ -116,6 +116,9 @@ public static class Program
                 options
                     .AddDevelopmentEncryptionCertificate()
                     .AddDevelopmentSigningCertificate();
+                //options.AddSigningCertificate(signingThumbprint);
+                //options.AddEncryptionCertificate(encryptionThumbprint);
+                //options.DisableAccessTokenEncryption();
 
                 options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, Globals.Scopes.Api, Globals.Scopes.Admin);
 
@@ -124,8 +127,6 @@ public static class Program
                     .EnableLogoutEndpointPassthrough()
                     .EnableStatusCodePagesIntegration()
                     .EnableTokenEndpointPassthrough();
-
-                options.DisableAccessTokenEncryption();
             })
             .AddValidation(options =>
             {
