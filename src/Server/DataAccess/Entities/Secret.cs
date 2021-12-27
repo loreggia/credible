@@ -1,14 +1,14 @@
-using Credible.Server.Infrastructure;
-
 namespace Credible.Server.DataAccess.Entities;
 
-public class Secret : IIdentifiable
+public class Secret : Entity
 {
-    [Key]
-    public long Id { get; set; }
+    public Folder Folder { get; set; } = null!;
+
+    public long FolderId { get; set; }
 
     public string Name { get; set; } = null!;
 
-    public Guid Uid { get; set; }
+    public List<Permission> Permissions { get; set; } = new List<Permission>();
+
     public byte[]? Value { get; set; }
 }

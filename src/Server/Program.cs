@@ -72,7 +72,7 @@ public static class Program
             options.UseSqlite(configuration.GetConnectionString("Default"));
             options.UseOpenIddict();
         });
-        services.AddDefaultIdentity<ApplicationUser>(options =>
+        services.AddDefaultIdentity<User>(options =>
             {
                 options.SignIn.RequireConfirmedAccount = true;
                 options.User.RequireUniqueEmail = true;
