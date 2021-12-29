@@ -4,8 +4,6 @@
 @using Credible.Shared.Models
 @using Credible.Server.UI.Extensions
 
-@attribute [Authorize]
-
 @inject HttpClient _http
 
 <PageTitle>Client Applications</PageTitle>
@@ -43,7 +41,8 @@
     </PagerContent>
 </MudTable>
 
-@code {
+@code
+{
     private MudTable<ListItem> _table = null!;
 
     private async Task<TableData<ListItem>> LoadData(TableState state)
@@ -73,5 +72,4 @@
     {
         _table.ReloadServerData();
     }
-
 }

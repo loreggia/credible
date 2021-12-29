@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <Folder Include="Extensions\" />
+    <Folder Include="Models\Folders\" />
   </ItemGroup>
 
   <ItemGroup>

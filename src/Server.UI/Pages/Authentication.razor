@@ -1,6 +1,8 @@
 ﻿@page "/authentication/{action}"
 @using System.ComponentModel.DataAnnotations
 
+@attribute [AllowAnonymous]
+
 <RemoteAuthenticatorView Action="@Action" />
 
 @code
