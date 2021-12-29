@@ -36,7 +36,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Folders\" />
     <Folder Include="Features\Secrets\" />
   </ItemGroup>
 
