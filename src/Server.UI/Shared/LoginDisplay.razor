@@ -4,25 +4,27 @@
 <div class="d-flex">
     <AuthorizeView>
         <Authorized>
-            <a href="/authentication/profile">
-                <MudButton>Hello, @context.User.Identity!.Name</MudButton>
-            </a>
-            <MudButton OnClick="BeginSignOut">Log out</MudButton>
+            <BarItem>
+                <BarLink To="/authentication/profile">Hello, @context.User.Identity!.Name</BarLink>
+            </BarItem>
+            <BarItem>
+                <Button Clicked="BeginSignOut">Sign out</Button>
+            </BarItem>
         </Authorized>
         <NotAuthorized>
-            <a href="/authentication/register">
-                <MudButton>Register</MudButton>
-            </a>
-            <a href="/authentication/login">
-                <MudButton>Log in</MudButton>
-            </a>
+            <BarItem>
+                <BarLink To="/authentication/register">Register</BarLink>
+            </BarItem>
+            <BarItem>
+                <BarLink href="/authentication/login">Sign in</BarLink>
+            </BarItem>
         </NotAuthorized>
     </AuthorizeView>
 </div>
 
 @code
 {
-    private async Task BeginSignOut(MouseEventArgs args)
+    private async Task BeginSignOut()
     {
         await SignOutManager.SetSignOutState();
         Navigation.NavigateTo("authentication/logout");
