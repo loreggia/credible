@@ -1,0 +1,122 @@
+﻿@using Credible.Shared.Models
+@using Credible.Shared.Models.Folders
+
+@inject HttpClient _httpClient
+
+<MudToolBar Dense="true">
+    <MudTooltip Text="New Folder">
+        <MudIconButton Icon="@Icons.Filled.CreateNewFolder" OnClick="OnNewFolderClick" />
+    </MudTooltip>
+    <MudTooltip Text="Expand All">
+        <MudIconButton Icon="@Icons.Filled.ExpandMore" OnClick="OnExpandFoldersClick" />
+    </MudTooltip>
+    <MudTooltip Text="Collapse All">
+        <MudIconButton Icon="@Icons.Filled.ExpandLess" OnClick="OnCollapseFoldersClick" />
+    </MudTooltip>
+</MudToolBar>
+<MudDivider />
+<MudTreeView T="Folder" Items="_items" @bind-SelectedValue="_selectedItem" ExpandOnClick="true">
+    <ItemTemplate>
+        <MudTreeViewItem T="Folder"
+                         @bind-Selected="@context.IsSelected"
+                         Value="@context"
+                         Items="context.Children"
+                         @bind-Expanded="@context.IsExpanded"
+                         Icon="@context.Icon"
+                         Text="@context.Name"
+                         EndText="@context.ItemCount.ToString("D")" />
+    </ItemTemplate>
+</MudTreeView>
+<div>Item: @(_selectedItem?.Uid)</div>
+
+@code
+{
+    private readonly HashSet<Folder> _items = new HashSet<Folder>();
+    private Folder? _selectedItem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        await LoadFolders();
+    }
+
+    private async Task LoadFolders()
+    {
+        var response = await _httpClient.GetFromJsonAsync<ListResponse<ListItem>>("folders");
+
+        if (response?.Items == null)
+        {
+            return;
+        }
+
+        var items = response.Items.ToArray();
+
+        foreach (var folder in items)
+        {
+            _items.Add(new Folder(folder.Uid, folder.Name, folder.ParentUid));
+        }
+
+        foreach (var folder in _items)
+        {
+            foreach (var child in _items.Where(c => c.ParentUid == folder.Uid))
+            {
+                folder.Children.Add(child);
+            }
+        }
+    }
+
+    private void OnNewFolderClick()
+    {
+        foreach (var item in _items)
+        {
+            item.IsSelected = false;
+        }
+
+        var folder = new Folder(Guid.NewGuid(), "New Folder", null)
+        {
+            IsSelected = true
+        };
+        _items.Add(folder);
+        _selectedItem = folder;
+        StateHasChanged();
+    }
+
+    private void OnExpandFoldersClick()
+    {
+        foreach (var folder in _items)
+        {
+            folder.IsExpanded = true;
+        }
+        StateHasChanged();
+    }
+
+    private void OnCollapseFoldersClick()
+    {
+        foreach (var folder in _items)
+        {
+            folder.IsExpanded = false;
+        }
+        StateHasChanged();
+    }
+
+    class Folder
+    {
+        public Folder(Guid? uid, string name, Guid? parentUid)
+        {
+            Uid = uid;
+            Name = name;
+            ParentUid = parentUid;
+            Children = new HashSet<Folder>();
+        }
+
+        public HashSet<Folder> Children { get; }
+        public string? Icon { get; set; }
+        public bool IsExpanded { get; set; }
+        public bool IsSelected { get; set; }
+        public int ItemCount { get; set; }
+        public string Name { get; set; }
+        public Guid? ParentUid { get; }
+        public Guid? Uid { get; set; }
+    }
+}

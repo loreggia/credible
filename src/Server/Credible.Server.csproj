@@ -35,8 +35,4 @@
     <ProjectReference Include="..\Shared\Credible.Shared.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Secrets\" />
-  </ItemGroup>
-
 </Project>

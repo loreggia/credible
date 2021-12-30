@@ -53,7 +53,7 @@
 
     class Folder
     {
-        public Folder(Guid uid, string name, Guid parentUid)
+        public Folder(Guid uid, string name, Guid? parentUid)
         {
             Uid = uid;
             Name = name;
@@ -64,7 +64,7 @@
         public HashSet<Folder> Children { get; }
         public int ItemCount { get; set; }
         public string Name { get; set; }
-        public Guid ParentUid { get; }
+        public Guid? ParentUid { get; }
         public Guid Uid { get; set; }
     }
 }
