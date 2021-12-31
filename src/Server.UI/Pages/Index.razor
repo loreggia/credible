@@ -1,6 +1,6 @@
 ﻿@page "/"
-@using Credible.Shared.Models
-@using Credible.Shared.Models.Folders
+@using Credible.Server.UI.Pages.Components.FolderTreeView
+
 @inject HttpClient _httpClient
 
 <PageTitle>Credible</PageTitle>
@@ -11,60 +11,10 @@
     </MudItem>
 
     <MudItem xs="6">
-        <MudTreeView T="Folder" Items="_items" @bind-ActivatedValue="_selectedItem">
-            <ItemTemplate>
-                <MudTreeViewItem T="Folder" Value="@context" Items="context.Children"></MudTreeViewItem>
-            </ItemTemplate>
-        </MudTreeView>
+        <FolderTreeView />
     </MudItem>
 </MudGrid>
 
 @code
 {
-    private readonly HashSet<Folder> _items = new HashSet<Folder>();
-    private Folder? _selectedItem;
-
-    protected override async Task OnInitializedAsync()
-    {
-        await base.OnInitializedAsync();
-
-        var response = await _httpClient.GetFromJsonAsync<ListResponse<ListItem>>("folders");
-
-        if (response?.Items == null)
-        {
-            return;
-        }
-
-        var items = response.Items.ToArray();
-
-        foreach (var folder in items)
-        {
-            _items.Add(new Folder(folder.Uid, folder.Name, folder.ParentUid));
-        }
-
-        foreach (var folder in _items)
-        {
-            foreach (var child in _items.Where(c => c.ParentUid == folder.Uid))
-            {
-                folder.Children.Add(child);
-            }
-        }
-    }
-
-    class Folder
-    {
-        public Folder(Guid uid, string name, Guid? parentUid)
-        {
-            Uid = uid;
-            Name = name;
-            ParentUid = parentUid;
-            Children = new HashSet<Folder>();
-        }
-
-        public HashSet<Folder> Children { get; }
-        public int ItemCount { get; set; }
-        public string Name { get; set; }
-        public Guid? ParentUid { get; }
-        public Guid Uid { get; set; }
-    }
 }

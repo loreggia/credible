@@ -15,24 +15,18 @@
     </MudTooltip>
 </MudToolBar>
 <MudDivider />
-<MudTreeView T="Folder" Items="_items" @bind-SelectedValue="_selectedItem" ExpandOnClick="true">
+<MudTreeView T="Folder" Items="_folders" @bind-SelectedValue="_selectedFolder" ExpandOnClick="true">
     <ItemTemplate>
-        <MudTreeViewItem T="Folder"
-                         @bind-Selected="@context.IsSelected"
-                         Value="@context"
-                         Items="context.Children"
-                         @bind-Expanded="@context.IsExpanded"
-                         Icon="@context.Icon"
-                         Text="@context.Name"
-                         EndText="@context.ItemCount.ToString("D")" />
+        <FolderTreeViewItem Folder="@context" />
     </ItemTemplate>
 </MudTreeView>
-<div>Item: @(_selectedItem?.Uid)</div>
+<div>Item: @(_selectedFolder?.Uid)</div>
 
 @code
 {
-    private readonly HashSet<Folder> _items = new HashSet<Folder>();
-    private Folder? _selectedItem;
+    private readonly HashSet<Folder> _folders = new HashSet<Folder>();
+    private Folder? _selectedFolder;
+    private Folder? _draggingFolder;
 
     protected override async Task OnInitializedAsync()
     {
@@ -54,12 +48,12 @@
 
         foreach (var folder in items)
         {
-            _items.Add(new Folder(folder.Uid, folder.Name, folder.ParentUid));
+            _folders.Add(new Folder(folder.Uid, folder.Name, folder.ParentUid));
         }
 
-        foreach (var folder in _items)
+        foreach (var folder in _folders)
         {
-            foreach (var child in _items.Where(c => c.ParentUid == folder.Uid))
+            foreach (var child in _folders.Where(c => c.ParentUid == folder.Uid))
             {
                 folder.Children.Add(child);
             }
@@ -68,23 +62,23 @@
 
     private void OnNewFolderClick()
     {
-        foreach (var item in _items)
+        foreach (var item in _folders)
         {
             item.IsSelected = false;
         }
 
         var folder = new Folder(Guid.NewGuid(), "New Folder", null)
-        {
-            IsSelected = true
-        };
-        _items.Add(folder);
-        _selectedItem = folder;
+            {
+                IsSelected = true
+            };
+        _folders.Add(folder);
+        _selectedFolder = folder;
         StateHasChanged();
     }
 
     private void OnExpandFoldersClick()
     {
-        foreach (var folder in _items)
+        foreach (var folder in _folders)
         {
             folder.IsExpanded = true;
         }
@@ -93,30 +87,15 @@
 
     private void OnCollapseFoldersClick()
     {
-        foreach (var folder in _items)
+        foreach (var folder in _folders)
         {
             folder.IsExpanded = false;
         }
         StateHasChanged();
     }
 
-    class Folder
+    public void DragStart(Folder folder)
     {
-        public Folder(Guid? uid, string name, Guid? parentUid)
-        {
-            Uid = uid;
-            Name = name;
-            ParentUid = parentUid;
-            Children = new HashSet<Folder>();
-        }
-
-        public HashSet<Folder> Children { get; }
-        public string? Icon { get; set; }
-        public bool IsExpanded { get; set; }
-        public bool IsSelected { get; set; }
-        public int ItemCount { get; set; }
-        public string Name { get; set; }
-        public Guid? ParentUid { get; }
-        public Guid? Uid { get; set; }
+        _draggingFolder = folder;
     }
 }
