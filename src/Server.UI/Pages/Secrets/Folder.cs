@@ -1,4 +1,4 @@
-namespace Credible.Server.UI.Pages.Components.FolderTreeView;
+namespace Credible.Server.UI.Pages.Secrets;
 
 public class Folder
 {

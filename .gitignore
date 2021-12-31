@@ -353,3 +353,10 @@ MigrationBackup/
 *.db
 *.db-shm
 *.db-wal
+
+# Frontend libraries
+**/wwwroot/lib/
+
+# Generated styles
+Global.css
+*.razor.css
