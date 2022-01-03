@@ -1,41 +1,22 @@
 ﻿@inherits LayoutComponentBase
 
-<MudThemeProvider Theme="_theme" DefaultScrollbar="true" />
-<MudDialogProvider />
-<MudSnackbarProvider />
-
-<MudLayout>
-    <MudAppBar>
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
-        Credible
-        <MudSpacer />
-        <LoginDisplay />
-    </MudAppBar>
-    <MudDrawer @bind-Open="@_drawerOpen">
-        <NavMenu />
-    </MudDrawer>
-    <MudMainContent>
-        <MudContainer MaxWidth="MaxWidth.Medium">
-            @Body
-        </MudContainer>
-    </MudMainContent>
-</MudLayout>
-
-@code {
-    bool _drawerOpen = true;
-
-    void DrawerToggle()
-    {
-        _drawerOpen = !_drawerOpen;
-    }
-
-    readonly MudTheme _theme = new MudTheme
-    {
-        Palette = new Palette
-        {
-            Primary = Colors.Blue.Default,
-            Secondary = Colors.LightBlue.Default,
-            AppbarBackground = Colors.LightBlue.Default
-        }
-    };
-}
+<Layout>
+    <LayoutHeader>
+        <TopBar />
+    </LayoutHeader>
+    <Layout Sider="true">
+        <LayoutSider>
+            <LayoutSiderContent>
+                <SideBar />
+            </LayoutSiderContent>
+        </LayoutSider>
+        <Layout>
+            <LayoutContent>
+                @Body
+            </LayoutContent>
+            <LayoutFooter>
+                Credible v1.0
+            </LayoutFooter>
+        </Layout>
+    </Layout>
+</Layout>

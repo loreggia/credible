@@ -10,66 +10,65 @@
 
 <h1>Client Applications</h1>
 
-<MudTable ServerData="LoadData" Dense="true" Hover="true" @ref="_table">
-    <ToolBarContent>
+<DataGrid TItem="ListItem" Data="@_items" TotalItems="@_totalItems" ReadData="@ReadData" PageSize="20" ShowPager Responsive>
+    <DataGridColumn TItem="ListItem" Field="@nameof(ListItem.Name)" Caption="Name" />
+    <DataGridColumn TItem="ListItem" Field="@nameof(ListItem.ClientId)" Caption="Client ID" />
+    @*    <ToolBarContent>
         <MudText Typo="Typo.h6">Client Applications</MudText>
         <MudSpacer />
         <MudTextField T="string"
-                      ValueChanged="OnSearchValueChanged"
-                      Placeholder="Search"
-                      Adornment="Adornment.Start"
-                      AdornmentIcon="@Icons.Material.Filled.Search"
-                      IconSize="Size.Medium"
-                      Class="mt-0"/>
-    </ToolBarContent>
-    <HeaderContent>
+        ValueChanged="OnSearchValueChanged"
+        Placeholder="Search"
+        Adornment="Adornment.Start"
+        AdornmentIcon="@Icons.Material.Filled.Search"
+        IconSize="Size.Medium"
+        Class="mt-0"/>
+        </ToolBarContent>
+        <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="name" T="ListItem">Name</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="clientId" T="ListItem">Client ID</MudTableSortLabel></MudTh>
-    </HeaderContent>
-    <RowTemplate>
+        </HeaderContent>
+        <RowTemplate>
         <MudTd DataLabel="Name">@context.Name</MudTd>
         <MudTd DataLabel="Client ID">@context.ClientId</MudTd>
-    </RowTemplate>
-    <NoRecordsContent>
+        </RowTemplate>
+        <NoRecordsContent>
         <MudText>No matching records found</MudText>
-    </NoRecordsContent>
-    <LoadingContent>
+        </NoRecordsContent>
+        <LoadingContent>
         <MudText>Loading...</MudText>
-    </LoadingContent>
-    <PagerContent>
+        </LoadingContent>
+        <PagerContent>
         <MudTablePager />
-    </PagerContent>
-</MudTable>
+        </PagerContent>
+    *@
+</DataGrid>
 
 @code
 {
-    private MudTable<ListItem> _table = null!;
+    private List<ListItem> _items = new List<ListItem>();
+    private int _totalItems;
 
-    private async Task<TableData<ListItem>> LoadData(TableState state)
+    private async Task ReadData(DataGridReadDataEventArgs<ListItem> e)
     {
-        var result = new TableData<ListItem>();
-
         try
         {
-            var request = new ListRequest<ListItem>(state.PageSize, state.Page * state.PageSize);
+            var request = new ListRequest<ListItem>(e.PageSize, e.Page * e.PageSize);
             var clients = await _http.GetFromJsonAsync<ListResponse<ListItem>>("Clients", request);
 
-            if (clients != null)
+            if (clients != null && !e.CancellationToken.IsCancellationRequested)
             {
-                result.Items = clients.Items;
-                result.TotalItems = (int)clients.TotalCount;
+                _items = new List<ListItem>(clients.Items);
+                _totalItems = (int)clients.TotalCount;
             }
         }
-        catch(AccessTokenNotAvailableException exception)
+        catch (AccessTokenNotAvailableException exception)
         {
             exception.Redirect();
         }
-
-        return result;
     }
 
     private void OnSearchValueChanged(string value)
     {
-        _table.ReloadServerData();
     }
 }

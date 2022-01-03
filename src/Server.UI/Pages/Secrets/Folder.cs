@@ -7,10 +7,10 @@ public class Folder
         Uid = uid;
         Name = name;
         ParentUid = parentUid;
-        Children = new HashSet<Folder>();
+        Children = new List<Folder>();
     }
 
-    public HashSet<Folder> Children { get; }
+    public List<Folder> Children { get; }
     public string? Icon { get; set; }
     public bool IsExpanded { get; set; }
     public bool IsSelected { get; set; }

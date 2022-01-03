@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Credible.Server.UI.Utilities;
 
-public class CssClass
+public sealed class CssClass
 {
     private readonly StringBuilder _stringBuilder;
 
@@ -33,7 +33,10 @@ public class CssClass
 
     public CssClass Add(string value)
     {
-        _stringBuilder.Append($" {value}");
+        _stringBuilder
+            .Append(' ')
+            .Append(value);
+
         return this;
     }
 

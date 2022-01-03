@@ -1,0 +1,43 @@
+﻿<Bar Mode="BarMode.VerticalInline"
+     Breakpoint="Breakpoint.Desktop"
+     NavigationBreakpoint="Breakpoint.Tablet"
+     ThemeContrast="ThemeContrast.Dark"
+     CollapseMode="BarCollapseMode.Small"
+     @bind-Visible="_sidebarVisible">
+    <BarToggler Position="Position.Static" />
+    <BarMenu>
+        <BarStart>
+            <BarItem>
+                <BarLink To="">
+                    <BarIcon IconName="IconName.Folder" />
+                    Home
+                </BarLink>
+            </BarItem>
+            <BarItem>
+                <BarDropdown @bind-Visible="@_securityVisible">
+                    <BarDropdownToggle>
+                        <BarIcon IconName="IconName.User"/>
+                        Security
+                    </BarDropdownToggle>
+                    <BarDropdownMenu>
+                        <BarDropdownItem To="/users">
+                            Users
+                        </BarDropdownItem>
+                        <BarDropdownItem To="/usergroups">
+                            User Groups
+                        </BarDropdownItem>
+                        <BarDropdownItem To="/clients">
+                            Client Applications
+                        </BarDropdownItem>
+                    </BarDropdownMenu>
+                </BarDropdown>
+            </BarItem>
+        </BarStart>
+    </BarMenu>
+</Bar>
+
+@code
+{
+    private bool _sidebarVisible = true;
+    private bool _securityVisible = true;
+}
