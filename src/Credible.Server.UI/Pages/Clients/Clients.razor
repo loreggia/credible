@@ -19,7 +19,6 @@
           PageSize="20"
           EditMode="DataGridEditMode.Inline"
           RowInserted="OnRowInserted"
-          RowRemoving="OnRowRemoving"
           RowRemoved="OnRowRemoved"
           RowUpdated="OnRowUpdated"
           ShowPager
@@ -78,8 +77,7 @@
                     {
                         Id = i.Id,
                         Name = i.Name,
-                        ClientId = i.ClientId,
-                        IsBuiltIn = i.IsBuiltIn
+                        ClientId = i.ClientId
                     }));
                 _totalItems = (int)clients.TotalCount;
             }
@@ -114,10 +112,5 @@
     private async Task OnRowRemoved(Client item)
     {
         var result = await _http.DeleteAsync($"Clients/{item.Id}");
-    }
-
-    private void OnRowRemoving(CancellableRowChange<Client> change)
-    {
-        change.Cancel = change.Item.IsBuiltIn;
     }
 }

@@ -1,4 +1,5 @@
 using Credible.Server.Authentication;
+using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 using MediatR;
@@ -28,10 +29,14 @@ public static class List
 
             await foreach (var appObject in list.WithCancellation(cancellationToken))
             {
-                var id = await _applicationManager.GetIdAsync(appObject, cancellationToken);
                 var clientId = await _applicationManager.GetClientIdAsync(appObject, cancellationToken);
+                if (clientId == Globals.UiClientId)
+                {
+                    continue;
+                }
+                var id = await _applicationManager.GetIdAsync(appObject, cancellationToken);
                 var name = await _applicationManager.GetDisplayNameAsync(appObject, cancellationToken);
-                items.Add(new ListItem(id!, clientId!, name!, clientId == _authenticationOptions.Value.UiClientId));
+                items.Add(new ListItem(id!, clientId!, name!));
             }
 
             return new ListResponse<ListItem>(count, items);

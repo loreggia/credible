@@ -102,7 +102,6 @@ public static class Extensions
     {
         using var scope = app.ApplicationServices.CreateScope();
         var provider = scope.ServiceProvider.GetRequiredService<IApiVersionDescriptionProvider>();
-        var authOptions = scope.ServiceProvider.GetRequiredService<IOptions<AuthenticationOptions>>();
 
         app.UseSwagger(c =>
         {
@@ -118,7 +117,7 @@ public static class Extensions
                 c.SwaggerEndpoint($"{description.GroupName}/swagger.json", description.GroupName.ToUpperInvariant());
             }
 
-            c.OAuthClientId(authOptions.Value.UiClientId);
+            c.OAuthClientId(Globals.UiClientId);
             c.OAuthScopes(Globals.Scopes.Admin, Globals.Scopes.Api);
             c.OAuthUsePkce();
             c.PersistAuthorization();

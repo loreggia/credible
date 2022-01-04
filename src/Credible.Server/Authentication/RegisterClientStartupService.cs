@@ -20,7 +20,6 @@ public class RegisterClientStartupService : IHostedService
 
         var options = scope.ServiceProvider.GetRequiredService<IOptions<AuthenticationOptions>>();
         var authority = options.Value.Authority.TrimEnd('/');
-        var uiClientId = options.Value.UiClientId;
         var uiRedirectUrls = new List<string>(options.Value.UiRedirectUrls)
         {
             // add default UI callback URL
@@ -31,14 +30,14 @@ public class RegisterClientStartupService : IHostedService
 
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
 
-        if (await manager.FindByClientIdAsync(uiClientId, cancellationToken) is { } uiApp)
+        if (await manager.FindByClientIdAsync(Globals.UiClientId, cancellationToken) is { } uiApp)
         {
             await manager.DeleteAsync(uiApp, cancellationToken);
         }
 
         var descriptor = new OpenIddictApplicationDescriptor
         {
-            ClientId = uiClientId,
+            ClientId = Globals.UiClientId,
             DisplayName = "Credible UI",
             PostLogoutRedirectUris = { new Uri(authority + "/authentication/logout-callback") },
             Permissions =

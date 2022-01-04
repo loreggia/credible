@@ -8,8 +8,5 @@ public class AuthenticationOptions
     public string Authority { get; set; } = null!;
 
     [Required]
-    public string UiClientId { get; set; } = "Credible.Server.UI";
-
-    [Required]
     public string[] UiRedirectUrls { get; set; } = Array.Empty<string>();
 }
