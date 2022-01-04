@@ -1,1 +1,15 @@
-﻿
+﻿.navbar {
+    .nav-link {
+        color: inherit !important;
+    }
+
+    .navbar-brand {
+        .nav-link:first-of-type {
+            padding-left: 0.5rem;
+
+            .b-bar-icon {
+                margin: 3px;
+            }
+        }
+    }
+}

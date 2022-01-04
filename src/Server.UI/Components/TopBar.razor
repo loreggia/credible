@@ -1,10 +1,11 @@
 ﻿@inject NavigationManager Navigation
 @inject SignOutSessionStateManager SignOutManager
 
-<Bar Breakpoint="Breakpoint.Desktop" Background="Background.Primary" ThemeContrast="ThemeContrast.Light" @bind-Visible="@_topbarVisible">
+<Bar Breakpoint="Breakpoint.Desktop" Background="Background.Primary" ThemeContrast="ThemeContrast.Dark" @bind-Visible="@_topbarVisible" TextColor="TextColor.White">
     <BarBrand>
         <BarItem>
             <BarLink To="">
+                <BarIcon IconName="IconName.Server"></BarIcon>
                 Credible
             </BarLink>
         </BarItem>
@@ -18,7 +19,7 @@
                         <BarLink To="/authentication/profile">Hello, @context.User.Identity!.Name</BarLink>
                     </BarItem>
                     <BarItem>
-                        <Button Clicked="BeginSignOut">Sign out</Button>
+                        <BarLink Clicked="BeginSignOut">Sign out</BarLink>
                     </BarItem>
                 </Authorized>
                 <NotAuthorized>

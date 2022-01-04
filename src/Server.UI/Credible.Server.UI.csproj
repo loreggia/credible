@@ -4,10 +4,13 @@
     <TargetFramework>net6.0</TargetFramework>
   </PropertyGroup>
 
-  <ItemGroup>
+  <!--
     <PackageReference Include="Blazorise.AntDesign" Version="0.9.5.3" />
-    <PackageReference Include="Blazorise.Bootstrap" Version="0.9.5.3" />
     <PackageReference Include="Blazorise.Bulma" Version="0.9.5.3" />
+-->
+
+  <ItemGroup>
+    <PackageReference Include="Blazorise.Bootstrap" Version="0.9.5.3" />
     <PackageReference Include="Blazorise.DataGrid" Version="0.9.5.3" />
     <PackageReference Include="Blazorise.Icons.FontAwesome" Version="0.9.5.3" />
     <PackageReference Include="Blazorise.TreeView" Version="0.9.5.3" />
@@ -21,10 +24,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Shared\Credible.Shared.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Components\TreeView\" />
   </ItemGroup>
 
 </Project>

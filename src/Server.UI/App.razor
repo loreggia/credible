@@ -32,7 +32,14 @@
         {
             BarOptions = new()
             {
-                HorizontalHeight = "72px"
+                HorizontalHeight = "72px",
+                DarkColors = new()
+                {
+                    ItemColorOptions = new()
+                    {
+                        ActiveBackgroundColor = "#0e5fd8"
+                    }
+                }
             },
             BreakpointOptions = new()
             {
@@ -42,7 +49,7 @@
             //},
             ColorOptions = new()
             {
-                Primary = "#0288D1",
+                Primary = "#0e5fd8",
                 //Secondary = "#A65529",
                 //Success = "#23C02E",
                 //Info = "#9BD8FE",
@@ -53,16 +60,24 @@
             },
             BackgroundOptions = new()
             {
-                Primary = "#0288D1",
+                Primary = "#0e5fd8",
             },
             TextColorOptions = new()
             {
             },
-            //ButtonOptions = new ThemeButtonOptions { },
-            //DropdownOptions = new ThemeDropdownOptions { },
+            ButtonOptions = new ThemeButtonOptions
+            {
+                BorderRadius = "2px",
+                LargeBorderRadius = "3px",
+                SmallBorderRadius = "1px"
+            },
+            DropdownOptions = new ()
+            {
+                
+            },
             InputOptions = new()
             {
-                CheckColor = "#0288D1",
+                CheckColor = "#0e5fd8",
             },
             //CardOptions = new ThemeCardOptions { },
             //ModalOptions = new ThemeModalOptions { },

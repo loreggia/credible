@@ -53,7 +53,7 @@
     {
         try
         {
-            var request = new ListRequest<ListItem>(e.PageSize, e.Page * e.PageSize);
+            var request = new ListRequest<ListItem>(e.PageSize, (e.Page - 1) * e.PageSize);
             var clients = await _http.GetFromJsonAsync<ListResponse<ListItem>>("Clients", request);
 
             if (clients != null && !e.CancellationToken.IsCancellationRequested)
