@@ -9,7 +9,7 @@
       "name": "Server UI",
       "request": "launch",
       "browser": "edge",
-      "cwd": "${workspaceFolder}/src/Server",
+      "cwd": "${workspaceFolder}/src/Credible.Server",
       "url": "https://localhost:5063"
     }
   ]

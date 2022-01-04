@@ -355,7 +355,7 @@ MigrationBackup/
 *.db-wal
 
 # Frontend libraries
-**/wwwroot/lib/
+#**/wwwroot/lib/
 
 # Generated styles
 Global.css

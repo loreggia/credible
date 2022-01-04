@@ -31,8 +31,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Server.UI\Credible.Server.UI.csproj" />
-    <ProjectReference Include="..\Shared\Credible.Shared.csproj" />
+    <ProjectReference Include="..\Credible.Server.UI\Credible.Server.UI.csproj" />
+    <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
   </ItemGroup>
 
 </Project>
