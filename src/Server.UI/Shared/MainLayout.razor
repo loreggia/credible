@@ -1,4 +1,6 @@
-﻿@inherits LayoutComponentBase
+﻿@using Credible.Server.UI.Utilities
+@inherits LayoutComponentBase
+@inject SnackbarStackProvider _snackbarStackProvider
 
 <Layout>
     <LayoutHeader>
@@ -13,6 +15,7 @@
         <Layout>
             <LayoutContent Padding="Padding.Is3.OnX.Is2.OnY">
                 @Body
+                <SnackbarStack @ref="_snackbarStack"/>
             </LayoutContent>
             <LayoutFooter Padding="Padding.Is3.OnX.Is2.OnY">
                 Credible v1.0
@@ -20,3 +23,15 @@
         </Layout>
     </Layout>
 </Layout>
+
+@code
+{
+    private SnackbarStack _snackbarStack = null!;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+
+        _snackbarStackProvider.SnackbarStack = _snackbarStack;
+    }
+}

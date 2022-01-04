@@ -2,6 +2,7 @@ using Blazorise;
 using Blazorise.Bootstrap;
 using Blazorise.Icons.FontAwesome;
 using Credible.Server.UI;
+using Credible.Server.UI.Utilities;
 using Credible.Shared;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
@@ -48,5 +49,7 @@ services
     //.AddBulmaProviders()
     .AddBootstrapProviders()
     .AddFontAwesomeIcons();
+
+services.AddSingleton<SnackbarStackProvider>();
 
 await builder.Build().RunAsync();

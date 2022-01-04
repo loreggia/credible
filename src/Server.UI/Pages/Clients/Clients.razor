@@ -3,16 +3,31 @@
 @using Credible.Shared.Models.Clients
 @using Credible.Shared.Models
 @using Credible.Server.UI.Extensions
+@using Credible.Server.UI.Utilities
 
 @inject HttpClient _http
+@inject SnackbarStackProvider _snackbarStackProvider
 
 <PageTitle>Client Applications</PageTitle>
 
 <h1>Client Applications</h1>
 
-<DataGrid TItem="ListItem" Data="@_items" TotalItems="@_totalItems" ReadData="@ReadData" PageSize="20" ShowPager Responsive>
-    <DataGridColumn TItem="ListItem" Field="@nameof(ListItem.Name)" Caption="Name" />
-    <DataGridColumn TItem="ListItem" Field="@nameof(ListItem.ClientId)" Caption="Client ID" />
+<DataGrid TItem="Client"
+          Data="@_items"
+          TotalItems="@_totalItems"
+          ReadData="@ReadData"
+          PageSize="20"
+          EditMode="DataGridEditMode.Inline"
+          RowInserted="OnRowInserted"
+          RowRemoving="OnRowRemoving"
+          RowRemoved="OnRowRemoved"
+          RowUpdated="OnRowUpdated"
+          ShowPager
+          Responsive
+          Editable>
+    <DataGridColumn TItem="Client" Field="@nameof(Client.Name)" Caption="Name" Editable />
+    <DataGridColumn TItem="Client" Field="@nameof(Client.ClientId)" Caption="Client ID" />
+    <DataGridCommandColumn TItem="Client" />
     @*    <ToolBarContent>
         <MudText Typo="Typo.h6">Client Applications</MudText>
         <MudSpacer />
@@ -46,10 +61,10 @@
 
 @code
 {
-    private List<ListItem> _items = new List<ListItem>();
+    private readonly List<Client> _items = new List<Client>();
     private int _totalItems;
 
-    private async Task ReadData(DataGridReadDataEventArgs<ListItem> e)
+    private async Task ReadData(DataGridReadDataEventArgs<Client> e)
     {
         try
         {
@@ -58,7 +73,14 @@
 
             if (clients != null && !e.CancellationToken.IsCancellationRequested)
             {
-                _items = new List<ListItem>(clients.Items);
+                _items.Clear();
+                _items.AddRange(clients.Items.Select(i => new Client
+                    {
+                        Id = i.Id,
+                        Name = i.Name,
+                        ClientId = i.ClientId,
+                        IsBuiltIn = i.IsBuiltIn
+                    }));
                 _totalItems = (int)clients.TotalCount;
             }
         }
@@ -70,5 +92,32 @@
 
     private void OnSearchValueChanged(string value)
     {
+    }
+
+    private async Task OnRowInserted(SavedRowItem<Client, Dictionary<string, object>> item)
+    {
+        var request = new CreateRequest(item.Item.Name!);
+        var result = await _http.PostAsJsonAsync("Clients", request);
+        
+        if (result.IsSuccessStatusCode)
+        {
+            await _snackbarStackProvider.SnackbarStack.PushAsync("Client application saved.", SnackbarColor.Success);
+        }
+    }
+
+    private async Task OnRowUpdated(SavedRowItem<Client, Dictionary<string, object>> item)
+    {
+        var request = new UpdateRequest(item.Item.Id!, item.Item.Name!);
+        var result = await _http.PutAsJsonAsync($"Clients/{item.Item.Id}", request);
+    }
+
+    private async Task OnRowRemoved(Client item)
+    {
+        var result = await _http.DeleteAsync($"Clients/{item.Id}");
+    }
+
+    private void OnRowRemoving(CancellableRowChange<Client> change)
+    {
+        change.Cancel = change.Item.IsBuiltIn;
     }
 }
