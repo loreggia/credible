@@ -1,4 +1,4 @@
-﻿<MudThemeProvider />
+﻿<MudThemeProvider IsDarkMode="true" Theme="_theme" />
 <MudDialogProvider />
 <MudSnackbarProvider />
 
@@ -27,3 +27,19 @@
         </NotFound>
     </Router>
 </CascadingAuthenticationState>
+
+@code
+{
+    private readonly MudTheme _theme = new ()
+    {
+        Typography = new()
+        {
+            H1 = new() { FontSize = "4rem" },
+            H2 = new() { FontSize = "3rem" },
+            H3 = new() { FontSize = "2rem" },
+            H4 = new() { FontSize = "1.75rem" },
+            H5 = new() { FontSize = "1.5rem" },
+            H6 = new() { FontSize = "1.25rem" }
+        }
+    };
+}

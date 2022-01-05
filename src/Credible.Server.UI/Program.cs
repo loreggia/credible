@@ -23,7 +23,7 @@ services.AddOptions();
 services.AddOidcAuthentication(options =>
 {
     options.ProviderOptions.Authority = "https://localhost:5063/";
-    options.ProviderOptions.ClientId = "Credible.Server.UI";
+    options.ProviderOptions.ClientId = Globals.UiClientId;
     options.ProviderOptions.ResponseType = "code";
     options.ProviderOptions.DefaultScopes.Add(Globals.Scopes.Admin);
     options.ProviderOptions.DefaultScopes.Add(Globals.Scopes.Api);

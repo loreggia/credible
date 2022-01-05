@@ -1,0 +1,18 @@
+﻿<MudItem xs="12" md="3">
+    <MudLink Href="@Href">
+        <MudPaper Height="250px" Class="d-flex align-center justify-center">
+            <MudText Typo="Typo.h2" Align="Align.Center">
+                @ChildContent
+            </MudText>
+        </MudPaper>
+    </MudLink>
+</MudItem>
+
+@code
+{
+    [Parameter]
+    public string? Href { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
