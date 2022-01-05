@@ -1,12 +1,9 @@
-using Blazorise;
-using Blazorise.Bootstrap;
-using Blazorise.Icons.FontAwesome;
 using Credible.Server.UI;
-using Credible.Server.UI.Utilities;
 using Credible.Shared;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using MudBlazor.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
@@ -40,16 +37,6 @@ services.AddOidcAuthentication(options =>
     options.AuthenticationPaths.RemoteRegisterPath = "https://localhost:44310/Identity/Account/Register";
 });
 
-services
-    .AddBlazorise(options =>
-    {
-        options.ChangeTextOnKeyPress = true;
-    })
-    //.AddAntDesignProviders()
-    //.AddBulmaProviders()
-    .AddBootstrapProviders()
-    .AddFontAwesomeIcons();
-
-services.AddSingleton<SnackbarStackProvider>();
+services.AddMudServices();
 
 await builder.Build().RunAsync();

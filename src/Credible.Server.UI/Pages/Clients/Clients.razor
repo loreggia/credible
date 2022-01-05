@@ -1,116 +1,60 @@
 ﻿@page "/clients"
 
-@using Credible.Shared.Models.Clients
-@using Credible.Shared.Models
-@using Credible.Server.UI.Extensions
-@using Credible.Server.UI.Utilities
-
-@inject HttpClient _http
-@inject SnackbarStackProvider _snackbarStackProvider
-
 <PageTitle>Client Applications</PageTitle>
 
-<h1>Client Applications</h1>
+<MudText Typo="Typo.h1">Client Applications</MudText>
 
-<DataGrid TItem="Client"
-          Data="@_items"
-          TotalItems="@_totalItems"
-          ReadData="@ReadData"
-          PageSize="20"
-          EditMode="DataGridEditMode.Inline"
-          RowInserted="OnRowInserted"
-          RowRemoved="OnRowRemoved"
-          RowUpdated="OnRowUpdated"
-          ShowPager
-          Responsive
-          Editable>
-    <DataGridColumn TItem="Client" Field="@nameof(Client.Name)" Caption="Name" Editable />
-    <DataGridColumn TItem="Client" Field="@nameof(Client.ClientId)" Caption="Client ID" />
-    <DataGridCommandColumn TItem="Client" />
-    @*    <ToolBarContent>
-        <MudText Typo="Typo.h6">Client Applications</MudText>
+<MudTable T="Client"
+          @ref="_table"
+          Items="_items"
+          Filter="OnFilter"
+          ReadOnly="false"
+          Dense
+          Hover
+          CanCancelEdit
+          RowEditPreview="OnRowEditPreview"
+          RowEditCancel="OnRowEditCancel"
+          OnCommitEditClick="OnCommitEdit"
+          CommitEditTooltip="Save changes"
+          @bind-SelectedItem="_selectedItem">
+    <ToolBarContent>
+        <MudIconButton Icon="@Icons.Filled.Add" OnClick="OnAdd"/>
         <MudSpacer />
         <MudTextField T="string"
-        ValueChanged="OnSearchValueChanged"
-        Placeholder="Search"
-        Adornment="Adornment.Start"
-        AdornmentIcon="@Icons.Material.Filled.Search"
-        IconSize="Size.Medium"
-        Class="mt-0"/>
-        </ToolBarContent>
-        <HeaderContent>
-        <MudTh><MudTableSortLabel SortLabel="name" T="ListItem">Name</MudTableSortLabel></MudTh>
-        <MudTh><MudTableSortLabel SortLabel="clientId" T="ListItem">Client ID</MudTableSortLabel></MudTh>
-        </HeaderContent>
-        <RowTemplate>
+                      @bind-Value="_searchValue"
+                      Placeholder="Search"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Filled.Search"
+                      IconSize="Size.Medium"
+                      Class="mt-0"
+                      Immediate
+                      DebounceInterval="500" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh>Name</MudTh>
+        <MudTh>Client ID</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
         <MudTd DataLabel="Name">@context.Name</MudTd>
-        <MudTd DataLabel="Client ID">@context.ClientId</MudTd>
-        </RowTemplate>
-        <NoRecordsContent>
+        <MudTd DataLabel="ClientId">@context.ClientId</MudTd>
+        <MudTd>
+            <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => OnDelete(context))" />
+        </MudTd>
+    </RowTemplate>
+    <RowEditingTemplate>
+        <MudTd DataLabel="Name">
+            <MudTextField @bind-Value="@context.Name" Required Immediate />
+        </MudTd>
+        <MudTd DataLabel="ClientId">@context.ClientId</MudTd>
+    </RowEditingTemplate>
+    <NoRecordsContent>
         <MudText>No matching records found</MudText>
-        </NoRecordsContent>
-        <LoadingContent>
+    </NoRecordsContent>
+    <LoadingContent>
         <MudText>Loading...</MudText>
-        </LoadingContent>
-        <PagerContent>
+    </LoadingContent>
+    <PagerContent>
         <MudTablePager />
-        </PagerContent>
-    *@
-</DataGrid>
-
-@code
-{
-    private readonly List<Client> _items = new List<Client>();
-    private int _totalItems;
-
-    private async Task ReadData(DataGridReadDataEventArgs<Client> e)
-    {
-        try
-        {
-            var request = new ListRequest<ListItem>(e.PageSize, (e.Page - 1) * e.PageSize);
-            var clients = await _http.GetFromJsonAsync<ListResponse<ListItem>>("Clients", request);
-
-            if (clients != null && !e.CancellationToken.IsCancellationRequested)
-            {
-                _items.Clear();
-                _items.AddRange(clients.Items.Select(i => new Client
-                    {
-                        Id = i.Id,
-                        Name = i.Name,
-                        ClientId = i.ClientId
-                    }));
-                _totalItems = (int)clients.TotalCount;
-            }
-        }
-        catch (AccessTokenNotAvailableException exception)
-        {
-            exception.Redirect();
-        }
-    }
-
-    private void OnSearchValueChanged(string value)
-    {
-    }
-
-    private async Task OnRowInserted(SavedRowItem<Client, Dictionary<string, object>> item)
-    {
-        var request = new CreateRequest(item.Item.Name!);
-        var result = await _http.PostAsJsonAsync("Clients", request);
-        
-        if (result.IsSuccessStatusCode)
-        {
-            await _snackbarStackProvider.SnackbarStack.PushAsync("Client application saved.", SnackbarColor.Success);
-        }
-    }
-
-    private async Task OnRowUpdated(SavedRowItem<Client, Dictionary<string, object>> item)
-    {
-        var request = new UpdateRequest(item.Item.Id!, item.Item.Name!);
-        var result = await _http.PutAsJsonAsync($"Clients/{item.Item.Id}", request);
-    }
-
-    private async Task OnRowRemoved(Client item)
-    {
-        var result = await _http.DeleteAsync($"Clients/{item.Id}");
-    }
-}
+    </PagerContent>
+</MudTable>

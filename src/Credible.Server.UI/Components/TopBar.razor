@@ -1,44 +1,23 @@
 ﻿@inject NavigationManager Navigation
 @inject SignOutSessionStateManager SignOutManager
 
-<Bar Breakpoint="Breakpoint.Desktop" Background="Background.Primary" ThemeContrast="ThemeContrast.Dark" @bind-Visible="@_topbarVisible" TextColor="TextColor.White">
-    <BarBrand>
-        <BarItem>
-            <BarLink To="">
-                <BarIcon IconName="IconName.Server"></BarIcon>
-                Credible
-            </BarLink>
-        </BarItem>
-    </BarBrand>
-    <BarToggler />
-    <BarMenu>
-        <BarEnd>
-            <AuthorizeView>
-                <Authorized>
-                    <BarItem>
-                        <BarLink To="/authentication/profile">Hello, @context.User.Identity!.Name</BarLink>
-                    </BarItem>
-                    <BarItem>
-                        <BarLink Clicked="BeginSignOut">Sign out</BarLink>
-                    </BarItem>
-                </Authorized>
-                <NotAuthorized>
-                    <BarItem>
-                        <BarLink To="/authentication/register">Register</BarLink>
-                    </BarItem>
-                    <BarItem>
-                        <BarLink href="/authentication/login">Sign in</BarLink>
-                    </BarItem>
-                </NotAuthorized>
-            </AuthorizeView>
-        </BarEnd>
-    </BarMenu>
-</Bar>
+<AuthorizeView>
+    <Authorized>
+        <MudNavLink Href="/authentication/profile">
+            Hello, @context.User.Identity!.Name
+        </MudNavLink>
+        <MudNavLink OnClick="BeginSignOut">
+            Sign out
+        </MudNavLink>
+    </Authorized>
+    <NotAuthorized>
+        <MudNavLink Href="/authentication/register">Register</MudNavLink>
+        <MudNavLink Href="/authentication/login">Sign in</MudNavLink>
+    </NotAuthorized>
+</AuthorizeView>
 
 @code
 {
-    private bool _topbarVisible;
-
     private async Task BeginSignOut()
     {
         await SignOutManager.SetSignOutState();

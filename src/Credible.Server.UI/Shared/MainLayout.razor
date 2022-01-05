@@ -1,37 +1,28 @@
-﻿@using Credible.Server.UI.Utilities
-@inherits LayoutComponentBase
-@inject SnackbarStackProvider _snackbarStackProvider
+﻿@inherits LayoutComponentBase
 
-<Layout>
-    <LayoutHeader>
+<MudLayout>
+    <MudAppBar Elevation="1">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@DrawerToggle" />
+        <MudText Typo="Typo.h5">Credible</MudText>
+        <MudSpacer />
         <TopBar />
-    </LayoutHeader>
-    <Layout Sider="true">
-        <LayoutSider>
-            <LayoutSiderContent>
-                <SideBar />
-            </LayoutSiderContent>
-        </LayoutSider>
-        <Layout>
-            <LayoutContent Padding="Padding.Is3.OnX.Is2.OnY">
-                @Body
-                <SnackbarStack @ref="_snackbarStack"/>
-            </LayoutContent>
-            <LayoutFooter Padding="Padding.Is3.OnX.Is2.OnY">
-                Credible v1.0
-            </LayoutFooter>
-        </Layout>
-    </Layout>
-</Layout>
+    </MudAppBar>
+    <MudDrawer @bind-Open="@_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
+        <SideBar />
+    </MudDrawer>
+    <MudMainContent>
+        <MudContainer Fixed>
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
 
 @code
 {
-    private SnackbarStack _snackbarStack = null!;
+    private bool _drawerOpen = true;
 
-    protected override void OnAfterRender(bool firstRender)
+    private void DrawerToggle()
     {
-        base.OnAfterRender(firstRender);
-
-        _snackbarStackProvider.SnackbarStack = _snackbarStack;
+        _drawerOpen = !_drawerOpen;
     }
 }

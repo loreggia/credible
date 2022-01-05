@@ -1,9 +1,7 @@
-using Credible.Server.Authentication;
 using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 using MediatR;
-using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 
 namespace Credible.Server.Features.Clients;
@@ -13,12 +11,10 @@ public static class List
     public sealed class Handler : IRequestHandler<ListRequest<ListItem>, ListResponse<ListItem>>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
-        private readonly IOptions<AuthenticationOptions> _authenticationOptions;
 
-        public Handler(IOpenIddictApplicationManager applicationManager, IOptions<AuthenticationOptions> authenticationOptions)
+        public Handler(IOpenIddictApplicationManager applicationManager)
         {
             _applicationManager = applicationManager;
-            _authenticationOptions = authenticationOptions;
         }
 
         public async Task<ListResponse<ListItem>> Handle(ListRequest<ListItem> request, CancellationToken cancellationToken)
