@@ -8,7 +8,7 @@ namespace Credible.Server.Features.Secrets;
 
 public static class List
 {
-    public sealed class Handler : IRequestHandler<ListRequest<ListItem>, ListResponse<ListItem>>
+    public sealed class Handler : IRequestHandler<ListRequest, ListResponse<ListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -17,7 +17,7 @@ public static class List
             _dbContext = dbContext;
         }
 
-        public async Task<ListResponse<ListItem>> Handle(ListRequest<ListItem> request, CancellationToken cancellationToken)
+        public async Task<ListResponse<ListItem>> Handle(ListRequest request, CancellationToken cancellationToken)
         {
             var query = _dbContext.Secrets;
 
