@@ -1,0 +1,27 @@
+﻿@inject NavigationManager Navigation
+
+<MudButton OnClick="@OnClicked">
+    @ChildContent
+</MudButton>
+
+@code
+{
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string? Href { get; set; }
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClick { get; set; } = new EventCallback<MouseEventArgs>();
+
+    private async Task OnClicked(MouseEventArgs e)
+    {
+        await OnClick.InvokeAsync(e);
+       
+        if (Href != null)
+        {
+            Navigation.NavigateTo(Href);
+        }
+    }
+}

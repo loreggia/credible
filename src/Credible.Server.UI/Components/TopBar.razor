@@ -1,22 +1,20 @@
 ﻿@inject NavigationManager Navigation
 @inject SignOutSessionStateManager SignOutManager
 
-<MudNavGroup>
-    <AuthorizeView>
-        <Authorized>
-            <MudNavLink Href="/authentication/profile">
-                Hello, @context.User.Identity!.Name
-            </MudNavLink>
-            <MudNavLink OnClick="BeginSignOut">
-                Sign out
-            </MudNavLink>
-        </Authorized>
-        <NotAuthorized>
-            <MudNavLink Href="/authentication/register">Register</MudNavLink>
-            <MudNavLink Href="/authentication/login">Sign in</MudNavLink>
-        </NotAuthorized>
-    </AuthorizeView>
-</MudNavGroup>
+<AuthorizeView>
+    <Authorized>
+        <AppBarButton Href="/authentication/profile">
+            Hello, @(context.User.Identity!.Name)
+        </AppBarButton>
+        <AppBarButton OnClick="@BeginSignOut">
+            Sign out
+        </AppBarButton>
+    </Authorized>
+    <NotAuthorized>
+        <AppBarButton Href="/authentication/register">Register</AppBarButton>
+        <AppBarButton Href="/authentication/login">Sign in</AppBarButton>
+    </NotAuthorized>
+</AuthorizeView>
 
 @code
 {

@@ -1,3 +1,4 @@
+using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -7,14 +8,21 @@ namespace Credible.Server.DataAccess;
 
 public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<long>, long>
 {
-    public ApplicationDbContext(DbContextOptions options)
+    private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
+
+    public ApplicationDbContext(DbContextOptions options, IClaimsPrincipalAccessor claimsPrincipalAccessor)
         : base(options)
     {
+        _claimsPrincipalAccessor = claimsPrincipalAccessor;
+        SavingChanges += OnSavingChanges;
     }
 
     public DbSet<Folder> Folders { get; set; } = null!;
+
     public DbSet<Permission> Permissions { get; set; } = null!;
+
     public DbSet<Secret> Secrets { get; set; } = null!;
+
     public DbSet<UserGroup> UserGroups { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -67,5 +75,26 @@ public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<long>, 
             t.HasMany(g => g.Users)
                 .WithMany(u => u.Groups);
         });
+    }
+
+    private void OnSavingChanges(object? sender, SavingChangesEventArgs e)
+    {
+        var user = _claimsPrincipalAccessor.ClaimsPrincipal.Identity?.Name ?? "Unknown user";
+
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.Entity is Entity entity)
+            {
+                if (entry.State == EntityState.Added)
+                {
+                    entity.Creator = user;
+                    entity.Modifier = user;
+                }
+                else if (entry.State == EntityState.Modified)
+                {
+                    entity.Modifier = user;
+                }
+            }
+        }
     }
 }

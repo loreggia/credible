@@ -6,6 +6,7 @@ using Credible.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
@@ -158,5 +159,8 @@ public static class Program
         services.AddSwaggerDefault(configuration, new[] { typeof(Program).Assembly });
 
         services.AddMediatR(typeof(Program).Assembly);
+
+        services.AddHttpContextAccessor();
+        services.TryAddScoped<IClaimsPrincipalAccessor, HttpContextClaimsPrincipalAccessor>();
     }
 }
