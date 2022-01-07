@@ -5,27 +5,27 @@
 <MudText Typo="Typo.h1">Client Applications</MudText>
 
 <MudTable T="Client"
-          @ref="_table"
-          Items="_items"
-          Filter="OnFilter"
+          @ref="@_table"
+          Items="@_items"
+          Filter="@OnFilter"
           ReadOnly="false"
           Dense
           Hover
           CanCancelEdit
-          RowEditPreview="OnRowEditPreview"
-          RowEditCancel="OnRowEditCancel"
-          OnCommitEditClick="OnCommitEdit"
+          RowEditPreview="@OnRowEditPreview"
+          RowEditCancel="@OnRowEditCancel"
+          OnCommitEditClick="@OnCommitEdit"
           CommitEditTooltip="Save changes"
-          @bind-SelectedItem="_selectedItem">
+          @bind-SelectedItem="@_selectedItem">
     <ToolBarContent>
-        <MudIconButton Icon="@Icons.Filled.Add" OnClick="OnAdd"/>
+        <MudIconButton Icon="@Icons.Filled.Add" OnClick="@OnAdd"/>
         <MudSpacer />
         <MudTextField T="string"
-                      @bind-Value="_searchValue"
+                      @bind-Value="@_searchValue"
                       Placeholder="Search"
-                      Adornment="Adornment.Start"
+                      Adornment="@Adornment.Start"
                       AdornmentIcon="@Icons.Material.Filled.Search"
-                      IconSize="Size.Medium"
+                      IconSize="@Size.Medium"
                       Class="mt-0"
                       Immediate
                       DebounceInterval="500" />
