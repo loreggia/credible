@@ -83,7 +83,7 @@ public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<long>, 
 
         foreach (var entry in ChangeTracker.Entries())
         {
-            if (entry.Entity is Entity entity)
+            if (entry.Entity is IEntity entity)
             {
                 if (entry.State == EntityState.Added)
                 {

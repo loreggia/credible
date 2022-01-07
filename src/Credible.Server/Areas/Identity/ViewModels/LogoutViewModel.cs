@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-namespace Credible.Server.ViewModels;
+namespace Credible.Server.Areas.Identity.ViewModels;
 
 public class LogoutViewModel
 {

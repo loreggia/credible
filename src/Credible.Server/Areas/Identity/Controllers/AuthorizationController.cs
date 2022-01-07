@@ -1,7 +1,7 @@
 using System.Security.Claims;
+using Credible.Server.Areas.Identity.ViewModels;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
-using Credible.Server.ViewModels;
 using Credible.Shared.Extensions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;

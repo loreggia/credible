@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace Credible.Server.ViewModels;
+namespace Credible.Server.Areas.Identity.ViewModels;
 
 public class AuthorizeViewModel
 {
