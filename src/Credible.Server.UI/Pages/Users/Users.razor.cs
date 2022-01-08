@@ -33,6 +33,8 @@ public partial class Users
 
     private bool OnFilter(User user)
     {
-        return string.IsNullOrEmpty(_searchValue);
+        return string.IsNullOrEmpty(_searchValue) ||
+               user.Name?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true ||
+               user.Uid?.ToString().Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true;
     }
 }
