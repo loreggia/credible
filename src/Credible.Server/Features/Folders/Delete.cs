@@ -18,10 +18,10 @@ public static class Delete
 
         public async Task<Unit> Handle(DeleteRequest request, CancellationToken cancellationToken)
         {
-            var secret = await _dbContext.Secrets.FindByIdAsync(request.Uid, cancellationToken)
+            var secret = await _dbContext.Folders.FindByIdAsync(request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            _dbContext.Secrets.Remove(secret);
+            _dbContext.Folders.Remove(secret);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return Unit.Value;

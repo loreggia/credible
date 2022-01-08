@@ -11,4 +11,5 @@
   <ItemGroup>
     <PackageReference Include="MediatR.Contracts" Version="1.0.0" />
   </ItemGroup>
+
 </Project>
