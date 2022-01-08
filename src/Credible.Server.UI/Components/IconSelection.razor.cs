@@ -9,8 +9,9 @@ namespace Credible.Server.UI.Components
     {
         private const int ItemHeight = 32;
 
+        private readonly List<string> _filteredIcons = new();
         private readonly string _id = Guid.NewGuid().ToString("N");
-        private List<string> _filteredIcons = new List<string>();
+
         private bool _isExpanded;
         private IJSObjectReference? _jsModule;
         private string? _searchValue;
@@ -31,6 +32,7 @@ namespace Credible.Server.UI.Components
             {
                 await _jsModule.DisposeAsync();
             }
+            GC.SuppressFinalize(this);
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
