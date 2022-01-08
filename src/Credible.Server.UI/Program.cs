@@ -1,8 +1,10 @@
 using Credible.Server.UI;
+using Credible.Server.UI.Utilities;
 using Credible.Shared;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using MudBlazor;
 using MudBlazor.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -38,5 +40,6 @@ services.AddOidcAuthentication(options =>
 });
 
 services.AddMudServices();
+services.AddSingleton(new IconProvider(Icons.Filled));
 
 await builder.Build().RunAsync();

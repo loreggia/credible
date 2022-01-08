@@ -4,6 +4,7 @@ public class Folder
 {
     public HashSet<Folder> Children { get; } = new();
     public string? Icon { get; set; }
+    public string? IconName { get; set; }
     public bool IsExpanded { get; set; }
     public bool IsSelected { get; set; }
     public int ItemCount { get; set; }

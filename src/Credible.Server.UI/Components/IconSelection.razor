@@ -1,0 +1,87 @@
+﻿@using System.Reflection
+@using Credible.Server.UI.Utilities
+
+@inject IconProvider IconProvider
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+<MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="SelectedIcon">
+    <div id="@_id" style="max-height: 200px; overflow-y: auto;">
+        <Virtualize TItem="ListItem" ItemsProvider="@ItemsProvider" Context="icon" ItemSize="48">
+            <ItemContent>
+                <MudIconButton Icon="@icon.Icon" Title="@icon.Name" Color="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)" OnClick="@(() => OnClick(icon.Name))" Class="@($"mud-width-full {icon.Name}")">
+                    @icon.Name
+                </MudIconButton>
+            </ItemContent>
+            <Placeholder>
+                <MudSkeleton Width="100%" Height="48px" />
+            </Placeholder>
+        </Virtualize>
+    </div>
+</MudExpansionPanel>
+
+@code
+{
+    private readonly string _id = Guid.NewGuid().ToString("N");
+    private bool _isExpanded;
+    private IJSObjectReference? _jsModule;
+
+    [Parameter]
+    public object IconsSource { get; set; } = null!;
+
+    [Parameter]
+    public string? SelectedIcon { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> SelectedIconChanged { get; set; } = new EventCallback<string?>();
+
+    private async Task OnClick(string iconName)
+    {
+        await SelectedIconChanged.InvokeAsync(iconName);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/IconSelection.js");
+    }
+
+    private async Task OnIsExpandedChanged(bool value)
+    {
+        _isExpanded = value;
+
+        if (SelectedIcon != null && _jsModule != null)
+        {
+            await _jsModule.InvokeVoidAsync("scrollIntoView", _id, SelectedIcon);
+        }
+    }
+
+    private ValueTask<ItemsProviderResult<ListItem>> ItemsProvider(ItemsProviderRequest request)
+    {
+        var items = IconProvider
+            .IconNames
+            .Skip(request.StartIndex)
+            .Take(request.Count)
+            .Select(name => new ListItem(name, IconProvider.GetIcon(name)));
+        return ValueTask.FromResult(new ItemsProviderResult<ListItem>(items, IconProvider.IconNames.Count));
+    }
+
+    private class ListItem
+    {
+        public ListItem(string name, string? icon)
+        {
+            Name = name;
+            Icon = icon;
+        }
+
+        public string Name { get; }
+        public string? Icon { get; }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_jsModule != null)
+        {
+            await _jsModule.DisposeAsync();
+        }
+    }
+}

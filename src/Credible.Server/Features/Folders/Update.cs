@@ -32,6 +32,7 @@ public static class Update
 
             folder.Name = request.Name;
             folder.Parent = parent;
+            folder.Icon = request.Icon;
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 

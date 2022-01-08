@@ -30,6 +30,9 @@ namespace Credible.Server.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Icon")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTimeOffset>("Modified")
                         .HasColumnType("TEXT");
 

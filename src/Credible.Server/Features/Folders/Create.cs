@@ -35,14 +35,15 @@ public static class Create
             {
                 Uid = Guid.NewGuid(),
                 Name = request.Name,
-                Parent = parent
+                Parent = parent,
+                Icon = request.Icon
             };
 
             await _dbContext.Folders.AddAsync(folder, cancellationToken);
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return new CreateResponse(folder.Uid, folder.Name, parent?.Uid);
+            return new CreateResponse(folder.Uid, folder.Name, parent?.Uid, folder.Icon);
         }
     }
 }

@@ -4,6 +4,8 @@ public class Folder : Entity
 {
     public List<Folder> Children { get; set; } = new List<Folder>();
 
+    public string? Icon { get; set; }
+
     [MaxLength(255)]
     public string Name { get; set; } = null!;
 
