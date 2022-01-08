@@ -1,4 +1,4 @@
-namespace Credible.Server.UI.Pages.Secrets;
+namespace Credible.Server.UI.Pages.Secrets.Models;
 
 public class Folder
 {

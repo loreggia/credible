@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
+using Credible.Server.UI.Pages.Clients.Models;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 using Microsoft.AspNetCore.Components;

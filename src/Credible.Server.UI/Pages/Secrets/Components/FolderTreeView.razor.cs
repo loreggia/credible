@@ -1,0 +1,138 @@
+using System.Net.Http.Json;
+using Credible.Server.UI.Extensions;
+using Credible.Server.UI.Pages.Secrets.Models;
+using Credible.Shared.Models;
+using Credible.Shared.Models.Folders;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+using MudBlazor;
+
+namespace Credible.Server.UI.Pages.Secrets.Components
+{
+    public partial class FolderTreeView
+    {
+        private readonly HashSet<Folder> _items = new();
+        private Folder? _draggingFolder;
+        private Folder? _selectedFolder;
+
+        [Parameter]
+        public Guid? SelectedFolderId { get; set; }
+
+        [Parameter]
+        public EventCallback<Guid?> SelectedFolderIdChanged { get; set; }
+
+        public void DragStart(Folder folder)
+        {
+            _draggingFolder = folder;
+        }
+
+        protected override async Task OnInitializedAsync()
+        {
+            await base.OnInitializedAsync();
+
+            await GetData();
+        }
+
+        private async Task GetData()
+        {
+            _items.Clear();
+
+            try
+            {
+                var response = await HttpClient.GetFromJsonAsync<ListResponse<ListItem>>("folders");
+
+                if (response?.Items != null)
+                {
+                    foreach (var folder in response.Items)
+                    {
+                        _items.Add(new Folder
+                        {
+                            Uid = folder.Uid,
+                            Name = folder.Name,
+                            ParentUid = folder.ParentUid,
+                            IconName = folder.Icon,
+                            Icon = IconProvider.GetIcon(folder.Icon)
+                        });
+                    }
+
+                    foreach (var folder in _items)
+                    {
+                        foreach (var child in _items.Where(c => c.ParentUid == folder.Uid))
+                        {
+                            folder.Children.Add(child);
+                        }
+                    }
+                }
+            }
+            catch (AccessTokenNotAvailableException ex)
+            {
+                ex.Redirect();
+            }
+        }
+
+        private void OnCollapseFoldersClick()
+        {
+            foreach (var folder in _items)
+            {
+                folder.IsExpanded = false;
+            }
+        }
+
+        private async Task OnEditFolderClick(Folder folder)
+        {
+            await ShowEditDialog("Edit Folder", folder);
+            await GetData();
+        }
+
+        private void OnExpandFoldersClick()
+        {
+            foreach (var folder in _items)
+            {
+                folder.IsExpanded = true;
+            }
+        }
+
+        private async Task OnNewFolderClick()
+        {
+            await ShowEditDialog("New Folder", new Folder());
+            await GetData();
+        }
+
+        private async Task OnSelectedValueChanged(Folder? folder)
+        {
+            if (folder != null)
+            {
+                folder.IsSelected = true;
+            }
+            _selectedFolder = folder;
+            await SelectedFolderIdChanged.InvokeAsync(folder?.Uid);
+        }
+
+        private async Task ShowEditDialog(string title, Folder folder)
+        {
+            var parameters = new DialogParameters { { nameof(EditFolderDialog.Folder), folder } };
+            var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+
+            HttpResponseMessage response;
+
+            if (folder.Uid == null)
+            {
+                var request = new CreateRequest(folder.Name!, folder.ParentUid, folder.IconName);
+                response = await HttpClient.PostAsJsonAsync("Folders", request);
+            }
+            else
+            {
+                var request = new UpdateRequest(folder.Uid.Value, folder.Name!, folder.ParentUid, folder.IconName);
+                response = await HttpClient.PutAsJsonAsync($"Folders/{folder.Uid}", request);
+            }
+
+            Snackbar.HandleResponse(response);
+        }
+    }
+}

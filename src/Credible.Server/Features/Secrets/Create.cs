@@ -21,9 +21,8 @@ public static class Create
         {
             var secret = new Secret
             {
-                Uid = Guid.NewGuid(),
                 Name = request.Name,
-                Value = Encoding.UTF8.GetBytes(request.Value)
+                Value = request.Value != null ? Encoding.UTF8.GetBytes(request.Value) : null
             };
 
             await _dbContext.Secrets.AddAsync(secret, cancellationToken);

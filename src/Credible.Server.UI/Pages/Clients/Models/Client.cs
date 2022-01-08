@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Credible.Server.UI.Pages.Clients;
+namespace Credible.Server.UI.Pages.Clients.Models;
 
 public class Client
 {
