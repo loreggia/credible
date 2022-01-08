@@ -20,21 +20,40 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         protected override async Task OnInitializedAsync()
         {
-            await GetData();
+            await GetDataAsync();
         }
 
         protected override async Task OnParametersSetAsync()
         {
             if (FolderId != _previousFolderId)
             {
-                await GetData();
+                await GetDataAsync();
                 _previousFolderId = FolderId;
             }
 
             await base.OnParametersSetAsync();
         }
 
-        private async Task GetData()
+        private async Task CreateAsync()
+        {
+            await ShowEditDialogAsync("Create secret", new Secret());
+            await GetDataAsync();
+        }
+
+        private async Task EditAsync(Secret secret)
+        {
+            await ShowEditDialogAsync("Edit secret", secret);
+            await GetDataAsync();
+        }
+
+        private bool Filter(Secret item)
+        {
+            return string.IsNullOrEmpty(_searchValue) ||
+                   item.Name?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true ||
+                   item.Uid?.ToString().Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true;
+        }
+
+        private async Task GetDataAsync()
         {
             _items.Clear();
 
@@ -63,26 +82,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             }
         }
 
-        private async Task OnAdd()
-        {
-            await ShowEditDialog("Create secret", new Secret());
-            await GetData();
-        }
-
-        private async Task OnEdit(Secret secret)
-        {
-            await ShowEditDialog("Edit secret", secret);
-            await GetData();
-        }
-
-        private bool OnFilter(Secret item)
-        {
-            return string.IsNullOrEmpty(_searchValue) ||
-                   item.Name?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true ||
-                   item.Uid?.ToString().Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true;
-        }
-
-        private async Task ShowEditDialog(string title, Secret secret)
+        private async Task ShowEditDialogAsync(string title, Secret secret)
         {
             var parameters = new DialogParameters { { nameof(EditSecretDialog.Secret), secret } };
             var dialog = _dialogService.Show<EditSecretDialog>(title, parameters);

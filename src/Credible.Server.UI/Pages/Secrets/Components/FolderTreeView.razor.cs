@@ -30,10 +30,48 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         {
             await base.OnInitializedAsync();
 
-            await GetData();
+            await GetDataAsync();
         }
 
-        private async Task GetData()
+        private async Task ChangeSelectedValueAsync(Folder? folder)
+        {
+            if (folder != null)
+            {
+                folder.IsSelected = true;
+            }
+            _selectedFolder = folder;
+            await SelectedFolderIdChanged.InvokeAsync(folder?.Uid);
+        }
+
+        private void CollapseAll()
+        {
+            foreach (var folder in _items)
+            {
+                folder.IsExpanded = false;
+            }
+        }
+
+        private async Task CreateAsync()
+        {
+            await ShowEditDialogAsync("New Folder", new Folder());
+            await GetDataAsync();
+        }
+
+        private async Task EditAsync(Folder folder)
+        {
+            await ShowEditDialogAsync("Edit Folder", folder);
+            await GetDataAsync();
+        }
+
+        private void ExpandAll()
+        {
+            foreach (var folder in _items)
+            {
+                folder.IsExpanded = true;
+            }
+        }
+
+        private async Task GetDataAsync()
         {
             _items.Clear();
 
@@ -70,45 +108,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             }
         }
 
-        private void OnCollapseFoldersClick()
-        {
-            foreach (var folder in _items)
-            {
-                folder.IsExpanded = false;
-            }
-        }
-
-        private async Task OnEditFolderClick(Folder folder)
-        {
-            await ShowEditDialog("Edit Folder", folder);
-            await GetData();
-        }
-
-        private void OnExpandFoldersClick()
-        {
-            foreach (var folder in _items)
-            {
-                folder.IsExpanded = true;
-            }
-        }
-
-        private async Task OnNewFolderClick()
-        {
-            await ShowEditDialog("New Folder", new Folder());
-            await GetData();
-        }
-
-        private async Task OnSelectedValueChanged(Folder? folder)
-        {
-            if (folder != null)
-            {
-                folder.IsSelected = true;
-            }
-            _selectedFolder = folder;
-            await SelectedFolderIdChanged.InvokeAsync(folder?.Uid);
-        }
-
-        private async Task ShowEditDialog(string title, Folder folder)
+        private async Task ShowEditDialogAsync(string title, Folder folder)
         {
             var parameters = new DialogParameters { { nameof(EditFolderDialog.Folder), folder } };
             var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
