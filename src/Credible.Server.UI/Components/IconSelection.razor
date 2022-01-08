@@ -1,30 +1,56 @@
 ﻿@using System.Reflection
+@using Credible.Server.UI.Extensions
 @using Credible.Server.UI.Utilities
 
 @inject IconProvider IconProvider
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
 
-<MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="SelectedIcon">
-    <div id="@_id" style="max-height: 200px; overflow-y: auto;">
-        <Virtualize TItem="ListItem" ItemsProvider="@ItemsProvider" Context="icon" ItemSize="48">
-            <ItemContent>
-                <MudIconButton Icon="@icon.Icon" Title="@icon.Name" Color="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)" OnClick="@(() => OnClick(icon.Name))" Class="@($"mud-width-full {icon.Name}")">
-                    @icon.Name
-                </MudIconButton>
-            </ItemContent>
-            <Placeholder>
-                <MudSkeleton Width="100%" Height="48px" />
-            </Placeholder>
-        </Virtualize>
-    </div>
-</MudExpansionPanel>
+<div class="wrapper">
+    <MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="@($"Icon: {SelectedIcon?.TrimStart('i')}")" DisableGutters>
+        <MudPaper Outlined>
+            <MudTextField T="string"
+                          Value="_searchValue"
+                          ValueChanged="OnSearchValueChanged"
+                          Placeholder="Search"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          IconSize="Size.Medium"
+                          Class="mt-0"
+                          Clearable
+                          Immediate
+                          Variant="Variant.Filled"/>
+            <div id="@_id" style="max-height: 200px; overflow-y: auto;">
+                <Virtualize @ref="@_virtualize" TItem="ListItem" ItemsProvider="@ItemsProvider" Context="icon" ItemSize="@ItemHeight">
+                    <ItemContent>
+                        <MudButton Class="@($"mud-width-full {icon.Name}")"
+                                   Color="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)"
+                                   StartIcon="@icon.Icon"
+                                   IconColor="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)"
+                                   OnClick="@(() => OnClick(icon.Name))"
+                                   Style="@($"height:{ItemHeight}px;")">
+                            @icon.Name.TrimStart('i')
+                        </MudButton>
+                    </ItemContent>
+                    <Placeholder>
+                        <MudSkeleton Width="100%" Height="@($"{ItemHeight}px")" />
+                    </Placeholder>
+                </Virtualize>
+            </div>
+        </MudPaper>
+    </MudExpansionPanel>
+</div>
 
 @code
 {
+    private const int ItemHeight = 32;
+
+    private List<string> _filteredIcons = new List<string>();
     private readonly string _id = Guid.NewGuid().ToString("N");
     private bool _isExpanded;
     private IJSObjectReference? _jsModule;
+    private string? _searchValue;
+    private Virtualize<ListItem> _virtualize = null!;
 
     [Parameter]
     public object IconsSource { get; set; } = null!;
@@ -40,29 +66,60 @@
         await SelectedIconChanged.InvokeAsync(iconName);
     }
 
+    protected override void OnInitialized()
+    {
+        UpdateFilteredIcons();
+        base.OnInitialized();
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/IconSelection.js");
+    }
+
+    private async Task OnSearchValueChanged(string value)
+    {
+        _searchValue = value;
+        UpdateFilteredIcons();
+        await _virtualize.RefreshDataAsync();
     }
 
     private async Task OnIsExpandedChanged(bool value)
     {
         _isExpanded = value;
 
-        if (SelectedIcon != null && _jsModule != null)
+        if (value && SelectedIcon != null && _jsModule != null && IconProvider.IconNames.TryFindIndex(n => n == SelectedIcon, out var index))
         {
-            await _jsModule.InvokeVoidAsync("scrollIntoView", _id, SelectedIcon);
+            await _jsModule.InvokeVoidAsync("scrollBy", _id, index * ItemHeight);
         }
+    }
+
+    private bool Filter(string name)
+    {
+        return string.IsNullOrEmpty(_searchValue) || name.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase);
+    }
+
+    private void UpdateFilteredIcons()
+    {
+        _filteredIcons.Clear();
+        _filteredIcons.AddRange(IconProvider.IconNames.Where(Filter));
     }
 
     private ValueTask<ItemsProviderResult<ListItem>> ItemsProvider(ItemsProviderRequest request)
     {
-        var items = IconProvider
-            .IconNames
+        var items = _filteredIcons
             .Skip(request.StartIndex)
             .Take(request.Count)
             .Select(name => new ListItem(name, IconProvider.GetIcon(name)));
-        return ValueTask.FromResult(new ItemsProviderResult<ListItem>(items, IconProvider.IconNames.Count));
+        return ValueTask.FromResult(new ItemsProviderResult<ListItem>(items, _filteredIcons.Count));
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_jsModule != null)
+        {
+            await _jsModule.DisposeAsync();
+        }
     }
 
     private class ListItem
@@ -75,13 +132,5 @@
 
         public string Name { get; }
         public string? Icon { get; }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_jsModule != null)
-        {
-            await _jsModule.DisposeAsync();
-        }
     }
 }

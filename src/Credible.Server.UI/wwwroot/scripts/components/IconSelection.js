@@ -1,7 +1,4 @@
-﻿export function scrollIntoView(containerId, iconName) {
+﻿export function scrollBy(containerId, amount) {
     const container = document.getElementById(containerId);
-    const icon = container.querySelector("." + iconName);
-    if (icon) {
-        icon.scrollIntoView();
-    }
+    container.scrollBy(0, amount);
 }
