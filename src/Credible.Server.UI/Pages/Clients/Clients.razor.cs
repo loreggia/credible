@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
+using Credible.Server.UI.Pages.Clients.Components;
 using Credible.Server.UI.Pages.Clients.Models;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
@@ -16,6 +17,9 @@ public partial class Clients
     private string? _searchValue;
     private Client? _selectedItem;
     private MudTable<Client> _table = null!;
+
+    [Inject]
+    public IDialogService DialogService { get; set; } = null!;
 
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
@@ -89,9 +93,18 @@ public partial class Clients
 
     private async Task OnDelete(Client client)
     {
-        var response = await HttpClient.DeleteAsync($"Clients/{client.Id}");
-        Snackbar.HandleResponse(response);
-        await GetData();
+        //var response = await HttpClient.DeleteAsync($"Clients/{client.Id}");
+        var confirmation = await DialogService.ShowMessageBox(
+            "Confirm Delete",
+            $"Are you sure you want to delete the client {client.Name}?",
+            cancelText: "Cancel");
+
+        if (confirmation == true)
+        {
+            var response = await HttpClient.DeleteAsync($"Clients/{client.Id}");
+            Snackbar.HandleResponse(response);
+            await GetData();
+        }
     }
 
     private bool OnFilter(Client item)
@@ -99,6 +112,34 @@ public partial class Clients
         return string.IsNullOrEmpty(_searchValue) ||
                item.Name?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true ||
                item.ClientId?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true;
+    }
+
+    private async Task OnResetSecret(Client client)
+    {
+        if (client.Id == null)
+        {
+            return;
+        }
+
+        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+            "Are you sure you want to reset the secret? Applications using the old secret will no longer be able to authenticate.",
+            cancelText: "Cancel");
+
+        if (confirmation != true)
+        {
+            return;
+        }
+
+        var response = await HttpClient.PutAsync($"Clients/{client.Id}/ResetSecret", null);
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<ResetSecretResponse>();
+            await ShowSecretDialogAsync(client, result?.ClientSecret ?? "Failed to fetch secret.");
+        }
+        else
+        {
+            Snackbar.HandleResponse(response);
+        }
     }
 
     private void OnRowEditCancel(object obj)
@@ -120,5 +161,16 @@ public partial class Clients
     private void OnRowEditPreview(object obj)
     {
         obj.GetPropertyValues(_editCache);
+    }
+
+    private async Task ShowSecretDialogAsync(Client client, string secret)
+    {
+        var parameters = new DialogParameters
+        {
+            {nameof(SecretDialog.Client), client},
+            {nameof(SecretDialog.Secret), secret}
+        };
+        var dialog = DialogService.Show<SecretDialog>("Client Application Secret", parameters);
+        await dialog.Result;
     }
 }

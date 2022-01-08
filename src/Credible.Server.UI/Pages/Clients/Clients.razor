@@ -30,6 +30,11 @@
                       Immediate
                       DebounceInterval="500" />
     </ToolBarContent>
+    <ColGroup>
+        <col />
+        <col />
+        <col style="width: 1%;" span="2" />
+    </ColGroup>
     <HeaderContent>
         <MudTh>Name</MudTh>
         <MudTh>Client ID</MudTh>
@@ -39,14 +44,22 @@
         <MudTd DataLabel="Name">@context.Name</MudTd>
         <MudTd DataLabel="ClientId">@context.ClientId</MudTd>
         <MudTd>
-            <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => OnDelete(context))" />
+            <div class="d-flex">
+                <MudTooltip Text="Reset Secret">
+                    <MudIconButton Icon="@Icons.Filled.ReplayCircleFilled" OnClick="@(() => OnResetSecret(context))"/>
+                </MudTooltip>
+                <MudTooltip Text="Delete">
+                    <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => OnDelete(context))"/>
+                </MudTooltip>
+            </div>
         </MudTd>
     </RowTemplate>
     <RowEditingTemplate>
         <MudTd DataLabel="Name">
-            <MudTextField @bind-Value="@context.Name" Required Immediate />
+            <MudTextField @bind-Value="@context.Name" Label="Name" Required Immediate />
         </MudTd>
         <MudTd DataLabel="ClientId">@context.ClientId</MudTd>
+        <MudTd></MudTd>
     </RowEditingTemplate>
     <NoRecordsContent>
         <MudText>No matching records found</MudText>
