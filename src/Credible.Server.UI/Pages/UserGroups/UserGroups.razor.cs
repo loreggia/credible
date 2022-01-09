@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.UserGroups.Models;
 using Credible.Shared.Models;
 using Credible.Shared.Models.UserGroups;
@@ -10,18 +10,11 @@ namespace Credible.Server.UI.Pages.UserGroups;
 
 public partial class UserGroups
 {
-    private readonly List<UserGroup> _items = new List<UserGroup>();
-
     private string? _searchValue;
     private MudTable<UserGroup> _table = null!;
 
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
-
-    protected override async Task OnInitializedAsync()
-    {
-        await GetDataAsync();
-    }
 
     private async Task CreateAsync()
     {
@@ -35,31 +28,34 @@ public partial class UserGroups
     {
     }
 
-    private bool Filter(UserGroup group)
+    private async Task<TableData<UserGroup>> GetDataAsync(TableState tableState)
     {
-        return string.IsNullOrEmpty(_searchValue) ||
-               group.Name?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true ||
-               group.Uid?.ToString().Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true;
-    }
+        var result = new TableData<UserGroup>();
 
-    private async Task GetDataAsync()
-    {
-        _items.Clear();
         try
         {
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<ListItem>>("UserGroups");
+            var request = new ListRequest<ListItem>(tableState.Page, tableState.PageSize, _searchValue);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<ListItem>>("UserGroups", request);
             if (response?.Items != null)
             {
-                _items.AddRange(response.Items.Select(i => new UserGroup
-                {
-                    Uid = i.Uid,
-                    Name = i.Name
-                }));
+                result.Items = response
+                    .Items
+                    .Select(i => new UserGroup { Uid = i.Uid, Name = i.Name })
+                    .ToList();
+                result.TotalItems = (int)response.TotalCount;
             }
         }
         catch (AccessTokenNotAvailableException ex)
         {
             ex.Redirect();
         }
+
+        return result;
+    }
+
+    private async Task SearchValueChangedAsync(string value)
+    {
+        _searchValue = value;
+        await _table.ReloadServerData();
     }
 }

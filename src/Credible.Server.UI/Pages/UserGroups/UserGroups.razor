@@ -4,15 +4,15 @@
 
 <MudTable T="UserGroup"
           @ref="@_table"
-          Items="@_items"
-          Filter="@Filter"
+          ServerData="@GetDataAsync"
           Dense
           Hover>
     <ToolBarContent>
         <MudIconButton Icon="@Icons.Filled.Add" OnClick="@CreateAsync"/>
         <MudSpacer />
         <MudTextField T="string"
-                      @bind-Value="@_searchValue"
+                      Value="@_searchValue"
+                      ValueChanged="@SearchValueChangedAsync"
                       Placeholder="Search"
                       Adornment="@Adornment.Start"
                       AdornmentIcon="@Icons.Material.Filled.Search"

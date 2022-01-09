@@ -4,15 +4,15 @@
 
 <MudTable T="User"
           @ref="@_table"
-          Items="@_items"
-          Filter="@Filter"
+          ServerData="@GetDataAsync"
           Dense
           Hover>
     <ToolBarContent>
-        <MudIconButton Icon="@Icons.Filled.Add" OnClick="@CreateAsync"/>
+        <MudIconButton Icon="@Icons.Filled.Add" OnClick="@CreateAsync" />
         <MudSpacer />
         <MudTextField T="string"
-                      @bind-Value="@_searchValue"
+                      Value="@_searchValue"
+                      ValueChanged="SearchValueChangedAsync"
                       Placeholder="Search"
                       Adornment="@Adornment.Start"
                       AdornmentIcon="@Icons.Material.Filled.Search"
@@ -21,21 +21,26 @@
                       Immediate
                       DebounceInterval="500" />
     </ToolBarContent>
+    <ColGroup>
+        <col />
+        <col />
+        <col style="width: 1%;" />
+    </ColGroup>
     <HeaderContent>
+        <MudTh>E-Mail</MudTh>
         <MudTh>ID</MudTh>
-        <MudTh>Name</MudTh>
         <MudTh></MudTh>
     </HeaderContent>
     <RowTemplate>
+        <MudTd DataLabel="Name">@context.Email</MudTd>
         <MudTd DataLabel="Uid">@context.Uid</MudTd>
-        <MudTd DataLabel="Name">@context.Name</MudTd>
         <MudTd>
             <div class="d-flex">
                 <MudTooltip Text="Edit">
-                    <MudIconButton Icon="@Icons.Filled.Edit" OnClick="@(() => EditAsync(context))"/>
+                    <MudIconButton Icon="@Icons.Filled.Edit" OnClick="@(() => EditAsync(context))" />
                 </MudTooltip>
                 <MudTooltip Text="Delete">
-                    <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => DeleteAsync(context))"/>
+                    <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => DeleteAsync(context))" />
                 </MudTooltip>
             </div>
         </MudTd>

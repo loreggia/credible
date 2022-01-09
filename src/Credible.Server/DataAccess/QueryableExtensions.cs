@@ -11,16 +11,11 @@ public static class QueryableExtensions
         return await source.FirstOrDefaultAsync(x => x.Uid == id, cancellationToken);
     }
 
-    public static IQueryable<T> Paged<T>(this IQueryable<T> source, int? offset = null, int? count = null)
+    public static IQueryable<T> Paged<T>(this IQueryable<T> source, int? pageIndex = null, int? pageSize = null)
     {
-        if (offset != null)
+        if (pageIndex != null && pageSize != null)
         {
-            source = source.Skip(offset.Value);
-        }
-
-        if (count != null)
-        {
-            source = source.Take(count.Value);
+            source = source.Skip(pageIndex.Value * pageSize.Value).Take(pageSize.Value);
         }
 
         return source;

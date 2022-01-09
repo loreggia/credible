@@ -23,7 +23,7 @@ public static class List
 
             var totalCount = await query.CountAsync(cancellationToken);
 
-            var pagedQuery = query.Paged(request.Offset, request.Count);
+            var pagedQuery = query.Paged(request.PageIndex, request.PageSize);
 
             var result = await pagedQuery
                 .Select(s => new ListItem(s.Uid, s.Name))

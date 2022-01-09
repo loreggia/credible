@@ -3,7 +3,7 @@ namespace Credible.Shared.Models.Secrets;
 public sealed record ListRequest : ListRequest<ListItem>
 {
     public ListRequest(Guid folderId, ListRequest<ListItem> baseRequest)
-        : base(baseRequest.Count, baseRequest.Offset, baseRequest.Filter)
+        : base(baseRequest.PageIndex, baseRequest.PageSize, baseRequest.Filter)
     {
         FolderId = folderId;
     }

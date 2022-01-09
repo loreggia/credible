@@ -1,0 +1,23 @@
+﻿<MudDialog>
+    <DialogContent>
+        <MudField Label="ID">@User.Uid</MudField>
+        <MudTextField T="string" @bind-Value="@User.Name" Label="Name" />
+        <MudTextField T="string" @bind-Value="@User.Email" Label="E-Mail" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@Cancel">Cancel</MudButton>
+        <MudButton Color="@Color.Primary" OnClick="@Submit">Save</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code
+{
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter, Required]
+    public User User { get; set; } = null!;
+
+    private void Submit() => MudDialog.Close(DialogResult.Ok(true));
+    private void Cancel() => MudDialog.Cancel();
+}

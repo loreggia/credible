@@ -19,9 +19,9 @@ public static class List
 
         public async Task<ListResponse<ListItem>> Handle(ListRequest<ListItem> request, CancellationToken cancellationToken)
         {
-            var items = new List<ListItem>(request.Count ?? 1);
+            var items = new List<ListItem>(request.PageSize ?? 1);
             var count = await _applicationManager.CountAsync(cancellationToken);
-            var list = _applicationManager.ListAsync(request.Count, request.Offset, cancellationToken);
+            var list = _applicationManager.ListAsync(request.PageSize, request.PageIndex * request.PageSize, cancellationToken);
 
             await foreach (var appObject in list.WithCancellation(cancellationToken))
             {

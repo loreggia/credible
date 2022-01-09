@@ -2,5 +2,5 @@ using MediatR;
 
 namespace Credible.Shared.Models;
 
-public record ListRequest<T>(int? Count = null, int? Offset = null, string? Filter = null) : IRequest<ListResponse<T>>;
+public record ListRequest<T>(int? PageIndex = null, int? PageSize = null, string? Filter = null) : IRequest<ListResponse<T>>;
 public record ListResponse<T>(long TotalCount, IEnumerable<T> Items);

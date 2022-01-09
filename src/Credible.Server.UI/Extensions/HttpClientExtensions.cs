@@ -29,7 +29,7 @@ public static class HttpClientExtensions
         {
             var value = property.GetValue(parameters);
 
-            if (value is IEnumerable enumerable)
+            if (value is IEnumerable enumerable and not string)
             {
                 foreach (var enumerableValue in enumerable)
                 {

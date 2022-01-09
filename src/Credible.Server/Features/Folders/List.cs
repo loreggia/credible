@@ -23,7 +23,7 @@ public static class List
             IQueryable<Folder> query = _dbContext.Folders;
 
             var totalItems = await query.CountAsync(cancellationToken);
-            query = query.Paged(request.Offset, request.Count);
+            query = query.Paged(request.PageIndex, request.PageSize);
 
             var items = await query
                 .Select(f => new ListItem(f.Uid, f.Name, f.Parent!.Uid, f.Icon))

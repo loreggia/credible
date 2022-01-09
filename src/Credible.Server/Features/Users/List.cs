@@ -30,7 +30,7 @@ public static class List
             }
 
             var paged = await query
-                .Paged(request.Offset, request.Count)
+                .Paged(request.PageIndex, request.PageSize)
                 .Select(u => new ListItem(u.Uid, u.UserName, u.Email))
                 .ToListAsync(cancellationToken);
 
