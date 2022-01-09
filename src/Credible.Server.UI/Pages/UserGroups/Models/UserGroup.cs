@@ -8,4 +8,6 @@ public class UserGroup
     public string? Name { get; set; }
 
     public Guid? Uid { get; set; }
+
+    public IEnumerable<Guid>? Users { get; set; }
 }

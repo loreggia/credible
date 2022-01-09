@@ -1,7 +1,7 @@
-using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Shared.Models.Users;
 using MediatR;
+using Microsoft.AspNetCore.Identity;
 
 namespace Credible.Server.Features.Users;
 
@@ -9,25 +9,31 @@ public static class Create
 {
     public sealed class Handler : IRequestHandler<CreateRequest, CreateResponse>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly UserManager<User> _userManager;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(UserManager<User> userManager)
         {
-            _dbContext = dbContext;
+            _userManager = userManager;
         }
 
         public async Task<CreateResponse> Handle(CreateRequest request, CancellationToken cancellationToken)
         {
             var user = new User
             {
-                UserName = request.Name,
+                UserName = request.Email,
                 Email = request.Email
             };
 
-            await _dbContext.Users.AddAsync(user, cancellationToken);
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            var password = Guid.NewGuid().ToString();
+            var result = await _userManager.CreateAsync(user, password);
 
-            return new CreateResponse(user.Uid, user.UserName, user.Email);
+            if (!result.Succeeded)
+            {
+                // TODO add custom validation exception / middleware
+                throw new ValidationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
+
+            return new CreateResponse(user.Uid, user.Email, password);
         }
     }
 }

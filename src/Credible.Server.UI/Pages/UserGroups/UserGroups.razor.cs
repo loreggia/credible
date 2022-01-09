@@ -14,6 +14,7 @@ public partial class UserGroups
 {
     private string? _searchValue;
     private MudTable<UserGroup> _table = null!;
+    private List<User> _users = new List<User>();
 
     [Inject]
     public IDialogService DialogService { get; set; } = null!;
@@ -26,20 +27,7 @@ public partial class UserGroups
 
     protected override async Task OnInitializedAsync()
     {
-        //_permissions.Clear();
-
-        //try
-        //{
-        //    var response = await HttpClient.GetFromJsonAsync<ListResponse<Shared.Models.Permissions.ListItem>>("Permissions");
-        //    if (response?.Items != null)
-        //    {
-        //        _permissions.AddRange(response.Items.Select(i => new Permission { Uid = i.Uid, Name = i.Name }));
-        //    }
-        //}
-        //catch (AccessTokenNotAvailableException ex)
-        //{
-        //    ex.Redirect();
-        //}
+        await LoadUsersAsync();
     }
 
     private async Task CreateAsync()
@@ -92,6 +80,24 @@ public partial class UserGroups
         return result;
     }
 
+    private async Task LoadUsersAsync()
+    {
+        _users.Clear();
+
+        try
+        {
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<Shared.Models.Users.ListItem>>("Users");
+            if (response?.Items != null)
+            {
+                _users.AddRange(response.Items.Select(i => new User(i.Uid, i.Email)));
+            }
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            ex.Redirect();
+        }
+    }
+
     private async Task SearchValueChangedAsync(string value)
     {
         _searchValue = value;
@@ -102,8 +108,7 @@ public partial class UserGroups
     {
         var parameters = new DialogParameters
         {
-            {nameof(EditUserGroupDialog.UserGroup), userGroup},
-            //{nameof(EditUserGroupDialog.Permissions), _permissions},
+            {nameof(EditUserGroupDialog.UserGroup), userGroup}
         };
         var dialog = DialogService.Show<EditUserGroupDialog>(title, parameters);
         var result = await dialog.Result;

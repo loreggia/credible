@@ -12,6 +12,7 @@ namespace Credible.Server.UI.Pages.Users;
 
 public partial class Users
 {
+    private readonly List<UserGroup> _userGroups = new List<UserGroup>();
     private string? _searchValue;
     private MudTable<User> _table = null!;
 
@@ -24,6 +25,11 @@ public partial class Users
     [Inject]
     public ISnackbar Snackbar { get; set; } = null!;
 
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUserGroupsAsync();
+    }
+
     private async Task CreateAsync()
     {
         await ShowEditDialogAsync("Create User", new User());
@@ -32,7 +38,7 @@ public partial class Users
     private async Task DeleteAsync(User user)
     {
         var confirmation = await DialogService.ShowMessageBox("Confirmation",
-            $"Are you sure you want to delete the user '{user.Name}'?", cancelText: "Cancel");
+            $"Are you sure you want to delete the user '{user.Email}'?", cancelText: "Cancel");
 
         if (confirmation != true)
         {
@@ -61,7 +67,7 @@ public partial class Users
             {
                 result.Items = response
                     .Items
-                    .Select(i => new User { Uid = i.Uid, Name = i.Name, Email = i.Email })
+                    .Select(i => new User { Uid = i.Uid, Email = i.Email })
                     .ToList();
                 result.TotalItems = (int)response.TotalCount;
             }
@@ -74,6 +80,23 @@ public partial class Users
         return result;
     }
 
+    private async Task LoadUserGroupsAsync()
+    {
+        _userGroups.Clear();
+        try
+        {
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<Shared.Models.UserGroups.ListItem>>("UserGroups");
+            if (response?.Items != null)
+            {
+                _userGroups.AddRange(response.Items.Select(i => new UserGroup(i.Uid, i.Name)));
+            }
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            ex.Redirect();
+        }
+    }
+
     private async Task SearchValueChangedAsync(string value)
     {
         _searchValue = value;
@@ -84,7 +107,8 @@ public partial class Users
     {
         var parameters = new DialogParameters
         {
-            {nameof(EditUserDialog.User), user}
+            {nameof(EditUserDialog.User), user},
+            {nameof(EditUserDialog.UserGroups), _userGroups}
         };
         var dialog = DialogService.Show<EditUserDialog>(title, parameters);
         var result = await dialog.Result;
@@ -97,12 +121,12 @@ public partial class Users
         HttpResponseMessage response;
         if (user.Uid == null)
         {
-            var createRequest = new CreateRequest(user.Name!, user.Email!);
+            var createRequest = new CreateRequest(user.Email!);
             response = await HttpClient.PostAsJsonAsync("Users", createRequest);
         }
         else
         {
-            var updateRequest = new UpdateRequest(user.Uid.Value, user.Name!, user.Email!);
+            var updateRequest = new UpdateRequest(user.Uid.Value, user.Email!);
             response = await HttpClient.PutAsJsonAsync($"Users/{user.Uid}", updateRequest);
         }
 

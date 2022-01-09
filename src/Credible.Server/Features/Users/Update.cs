@@ -1,7 +1,8 @@
-using Credible.Server.DataAccess;
+using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Users;
 using MediatR;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Users;
@@ -10,21 +11,31 @@ public static class Update
 {
     public sealed class Handler : IRequestHandler<UpdateRequest>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly UserManager<User> _userManager;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(UserManager<User> userManager)
         {
-            _dbContext = dbContext;
+            _userManager = userManager;
         }
 
         public async Task<Unit> Handle(UpdateRequest request, CancellationToken cancellationToken)
         {
-            var entity = await _dbContext.Users.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
-                         ?? throw ApiException.NotFound();
+            var entity = await _userManager.Users.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
+                       ?? throw ApiException.NotFound();
 
-            entity.UserName = request.Name;
+            if (entity.Email != request.Email)
+            {
+                entity.Email = request.Email;
+                entity.EmailConfirmed = false;
+            }
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            var result = await _userManager.UpdateAsync(entity);
+
+            if (!result.Succeeded)
+            {
+                // TODO validation middleware
+                throw new ValidationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
 
             return Unit.Value;
         }

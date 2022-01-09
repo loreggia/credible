@@ -2,6 +2,6 @@ using MediatR;
 
 namespace Credible.Shared.Models.Users;
 
-public record CreateRequest(string Name, string Email) : IRequest<CreateResponse>;
+public record CreateRequest(string Email) : IRequest<CreateResponse>;
 
-public record CreateResponse(Guid Uid, string UserName, string Email);
+public record CreateResponse(Guid Uid, string Email, string Password);

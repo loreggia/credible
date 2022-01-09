@@ -1,8 +1,13 @@
 ﻿<MudDialog>
     <DialogContent>
         @*<MudField Label="ID">@User.Uid</MudField>*@
-        <MudTextField T="string" @bind-Value="@User.Name" Label="Name" Required Immediate />
-        <MudTextField T="string" @bind-Value="@User.Email" Label="E-Mail" Required Immediate />
+        <MudTextField Label="E-Mail" T="string" @bind-Value="@User.Email" Required Immediate />
+        <MudSelect Label="User Groups" T="Guid" @bind-SelectedValues="@User.UserGroups" MultiSelection >
+            @foreach (var userGroup in UserGroups)
+            {
+                <MudSelectItem T="Guid" Value="@userGroup.Uid">@userGroup.Name</MudSelectItem>
+            }
+        </MudSelect>
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="@Cancel">Cancel</MudButton>
@@ -17,6 +22,9 @@
 
     [Parameter, Required]
     public User User { get; set; } = null!;
+
+    [Parameter, Required]
+    public IEnumerable<UserGroup> UserGroups { get; set; } = null!;
 
     private void Submit() => MudDialog.Close(DialogResult.Ok(true));
     private void Cancel() => MudDialog.Cancel();
