@@ -29,9 +29,16 @@ public class UsersController : ApiController
     }
 
     [HttpGet("")]
-    public async Task<ListResponse<ListItem>> GetListAsync()
+    public async Task<ListResponse<ListItem>> GetListAsync(CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new ListRequest<ListItem>());
+        return await _mediator.Send(new ListRequest<ListItem>(), cancellationToken);
+    }
+
+    [HttpPut("{uid:guid}/ResetPassword")]
+    public async Task<ResetPasswordResponse> ResetPasswordAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
+    {
+        var request = new ResetPasswordRequest(uid);
+        return await _mediator.Send(request, cancellationToken);
     }
 
     [HttpPut("{uid:guid}")]
