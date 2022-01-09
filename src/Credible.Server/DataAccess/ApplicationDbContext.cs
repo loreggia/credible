@@ -1,12 +1,11 @@
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.DataAccess;
 
-public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<long>, long>
+public class ApplicationDbContext : IdentityDbContext<User, Role, long>
 {
     private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
 

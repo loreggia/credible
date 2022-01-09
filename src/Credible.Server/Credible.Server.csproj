@@ -37,4 +37,8 @@
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Authorization\" />
+  </ItemGroup>
+
 </Project>

@@ -41,6 +41,7 @@ public partial class Users
 
         var response = await HttpClient.DeleteAsync($"Users/{user.Uid}");
         Snackbar.HandleResponse(response);
+        await _table.ReloadServerData();
     }
 
     private async Task EditAsync(User user)

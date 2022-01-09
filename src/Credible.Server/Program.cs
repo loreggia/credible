@@ -1,4 +1,5 @@
 using Credible.Server.Authentication;
+using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure.Swagger;
@@ -149,6 +150,10 @@ public static class Program
                 policy.RequireAuthenticatedUser();
                 policy.RequireAssertion(context => context.User.HasScope(Globals.Scopes.Admin));
             });
+            options.AddPolicy(ServerGlobals.Policies.AdminRole, policy =>
+            {
+                policy.RequireRole(ServerGlobals.Roles.Admin);
+            });
         });
 
         services.AddOptions<AuthenticationOptions>()
@@ -162,5 +167,7 @@ public static class Program
 
         services.AddHttpContextAccessor();
         services.TryAddScoped<IClaimsPrincipalAccessor, HttpContextClaimsPrincipalAccessor>();
+
+        services.AddTransient<IStartupFilter, RolesStartupFilter>();
     }
 }

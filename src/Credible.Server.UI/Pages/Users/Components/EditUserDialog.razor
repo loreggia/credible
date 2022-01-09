@@ -1,8 +1,8 @@
 ﻿<MudDialog>
     <DialogContent>
-        <MudField Label="ID">@User.Uid</MudField>
-        <MudTextField T="string" @bind-Value="@User.Name" Label="Name" />
-        <MudTextField T="string" @bind-Value="@User.Email" Label="E-Mail" />
+        @*<MudField Label="ID">@User.Uid</MudField>*@
+        <MudTextField T="string" @bind-Value="@User.Name" Label="Name" Required Immediate />
+        <MudTextField T="string" @bind-Value="@User.Email" Label="E-Mail" Required Immediate />
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="@Cancel">Cancel</MudButton>

@@ -2,9 +2,11 @@ using Credible.Server.Infrastructure;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Users;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Credible.Server.Features.Users;
 
+[Authorize(ServerGlobals.Policies.AdminRole)]
 public class UsersController : ApiController
 {
     private readonly IMediator _mediator;

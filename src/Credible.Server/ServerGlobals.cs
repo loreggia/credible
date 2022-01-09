@@ -10,7 +10,13 @@ public static class ServerGlobals
 {
     public static class Policies
     {
+        public const string AdminRole = "AdminRole";
         public const string AdminScope = "AdminScope";
         public const string ApiScope = "ApiScope";
+    }
+
+    public static class Roles
+    {
+        public const string Admin = "Admin";
     }
 }

@@ -1,7 +1,13 @@
 ﻿<MudDialog>
     <DialogContent>
-        <MudField Label="ID">@UserGroup.Uid</MudField>
-        <MudTextField T="string" @bind-Value="@UserGroup.Name" Label="Name" />
+        @*<MudField Label="ID">@UserGroup.Uid</MudField>*@
+        <MudTextField T="string" @bind-Value="@UserGroup.Name" Label="Name" Required Immediate />
+        <MudSelect T="Permission" @bind-SelectedValues="_selectedPermissions" MultiSelection>
+            @foreach (var permission in Permissions)
+            {
+                <MudSelectItem T="Permission" Value="@permission">@permission.Name</MudSelectItem>
+            }
+        </MudSelect>
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="@Cancel">Cancel</MudButton>
@@ -11,11 +17,16 @@
 
 @code
 {
+    private IEnumerable<Permission>? _selectedPermissions;
+ 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; } = null!;
 
     [Parameter, Required]
     public UserGroup UserGroup { get; set; } = null!;
+
+    [Parameter, Required]
+    public IEnumerable<Permission> Permissions { get; set; } = null!;
 
     private void Submit() => MudDialog.Close(DialogResult.Ok(true));
     private void Cancel() => MudDialog.Cancel();

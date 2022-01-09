@@ -24,6 +24,24 @@ public partial class UserGroups
     [Inject]
     public ISnackbar Snackbar { get; set; } = null!;
 
+    protected override async Task OnInitializedAsync()
+    {
+        //_permissions.Clear();
+
+        //try
+        //{
+        //    var response = await HttpClient.GetFromJsonAsync<ListResponse<Shared.Models.Permissions.ListItem>>("Permissions");
+        //    if (response?.Items != null)
+        //    {
+        //        _permissions.AddRange(response.Items.Select(i => new Permission { Uid = i.Uid, Name = i.Name }));
+        //    }
+        //}
+        //catch (AccessTokenNotAvailableException ex)
+        //{
+        //    ex.Redirect();
+        //}
+    }
+
     private async Task CreateAsync()
     {
         await ShowEditDialogAsync("Create User Group", new UserGroup());
@@ -41,6 +59,7 @@ public partial class UserGroups
 
         var response = await HttpClient.DeleteAsync($"UserGroups/{group.Uid}");
         Snackbar.HandleResponse(response);
+        await _table.ReloadServerData();
     }
 
     private async Task EditAsync(UserGroup group)
@@ -83,7 +102,8 @@ public partial class UserGroups
     {
         var parameters = new DialogParameters
         {
-            {nameof(EditUserGroupDialog.UserGroup), userGroup}
+            {nameof(EditUserGroupDialog.UserGroup), userGroup},
+            //{nameof(EditUserGroupDialog.Permissions), _permissions},
         };
         var dialog = DialogService.Show<EditUserGroupDialog>(title, parameters);
         var result = await dialog.Result;

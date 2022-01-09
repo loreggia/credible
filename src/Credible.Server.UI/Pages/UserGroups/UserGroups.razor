@@ -8,7 +8,7 @@
           Dense
           Hover>
     <ToolBarContent>
-        <MudIconButton Icon="@Icons.Filled.Add" OnClick="@CreateAsync"/>
+        <MudIconButton Icon="@Icons.Filled.Add" OnClick="@CreateAsync" />
         <MudSpacer />
         <MudTextField T="string"
                       Value="@_searchValue"
@@ -21,21 +21,26 @@
                       Immediate
                       DebounceInterval="500" />
     </ToolBarContent>
+    <ColGroup>
+        <col />
+        <col />
+        <col style="width: 1%;" />
+    </ColGroup>
     <HeaderContent>
-        <MudTh>ID</MudTh>
         <MudTh>Name</MudTh>
+        <MudTh>ID</MudTh>
         <MudTh></MudTh>
     </HeaderContent>
     <RowTemplate>
-        <MudTd DataLabel="Uid">@context.Uid</MudTd>
         <MudTd DataLabel="Name">@context.Name</MudTd>
+        <MudTd DataLabel="Uid">@context.Uid</MudTd>
         <MudTd>
             <div class="d-flex">
                 <MudTooltip Text="Edit">
-                    <MudIconButton Icon="@Icons.Filled.Edit" OnClick="@(() => EditAsync(context))"/>
+                    <MudIconButton Icon="@Icons.Filled.Edit" OnClick="@(() => EditAsync(context))" />
                 </MudTooltip>
                 <MudTooltip Text="Delete">
-                    <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => DeleteAsync(context))"/>
+                    <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => DeleteAsync(context))" />
                 </MudTooltip>
             </div>
         </MudTd>
