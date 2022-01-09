@@ -1,4 +1,6 @@
+using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
+using Credible.Server.UI.Pages.UserGroups.Components;
 using Credible.Server.UI.Pages.UserGroups.Models;
 using Credible.Shared.Models;
 using Credible.Shared.Models.UserGroups;
@@ -14,18 +16,36 @@ public partial class UserGroups
     private MudTable<UserGroup> _table = null!;
 
     [Inject]
+    public IDialogService DialogService { get; set; } = null!;
+
+    [Inject]
     public HttpClient HttpClient { get; set; } = null!;
+
+    [Inject]
+    public ISnackbar Snackbar { get; set; } = null!;
 
     private async Task CreateAsync()
     {
+        await ShowEditDialogAsync("Create User Group", new UserGroup());
     }
 
     private async Task DeleteAsync(UserGroup group)
     {
+        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+            $"Are you sure you want to delete the user group '{group.Name}'?", cancelText: "Cancel");
+
+        if (confirmation != true)
+        {
+            return;
+        }
+
+        var response = await HttpClient.DeleteAsync($"UserGroups/{group.Uid}");
+        Snackbar.HandleResponse(response);
     }
 
     private async Task EditAsync(UserGroup group)
     {
+        await ShowEditDialogAsync("Edit User Group", group);
     }
 
     private async Task<TableData<UserGroup>> GetDataAsync(TableState tableState)
@@ -56,6 +76,36 @@ public partial class UserGroups
     private async Task SearchValueChangedAsync(string value)
     {
         _searchValue = value;
+        await _table.ReloadServerData();
+    }
+
+    private async Task ShowEditDialogAsync(string title, UserGroup userGroup)
+    {
+        var parameters = new DialogParameters
+        {
+            {nameof(EditUserGroupDialog.UserGroup), userGroup}
+        };
+        var dialog = DialogService.Show<EditUserGroupDialog>(title, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        HttpResponseMessage response;
+        if (userGroup.Uid == null)
+        {
+            var createRequest = new CreateRequest(userGroup.Name!);
+            response = await HttpClient.PostAsJsonAsync("UserGroups", createRequest);
+        }
+        else
+        {
+            var updateRequest = new UpdateRequest(userGroup.Uid.Value, userGroup.Name!);
+            response = await HttpClient.PutAsJsonAsync($"UserGroups/{userGroup.Uid}", updateRequest);
+        }
+
+        Snackbar.HandleResponse(response);
         await _table.ReloadServerData();
     }
 }
