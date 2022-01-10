@@ -74,6 +74,7 @@ public static class Program
             options.UseSqlite(configuration.GetConnectionString("Default"));
             options.UseOpenIddict();
         });
+
         services.AddDefaultIdentity<User>(options =>
             {
                 options.SignIn.RequireConfirmedAccount = true;
@@ -83,6 +84,7 @@ public static class Program
                 options.ClaimsIdentity.UserIdClaimType = Claims.Subject;
                 options.ClaimsIdentity.RoleClaimType = Claims.Role;
             })
+            .AddRoles<Role>()
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
@@ -152,6 +154,7 @@ public static class Program
             });
             options.AddPolicy(ServerGlobals.Policies.AdminRole, policy =>
             {
+                policy.RequireAuthenticatedUser();
                 policy.RequireRole(ServerGlobals.Roles.Admin);
             });
         });

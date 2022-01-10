@@ -38,6 +38,7 @@ services.AddOidcAuthentication(options =>
     options.ProviderOptions.ResponseMode = "query";
     options.AuthenticationPaths.RemoteRegisterPath = "https://localhost:44310/Identity/Account/Register";
 });
+//services.AddApiAuthorization(options => options.UserOptions.RoleClaim = "role");
 
 services.AddMudServices();
 services.AddSingleton(new IconProvider(Icons.Filled));

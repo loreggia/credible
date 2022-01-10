@@ -108,7 +108,8 @@ public partial class UserGroups
     {
         var parameters = new DialogParameters
         {
-            {nameof(EditUserGroupDialog.UserGroup), userGroup}
+            {nameof(EditUserGroupDialog.UserGroup), userGroup},
+            {nameof(EditUserGroupDialog.Users), _users}
         };
         var dialog = DialogService.Show<EditUserGroupDialog>(title, parameters);
         var result = await dialog.Result;

@@ -2,8 +2,10 @@
     <MudNavLink Href="" Match="NavLinkMatch.All">Home</MudNavLink>
     <MudNavLink Href="/secrets">Secrets</MudNavLink>
     <MudNavGroup Title="Security" Expanded="true">
-        <MudNavLink Href="/users">Users</MudNavLink>
-        <MudNavLink Href="/usergroups">User Groups</MudNavLink>
-        <MudNavLink Href="/clients">Client Applications</MudNavLink>
+        <MudNavLink Href="/clients">Clients</MudNavLink>
+        <AuthorizeView Roles="Admin">
+            <MudNavLink Href="/users">Users</MudNavLink>
+            <MudNavLink Href="/usergroups">User Groups</MudNavLink>
+        </AuthorizeView>
     </MudNavGroup>
 </MudNavMenu>
