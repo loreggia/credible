@@ -1,4 +1,5 @@
 using Credible.Server.DataAccess.Entities;
+using Credible.Shared;
 using Microsoft.AspNetCore.Identity;
 
 namespace Credible.Server.Authorization;
@@ -21,23 +22,15 @@ public class RolesStartupFilter : IStartupFilter
     {
         using var roleManager = serviceProvider.GetRequiredService<RoleManager<Role>>();
 
-        var adminRole = await roleManager.FindByNameAsync(ServerGlobals.Roles.Admin);
+        var adminRole = await roleManager.FindByNameAsync(Globals.Roles.Admin);
 
         if (adminRole == null)
         {
             adminRole = new Role
             {
-                Name = ServerGlobals.Roles.Admin
+                Name = Globals.Roles.Admin
             };
             await roleManager.CreateAsync(adminRole);
         }
-
-        //using var userManager = serviceProvider.GetRequiredService<UserManager<User>>();
-        //var userCount = await userManager.Users.CountAsync();
-        //if (userCount == 1)
-        //{
-        //    var user = await userManager.Users.SingleAsync();
-        //    await userManager.AddToRoleAsync(user, ServerGlobals.Roles.Admin);
-        //}
     }
 }

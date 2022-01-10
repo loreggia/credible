@@ -155,7 +155,7 @@ public static class Program
             options.AddPolicy(ServerGlobals.Policies.AdminRole, policy =>
             {
                 policy.RequireAuthenticatedUser();
-                policy.RequireRole(ServerGlobals.Roles.Admin);
+                policy.RequireRole(Globals.Roles.Admin);
             });
         });
 

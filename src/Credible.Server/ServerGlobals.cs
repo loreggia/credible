@@ -14,9 +14,4 @@ public static class ServerGlobals
         public const string AdminScope = "AdminScope";
         public const string ApiScope = "ApiScope";
     }
-
-    public static class Roles
-    {
-        public const string Admin = "Admin";
-    }
 }

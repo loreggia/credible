@@ -29,6 +29,7 @@ services.AddOidcAuthentication(options =>
     options.ProviderOptions.ResponseType = "code";
     options.ProviderOptions.DefaultScopes.Add(Globals.Scopes.Admin);
     options.ProviderOptions.DefaultScopes.Add(Globals.Scopes.Api);
+    options.ProviderOptions.DefaultScopes.Add(Globals.Scopes.Roles);
 
     // From: https://github.com/openiddict/openiddict-samples/blob/dev/samples/Balosar/Balosar.Client/Program.cs
     // Note: response_mode=fragment is the best option for a SPA. Unfortunately, the Blazor WASM
@@ -37,8 +38,8 @@ services.AddOidcAuthentication(options =>
     // For more information about this bug, visit https://github.com/dotnet/aspnetcore/issues/28344.
     options.ProviderOptions.ResponseMode = "query";
     options.AuthenticationPaths.RemoteRegisterPath = "https://localhost:44310/Identity/Account/Register";
+    options.UserOptions.RoleClaim = "role";
 });
-//services.AddApiAuthorization(options => options.UserOptions.RoleClaim = "role");
 
 services.AddMudServices();
 services.AddSingleton(new IconProvider(Icons.Filled));
