@@ -2,6 +2,7 @@ using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Shared.Models.UserGroups;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.UserGroups;
 
@@ -24,6 +25,17 @@ public static class Create
             };
 
             await _dbContext.UserGroups.AddAsync(entity, cancellationToken);
+
+            if (request.Users != null)
+            {
+                var users = await _dbContext
+                    .Users
+                    .Where(u => request.Users.Contains(u.Uid))
+                    .ToListAsync(cancellationToken);
+
+                entity.Users.AddRange(users);
+            }
+
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return new CreateResponse(entity.Uid, entity.Name);

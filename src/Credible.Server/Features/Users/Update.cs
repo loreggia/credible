@@ -1,3 +1,4 @@
+using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Users;
@@ -11,30 +12,47 @@ public static class Update
 {
     public sealed class Handler : IRequestHandler<UpdateRequest>
     {
+        private readonly ApplicationDbContext _dbContext;
         private readonly UserManager<User> _userManager;
 
-        public Handler(UserManager<User> userManager)
+        public Handler(UserManager<User> userManager, ApplicationDbContext dbContext)
         {
             _userManager = userManager;
+            _dbContext = dbContext;
         }
 
         public async Task<Unit> Handle(UpdateRequest request, CancellationToken cancellationToken)
         {
-            var entity = await _userManager.Users.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
-                       ?? throw ApiException.NotFound();
+            var user = await _userManager
+                .Users
+                .Include(u => u.Groups)
+                .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
 
-            if (entity.Email != request.Email)
+            if (user.Email != request.Email)
             {
-                entity.Email = request.Email;
-                entity.EmailConfirmed = false;
+                user.Email = request.Email;
+                user.EmailConfirmed = false;
             }
 
-            var result = await _userManager.UpdateAsync(entity);
+            var result = await _userManager.UpdateAsync(user);
 
             if (!result.Succeeded)
             {
                 // TODO validation middleware
                 throw new ValidationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
+
+            if (request.Groups != null)
+            {
+                var groups = await _dbContext
+                    .UserGroups
+                    .Where(g => request.Groups.Contains(g.Uid))
+                    .ToListAsync(cancellationToken);
+
+                user.Groups.Clear();
+                user.Groups.AddRange(groups);
+                await _dbContext.SaveChangesAsync(cancellationToken);
             }
 
             return Unit.Value;

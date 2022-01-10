@@ -12,9 +12,9 @@ namespace Credible.Server.UI.Pages.UserGroups;
 
 public partial class UserGroups
 {
+    private readonly List<User> _users = new List<User>();
     private string? _searchValue;
     private MudTable<UserGroup> _table = null!;
-    private List<User> _users = new List<User>();
 
     [Inject]
     public IDialogService DialogService { get; set; } = null!;
@@ -106,6 +106,15 @@ public partial class UserGroups
 
     private async Task ShowEditDialogAsync(string title, UserGroup userGroup)
     {
+        if (userGroup.Uid != null)
+        {
+            var detailResponse = await HttpClient.GetFromJsonAsync<DetailResponse>($"UserGroups/{userGroup.Uid}");
+            if (detailResponse != null)
+            {
+                userGroup.Users = detailResponse.Users;
+            }
+        }
+
         var parameters = new DialogParameters
         {
             {nameof(EditUserGroupDialog.UserGroup), userGroup},
@@ -122,12 +131,12 @@ public partial class UserGroups
         HttpResponseMessage response;
         if (userGroup.Uid == null)
         {
-            var createRequest = new CreateRequest(userGroup.Name!);
+            var createRequest = new CreateRequest(userGroup.Name!, userGroup.Users);
             response = await HttpClient.PostAsJsonAsync("UserGroups", createRequest);
         }
         else
         {
-            var updateRequest = new UpdateRequest(userGroup.Uid.Value, userGroup.Name!);
+            var updateRequest = new UpdateRequest(userGroup.Uid.Value, userGroup.Name!, userGroup.Users);
             response = await HttpClient.PutAsJsonAsync($"UserGroups/{userGroup.Uid}", updateRequest);
         }
 

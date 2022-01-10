@@ -28,6 +28,13 @@ public class UsersController : ApiController
         await _mediator.Send(new DeleteRequest(uid), cancellationToken);
     }
 
+    [HttpGet("{uid:guid}")]
+    public async Task<DetailResponse> GetDetailAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
+    {
+        var request = new DetailRequest(uid);
+        return await _mediator.Send(request, cancellationToken);
+    }
+
     [HttpGet("")]
     public async Task<ListResponse<ListItem>> GetListAsync(CancellationToken cancellationToken)
     {

@@ -1,0 +1,36 @@
+using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
+using Credible.Shared.Models.Users;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+
+namespace Credible.Server.Features.Users;
+
+public static class Detail
+{
+    public sealed class Handler : IRequestHandler<DetailRequest, DetailResponse>
+    {
+        private readonly ApplicationDbContext _dbContext;
+
+        public Handler(ApplicationDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
+        public async Task<DetailResponse> Handle(DetailRequest request, CancellationToken cancellationToken)
+        {
+            var user = await _dbContext
+                .Users
+                .Select(u => new
+                {
+                    u.Uid,
+                    u.Email,
+                    Groups = u.Groups.Select(g => g.Uid)
+                })
+                .FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
+
+            return new DetailResponse(user.Uid, user.Email, user.Groups);
+        }
+    }
+}

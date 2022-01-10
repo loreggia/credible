@@ -105,6 +105,15 @@ public partial class Users
 
     private async Task ShowEditDialogAsync(string title, User user)
     {
+        if (user.Uid != null)
+        {
+            var detailResponse = await HttpClient.GetFromJsonAsync<DetailResponse>($"Users/{user.Uid}");
+            if (detailResponse != null)
+            {
+                user.UserGroups = detailResponse.Groups;
+            }
+        }
+
         var parameters = new DialogParameters
         {
             {nameof(EditUserDialog.User), user},
@@ -121,12 +130,12 @@ public partial class Users
         HttpResponseMessage response;
         if (user.Uid == null)
         {
-            var createRequest = new CreateRequest(user.Email!);
+            var createRequest = new CreateRequest(user.Email!, user.UserGroups);
             response = await HttpClient.PostAsJsonAsync("Users", createRequest);
         }
         else
         {
-            var updateRequest = new UpdateRequest(user.Uid.Value, user.Email!);
+            var updateRequest = new UpdateRequest(user.Uid.Value, user.Email!, user.UserGroups);
             response = await HttpClient.PutAsJsonAsync($"Users/{user.Uid}", updateRequest);
         }
 
