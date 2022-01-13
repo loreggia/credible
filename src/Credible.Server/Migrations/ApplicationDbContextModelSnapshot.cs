@@ -15,7 +15,9 @@ namespace Credible.Server.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "6.0.1");
+            modelBuilder
+                .UseCollation("NOCASE")
+                .HasAnnotation("ProductVersion", "6.0.1");
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.Folder", b =>
                 {

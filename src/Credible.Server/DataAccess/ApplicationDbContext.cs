@@ -26,6 +26,8 @@ public class ApplicationDbContext : IdentityDbContext<User, Role, long>
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
+        builder.UseCollation("NOCASE");
+
         base.OnModelCreating(builder);
 
         builder.Entity<Folder>(t =>
