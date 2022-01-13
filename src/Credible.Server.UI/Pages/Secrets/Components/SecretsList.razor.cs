@@ -72,6 +72,12 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             return result;
         }
 
+        private async Task SearchValueChangedAsync(string value)
+        {
+            _searchValue = value;
+            await _table.ReloadServerData();
+        }
+
         private async Task ShowEditDialogAsync(string title, Secret secret)
         {
             var parameters = new DialogParameters { { nameof(EditSecretDialog.Secret), secret } };
