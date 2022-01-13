@@ -1,4 +1,6 @@
+using System.Linq.Expressions;
 using Credible.Server.Infrastructure;
+using Credible.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.DataAccess;
@@ -9,6 +11,16 @@ public static class QueryableExtensions
         where T : IIdentifiable
     {
         return await source.FirstOrDefaultAsync(x => x.Uid == id, cancellationToken);
+    }
+
+    public static IQueryable<T> FromListRequest<T>(this IQueryable<T> source, IListRequest request, Func<string, Expression<Func<T, bool>>> filter)
+    {
+        if (!string.IsNullOrEmpty(request.Filter))
+        {
+            source = source.Where(filter(request.Filter));
+        }
+
+        return source.Paged(request.PageIndex, request.PageSize);
     }
 
     public static IQueryable<T> Paged<T>(this IQueryable<T> source, int? pageIndex = null, int? pageSize = null)

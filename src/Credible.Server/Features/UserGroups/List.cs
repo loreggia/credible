@@ -20,17 +20,14 @@ public static class List
 
         public async Task<ListResponse<ListItem>> Handle(ListRequest<ListItem> request, CancellationToken cancellationToken)
         {
-            IQueryable<UserGroup> query = _dbContext.UserGroups;
+            IQueryable<UserGroup> query = _dbContext
+                .UserGroups
+                .OrderBy(g => g.Name);
 
             var totalCount = await query.LongCountAsync(cancellationToken);
 
-            if (request.Filter != null)
-            {
-                query = query.Where(g => g.Name.Contains(request.Filter));
-            }
-
             var paged = await query
-                .Paged(request.PageIndex, request.PageSize)
+                .FromListRequest(request, filter => g => g.Name.Contains(filter))
                 .Select(g => new ListItem(g.Uid, g.Name))
                 .ToListAsync(cancellationToken);
 

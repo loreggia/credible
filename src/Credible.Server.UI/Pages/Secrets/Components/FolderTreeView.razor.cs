@@ -13,6 +13,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
     {
         private readonly HashSet<Folder> _items = new();
         private Folder? _draggingFolder;
+        private bool _isLoading;
         private Folder? _selectedFolder;
 
         [Parameter]
@@ -73,6 +74,9 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         private async Task GetDataAsync()
         {
+            _isLoading = true;
+            StateHasChanged();
+
             _items.Clear();
 
             try
@@ -106,6 +110,10 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             {
                 ex.Redirect();
             }
+            finally
+            {
+                _isLoading = false;
+            }
         }
 
         private async Task ShowEditDialogAsync(string title, Folder folder)
@@ -119,20 +127,30 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                 return;
             }
 
-            HttpResponseMessage response;
-
-            if (folder.Uid == null)
+            try
             {
-                var request = new CreateRequest(folder.Name!, folder.ParentUid, folder.IconName);
-                response = await HttpClient.PostAsJsonAsync("Folders", request);
-            }
-            else
-            {
-                var request = new UpdateRequest(folder.Uid.Value, folder.Name!, folder.ParentUid, folder.IconName);
-                response = await HttpClient.PutAsJsonAsync($"Folders/{folder.Uid}", request);
-            }
+                _isLoading = true;
+                StateHasChanged();
 
-            Snackbar.HandleResponse(response);
+                HttpResponseMessage response;
+
+                if (folder.Uid == null)
+                {
+                    var request = new CreateRequest(folder.Name!, folder.ParentUid, folder.IconName);
+                    response = await HttpClient.PostAsJsonAsync("Folders", request);
+                }
+                else
+                {
+                    var request = new UpdateRequest(folder.Uid.Value, folder.Name!, folder.ParentUid, folder.IconName);
+                    response = await HttpClient.PutAsJsonAsync($"Folders/{folder.Uid}", request);
+                }
+
+                Snackbar.HandleResponse(response);
+            }
+            finally
+            {
+                _isLoading = false;
+            }
         }
     }
 }

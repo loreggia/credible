@@ -1,5 +1,4 @@
 using Credible.Server.DataAccess;
-using Credible.Server.DataAccess.Entities;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Folders;
 using MediatR;
@@ -20,12 +19,13 @@ public static class List
 
         public async Task<ListResponse<ListItem>> Handle(ListRequest<ListItem> request, CancellationToken cancellationToken)
         {
-            IQueryable<Folder> query = _dbContext.Folders;
+            var query = _dbContext.Folders;
 
-            var totalItems = await query.CountAsync(cancellationToken);
-            query = query.Paged(request.PageIndex, request.PageSize);
+            var totalItems = await query.LongCountAsync(cancellationToken);
 
             var items = await query
+                .OrderBy(f => f.Name)
+                .FromListRequest(request, filter => f => f.Name.Contains(filter))
                 .Select(f => new ListItem(f.Uid, f.Name, f.Parent!.Uid, f.Icon))
                 .ToArrayAsync(cancellationToken);
 

@@ -1,8 +1,10 @@
 using System.Text;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Secrets;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Secrets;
 
@@ -19,8 +21,12 @@ public static class Create
 
         public async Task<CreateResponse> Handle(CreateRequest request, CancellationToken cancellationToken)
         {
+            var folder = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.FolderUid, cancellationToken)
+                ?? throw ApiException.NotFound($"Folder {request.FolderUid} not found.");
+
             var secret = new Secret
             {
+                Folder = folder,
                 Name = request.Name,
                 Value = request.Value != null ? Encoding.UTF8.GetBytes(request.Value) : null
             };

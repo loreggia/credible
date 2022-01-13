@@ -11,24 +11,19 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 {
     public partial class SecretsList
     {
-        private readonly List<Secret> _items = new();
-        private Guid? _previousFolderId;
+        private Guid? _prevFolderId;
         private string? _searchValue;
+        private MudTable<Secret> _table = null!;
 
         [Parameter]
         public Guid? FolderId { get; set; }
 
-        protected override async Task OnInitializedAsync()
-        {
-            await GetDataAsync();
-        }
-
         protected override async Task OnParametersSetAsync()
         {
-            if (FolderId != _previousFolderId)
+            if (FolderId != _prevFolderId)
             {
-                await GetDataAsync();
-                _previousFolderId = FolderId;
+                await _table.ReloadServerData();
+                _prevFolderId = FolderId;
             }
 
             await base.OnParametersSetAsync();
@@ -37,49 +32,44 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         private async Task CreateAsync()
         {
             await ShowEditDialogAsync("Create secret", new Secret());
-            await GetDataAsync();
+            await _table.ReloadServerData();
         }
 
         private async Task EditAsync(Secret secret)
         {
             await ShowEditDialogAsync("Edit secret", secret);
-            await GetDataAsync();
+            await _table.ReloadServerData();
         }
 
-        private bool Filter(Secret item)
+        private async Task<TableData<Secret>> GetDataAsync(TableState tableState)
         {
-            return string.IsNullOrEmpty(_searchValue) ||
-                   item.Name?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true ||
-                   item.Uid?.ToString().Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true;
-        }
-
-        private async Task GetDataAsync()
-        {
-            _items.Clear();
+            var result = new TableData<Secret>
+            {
+                Items = Enumerable.Empty<Secret>()
+            };
 
             if (FolderId == null)
             {
-                return;
+                return result;
             }
 
             try
             {
-                var request = new ListRequest<ListItem>();
-                var response = await _httpClient.GetFromJsonAsync<ListResponse<ListItem>>($"Secrets/{FolderId}", request);
+                var request = new ListRequest(FolderId.Value, tableState.Page, tableState.PageSize, _searchValue);
+                var response = await _httpClient.GetFromJsonAsync<ListResponse<ListItem>>("Secrets", request);
 
                 if (response?.Items != null)
                 {
-                    _items.AddRange(response.Items.Select(i => new Secret
-                    {
-                        Uid = i.Uid,
-                        Name = i.Name
-                    }));
+                    result.Items = response.Items.Select(i => new Secret { Uid = i.Uid, Name = i.Name });
+                    result.TotalItems = (int)response.TotalCount;
                 }
             }
             catch (AccessTokenNotAvailableException ex)
             {
                 ex.Redirect();
             }
+
+            return result;
         }
 
         private async Task ShowEditDialogAsync(string title, Secret secret)
@@ -97,8 +87,8 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
             if (secret.Uid == null)
             {
-                var request = new CreateRequest(secret.Name!, secret.Value);
-                response = await _httpClient.PostAsJsonAsync("Folders", request);
+                var request = new CreateRequest(FolderId!.Value, secret.Name!, secret.Value);
+                response = await _httpClient.PostAsJsonAsync("Secrets", request);
             }
             else
             {

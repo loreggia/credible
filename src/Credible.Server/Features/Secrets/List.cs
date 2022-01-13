@@ -1,4 +1,5 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Secrets;
 using MediatR;
@@ -19,13 +20,18 @@ public static class List
 
         public async Task<ListResponse<ListItem>> Handle(ListRequest request, CancellationToken cancellationToken)
         {
-            var query = _dbContext.Secrets;
+            var folder = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.FolderUid, cancellationToken)
+                ?? throw ApiException.NotFound();
+
+            var query = _dbContext
+                .Secrets
+                .Where(s => s.FolderId == folder.Id);
 
             var totalCount = await query.CountAsync(cancellationToken);
 
-            var pagedQuery = query.Paged(request.PageIndex, request.PageSize);
-
-            var result = await pagedQuery
+            var result = await query
+                .OrderBy(s => s.Name)
+                .FromListRequest(request, filter => s => s.Name.Contains(filter))
                 .Select(s => new ListItem(s.Uid, s.Name))
                 .ToArrayAsync(cancellationToken);
 
