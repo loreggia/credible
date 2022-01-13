@@ -27,7 +27,7 @@ public static class List
             var totalCount = await query.LongCountAsync(cancellationToken);
 
             var paged = await query
-                .FromListRequest(request, filter => g => g.Name.Contains(filter))
+                .FromListRequest(request, filter => g => EF.Functions.Like(g.Name, $"%{filter}%"))
                 .Select(g => new ListItem(g.Uid, g.Name))
                 .ToListAsync(cancellationToken);
 

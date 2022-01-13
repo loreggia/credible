@@ -31,7 +31,7 @@ public static class List
 
             var result = await query
                 .OrderBy(s => s.Name)
-                .FromListRequest(request, filter => s => s.Name.Contains(filter))
+                .FromListRequest(request, filter => s => EF.Functions.Like(s.Name, $"%{filter}%"))
                 .Select(s => new ListItem(s.Uid, s.Name))
                 .ToArrayAsync(cancellationToken);
 

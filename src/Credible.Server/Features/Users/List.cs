@@ -25,7 +25,7 @@ public static class List
 
             var paged = await query
                 .OrderBy(u => u.Email)
-                .FromListRequest(request, filter => g => g.UserName.Contains(filter) || g.Email.Contains(filter))
+                .FromListRequest(request, filter => g => EF.Functions.Like(g.Email, $"%{filter}%"))
                 .Select(u => new ListItem(u.Uid, u.Email))
                 .ToListAsync(cancellationToken);
 
