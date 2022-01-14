@@ -6,6 +6,6 @@ public record FolderPermissionListRequest(Guid? FolderUid) : IRequest<Permission
 
 public record SecretPermissionListRequest(Guid? FolderUid) : IRequest<PermissionListResponse>;
 
-public record PermissionListResponse(IEnumerable<Permission> UserPermissions, IEnumerable<Permission> UserGroupPermissions);
+public record PermissionListResponse(IEnumerable<PermissionListItem> Items);
 
-public record Permission(Guid TargetUid, string Name, PermissionLevel Level);
+public record PermissionListItem(PermissionTarget Target, Guid TargetUid, string Name, PermissionLevel Level);

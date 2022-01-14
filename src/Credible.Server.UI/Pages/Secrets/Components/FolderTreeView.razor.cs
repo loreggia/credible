@@ -127,8 +127,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         {
             _isLoading = true;
 
-            IEnumerable<Permission<User>>? userPermissions = null;
-            IEnumerable<Permission<UserGroup>>? userGroupPermissions = null;
+            IEnumerable<Permission>? permissions = null;
 
             try
             {
@@ -137,12 +136,9 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
                 if (permissionsResponse != null)
                 {
-                    userPermissions = permissionsResponse
-                        .UserPermissions
-                        .Select(x => new Permission<User>(new User(x.TargetUid, x.Name), x.Name, x.Level));
-                    userGroupPermissions = permissionsResponse
-                        .UserGroupPermissions
-                        .Select(x => new Permission<UserGroup>(new UserGroup(x.TargetUid, x.Name), x.Name, x.Level));
+                    permissions = permissionsResponse
+                        .Items
+                        .Select(x => new Permission(x.Target, x.TargetUid, x.Name, x.Level));
                 }
             }
             finally
@@ -153,8 +149,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             var parameters = new DialogParameters
             {
                 { nameof(EditFolderDialog.Folder), folder },
-                { nameof(EditFolderDialog.UserPermissions), userPermissions },
-                { nameof(EditFolderDialog.UserGroupPermissions), userGroupPermissions },
+                { nameof(EditFolderDialog.Permissions), permissions },
             };
             var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
             var result = await dialog.Result;

@@ -3,21 +3,23 @@ using Microsoft.AspNetCore.Components;
 
 namespace Credible.Server.UI.Components
 {
-    public class Permission<T>
+    public class Permission
     {
-        public Permission(T target, string name, PermissionLevel level)
+        public Permission(PermissionTarget target, Guid targetUid, string name, PermissionLevel level)
         {
             Target = target;
+            TargetUid = targetUid;
             Name = name;
             Level = level;
         }
 
         public PermissionLevel Level { get; set; }
         public string Name { get; }
-        public T Target { get; }
+        public PermissionTarget Target { get; }
+        public Guid TargetUid { get; }
     }
 
-    public partial class PermissionSelection<T>
+    public partial class PermissionSelection
     {
         private bool _isExpanded;
         private string? _searchValue;
@@ -29,7 +31,7 @@ namespace Credible.Server.UI.Components
         public string? Label { get; set; }
 
         [Parameter]
-        public IEnumerable<Permission<T>>? Permissions { get; set; }
+        public IEnumerable<Permission>? Permissions { get; set; }
 
         private void OnIsExpandedChanged(bool value)
         {
