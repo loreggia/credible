@@ -1,0 +1,41 @@
+﻿@using Credible.Shared.Models.Permissions
+@typeparam T
+
+<div class="wrapper">
+    <MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="@Label" DisableGutters>
+        <MudPaper Outlined>
+            @if (Permissions?.Any() == true)
+            {
+                <MudTextField T="string"
+                              Value="@_searchValue"
+                              ValueChanged="@OnSearchValueChanged"
+                              Placeholder="Search"
+                              Adornment="@Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              IconSize="@Size.Medium"
+                              Class="mt-0"
+                              Clearable
+                              Immediate
+                              Variant="@Variant.Filled"/>
+                <div style="max-height: 200px; overflow-y: auto;">
+                    <MudList>
+                        @foreach (var permission in Permissions)
+                        {
+                            <MudListItem>
+                                <MudRadioGroup T="PermissionLevel" Name="@permission.Name">
+                                    <MudRadio Option="@PermissionLevel.Read">Read</MudRadio>
+                                    <MudRadio Option="@PermissionLevel.Write">Write</MudRadio>
+                                    <MudRadio Option="@PermissionLevel.Deny">Deny</MudRadio>
+                                </MudRadioGroup>
+                            </MudListItem>
+                        }
+                    </MudList>
+                </div>
+            }
+            else
+            {
+                <MudText>@EmptyText</MudText>
+            }
+        </MudPaper>
+    </MudExpansionPanel>
+</div>

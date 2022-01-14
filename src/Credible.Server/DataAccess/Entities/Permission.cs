@@ -1,3 +1,5 @@
+using Credible.Shared.Models.Permissions;
+
 namespace Credible.Server.DataAccess.Entities;
 
 public class Permission : Entity
@@ -5,6 +7,8 @@ public class Permission : Entity
     public Folder? Folder { get; set; }
 
     public long? FolderId { get; set; }
+
+    public PermissionLevel Level { get; set; }
 
     public Secret? Secret { get; set; }
 

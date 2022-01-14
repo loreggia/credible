@@ -1,8 +1,10 @@
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
+using Credible.Server.UI.Utilities;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using MudBlazor;
@@ -12,9 +14,16 @@ namespace Credible.Server.UI.Pages.Secrets.Components
     public partial class FolderTreeView
     {
         private readonly HashSet<Folder> _items = new();
-        private Folder? _draggingFolder;
         private bool _isLoading;
-        private Folder? _selectedFolder;
+
+        [Inject]
+        public IDialogService DialogService { get; set; } = null!;
+
+        [Inject]
+        public HttpClient HttpClient { get; set; } = null!;
+
+        [Inject]
+        public IconProvider IconProvider { get; set; } = null!;
 
         [Parameter]
         public Guid? SelectedFolderId { get; set; }
@@ -22,10 +31,8 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         [Parameter]
         public EventCallback<Guid?> SelectedFolderIdChanged { get; set; }
 
-        public void DragStart(Folder folder)
-        {
-            _draggingFolder = folder;
-        }
+        [Inject]
+        public ISnackbar Snackbar { get; set; } = null!;
 
         protected override async Task OnInitializedAsync()
         {
@@ -40,7 +47,6 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             {
                 folder.IsSelected = true;
             }
-            _selectedFolder = folder;
             await SelectedFolderIdChanged.InvokeAsync(folder?.Uid);
         }
 
@@ -118,6 +124,18 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         private async Task ShowEditDialogAsync(string title, Folder folder)
         {
+            _isLoading = true;
+
+            try
+            {
+                var request = new FolderPermissionsListRequest(folder.Uid);
+                var permissionsResponse = await HttpClient.GetFromJsonAsync("Permissions")
+            }
+            finally
+            {
+                _isLoading = false;
+            }
+
             var parameters = new DialogParameters { { nameof(EditFolderDialog.Folder), folder } };
             var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
             var result = await dialog.Result;

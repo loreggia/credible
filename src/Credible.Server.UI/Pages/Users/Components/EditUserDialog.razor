@@ -2,7 +2,7 @@
     <DialogContent>
         @*<MudField Label="ID">@User.Uid</MudField>*@
         <MudTextField Label="E-Mail" T="string" @bind-Value="@User.Email" Required Immediate />
-        <MudSelect Label="User Groups" T="Guid" @bind-SelectedValues="@User.UserGroups" MultiSelection MultiSelectionTextFunc="GetUserGroupSelectionText">
+        <MudSelect Label="User Groups" T="Guid" @bind-SelectedValues="@User.UserGroups" MultiSelection MultiSelectionTextFunc="@GetUserGroupSelectionText" TransformOrigin="@Origin.BottomCenter">
             @foreach (var userGroup in UserGroups)
             {
                 <MudSelectItem T="Guid" Value="@userGroup.Uid">@userGroup.Name</MudSelectItem>
