@@ -8,4 +8,4 @@ public record SecretPermissionListRequest(Guid? FolderUid) : IRequest<Permission
 
 public record PermissionListResponse(IEnumerable<PermissionListItem> Items);
 
-public record PermissionListItem(PermissionTarget Target, Guid TargetUid, string Name, PermissionLevel Level);
+public record PermissionListItem(PermissionTarget Target, Guid TargetUid, string Name, PermissionLevel? Level);

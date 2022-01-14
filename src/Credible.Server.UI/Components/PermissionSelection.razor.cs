@@ -5,7 +5,7 @@ namespace Credible.Server.UI.Components
 {
     public class Permission
     {
-        public Permission(PermissionTarget target, Guid targetUid, string name, PermissionLevel level)
+        public Permission(PermissionTarget target, Guid targetUid, string name, PermissionLevel? level)
         {
             Target = target;
             TargetUid = targetUid;
@@ -13,7 +13,7 @@ namespace Credible.Server.UI.Components
             Level = level;
         }
 
-        public PermissionLevel Level { get; set; }
+        public PermissionLevel? Level { get; set; }
         public string Name { get; }
         public PermissionTarget Target { get; }
         public Guid TargetUid { get; }

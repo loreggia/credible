@@ -1,4 +1,4 @@
-﻿using Credible.Shared.Models.Clients;
+using Credible.Shared.Models.Clients;
 using MediatR;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -26,9 +26,9 @@ public static class Create
                 Type = ClientTypes.Confidential,
                 Permissions =
                 {
-                    Permissions.Endpoints.Token,
-                    Permissions.GrantTypes.ClientCredentials,
-                    Permissions.Prefixes.Scope + Shared.Globals.Scopes.Api
+                    OpenIddictConstants.Permissions.Endpoints.Token,
+                    OpenIddictConstants.Permissions.GrantTypes.ClientCredentials,
+                    OpenIddictConstants.Permissions.Prefixes.Scope + Shared.Globals.Scopes.Api
                 }
             };
             var appObject = await _applicationManager.CreateAsync(desc, cancellationToken);
