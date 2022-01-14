@@ -17,7 +17,7 @@ public class UsersController : ApiController
     }
 
     [HttpPost("")]
-    public async Task<CreateResponse> CreateAsync([FromBody] CreateRequest request, CancellationToken cancellationToken)
+    public async Task<UserCreateResponse> CreateAsync([FromBody] UserCreateRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }
@@ -25,31 +25,31 @@ public class UsersController : ApiController
     [HttpDelete("{uid:guid}")]
     public async Task DeleteAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DeleteRequest(uid), cancellationToken);
+        await _mediator.Send(new UserDeleteRequest(uid), cancellationToken);
     }
 
     [HttpGet("{uid:guid}")]
-    public async Task<DetailResponse> GetDetailAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
+    public async Task<UserDetailResponse> GetDetailAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
     {
-        var request = new DetailRequest(uid);
+        var request = new UserDetailRequest(uid);
         return await _mediator.Send(request, cancellationToken);
     }
 
     [HttpGet("")]
-    public async Task<ListResponse<ListItem>> GetListAsync(CancellationToken cancellationToken)
+    public async Task<ListResponse<UserListItem>> GetListAsync(CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new ListRequest<ListItem>(), cancellationToken);
+        return await _mediator.Send(new ListRequest<UserListItem>(), cancellationToken);
     }
 
     [HttpPut("{uid:guid}/ResetPassword")]
-    public async Task<ResetPasswordResponse> ResetPasswordAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
+    public async Task<UserResetPasswordResponse> ResetPasswordAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
     {
-        var request = new ResetPasswordRequest(uid);
+        var request = new UserResetPasswordRequest(uid);
         return await _mediator.Send(request, cancellationToken);
     }
 
     [HttpPut("{uid:guid}")]
-    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UserUpdateRequest request, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {

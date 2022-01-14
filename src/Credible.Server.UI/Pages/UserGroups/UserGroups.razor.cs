@@ -61,8 +61,8 @@ public partial class UserGroups
 
         try
         {
-            var request = new ListRequest<ListItem>(tableState.Page, tableState.PageSize, _searchValue);
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<ListItem>>("UserGroups", request);
+            var request = new ListRequest<UserGroupListItem>(tableState.Page, tableState.PageSize, _searchValue);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<UserGroupListItem>>("UserGroups", request);
             if (response?.Items != null)
             {
                 result.Items = response
@@ -86,7 +86,7 @@ public partial class UserGroups
 
         try
         {
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<Shared.Models.Users.ListItem>>("Users");
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<Shared.Models.Users.UserListItem>>("Users");
             if (response?.Items != null)
             {
                 _users.AddRange(response.Items.Select(i => new User(i.Uid, i.Email)));
@@ -108,7 +108,7 @@ public partial class UserGroups
     {
         if (userGroup.Uid != null)
         {
-            var detailResponse = await HttpClient.GetFromJsonAsync<DetailResponse>($"UserGroups/{userGroup.Uid}");
+            var detailResponse = await HttpClient.GetFromJsonAsync<UserGroupDetailResponse>($"UserGroups/{userGroup.Uid}");
             if (detailResponse != null)
             {
                 userGroup.Users = detailResponse.Users;
@@ -131,12 +131,12 @@ public partial class UserGroups
         HttpResponseMessage response;
         if (userGroup.Uid == null)
         {
-            var createRequest = new CreateRequest(userGroup.Name!, userGroup.Users);
+            var createRequest = new UserGroupCreateRequest(userGroup.Name!, userGroup.Users);
             response = await HttpClient.PostAsJsonAsync("UserGroups", createRequest);
         }
         else
         {
-            var updateRequest = new UpdateRequest(userGroup.Uid.Value, userGroup.Name!, userGroup.Users);
+            var updateRequest = new UserGroupUpdateRequest(userGroup.Uid.Value, userGroup.Name!, userGroup.Users);
             response = await HttpClient.PutAsJsonAsync($"UserGroups/{userGroup.Uid}", updateRequest);
         }
 

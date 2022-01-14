@@ -9,7 +9,7 @@ namespace Credible.Server.Features.Secrets;
 
 public static class Update
 {
-    public sealed class Handler : IRequestHandler<UpdateRequest>
+    public sealed class Handler : IRequestHandler<SecretUpdateRequest>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -18,7 +18,7 @@ public static class Update
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(UpdateRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(SecretUpdateRequest request, CancellationToken cancellationToken)
         {
             var secret = await _dbContext.Secrets.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();

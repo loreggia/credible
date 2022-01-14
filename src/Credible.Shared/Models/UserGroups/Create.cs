@@ -2,5 +2,5 @@ using MediatR;
 
 namespace Credible.Shared.Models.UserGroups;
 
-public record CreateRequest(string Name, IEnumerable<Guid>? Users) : IRequest<CreateResponse>;
-public record CreateResponse(Guid Uid, string Name);
+public record UserGroupCreateRequest(string Name, IEnumerable<Guid>? Users) : IRequest<UserGroupCreateResponse>;
+public record UserGroupCreateResponse(Guid Uid, string Name);

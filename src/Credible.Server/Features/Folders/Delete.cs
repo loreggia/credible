@@ -7,7 +7,7 @@ namespace Credible.Server.Features.Folders;
 
 public static class Delete
 {
-    public sealed class Handler : IRequestHandler<DeleteRequest>
+    public sealed class Handler : IRequestHandler<FolderDeleteRequest>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -16,7 +16,7 @@ public static class Delete
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(DeleteRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(FolderDeleteRequest request, CancellationToken cancellationToken)
         {
             var secret = await _dbContext.Folders.FindByIdAsync(request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();

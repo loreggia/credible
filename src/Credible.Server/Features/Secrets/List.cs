@@ -9,7 +9,7 @@ namespace Credible.Server.Features.Secrets;
 
 public static class List
 {
-    public sealed class Handler : IRequestHandler<ListRequest, ListResponse<ListItem>>
+    public sealed class Handler : IRequestHandler<SecretListRequest, ListResponse<SecretListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -18,7 +18,7 @@ public static class List
             _dbContext = dbContext;
         }
 
-        public async Task<ListResponse<ListItem>> Handle(ListRequest request, CancellationToken cancellationToken)
+        public async Task<ListResponse<SecretListItem>> Handle(SecretListRequest request, CancellationToken cancellationToken)
         {
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.FolderUid, cancellationToken)
                 ?? throw ApiException.NotFound();
@@ -32,10 +32,10 @@ public static class List
             var result = await query
                 .OrderBy(s => s.Name)
                 .FromListRequest(request, filter => s => EF.Functions.Like(s.Name, $"%{filter}%"))
-                .Select(s => new ListItem(s.Uid, s.Name))
+                .Select(s => new SecretListItem(s.Uid, s.Name))
                 .ToArrayAsync(cancellationToken);
 
-            return new ListResponse<ListItem>(totalCount, result);
+            return new ListResponse<SecretListItem>(totalCount, result);
         }
     }
 }

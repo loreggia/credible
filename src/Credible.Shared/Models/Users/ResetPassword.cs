@@ -2,6 +2,6 @@ using MediatR;
 
 namespace Credible.Shared.Models.Users;
 
-public record ResetPasswordRequest(Guid Uid) : IRequest<ResetPasswordResponse>;
+public record UserResetPasswordRequest(Guid Uid) : IRequest<UserResetPasswordResponse>;
 
-public record ResetPasswordResponse(Guid Uid, string Password);
+public record UserResetPasswordResponse(Guid Uid, string Password);

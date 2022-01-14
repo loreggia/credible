@@ -10,7 +10,7 @@ namespace Credible.Server.Features.Users;
 
 public static class Update
 {
-    public sealed class Handler : IRequestHandler<UpdateRequest>
+    public sealed class Handler : IRequestHandler<UserUpdateRequest>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly UserManager<User> _userManager;
@@ -21,7 +21,7 @@ public static class Update
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(UpdateRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(UserUpdateRequest request, CancellationToken cancellationToken)
         {
             var user = await _userManager
                 .Users

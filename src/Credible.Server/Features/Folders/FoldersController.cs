@@ -15,7 +15,7 @@ public class FoldersController : ApiController
     }
 
     [HttpPost("")]
-    public async Task<CreateResponse> CreateAsync([FromBody] CreateRequest request, CancellationToken cancellationToken)
+    public async Task<FolderCreateResponse> CreateAsync([FromBody] FolderCreateRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }
@@ -23,17 +23,17 @@ public class FoldersController : ApiController
     [HttpDelete("{uid:guid}")]
     public async Task DeleteAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DeleteRequest(uid), cancellationToken);
+        await _mediator.Send(new FolderDeleteRequest(uid), cancellationToken);
     }
 
     [HttpGet("")]
-    public async Task<ListResponse<ListItem>> GetListAsync()
+    public async Task<ListResponse<FolderListItem>> GetListAsync()
     {
-        return await _mediator.Send(new ListRequest<ListItem>());
+        return await _mediator.Send(new ListRequest<FolderListItem>());
     }
 
     [HttpPut("{uid:guid}")]
-    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] FolderUpdateRequest request, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {

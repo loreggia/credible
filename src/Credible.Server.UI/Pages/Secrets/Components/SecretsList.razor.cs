@@ -55,8 +55,8 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
             try
             {
-                var request = new ListRequest(FolderId.Value, tableState.Page, tableState.PageSize, _searchValue);
-                var response = await _httpClient.GetFromJsonAsync<ListResponse<ListItem>>("Secrets", request);
+                var request = new SecretListRequest(FolderId.Value, tableState.Page, tableState.PageSize, _searchValue);
+                var response = await _httpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request);
 
                 if (response?.Items != null)
                 {
@@ -93,12 +93,12 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
             if (secret.Uid == null)
             {
-                var request = new CreateRequest(FolderId!.Value, secret.Name!, secret.Value);
+                var request = new SecretCreateRequest(FolderId!.Value, secret.Name!, secret.Value);
                 response = await _httpClient.PostAsJsonAsync("Secrets", request);
             }
             else
             {
-                var request = new UpdateRequest(secret.Uid.Value, secret.Name!, secret.Value);
+                var request = new SecretUpdateRequest(secret.Uid.Value, secret.Name!, secret.Value);
                 response = await _httpClient.PutAsJsonAsync($"Secrets/{secret.Uid}", request);
             }
 

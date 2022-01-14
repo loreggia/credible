@@ -8,7 +8,7 @@ namespace Credible.Server.Features.UserGroups;
 
 public static class Detail
 {
-    public sealed class Handler : IRequestHandler<DetailRequest, DetailResponse>
+    public sealed class Handler : IRequestHandler<UserGroupDetailRequest, UserGroupDetailResponse>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -17,7 +17,7 @@ public static class Detail
             _dbContext = dbContext;
         }
 
-        public async Task<DetailResponse> Handle(DetailRequest request, CancellationToken cancellationToken)
+        public async Task<UserGroupDetailResponse> Handle(UserGroupDetailRequest request, CancellationToken cancellationToken)
         {
             var group = await _dbContext
                 .UserGroups
@@ -29,7 +29,7 @@ public static class Detail
                 .FirstOrDefaultAsync(g => g.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            return new DetailResponse(group.Uid, group.Users);
+            return new UserGroupDetailResponse(group.Uid, group.Users);
         }
     }
 }

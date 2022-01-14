@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Credible.Server.UI.Components;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Server.UI.Utilities;
@@ -87,7 +88,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
             try
             {
-                var response = await HttpClient.GetFromJsonAsync<ListResponse<ListItem>>("folders");
+                var response = await HttpClient.GetFromJsonAsync<ListResponse<FolderListItem>>("folders");
 
                 if (response?.Items != null)
                 {
@@ -126,17 +127,35 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         {
             _isLoading = true;
 
+            IEnumerable<Permission<User>>? userPermissions = null;
+            IEnumerable<Permission<UserGroup>>? userGroupPermissions = null;
+
             try
             {
-                var request = new FolderPermissionsListRequest(folder.Uid);
-                var permissionsResponse = await HttpClient.GetFromJsonAsync("Permissions")
+                var request = new FolderPermissionListRequest(folder.Uid);
+                var permissionsResponse = await HttpClient.GetFromJsonAsync<PermissionListResponse>("Permissions", request);
+
+                if (permissionsResponse != null)
+                {
+                    userPermissions = permissionsResponse
+                        .UserPermissions
+                        .Select(x => new Permission<User>(new User(x.TargetUid, x.Name), x.Name, x.Level));
+                    userGroupPermissions = permissionsResponse
+                        .UserGroupPermissions
+                        .Select(x => new Permission<UserGroup>(new UserGroup(x.TargetUid, x.Name), x.Name, x.Level));
+                }
             }
             finally
             {
                 _isLoading = false;
             }
 
-            var parameters = new DialogParameters { { nameof(EditFolderDialog.Folder), folder } };
+            var parameters = new DialogParameters
+            {
+                { nameof(EditFolderDialog.Folder), folder },
+                { nameof(EditFolderDialog.UserPermissions), userPermissions },
+                { nameof(EditFolderDialog.UserGroupPermissions), userGroupPermissions },
+            };
             var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
             var result = await dialog.Result;
 
@@ -154,12 +173,12 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
                 if (folder.Uid == null)
                 {
-                    var request = new CreateRequest(folder.Name!, folder.ParentUid, folder.IconName);
+                    var request = new FolderCreateRequest(folder.Name!, folder.ParentUid, folder.IconName);
                     response = await HttpClient.PostAsJsonAsync("Folders", request);
                 }
                 else
                 {
-                    var request = new UpdateRequest(folder.Uid.Value, folder.Name!, folder.ParentUid, folder.IconName);
+                    var request = new FolderUpdateRequest(folder.Uid.Value, folder.Name!, folder.ParentUid, folder.IconName);
                     response = await HttpClient.PutAsJsonAsync($"Folders/{folder.Uid}", request);
                 }
 

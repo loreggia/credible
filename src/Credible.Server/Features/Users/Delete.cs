@@ -7,7 +7,7 @@ namespace Credible.Server.Features.Users;
 
 public static class Delete
 {
-    public sealed class Handler : IRequestHandler<DeleteRequest>
+    public sealed class Handler : IRequestHandler<UserDeleteRequest>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -16,7 +16,7 @@ public static class Delete
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(DeleteRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(UserDeleteRequest request, CancellationToken cancellationToken)
         {
             var entity = await _dbContext.Users.FindByIdAsync(request.Uid, cancellationToken)
                          ?? throw ApiException.NotFound();

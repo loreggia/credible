@@ -1,7 +1,7 @@
-﻿using MediatR;
+using MediatR;
 
 namespace Credible.Shared.Models.Clients;
 
-public sealed record ResetSecretRequest(string Id) : IRequest<ResetSecretResponse>;
+public sealed record ClientResetSecretRequest(string Id) : IRequest<ClientResetSecretResponse>;
 
-public sealed record ResetSecretResponse(string ClientSecret);
+public sealed record ClientResetSecretResponse(string ClientSecret);

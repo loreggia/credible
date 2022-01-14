@@ -9,7 +9,7 @@ namespace Credible.Server.Features.Folders;
 
 public static class Update
 {
-    public sealed class Handler : IRequestHandler<UpdateRequest>
+    public sealed class Handler : IRequestHandler<FolderUpdateRequest>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -18,7 +18,7 @@ public static class Update
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(UpdateRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(FolderUpdateRequest request, CancellationToken cancellationToken)
         {
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();

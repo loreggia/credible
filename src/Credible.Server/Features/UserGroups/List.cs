@@ -9,7 +9,7 @@ namespace Credible.Server.Features.UserGroups;
 
 public static class List
 {
-    public sealed class Handler : IRequestHandler<ListRequest<ListItem>, ListResponse<ListItem>>
+    public sealed class Handler : IRequestHandler<ListRequest<UserGroupListItem>, ListResponse<UserGroupListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -18,7 +18,7 @@ public static class List
             _dbContext = dbContext;
         }
 
-        public async Task<ListResponse<ListItem>> Handle(ListRequest<ListItem> request, CancellationToken cancellationToken)
+        public async Task<ListResponse<UserGroupListItem>> Handle(ListRequest<UserGroupListItem> request, CancellationToken cancellationToken)
         {
             IQueryable<UserGroup> query = _dbContext
                 .UserGroups
@@ -28,10 +28,10 @@ public static class List
 
             var paged = await query
                 .FromListRequest(request, filter => g => EF.Functions.Like(g.Name, $"%{filter}%"))
-                .Select(g => new ListItem(g.Uid, g.Name))
+                .Select(g => new UserGroupListItem(g.Uid, g.Name))
                 .ToListAsync(cancellationToken);
 
-            return new ListResponse<ListItem>(totalCount, paged);
+            return new ListResponse<UserGroupListItem>(totalCount, paged);
         }
     }
 }

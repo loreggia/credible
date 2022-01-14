@@ -2,4 +2,4 @@ using MediatR;
 
 namespace Credible.Shared.Models.Secrets;
 
-public record DeleteRequest(Guid Uid) : IRequest;
+public record SecretDeleteRequest(Guid Uid) : IRequest;

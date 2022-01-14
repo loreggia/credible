@@ -7,7 +7,7 @@ namespace Credible.Server.Features.UserGroups;
 
 public static class Delete
 {
-    public sealed class Handler : IRequestHandler<DeleteRequest>
+    public sealed class Handler : IRequestHandler<UserGroupDeleteRequest>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -16,7 +16,7 @@ public static class Delete
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(DeleteRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(UserGroupDeleteRequest request, CancellationToken cancellationToken)
         {
             var secret = await _dbContext.UserGroups.FindByIdAsync(request.Uid, cancellationToken)
                          ?? throw ApiException.NotFound();

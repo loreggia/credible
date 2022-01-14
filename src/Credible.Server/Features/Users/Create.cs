@@ -9,7 +9,7 @@ namespace Credible.Server.Features.Users;
 
 public static class Create
 {
-    public sealed class Handler : IRequestHandler<CreateRequest, CreateResponse>
+    public sealed class Handler : IRequestHandler<UserCreateRequest, UserCreateResponse>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly UserManager<User> _userManager;
@@ -20,7 +20,7 @@ public static class Create
             _dbContext = dbContext;
         }
 
-        public async Task<CreateResponse> Handle(CreateRequest request, CancellationToken cancellationToken)
+        public async Task<UserCreateResponse> Handle(UserCreateRequest request, CancellationToken cancellationToken)
         {
             var user = new User
             {
@@ -48,7 +48,7 @@ public static class Create
                 await _dbContext.SaveChangesAsync(cancellationToken);
             }
 
-            return new CreateResponse(user.Uid, user.Email, password);
+            return new UserCreateResponse(user.Uid, user.Email, password);
         }
     }
 }

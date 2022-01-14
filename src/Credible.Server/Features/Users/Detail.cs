@@ -8,7 +8,7 @@ namespace Credible.Server.Features.Users;
 
 public static class Detail
 {
-    public sealed class Handler : IRequestHandler<DetailRequest, DetailResponse>
+    public sealed class Handler : IRequestHandler<UserDetailRequest, UserDetailResponse>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -17,7 +17,7 @@ public static class Detail
             _dbContext = dbContext;
         }
 
-        public async Task<DetailResponse> Handle(DetailRequest request, CancellationToken cancellationToken)
+        public async Task<UserDetailResponse> Handle(UserDetailRequest request, CancellationToken cancellationToken)
         {
             var user = await _dbContext
                 .Users
@@ -30,7 +30,7 @@ public static class Detail
                 .FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            return new DetailResponse(user.Uid, user.Email, user.Groups);
+            return new UserDetailResponse(user.Uid, user.Email, user.Groups);
         }
     }
 }

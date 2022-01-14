@@ -8,7 +8,7 @@ namespace Credible.Server.Features.Users;
 
 public static class List
 {
-    public sealed class Handler : IRequestHandler<ListRequest<ListItem>, ListResponse<ListItem>>
+    public sealed class Handler : IRequestHandler<ListRequest<UserListItem>, ListResponse<UserListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -17,7 +17,7 @@ public static class List
             _dbContext = dbContext;
         }
 
-        public async Task<ListResponse<ListItem>> Handle(ListRequest<ListItem> request, CancellationToken cancellationToken)
+        public async Task<ListResponse<UserListItem>> Handle(ListRequest<UserListItem> request, CancellationToken cancellationToken)
         {
             var query = _dbContext.Users;
 
@@ -26,10 +26,10 @@ public static class List
             var paged = await query
                 .OrderBy(u => u.Email)
                 .FromListRequest(request, filter => g => EF.Functions.Like(g.Email, $"%{filter}%"))
-                .Select(u => new ListItem(u.Uid, u.Email))
+                .Select(u => new UserListItem(u.Uid, u.Email))
                 .ToListAsync(cancellationToken);
 
-            return new ListResponse<ListItem>(totalCount, paged);
+            return new ListResponse<UserListItem>(totalCount, paged);
         }
     }
 }

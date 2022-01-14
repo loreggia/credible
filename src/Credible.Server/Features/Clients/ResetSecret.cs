@@ -7,7 +7,7 @@ namespace Credible.Server.Features.Clients;
 
 public static class ResetSecret
 {
-    public sealed class Handler : IRequestHandler<ResetSecretRequest, ResetSecretResponse>
+    public sealed class Handler : IRequestHandler<ClientResetSecretRequest, ClientResetSecretResponse>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
 
@@ -16,7 +16,7 @@ public static class ResetSecret
             _applicationManager = applicationManager;
         }
 
-        public async Task<ResetSecretResponse> Handle(ResetSecretRequest request, CancellationToken cancellationToken)
+        public async Task<ClientResetSecretResponse> Handle(ClientResetSecretRequest request, CancellationToken cancellationToken)
         {
             var application = await _applicationManager.FindByIdAsync(request.Id, cancellationToken);
 
@@ -28,7 +28,7 @@ public static class ResetSecret
             var secret = Guid.NewGuid().ToString("D");
             await _applicationManager.UpdateAsync(application, secret, cancellationToken);
 
-            return new ResetSecretResponse(secret);
+            return new ClientResetSecretResponse(secret);
         }
     }
 }

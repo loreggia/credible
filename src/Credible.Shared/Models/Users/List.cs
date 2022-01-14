@@ -1,3 +1,3 @@
 namespace Credible.Shared.Models.Users;
 
-public record ListItem(Guid Uid, string Email);
+public record UserListItem(Guid Uid, string Email);

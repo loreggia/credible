@@ -7,7 +7,7 @@ namespace Credible.Server.Features.Clients;
 
 public static class Create
 {
-    public sealed class Handler : IRequestHandler<CreateRequest, CreateResponse>
+    public sealed class Handler : IRequestHandler<ClientCreateRequest, ClientCreateResponse>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
 
@@ -16,7 +16,7 @@ public static class Create
             _applicationManager = applicationManager;
         }
 
-        public async Task<CreateResponse> Handle(CreateRequest request, CancellationToken cancellationToken)
+        public async Task<ClientCreateResponse> Handle(ClientCreateRequest request, CancellationToken cancellationToken)
         {
             var desc = new OpenIddictApplicationDescriptor
             {
@@ -33,7 +33,7 @@ public static class Create
             };
             var appObject = await _applicationManager.CreateAsync(desc, cancellationToken);
             var name = await _applicationManager.GetDisplayNameAsync(appObject, cancellationToken);
-            return new CreateResponse(name!, desc.ClientId, desc.ClientSecret);
+            return new ClientCreateResponse(name!, desc.ClientId, desc.ClientSecret);
         }
     }
 }

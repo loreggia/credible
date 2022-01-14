@@ -36,7 +36,7 @@ public partial class Clients
     {
         try
         {
-            var clients = await HttpClient.GetFromJsonAsync<ListResponse<ListItem>>("Clients");
+            var clients = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>("Clients");
 
             if (clients != null)
             {
@@ -78,12 +78,12 @@ public partial class Clients
 
         if (string.IsNullOrEmpty(_selectedItem.Id))
         {
-            var request = new CreateRequest(_selectedItem.Name!);
+            var request = new ClientCreateRequest(_selectedItem.Name!);
             response = await HttpClient.PostAsJsonAsync("Clients", request);
         }
         else
         {
-            var request = new UpdateRequest(_selectedItem.Id!, _selectedItem.Name!);
+            var request = new ClientUpdateRequest(_selectedItem.Id!, _selectedItem.Name!);
             response = await HttpClient.PutAsJsonAsync($"Clients/{_selectedItem.Id}", request);
         }
 
@@ -133,7 +133,7 @@ public partial class Clients
         var response = await HttpClient.PutAsync($"Clients/{client.Id}/ResetSecret", null);
         if (response.IsSuccessStatusCode)
         {
-            var result = await response.Content.ReadFromJsonAsync<ResetSecretResponse>();
+            var result = await response.Content.ReadFromJsonAsync<ClientResetSecretResponse>();
             await ShowSecretDialogAsync(client, result?.ClientSecret ?? "Failed to fetch secret.");
         }
         else

@@ -9,7 +9,7 @@ namespace Credible.Server.Features.Folders;
 
 public static class Create
 {
-    public class Handler : IRequestHandler<CreateRequest, CreateResponse>
+    public class Handler : IRequestHandler<FolderCreateRequest, FolderCreateResponse>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -18,7 +18,7 @@ public static class Create
             _dbContext = dbContext;
         }
 
-        public async Task<CreateResponse> Handle(CreateRequest request, CancellationToken cancellationToken)
+        public async Task<FolderCreateResponse> Handle(FolderCreateRequest request, CancellationToken cancellationToken)
         {
             Folder? parent = null;
 
@@ -43,7 +43,7 @@ public static class Create
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return new CreateResponse(folder.Uid, folder.Name, parent?.Uid, folder.Icon);
+            return new FolderCreateResponse(folder.Uid, folder.Name, parent?.Uid, folder.Icon);
         }
     }
 }

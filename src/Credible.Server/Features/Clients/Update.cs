@@ -7,7 +7,7 @@ namespace Credible.Server.Features.Clients;
 
 public static class Update
 {
-    public sealed class Handler : IRequestHandler<UpdateRequest>
+    public sealed class Handler : IRequestHandler<ClientUpdateRequest>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
 
@@ -16,7 +16,7 @@ public static class Update
             _applicationManager = applicationManager;
         }
 
-        public async Task<Unit> Handle(UpdateRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(ClientUpdateRequest request, CancellationToken cancellationToken)
         {
             var application = await _applicationManager.FindByIdAsync(request.Id, cancellationToken);
 

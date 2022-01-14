@@ -15,7 +15,7 @@ public class SecretsController : ApiController
     }
 
     [HttpPost]
-    public async Task<CreateResponse> CreateAsync([FromBody] CreateRequest request, CancellationToken cancellationToken)
+    public async Task<SecretCreateResponse> CreateAsync([FromBody] SecretCreateRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }
@@ -23,17 +23,17 @@ public class SecretsController : ApiController
     [HttpDelete("{uid:guid}")]
     public async Task DeleteAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DeleteRequest(uid), cancellationToken);
+        await _mediator.Send(new SecretDeleteRequest(uid), cancellationToken);
     }
 
     [HttpGet("")]
-    public async Task<ListResponse<ListItem>> ListSecretsAsync([FromQuery] ListRequest request, CancellationToken cancellationToken)
+    public async Task<ListResponse<SecretListItem>> ListSecretsAsync([FromQuery] SecretListRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }
 
     [HttpPut("{uid:guid}")]
-    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] SecretUpdateRequest request, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {

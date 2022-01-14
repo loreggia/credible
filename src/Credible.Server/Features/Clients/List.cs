@@ -8,7 +8,7 @@ namespace Credible.Server.Features.Clients;
 
 public static class List
 {
-    public sealed class Handler : IRequestHandler<ListRequest<ListItem>, ListResponse<ListItem>>
+    public sealed class Handler : IRequestHandler<ListRequest<ClientListItem>, ListResponse<ClientListItem>>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
 
@@ -17,9 +17,9 @@ public static class List
             _applicationManager = applicationManager;
         }
 
-        public async Task<ListResponse<ListItem>> Handle(ListRequest<ListItem> request, CancellationToken cancellationToken)
+        public async Task<ListResponse<ClientListItem>> Handle(ListRequest<ClientListItem> request, CancellationToken cancellationToken)
         {
-            var items = new List<ListItem>(request.PageSize ?? 1);
+            var items = new List<ClientListItem>(request.PageSize ?? 1);
             var count = await _applicationManager.CountAsync(cancellationToken);
             var list = _applicationManager.ListAsync(request.PageSize, request.PageIndex * request.PageSize, cancellationToken);
 
@@ -32,10 +32,10 @@ public static class List
                 }
                 var id = await _applicationManager.GetIdAsync(appObject, cancellationToken);
                 var name = await _applicationManager.GetDisplayNameAsync(appObject, cancellationToken);
-                items.Add(new ListItem(id!, clientId!, name!));
+                items.Add(new ClientListItem(id!, clientId!, name!));
             }
 
-            return new ListResponse<ListItem>(count, items);
+            return new ListResponse<ClientListItem>(count, items);
         }
     }
 }

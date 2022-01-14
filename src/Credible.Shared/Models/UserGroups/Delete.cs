@@ -2,4 +2,4 @@ using MediatR;
 
 namespace Credible.Shared.Models.UserGroups;
 
-public record DeleteRequest(Guid Uid) : IRequest;
+public record UserGroupDeleteRequest(Guid Uid) : IRequest;

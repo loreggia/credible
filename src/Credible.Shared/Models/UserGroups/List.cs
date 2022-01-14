@@ -1,3 +1,3 @@
 namespace Credible.Shared.Models.UserGroups;
 
-public record ListItem(Guid Uid, string Name);
+public record UserGroupListItem(Guid Uid, string Name);

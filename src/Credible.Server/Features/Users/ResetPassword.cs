@@ -9,7 +9,7 @@ namespace Credible.Server.Features.Users;
 
 public static class ResetPassword
 {
-    public sealed class Handler : IRequestHandler<ResetPasswordRequest, ResetPasswordResponse>
+    public sealed class Handler : IRequestHandler<UserResetPasswordRequest, UserResetPasswordResponse>
     {
         private readonly UserManager<User> _userManager;
 
@@ -18,7 +18,7 @@ public static class ResetPassword
             _userManager = userManager;
         }
 
-        public async Task<ResetPasswordResponse> Handle(ResetPasswordRequest request, CancellationToken cancellationToken)
+        public async Task<UserResetPasswordResponse> Handle(UserResetPasswordRequest request, CancellationToken cancellationToken)
         {
             var user = await _userManager.Users.FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
@@ -32,7 +32,7 @@ public static class ResetPassword
                 throw new ValidationException(string.Join(", ", result.Errors.Select(e => e.Description)));
             }
 
-            return new ResetPasswordResponse(user.Uid, password);
+            return new UserResetPasswordResponse(user.Uid, password);
         }
     }
 }

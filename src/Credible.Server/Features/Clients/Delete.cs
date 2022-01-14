@@ -7,7 +7,7 @@ namespace Credible.Server.Features.Clients;
 
 public static class Delete
 {
-    public sealed class Handler : IRequestHandler<DeleteRequest>
+    public sealed class Handler : IRequestHandler<ClientDeleteRequest>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
 
@@ -16,7 +16,7 @@ public static class Delete
             _applicationManager = applicationManager;
         }
 
-        public async Task<Unit> Handle(DeleteRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(ClientDeleteRequest request, CancellationToken cancellationToken)
         {
             var app = await _applicationManager.FindByIdAsync(request.Id, cancellationToken)
                 ?? throw ApiException.NotFound();

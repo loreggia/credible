@@ -48,7 +48,7 @@ static async Task Test()
         return;
     }
 
-    var response = await apiResponse.Content.ReadFromJsonAsync<ListResponse<ListItem>>();
+    var response = await apiResponse.Content.ReadFromJsonAsync<ListResponse<ClientListItem>>();
     foreach (var weatherForecast in response!.Items)
     {
         Console.WriteLine(weatherForecast.Name);

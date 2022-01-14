@@ -8,7 +8,7 @@ namespace Credible.Server.Features.UserGroups;
 
 public static class Create
 {
-    public sealed class Handler : IRequestHandler<CreateRequest, CreateResponse>
+    public sealed class Handler : IRequestHandler<UserGroupCreateRequest, UserGroupCreateResponse>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -17,7 +17,7 @@ public static class Create
             _dbContext = dbContext;
         }
 
-        public async Task<CreateResponse> Handle(CreateRequest request, CancellationToken cancellationToken)
+        public async Task<UserGroupCreateResponse> Handle(UserGroupCreateRequest request, CancellationToken cancellationToken)
         {
             var entity = new UserGroup
             {
@@ -38,7 +38,7 @@ public static class Create
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return new CreateResponse(entity.Uid, entity.Name);
+            return new UserGroupCreateResponse(entity.Uid, entity.Name);
         }
     }
 }
