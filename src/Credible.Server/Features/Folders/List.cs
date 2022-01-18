@@ -1,6 +1,9 @@
+using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
+using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,10 +14,12 @@ public static class List
     public class Handler : IRequestHandler<ListRequest<FolderListItem>, ListResponse<FolderListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IPermissionService _permissionService;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService)
         {
             _dbContext = dbContext;
+            _permissionService = permissionService;
         }
 
         public async Task<ListResponse<FolderListItem>> Handle(ListRequest<FolderListItem> request, CancellationToken cancellationToken)
@@ -29,7 +34,11 @@ public static class List
                 .Select(f => new FolderListItem(f.Uid, f.Name, f.Parent!.Uid, f.Icon))
                 .ToArrayAsync(cancellationToken);
 
-            return new ListResponse<FolderListItem>(totalItems, items);
+            var permitted = await items.WhereAsync(
+                async item => await _permissionService.GetFolderPermissionAsync(item.Uid, cancellationToken) != PermissionLevel.Deny,
+                cancellationToken);
+
+            return new ListResponse<FolderListItem>(totalItems, permitted);
         }
     }
 }

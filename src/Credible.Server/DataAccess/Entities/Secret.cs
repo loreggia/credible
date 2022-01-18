@@ -8,7 +8,5 @@ public class Secret : Entity
 
     public string Name { get; set; } = null!;
 
-    public List<Permission> Permissions { get; set; } = new List<Permission>();
-
     public byte[]? Value { get; set; }
 }

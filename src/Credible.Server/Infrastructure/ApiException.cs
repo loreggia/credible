@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 
 namespace Credible.Server.Infrastructure;
 
@@ -17,5 +17,9 @@ public sealed class ApiException : Exception
 
     public static ApiException Error(string message = "Unknown error") => new(HttpStatusCode.InternalServerError, message);
 
+    public static ApiException Forbidden(string message = "Forbidden") => new(HttpStatusCode.Forbidden, message);
+
     public static ApiException NotFound(string message = "Not found") => new(HttpStatusCode.NotFound, message);
+
+    public static ApiException Unauthorized(string message = "Unauthorized") => new(HttpStatusCode.Unauthorized, message);
 }

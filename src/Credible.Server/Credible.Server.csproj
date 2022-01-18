@@ -39,6 +39,7 @@
 
   <ItemGroup>
     <Folder Include="Authorization\" />
+    <Folder Include="Extensions\" />
   </ItemGroup>
 
 </Project>

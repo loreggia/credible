@@ -20,6 +20,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		README.md = README.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credible.Server.Tests", "src\Credible.Server.Tests\Credible.Server.Tests.csproj", "{BBC44EA7-46EA-440B-948E-292F11254E82}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credible.Tests.Common", "src\Credible.Tests.Common\Credible.Tests.Common.csproj", "{F609E594-D689-4F7D-88DC-389D5BA00713}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -42,9 +48,21 @@ Global
 		{EE6F8FD3-9867-4F93-B126-6503F0E9E633}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EE6F8FD3-9867-4F93-B126-6503F0E9E633}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EE6F8FD3-9867-4F93-B126-6503F0E9E633}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BBC44EA7-46EA-440B-948E-292F11254E82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BBC44EA7-46EA-440B-948E-292F11254E82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BBC44EA7-46EA-440B-948E-292F11254E82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BBC44EA7-46EA-440B-948E-292F11254E82}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F609E594-D689-4F7D-88DC-389D5BA00713}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F609E594-D689-4F7D-88DC-389D5BA00713}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F609E594-D689-4F7D-88DC-389D5BA00713}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F609E594-D689-4F7D-88DC-389D5BA00713}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{BBC44EA7-46EA-440B-948E-292F11254E82} = {9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}
+		{F609E594-D689-4F7D-88DC-389D5BA00713} = {9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {747163B0-489A-46AD-B213-70A554794E8E}

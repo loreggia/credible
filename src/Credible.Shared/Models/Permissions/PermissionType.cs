@@ -1,6 +1,6 @@
 namespace Credible.Shared.Models.Permissions;
 
-public enum PermissionTarget
+public enum PermissionType
 {
     User,
     UserGroup

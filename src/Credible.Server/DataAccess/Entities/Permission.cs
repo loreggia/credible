@@ -10,10 +10,6 @@ public class Permission : Entity
 
     public PermissionLevel Level { get; set; }
 
-    public Secret? Secret { get; set; }
-
-    public long? SecretId { get; set; }
-
     public User? User { get; set; }
 
     public UserGroup? UserGroup { get; set; } = null!;

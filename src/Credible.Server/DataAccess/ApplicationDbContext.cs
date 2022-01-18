@@ -45,18 +45,17 @@ public class ApplicationDbContext : IdentityDbContext<User, Role, long>
 
             t.HasOne(p => p.Folder)
                 .WithMany(f => f.Permissions)
-                .IsRequired(false);
-
-            t.HasOne(p => p.Secret)
-                .WithMany(s => s.Permissions)
+                .OnDelete(DeleteBehavior.Cascade)
                 .IsRequired(false);
 
             t.HasOne(p => p.User)
                 .WithMany(u => u.Permissions)
+                .OnDelete(DeleteBehavior.Cascade)
                 .IsRequired(false);
 
             t.HasOne(p => p.UserGroup)
                 .WithMany(u => u.Permissions)
+                .OnDelete(DeleteBehavior.Cascade)
                 .IsRequired(false);
         });
 
@@ -66,6 +65,7 @@ public class ApplicationDbContext : IdentityDbContext<User, Role, long>
 
             t.HasOne(s => s.Folder)
                 .WithMany(f => f.Secrets)
+                .OnDelete(DeleteBehavior.Cascade)
                 .IsRequired();
         });
 

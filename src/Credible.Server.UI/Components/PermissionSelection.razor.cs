@@ -5,18 +5,18 @@ namespace Credible.Server.UI.Components
 {
     public class Permission
     {
-        public Permission(PermissionTarget target, Guid targetUid, string name, PermissionLevel? level)
+        public Permission(PermissionType type, Guid objectUid, string name, PermissionLevel? level)
         {
-            Target = target;
-            TargetUid = targetUid;
+            Type = type;
+            ObjectUid = objectUid;
             Name = name;
             Level = level;
         }
 
         public PermissionLevel? Level { get; set; }
         public string Name { get; }
-        public PermissionTarget Target { get; }
-        public Guid TargetUid { get; }
+        public Guid ObjectUid { get; }
+        public PermissionType Type { get; }
     }
 
     public partial class PermissionSelection

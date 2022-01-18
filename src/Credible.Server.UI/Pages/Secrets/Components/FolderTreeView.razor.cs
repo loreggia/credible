@@ -117,6 +117,10 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             {
                 ex.Redirect();
             }
+            catch (Exception ex)
+            {
+                Snackbar.HandleException(ex);
+            }
             finally
             {
                 _isLoading = false;
@@ -125,25 +129,31 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         private async Task ShowEditDialogAsync(string title, Folder folder)
         {
-            _isLoading = true;
-
             IEnumerable<Permission>? permissions = null;
 
-            try
+            if (folder.Uid != null)
             {
-                var request = new FolderPermissionListRequest(folder.Uid);
-                var permissionsResponse = await HttpClient.GetFromJsonAsync<PermissionListResponse>("Permissions", request);
-
-                if (permissionsResponse != null)
+                _isLoading = true;
+                try
                 {
-                    permissions = permissionsResponse
-                        .Items
-                        .Select(x => new Permission(x.Target, x.TargetUid, x.Name, x.Level));
+                    var request = new FolderPermissionListRequest(folder.Uid.Value);
+                    var permissionsResponse = await HttpClient.GetFromJsonAsync<PermissionListResponse>("Permissions", request);
+
+                    if (permissionsResponse != null)
+                    {
+                        permissions = permissionsResponse
+                            .Items
+                            .Select(x => new Permission(x.Type, x.ObjectUid, x.Name, x.Level));
+                    }
                 }
-            }
-            finally
-            {
-                _isLoading = false;
+                catch (Exception ex)
+                {
+                    Snackbar.HandleException(ex);
+                }
+                finally
+                {
+                    _isLoading = false;
+                }
             }
 
             var parameters = new DialogParameters
@@ -178,6 +188,10 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                 }
 
                 Snackbar.HandleResponse(response);
+            }
+            catch (Exception ex)
+            {
+                Snackbar.HandleException(ex);
             }
             finally
             {

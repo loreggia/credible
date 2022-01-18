@@ -1,7 +1,9 @@
+using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,14 +14,23 @@ public static class Update
     public sealed class Handler : IRequestHandler<FolderUpdateRequest>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IPermissionService _permissionService;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService)
         {
             _dbContext = dbContext;
+            _permissionService = permissionService;
         }
 
         public async Task<Unit> Handle(FolderUpdateRequest request, CancellationToken cancellationToken)
         {
+            var permission = await _permissionService.GetFolderPermissionAsync(request.Uid, cancellationToken);
+
+            if (permission != PermissionLevel.Write)
+            {
+                throw ApiException.Forbidden();
+            }
+
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 

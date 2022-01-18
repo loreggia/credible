@@ -12,6 +12,7 @@ using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
 using static OpenIddict.Abstractions.OpenIddictConstants;
+using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
 
 namespace Credible.Server;
 
@@ -170,7 +171,10 @@ public static class Program
 
         services.AddHttpContextAccessor();
         services.TryAddScoped<IClaimsPrincipalAccessor, HttpContextClaimsPrincipalAccessor>();
+        services.AddScoped<IUserClaimsPrincipalFactory<User>, IdentityUserClaimsPrincipalFactory>();
 
         services.AddTransient<IStartupFilter, RolesStartupFilter>();
+
+        services.AddScoped<IPermissionService, PermissionService>();
     }
 }

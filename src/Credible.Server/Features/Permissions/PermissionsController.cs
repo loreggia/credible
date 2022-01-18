@@ -13,9 +13,9 @@ public class PermissionsController : ApiController
         _mediator = mediator;
     }
 
-    [HttpGet("Folder")]
-    public async Task<PermissionListResponse> GetFolderPermissionsAsync([FromQuery] FolderPermissionListRequest request, CancellationToken cancellationToken)
+    [HttpGet("")]
+    public async Task<PermissionListResponse> GetFolderPermissionsAsync([FromQuery] FolderPermissionListRequest folderRequest, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(request, cancellationToken);
+        return await _mediator.Send(folderRequest, cancellationToken);
     }
 }

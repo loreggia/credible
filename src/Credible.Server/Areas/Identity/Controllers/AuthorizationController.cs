@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Credible.Server.Areas.Identity.ViewModels;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Extensions;
 using Microsoft.AspNetCore.Authentication;
@@ -53,7 +54,7 @@ public class AuthorizationController : Controller
 
         // Retrieve the permanent authorizations associated with the user and the calling client application.
         var authorizations = await _authorizationManager.FindAsync(
-            subject: await _userManager.GetUserIdAsync(user),
+            subject: _userManager.GetUserUid(user),
             client: (await _applicationManager.GetIdAsync(application))!,
             status: Statuses.Valid,
             type: AuthorizationTypes.Permanent,
@@ -89,7 +90,7 @@ public class AuthorizationController : Controller
         {
             authorization = await _authorizationManager.CreateAsync(
                 principal: principal,
-                subject: await _userManager.GetUserIdAsync(user),
+                subject: _userManager.GetUserUid(user),
                 client: (await _applicationManager.GetIdAsync(application))!,
                 type: AuthorizationTypes.Permanent,
                 scopes: principal.GetScopes());
@@ -175,7 +176,7 @@ public class AuthorizationController : Controller
 
         // Retrieve the permanent authorizations associated with the user and the calling client application.
         var authorizations = await _authorizationManager.FindAsync(
-            subject: await _userManager.GetUserIdAsync(user),
+            subject: _userManager.GetUserUid(user),
             client: (await _applicationManager.GetIdAsync(application))!,
             status: Statuses.Valid,
             type: AuthorizationTypes.Permanent,
@@ -215,7 +216,7 @@ public class AuthorizationController : Controller
                 {
                     authorization = await _authorizationManager.CreateAsync(
                         principal: principal,
-                        subject: await _userManager.GetUserIdAsync(user),
+                        subject: _userManager.GetUserUid(user),
                         client: (await _applicationManager.GetIdAsync(application))!,
                         type: AuthorizationTypes.Permanent,
                         scopes: principal.GetScopes());

@@ -76,15 +76,15 @@ namespace Credible.Server.Migrations
                     b.Property<long?>("FolderId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Level")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTimeOffset>("Modified")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Modifier")
                         .IsRequired()
                         .HasColumnType("TEXT");
-
-                    b.Property<long?>("SecretId")
-                        .HasColumnType("INTEGER");
 
                     b.Property<Guid>("Uid")
                         .HasColumnType("TEXT");
@@ -98,8 +98,6 @@ namespace Credible.Server.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("FolderId");
-
-                    b.HasIndex("SecretId");
 
                     b.HasIndex("UserGroupId");
 
@@ -622,23 +620,20 @@ namespace Credible.Server.Migrations
                 {
                     b.HasOne("Credible.Server.DataAccess.Entities.Folder", "Folder")
                         .WithMany("Permissions")
-                        .HasForeignKey("FolderId");
-
-                    b.HasOne("Credible.Server.DataAccess.Entities.Secret", "Secret")
-                        .WithMany("Permissions")
-                        .HasForeignKey("SecretId");
+                        .HasForeignKey("FolderId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("Credible.Server.DataAccess.Entities.UserGroup", "UserGroup")
                         .WithMany("Permissions")
-                        .HasForeignKey("UserGroupId");
+                        .HasForeignKey("UserGroupId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("Credible.Server.DataAccess.Entities.User", "User")
                         .WithMany("Permissions")
-                        .HasForeignKey("UserId");
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Folder");
-
-                    b.Navigation("Secret");
 
                     b.Navigation("User");
 
@@ -753,11 +748,6 @@ namespace Credible.Server.Migrations
                     b.Navigation("Permissions");
 
                     b.Navigation("Secrets");
-                });
-
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.Secret", b =>
-                {
-                    b.Navigation("Permissions");
                 });
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.User", b =>
