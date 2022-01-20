@@ -136,7 +136,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                 _isLoading = true;
                 try
                 {
-                    var request = new FolderPermissionListRequest(folder.Uid.Value);
+                    var request = new PermissionListRequest(folder.Uid.Value);
                     var permissionsResponse = await HttpClient.GetFromJsonAsync<PermissionListResponse>("Permissions", request);
 
                     if (permissionsResponse != null)

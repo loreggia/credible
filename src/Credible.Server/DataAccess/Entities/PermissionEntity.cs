@@ -2,17 +2,17 @@ using Credible.Shared.Models.Permissions;
 
 namespace Credible.Server.DataAccess.Entities;
 
-public class Permission : Entity
+public class PermissionEntity : Entity
 {
-    public Folder? Folder { get; set; }
+    public FolderEntity? Folder { get; set; }
 
     public long? FolderId { get; set; }
 
     public PermissionLevel Level { get; set; }
 
-    public User? User { get; set; }
+    public UserEntity? User { get; set; }
 
-    public UserGroup? UserGroup { get; set; } = null!;
+    public UserGroupEntity? UserGroup { get; set; } = null!;
 
     public long? UserGroupId { get; set; }
 

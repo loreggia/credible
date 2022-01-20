@@ -12,9 +12,9 @@ public static class Create
     public sealed class Handler : IRequestHandler<UserCreateRequest, UserCreateResponse>
     {
         private readonly ApplicationDbContext _dbContext;
-        private readonly UserManager<User> _userManager;
+        private readonly UserManager<UserEntity> _userManager;
 
-        public Handler(UserManager<User> userManager, ApplicationDbContext dbContext)
+        public Handler(UserManager<UserEntity> userManager, ApplicationDbContext dbContext)
         {
             _userManager = userManager;
             _dbContext = dbContext;
@@ -22,7 +22,7 @@ public static class Create
 
         public async Task<UserCreateResponse> Handle(UserCreateRequest request, CancellationToken cancellationToken)
         {
-            var user = new User
+            var user = new UserEntity
             {
                 UserName = request.Email,
                 Email = request.Email

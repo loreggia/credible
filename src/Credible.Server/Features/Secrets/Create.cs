@@ -24,7 +24,7 @@ public static class Create
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.FolderUid, cancellationToken)
                 ?? throw ApiException.NotFound($"Folder {request.FolderUid} not found.");
 
-            var secret = new Secret
+            var secret = new SecretEntity
             {
                 Folder = folder,
                 Name = request.Name,

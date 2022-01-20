@@ -35,4 +35,8 @@
     <ProjectReference Include="..\Credible.Tests.Common\Credible.Tests.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Services\" />
+  </ItemGroup>
+
 </Project>

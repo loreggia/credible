@@ -6,17 +6,17 @@ using Microsoft.Extensions.Options;
 
 namespace Credible.Server.Authentication;
 
-public class IdentityUserClaimsPrincipalFactory : UserClaimsPrincipalFactory<User, Role>
+public class IdentityUserClaimsPrincipalFactory : UserClaimsPrincipalFactory<UserEntity, RoleEntity>
 {
     public IdentityUserClaimsPrincipalFactory(
-        UserManager<User> userManager,
-        RoleManager<Role> roleManager,
+        UserManager<UserEntity> userManager,
+        RoleManager<RoleEntity> roleManager,
         IOptions<IdentityOptions> options)
         : base(userManager, roleManager, options)
     {
     }
 
-    public override async Task<ClaimsPrincipal> CreateAsync(User user)
+    public override async Task<ClaimsPrincipal> CreateAsync(UserEntity user)
     {
         var principal = await base.CreateAsync(user);
 

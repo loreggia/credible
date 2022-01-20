@@ -13,9 +13,9 @@ public static class Update
     public sealed class Handler : IRequestHandler<UserUpdateRequest>
     {
         private readonly ApplicationDbContext _dbContext;
-        private readonly UserManager<User> _userManager;
+        private readonly UserManager<UserEntity> _userManager;
 
-        public Handler(UserManager<User> userManager, ApplicationDbContext dbContext)
+        public Handler(UserManager<UserEntity> userManager, ApplicationDbContext dbContext)
         {
             _userManager = userManager;
             _dbContext = dbContext;

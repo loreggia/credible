@@ -1,7 +1,7 @@
-using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using MediatR;
@@ -14,11 +14,13 @@ public static class Update
     public sealed class Handler : IRequestHandler<FolderUpdateRequest>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IFolderService _folderService;
         private readonly IPermissionService _permissionService;
 
-        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService)
+        public Handler(ApplicationDbContext dbContext, IFolderService folderService, IPermissionService permissionService)
         {
             _dbContext = dbContext;
+            _folderService = folderService;
             _permissionService = permissionService;
         }
 
@@ -34,7 +36,7 @@ public static class Update
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            Folder? parent = null;
+            FolderEntity? parent = null;
             if (request.ParentUid != null)
             {
                 parent = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.ParentUid.Value, cancellationToken)
@@ -46,6 +48,8 @@ public static class Update
             folder.Icon = request.Icon;
 
             await _dbContext.SaveChangesAsync(cancellationToken);
+
+            await _folderService.RefreshCacheAsync();
 
             return Unit.Value;
         }

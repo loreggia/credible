@@ -20,7 +20,7 @@ public static class List
 
         public async Task<ListResponse<UserGroupListItem>> Handle(ListRequest<UserGroupListItem> request, CancellationToken cancellationToken)
         {
-            IQueryable<UserGroup> query = _dbContext
+            IQueryable<UserGroupEntity> query = _dbContext
                 .UserGroups
                 .OrderBy(g => g.Name);
 

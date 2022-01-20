@@ -1,0 +1,36 @@
+using Credible.Server.Authentication;
+using Credible.Server.Authorization;
+using Credible.Shared;
+using Credible.Shared.Models.Permissions;
+
+namespace Credible.Server.Services;
+
+public class PermissionService : IPermissionService
+{
+    private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
+    private readonly IFolderService _folderService;
+
+    public PermissionService(IFolderService folderService, IClaimsPrincipalAccessor claimsPrincipalAccessor)
+    {
+        _folderService = folderService;
+        _claimsPrincipalAccessor = claimsPrincipalAccessor;
+    }
+
+    public async Task<PermissionLevel> GetFolderPermissionAsync(Guid folderUid, CancellationToken cancellationToken = default)
+    {
+        if (_claimsPrincipalAccessor.ClaimsPrincipal.IsInRole(Globals.Roles.Admin))
+        {
+            return PermissionLevel.Write;
+        }
+
+        var userUid = _claimsPrincipalAccessor.ClaimsPrincipal.GetUserUid();
+
+        var folder = await _folderService.GetFolderTreeAsync(folderUid, cancellationToken);
+        if (folder == null)
+        {
+            return PermissionLevel.Deny;
+        }
+
+        return folder.GetPermission(userUid);
+    }
+}

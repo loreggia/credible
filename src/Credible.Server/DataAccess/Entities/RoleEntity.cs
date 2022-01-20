@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Credible.Server.DataAccess.Entities;
 
-public class Role : IdentityRole<long>
+public class RoleEntity : IdentityRole<long>
 {
-    public Role()
+    public RoleEntity()
     {
         Uid = Guid.NewGuid();
     }

@@ -1,8 +1,8 @@
 namespace Credible.Server.DataAccess.Entities;
 
-public class Secret : Entity
+public class SecretEntity : Entity
 {
-    public Folder Folder { get; set; } = null!;
+    public FolderEntity Folder { get; set; } = null!;
 
     public long FolderId { get; set; }
 

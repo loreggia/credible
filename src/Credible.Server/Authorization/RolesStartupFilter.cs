@@ -20,13 +20,13 @@ public class RolesStartupFilter : IStartupFilter
 
     private static async Task ConfigureRolesAsync(IServiceProvider serviceProvider)
     {
-        using var roleManager = serviceProvider.GetRequiredService<RoleManager<Role>>();
+        using var roleManager = serviceProvider.GetRequiredService<RoleManager<RoleEntity>>();
 
         var adminRole = await roleManager.FindByNameAsync(Globals.Roles.Admin);
 
         if (adminRole == null)
         {
-            adminRole = new Role
+            adminRole = new RoleEntity
             {
                 Name = Globals.Roles.Admin
             };

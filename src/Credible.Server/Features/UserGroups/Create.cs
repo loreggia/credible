@@ -19,7 +19,7 @@ public static class Create
 
         public async Task<UserGroupCreateResponse> Handle(UserGroupCreateRequest request, CancellationToken cancellationToken)
         {
-            var entity = new UserGroup
+            var entity = new UserGroupEntity
             {
                 Name = request.Name
             };

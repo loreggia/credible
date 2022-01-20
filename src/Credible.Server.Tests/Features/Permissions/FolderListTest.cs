@@ -1,0 +1,94 @@
+using System.Net;
+using Credible.Server.DataAccess;
+using Credible.Server.DataAccess.Entities;
+using Credible.Server.Infrastructure;
+using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
+using MediatR;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Credible.Server.Tests.Features.Permissions;
+
+public class FolderListTest : FeatureTest
+{
+    public FolderListTest(ITestOutputHelper testOutputHelper)
+        : base(testOutputHelper)
+    {
+    }
+
+    protected override string DataSource => nameof(FolderListTest);
+
+    [Fact]
+    public async Task FolderUserGroupPermission()
+    {
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var folder = new FolderEntity { Name = "Test" };
+        await dbContext.Folders.AddAsync(folder);
+
+        var userGroup = new UserGroupEntity { Name = "user-group" };
+        await dbContext.UserGroups.AddAsync(userGroup);
+
+        var permission = new PermissionEntity { Folder = folder, UserGroup = userGroup, Level = PermissionLevel.Read };
+        await dbContext.Permissions.AddAsync(permission);
+
+        await dbContext.SaveChangesAsync();
+
+        var request = new PermissionListRequest(folder.Uid);
+        var mediator = ServiceProvider.GetRequiredService<IMediator>();
+        var response = await mediator.Send(request);
+
+        Assert.NotNull(response);
+        Assert.Contains(response.Items, x => x.Type == PermissionType.UserGroup &&
+                                             x.ObjectUid == userGroup.Uid &&
+                                             x.Name == "user-group" &&
+                                             x.Level == PermissionLevel.Read);
+    }
+
+    [Fact]
+    public async Task FolderUserPermission()
+    {
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var folder = new FolderEntity { Name = "Test" };
+        await dbContext.Folders.AddAsync(folder);
+
+        var user = new UserEntity { Email = "user@test" };
+        await dbContext.Users.AddAsync(user);
+
+        var permission = new PermissionEntity { Folder = folder, User = user, Level = PermissionLevel.Read };
+        await dbContext.Permissions.AddAsync(permission);
+
+        await dbContext.SaveChangesAsync();
+
+        var request = new PermissionListRequest(folder.Uid);
+        var mediator = ServiceProvider.GetRequiredService<IMediator>();
+        var response = await mediator.Send(request);
+
+        Assert.NotNull(response);
+        Assert.Contains(response.Items, x => x.Type == PermissionType.User &&
+                                             x.ObjectUid == user.Uid &&
+                                             x.Name == "user@test" &&
+                                             x.Level == PermissionLevel.Read);
+    }
+
+    [Fact]
+    public async Task InvalidFolderUid()
+    {
+        var request = new PermissionListRequest(Guid.NewGuid());
+        var mediator = ServiceProvider.GetRequiredService<IMediator>();
+
+        var exception = await Assert.ThrowsAsync<ApiException>(() => mediator.Send(request));
+        Assert.Equal(HttpStatusCode.NotFound, exception.StatusCode);
+    }
+
+    protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
+    {
+        base.ConfigureServices(services, config);
+        services.AddScoped<IFolderService, FolderService>();
+        services.AddScoped<IPermissionService, PermissionService>();
+    }
+}

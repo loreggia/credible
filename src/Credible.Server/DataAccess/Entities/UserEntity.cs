@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Credible.Server.DataAccess.Entities;
 
-public class User : IdentityUser<long>, IEntity
+public class UserEntity : IdentityUser<long>, IEntity
 {
-    public User()
+    public UserEntity()
     {
         Uid = Guid.NewGuid();
         Created = DateTimeOffset.Now;
@@ -15,13 +15,13 @@ public class User : IdentityUser<long>, IEntity
 
     public string Creator { get; set; } = null!;
 
-    public List<UserGroup> Groups { get; set; } = new List<UserGroup>();
+    public List<UserGroupEntity> Groups { get; set; } = new List<UserGroupEntity>();
 
     public DateTimeOffset Modified { get; set; }
 
     public string Modifier { get; set; } = null!;
 
-    public List<Permission> Permissions { get; set; } = new List<Permission>();
+    public List<PermissionEntity> Permissions { get; set; } = new List<PermissionEntity>();
 
     public Guid Uid { get; set; }
 }

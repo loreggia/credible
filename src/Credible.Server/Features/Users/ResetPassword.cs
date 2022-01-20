@@ -11,9 +11,9 @@ public static class ResetPassword
 {
     public sealed class Handler : IRequestHandler<UserResetPasswordRequest, UserResetPasswordResponse>
     {
-        private readonly UserManager<User> _userManager;
+        private readonly UserManager<UserEntity> _userManager;
 
-        public Handler(UserManager<User> userManager)
+        public Handler(UserManager<UserEntity> userManager)
         {
             _userManager = userManager;
         }

@@ -3,6 +3,7 @@ using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using MediatR;
@@ -16,22 +17,24 @@ public static class Create
     {
         private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
         private readonly ApplicationDbContext _dbContext;
+        private readonly IFolderService _folderService;
         private readonly IPermissionService _permissionService;
 
-        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService, IClaimsPrincipalAccessor claimsPrincipalAccessor)
+        public Handler(ApplicationDbContext dbContext, IFolderService folderService, IPermissionService permissionService, IClaimsPrincipalAccessor claimsPrincipalAccessor)
         {
             _dbContext = dbContext;
+            _folderService = folderService;
             _permissionService = permissionService;
             _claimsPrincipalAccessor = claimsPrincipalAccessor;
         }
 
         public async Task<FolderCreateResponse> Handle(FolderCreateRequest request, CancellationToken cancellationToken)
         {
-            Folder? parent = null;
+            FolderEntity? parent = null;
 
             if (request.ParentUid != null)
             {
-                var parentPermission = await _permissionService.GetFolderPermissionAsync(request.ParentUid.Value);
+                var parentPermission = await _permissionService.GetFolderPermissionAsync(request.ParentUid.Value, cancellationToken);
                 if (parentPermission != PermissionLevel.Write)
                 {
                     throw ApiException.Forbidden();
@@ -44,7 +47,7 @@ public static class Create
                 }
             }
 
-            var folder = new Folder
+            var folder = new FolderEntity
             {
                 Uid = Guid.NewGuid(),
                 Name = request.Name,
@@ -55,7 +58,7 @@ public static class Create
 
             if (parent == null)
             {
-                var permission = new Permission
+                var permission = new PermissionEntity
                 {
                     Folder = folder,
                     UserId = _claimsPrincipalAccessor.ClaimsPrincipal.GetUserId(),
@@ -63,7 +66,7 @@ public static class Create
                 };
                 await _dbContext.Permissions.AddAsync(permission, cancellationToken);
 
-                _permissionService.ClearCache();
+                await _folderService.RefreshCacheAsync();
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);

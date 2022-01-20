@@ -3,6 +3,7 @@ using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure.Swagger;
+using Credible.Server.Services;
 using Credible.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -76,7 +77,7 @@ public static class Program
             options.UseOpenIddict();
         });
 
-        services.AddDefaultIdentity<User>(options =>
+        services.AddDefaultIdentity<UserEntity>(options =>
             {
                 options.SignIn.RequireConfirmedAccount = true;
                 options.User.RequireUniqueEmail = true;
@@ -85,7 +86,7 @@ public static class Program
                 options.ClaimsIdentity.UserIdClaimType = Claims.Subject;
                 options.ClaimsIdentity.RoleClaimType = Claims.Role;
             })
-            .AddRoles<Role>()
+            .AddRoles<RoleEntity>()
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
@@ -171,7 +172,7 @@ public static class Program
 
         services.AddHttpContextAccessor();
         services.TryAddScoped<IClaimsPrincipalAccessor, HttpContextClaimsPrincipalAccessor>();
-        services.AddScoped<IUserClaimsPrincipalFactory<User>, IdentityUserClaimsPrincipalFactory>();
+        services.AddScoped<IUserClaimsPrincipalFactory<UserEntity>, IdentityUserClaimsPrincipalFactory>();
 
         services.AddTransient<IStartupFilter, RolesStartupFilter>();
 
