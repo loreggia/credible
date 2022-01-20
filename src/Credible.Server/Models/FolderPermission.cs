@@ -4,7 +4,9 @@ namespace Credible.Server.Models;
 
 public class FolderPermission
 {
-    public FolderPermission(Guid uid, PermissionLevel level, PermissionType type, Guid objectUid, string objectName)
+    private readonly HashSet<Guid> _userUids = new();
+
+    public FolderPermission(Guid uid, PermissionLevel level, PermissionType type, Guid objectUid, string objectName, params Guid[] userUids)
     {
         Uid = uid;
         Level = level;
@@ -14,7 +16,12 @@ public class FolderPermission
 
         if (type == PermissionType.User)
         {
-            UserUids.Add(objectUid);
+            _userUids.Add(objectUid);
+        }
+
+        foreach (var userUid in userUids)
+        {
+            _userUids.Add(userUid);
         }
     }
 
@@ -23,5 +30,10 @@ public class FolderPermission
     public Guid ObjectUid { get; }
     public PermissionType Type { get; }
     public Guid Uid { get; }
-    public HashSet<Guid> UserUids { get; } = new();
+    public IReadOnlyCollection<Guid> UserUids => _userUids;
+
+    public void AddUser(Guid userUid)
+    {
+        _userUids.Add(userUid);
+    }
 }

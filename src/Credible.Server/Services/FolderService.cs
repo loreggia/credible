@@ -97,6 +97,7 @@ public class FolderService : IFolderService
             }
 
             var objectUid = item.Permission.UserUid ?? item.Permission.UserGroupUid;
+            var userUid = item.Permission.UserUid ?? item.Permission.UserGroupUserUid;
             if (objectUid == null || item.Permission.Uid == null || item.Permission.Level == null)
             {
                 continue;
@@ -111,6 +112,12 @@ public class FolderService : IFolderService
                 permissionType,
                 objectUid.Value,
                 item.Permission.UserName ?? item.Permission.UserGroupName!);
+
+            if (userUid != null)
+            {
+                permission.AddUser(userUid.Value);
+            }
+
             folder.AddPermission(permission);
         }
 
@@ -124,6 +131,7 @@ public class FolderService : IFolderService
             var parent = folder.ParentId != null
                 ? folders[folder.ParentId.Value]
                 : rootFolder;
+
             folder.SetParent(parent);
 
             FolderCache.Add(folder.Uid, folder);

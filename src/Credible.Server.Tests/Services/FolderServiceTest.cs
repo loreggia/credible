@@ -36,11 +36,12 @@ public class FolderServiceTest : DbContextTest
         var result = await service.GetFolderTreeAsync();
 
         Assert.NotNull(result);
-        Assert.Equal(2, result!.Children.Count);
-        Assert.Contains(result.Children, x => x.Name == "folder1");
-        Assert.Contains(result.Children, x => x.Name == "folder2");
-        Assert.DoesNotContain(result.Children, x => x.Name == "folder3");
-        Assert.Contains(result.Children[1].Children, x => x.Name == "folder3");
+        var children = result!.Children.ToArray();
+        Assert.Equal(2, children.Length);
+        Assert.Contains(children, x => x.Name == "folder1");
+        Assert.Contains(children, x => x.Name == "folder2");
+        Assert.DoesNotContain(children, x => x.Name == "folder3");
+        Assert.Contains(children[1].Children, x => x.Name == "folder3");
     }
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)

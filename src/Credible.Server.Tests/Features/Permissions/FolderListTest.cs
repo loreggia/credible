@@ -42,6 +42,7 @@ public class FolderListTest : FeatureTest
         var response = await mediator.Send(request);
 
         Assert.NotNull(response);
+        Assert.Single(response.Items);
         Assert.Contains(response.Items, x => x.Type == PermissionType.UserGroup &&
                                              x.ObjectUid == userGroup.Uid &&
                                              x.Name == "user-group" &&
