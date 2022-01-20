@@ -298,37 +298,13 @@ namespace Credible.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "UserUserGroup",
-                columns: table => new
-                {
-                    GroupsId = table.Column<long>(type: "INTEGER", nullable: false),
-                    UsersId = table.Column<long>(type: "INTEGER", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserUserGroup", x => new { x.GroupsId, x.UsersId });
-                    table.ForeignKey(
-                        name: "FK_UserUserGroup_AspNetUsers_UsersId",
-                        column: x => x.UsersId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_UserUserGroup_UserGroup_GroupsId",
-                        column: x => x.GroupsId,
-                        principalTable: "UserGroup",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Permission",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     FolderId = table.Column<long>(type: "INTEGER", nullable: true),
-                    SecretId = table.Column<long>(type: "INTEGER", nullable: true),
+                    Level = table.Column<int>(type: "INTEGER", nullable: false),
                     UserGroupId = table.Column<long>(type: "INTEGER", nullable: true),
                     UserId = table.Column<long>(type: "INTEGER", nullable: true),
                     Created = table.Column<DateTimeOffset>(type: "TEXT", nullable: false),
@@ -344,22 +320,44 @@ namespace Credible.Server.Migrations
                         name: "FK_Permission_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Permission_Folder_FolderId",
                         column: x => x.FolderId,
                         principalTable: "Folder",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Permission_Secret_SecretId",
-                        column: x => x.SecretId,
-                        principalTable: "Secret",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Permission_UserGroup_UserGroupId",
                         column: x => x.UserGroupId,
                         principalTable: "UserGroup",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "User_UserGroup",
+                columns: table => new
+                {
+                    GroupsId = table.Column<long>(type: "INTEGER", nullable: false),
+                    UsersId = table.Column<long>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_User_UserGroup", x => new { x.GroupsId, x.UsersId });
+                    table.ForeignKey(
+                        name: "FK_User_UserGroup_AspNetUsers_UsersId",
+                        column: x => x.UsersId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_User_UserGroup_UserGroup_GroupsId",
+                        column: x => x.GroupsId,
+                        principalTable: "UserGroup",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -476,11 +474,6 @@ namespace Credible.Server.Migrations
                 column: "FolderId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Permission_SecretId",
-                table: "Permission",
-                column: "SecretId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Permission_UserGroupId",
                 table: "Permission",
                 column: "UserGroupId");
@@ -496,8 +489,8 @@ namespace Credible.Server.Migrations
                 column: "FolderId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_UserUserGroup_UsersId",
-                table: "UserUserGroup",
+                name: "IX_User_UserGroup_UsersId",
+                table: "User_UserGroup",
                 column: "UsersId");
         }
 
@@ -528,7 +521,10 @@ namespace Credible.Server.Migrations
                 name: "Permission");
 
             migrationBuilder.DropTable(
-                name: "UserUserGroup");
+                name: "Secret");
+
+            migrationBuilder.DropTable(
+                name: "User_UserGroup");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");
@@ -537,7 +533,7 @@ namespace Credible.Server.Migrations
                 name: "OpenIddictAuthorizations");
 
             migrationBuilder.DropTable(
-                name: "Secret");
+                name: "Folder");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
@@ -547,9 +543,6 @@ namespace Credible.Server.Migrations
 
             migrationBuilder.DropTable(
                 name: "OpenIddictApplications");
-
-            migrationBuilder.DropTable(
-                name: "Folder");
         }
     }
 }

@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Credible.Server.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20220113022212_Initial")]
+    [Migration("20220120155622_Initial")]
     partial class Initial
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -21,7 +21,7 @@ namespace Credible.Server.Migrations
                 .UseCollation("NOCASE")
                 .HasAnnotation("ProductVersion", "6.0.1");
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.Folder", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.FolderEntity", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -62,7 +62,7 @@ namespace Credible.Server.Migrations
                     b.ToTable("Folder", (string)null);
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.Permission", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.PermissionEntity", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -78,15 +78,15 @@ namespace Credible.Server.Migrations
                     b.Property<long?>("FolderId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Level")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTimeOffset>("Modified")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Modifier")
                         .IsRequired()
                         .HasColumnType("TEXT");
-
-                    b.Property<long?>("SecretId")
-                        .HasColumnType("INTEGER");
 
                     b.Property<Guid>("Uid")
                         .HasColumnType("TEXT");
@@ -101,8 +101,6 @@ namespace Credible.Server.Migrations
 
                     b.HasIndex("FolderId");
 
-                    b.HasIndex("SecretId");
-
                     b.HasIndex("UserGroupId");
 
                     b.HasIndex("UserId");
@@ -110,7 +108,7 @@ namespace Credible.Server.Migrations
                     b.ToTable("Permission", (string)null);
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.Role", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.RoleEntity", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -140,7 +138,7 @@ namespace Credible.Server.Migrations
                     b.ToTable("AspNetRoles", (string)null);
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.Secret", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -180,7 +178,7 @@ namespace Credible.Server.Migrations
                     b.ToTable("Secret", (string)null);
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.User", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -262,7 +260,7 @@ namespace Credible.Server.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserGroup", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserGroupEntity", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -596,7 +594,7 @@ namespace Credible.Server.Migrations
                     b.ToTable("OpenIddictTokens", (string)null);
                 });
 
-            modelBuilder.Entity("UserUserGroup", b =>
+            modelBuilder.Entity("UserEntityUserGroupEntity", b =>
                 {
                     b.Property<long>("GroupsId")
                         .HasColumnType("INTEGER");
@@ -608,48 +606,45 @@ namespace Credible.Server.Migrations
 
                     b.HasIndex("UsersId");
 
-                    b.ToTable("UserUserGroup");
+                    b.ToTable("User_UserGroup", (string)null);
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.Folder", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.FolderEntity", b =>
                 {
-                    b.HasOne("Credible.Server.DataAccess.Entities.Folder", "Parent")
+                    b.HasOne("Credible.Server.DataAccess.Entities.FolderEntity", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId");
 
                     b.Navigation("Parent");
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.Permission", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.PermissionEntity", b =>
                 {
-                    b.HasOne("Credible.Server.DataAccess.Entities.Folder", "Folder")
+                    b.HasOne("Credible.Server.DataAccess.Entities.FolderEntity", "Folder")
                         .WithMany("Permissions")
-                        .HasForeignKey("FolderId");
+                        .HasForeignKey("FolderId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
-                    b.HasOne("Credible.Server.DataAccess.Entities.Secret", "Secret")
+                    b.HasOne("Credible.Server.DataAccess.Entities.UserGroupEntity", "UserGroup")
                         .WithMany("Permissions")
-                        .HasForeignKey("SecretId");
+                        .HasForeignKey("UserGroupId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
-                    b.HasOne("Credible.Server.DataAccess.Entities.UserGroup", "UserGroup")
+                    b.HasOne("Credible.Server.DataAccess.Entities.UserEntity", "User")
                         .WithMany("Permissions")
-                        .HasForeignKey("UserGroupId");
-
-                    b.HasOne("Credible.Server.DataAccess.Entities.User", "User")
-                        .WithMany("Permissions")
-                        .HasForeignKey("UserId");
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Folder");
-
-                    b.Navigation("Secret");
 
                     b.Navigation("User");
 
                     b.Navigation("UserGroup");
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.Secret", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
                 {
-                    b.HasOne("Credible.Server.DataAccess.Entities.Folder", "Folder")
+                    b.HasOne("Credible.Server.DataAccess.Entities.FolderEntity", "Folder")
                         .WithMany("Secrets")
                         .HasForeignKey("FolderId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -660,7 +655,7 @@ namespace Credible.Server.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
                 {
-                    b.HasOne("Credible.Server.DataAccess.Entities.Role", null)
+                    b.HasOne("Credible.Server.DataAccess.Entities.RoleEntity", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -669,7 +664,7 @@ namespace Credible.Server.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<long>", b =>
                 {
-                    b.HasOne("Credible.Server.DataAccess.Entities.User", null)
+                    b.HasOne("Credible.Server.DataAccess.Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -678,7 +673,7 @@ namespace Credible.Server.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<long>", b =>
                 {
-                    b.HasOne("Credible.Server.DataAccess.Entities.User", null)
+                    b.HasOne("Credible.Server.DataAccess.Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -687,13 +682,13 @@ namespace Credible.Server.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<long>", b =>
                 {
-                    b.HasOne("Credible.Server.DataAccess.Entities.Role", null)
+                    b.HasOne("Credible.Server.DataAccess.Entities.RoleEntity", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Credible.Server.DataAccess.Entities.User", null)
+                    b.HasOne("Credible.Server.DataAccess.Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -702,7 +697,7 @@ namespace Credible.Server.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<long>", b =>
                 {
-                    b.HasOne("Credible.Server.DataAccess.Entities.User", null)
+                    b.HasOne("Credible.Server.DataAccess.Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -733,22 +728,22 @@ namespace Credible.Server.Migrations
                     b.Navigation("Authorization");
                 });
 
-            modelBuilder.Entity("UserUserGroup", b =>
+            modelBuilder.Entity("UserEntityUserGroupEntity", b =>
                 {
-                    b.HasOne("Credible.Server.DataAccess.Entities.UserGroup", null)
+                    b.HasOne("Credible.Server.DataAccess.Entities.UserGroupEntity", null)
                         .WithMany()
                         .HasForeignKey("GroupsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Credible.Server.DataAccess.Entities.User", null)
+                    b.HasOne("Credible.Server.DataAccess.Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("UsersId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.Folder", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.FolderEntity", b =>
                 {
                     b.Navigation("Children");
 
@@ -757,17 +752,12 @@ namespace Credible.Server.Migrations
                     b.Navigation("Secrets");
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.Secret", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>
                 {
                     b.Navigation("Permissions");
                 });
 
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.User", b =>
-                {
-                    b.Navigation("Permissions");
-                });
-
-            modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserGroup", b =>
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserGroupEntity", b =>
                 {
                     b.Navigation("Permissions");
                 });

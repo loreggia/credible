@@ -74,7 +74,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             t.ToTable("UserGroup");
 
             t.HasMany(g => g.Users)
-                .WithMany(u => u.Groups);
+                .WithMany(u => u.Groups)
+                .UsingEntity(e => e.ToTable("User_UserGroup"));
         });
     }
 

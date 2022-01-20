@@ -40,6 +40,7 @@
   <ItemGroup>
     <Folder Include="Authorization\" />
     <Folder Include="Extensions\" />
+    <Folder Include="Migrations\" />
     <Folder Include="Models\" />
   </ItemGroup>
 

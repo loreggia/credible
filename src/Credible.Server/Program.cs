@@ -176,6 +176,7 @@ public static class Program
 
         services.AddTransient<IStartupFilter, RolesStartupFilter>();
 
+        services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
     }
 }
