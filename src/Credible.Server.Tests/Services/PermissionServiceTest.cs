@@ -24,6 +24,7 @@ public class PermissionServiceTest : DbContextTest
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
         base.ConfigureServices(services, config);
+        services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
     }
 }
