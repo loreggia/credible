@@ -1,4 +1,8 @@
+using Credible.Server.Authentication;
+using Credible.Server.DataAccess;
+using Credible.Server.DataAccess.Entities;
 using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -16,9 +20,110 @@ public class PermissionServiceTest : DbContextTest
     protected override string DataSource => nameof(PermissionServiceTest);
 
     [Fact]
-    public async Task GetFolderPermission()
+    public async Task GetFolderPermission_Admin()
     {
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        claimsPrincipalAccessor.UseAdminUser();
+        var folder = new FolderEntity { Name = "folder" };
+        await dbContext.Folders.AddAsync(folder);
+        await dbContext.SaveChangesAsync();
+
         var service = ServiceProvider.GetRequiredService<IPermissionService>();
+        var permission = await service.GetFolderPermissionAsync(folder.Uid);
+
+        Assert.Equal(PermissionLevel.Write, permission);
+    }
+
+    [Fact]
+    public async Task GetFolderPermission_Deny()
+    {
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        claimsPrincipalAccessor.UseNormalUser();
+        var folder = new FolderEntity { Name = "folder" };
+        await dbContext.Folders.AddAsync(folder);
+        await dbContext.SaveChangesAsync();
+
+        var service = ServiceProvider.GetRequiredService<IPermissionService>();
+        var permission = await service.GetFolderPermissionAsync(folder.Uid);
+
+        Assert.Equal(PermissionLevel.Deny, permission);
+    }
+
+    [Fact]
+    public async Task GetFolderPermission_User()
+    {
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        claimsPrincipalAccessor.UseNormalUser();
+        var user = new UserEntity { Email = "user@test", Uid = claimsPrincipalAccessor.UserUid };
+        var folder = new FolderEntity
+        {
+            Name = "folder",
+            Permissions =
+            {
+                new PermissionEntity{ User = user, Level = PermissionLevel.Read }
+            }
+        };
+        await dbContext.Folders.AddAsync(folder);
+        await dbContext.SaveChangesAsync();
+
+        var service = ServiceProvider.GetRequiredService<IPermissionService>();
+        var permission = await service.GetFolderPermissionAsync(folder.Uid);
+
+        Assert.Equal(PermissionLevel.Read, permission);
+    }
+
+    [Fact]
+    public async Task GetFolderPermission_UserGroup()
+    {
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        claimsPrincipalAccessor.UseNormalUser();
+        var user = new UserEntity { Email = "user@test", Uid = claimsPrincipalAccessor.UserUid };
+        var userGroup = new UserGroupEntity { Name = "user-group", Users = { user } };
+        var folder = new FolderEntity
+        {
+            Name = "folder",
+            Permissions =
+            {
+                new PermissionEntity{ UserGroup = userGroup, Level = PermissionLevel.Write }
+            }
+        };
+        await dbContext.Folders.AddAsync(folder);
+        await dbContext.SaveChangesAsync();
+
+        var service = ServiceProvider.GetRequiredService<IPermissionService>();
+        var permission = await service.GetFolderPermissionAsync(folder.Uid);
+
+        Assert.Equal(PermissionLevel.Write, permission);
+    }
+
+    [Fact]
+    public async Task GetFolderPermission_UserUserGroup()
+    {
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        claimsPrincipalAccessor.UseNormalUser();
+        var user = new UserEntity { Email = "user@test", Uid = claimsPrincipalAccessor.UserUid };
+        var userGroup = new UserGroupEntity { Name = "user-group", Users = { user } };
+        var folder = new FolderEntity
+        {
+            Name = "folder",
+            Permissions =
+            {
+                new PermissionEntity{ User = user, Level = PermissionLevel.Read },
+                new PermissionEntity{ UserGroup = userGroup, Level = PermissionLevel.Write }
+            }
+        };
+        await dbContext.Folders.AddAsync(folder);
+        await dbContext.SaveChangesAsync();
+
+        var service = ServiceProvider.GetRequiredService<IPermissionService>();
+        var permission = await service.GetFolderPermissionAsync(folder.Uid);
+
+        Assert.Equal(PermissionLevel.Write, permission);
     }
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)

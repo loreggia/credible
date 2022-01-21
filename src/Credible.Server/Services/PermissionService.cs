@@ -16,9 +16,11 @@ public class PermissionService : IPermissionService
         _claimsPrincipalAccessor = claimsPrincipalAccessor;
     }
 
+    public bool IsAdmin => _claimsPrincipalAccessor.ClaimsPrincipal.IsInRole(Globals.Roles.Admin);
+
     public async Task<PermissionLevel> GetFolderPermissionAsync(Guid folderUid, CancellationToken cancellationToken = default)
     {
-        if (_claimsPrincipalAccessor.ClaimsPrincipal.IsInRole(Globals.Roles.Admin))
+        if (IsAdmin)
         {
             return PermissionLevel.Write;
         }
