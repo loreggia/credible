@@ -24,13 +24,14 @@ public static class List
 
         public async Task<ListResponse<FolderListItem>> Handle(ListRequest<FolderListItem> request, CancellationToken cancellationToken)
         {
-            var query = _dbContext.Folders;
+            var query = _dbContext.Folders
+                .Filtered(request, filter => f => EF.Functions.Like(f.Name, $"%{filter}%"));
 
             var totalItems = await query.LongCountAsync(cancellationToken);
 
             var items = await query
                 .OrderBy(f => f.Name)
-                .FromListRequest(request, filter => f => EF.Functions.Like(f.Name, $"%{filter}%"))
+                .Paged(request)
                 .Select(f => new FolderListItem(f.Uid, f.Name, f.Parent!.Uid, f.Icon))
                 .ToArrayAsync(cancellationToken);
 

@@ -7,19 +7,24 @@ namespace Credible.Server.DataAccess;
 
 public static class QueryableExtensions
 {
+    public static IQueryable<T> Filtered<T>(this IQueryable<T> source, IListRequest request, Func<string, Expression<Func<T, bool>>> filter)
+    {
+        if (!string.IsNullOrEmpty(request.Filter))
+        {
+            return source.Where(filter(request.Filter));
+        }
+
+        return source;
+    }
+
     public static async Task<T?> FindByIdAsync<T>(this IQueryable<T> source, Guid id, CancellationToken cancellationToken = default)
-        where T : IIdentifiable
+            where T : IIdentifiable
     {
         return await source.FirstOrDefaultAsync(x => x.Uid == id, cancellationToken);
     }
 
-    public static IQueryable<T> FromListRequest<T>(this IQueryable<T> source, IListRequest request, Func<string, Expression<Func<T, bool>>> filter)
+    public static IQueryable<T> Paged<T>(this IQueryable<T> source, IListRequest request)
     {
-        if (!string.IsNullOrEmpty(request.Filter))
-        {
-            source = source.Where(filter(request.Filter));
-        }
-
         return source.Paged(request.PageIndex, request.PageSize);
     }
 

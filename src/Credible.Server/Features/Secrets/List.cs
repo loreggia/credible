@@ -25,13 +25,14 @@ public static class List
 
             var query = _dbContext
                 .Secrets
-                .Where(s => s.FolderId == folder.Id);
+                .Where(s => s.FolderId == folder.Id)
+                .Filtered(request, filter => s => EF.Functions.Like(s.Name, $"%{filter}%"));
 
             var totalCount = await query.CountAsync(cancellationToken);
 
             var result = await query
                 .OrderBy(s => s.Name)
-                .FromListRequest(request, filter => s => EF.Functions.Like(s.Name, $"%{filter}%"))
+                .Paged(request)
                 .Select(s => new SecretListItem(s.Uid, s.Name))
                 .ToArrayAsync(cancellationToken);
 

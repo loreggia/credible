@@ -19,13 +19,14 @@ public static class List
 
         public async Task<ListResponse<UserListItem>> Handle(ListRequest<UserListItem> request, CancellationToken cancellationToken)
         {
-            var query = _dbContext.Users;
+            var query = _dbContext.Users
+                .Filtered(request, filter => g => EF.Functions.Like(g.Email, $"%{filter}%"));
 
             var totalCount = await query.LongCountAsync(cancellationToken);
 
             var paged = await query
                 .OrderBy(u => u.Email)
-                .FromListRequest(request, filter => g => EF.Functions.Like(g.Email, $"%{filter}%"))
+                .Paged(request)
                 .Select(u => new UserListItem(u.Uid, u.Email))
                 .ToListAsync(cancellationToken);
 

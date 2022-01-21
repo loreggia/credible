@@ -22,12 +22,13 @@ public static class List
         {
             IQueryable<UserGroupEntity> query = _dbContext
                 .UserGroups
-                .OrderBy(g => g.Name);
+                .Filtered(request, filter => g => EF.Functions.Like(g.Name, $"%{filter}%"));
 
             var totalCount = await query.LongCountAsync(cancellationToken);
 
             var paged = await query
-                .FromListRequest(request, filter => g => EF.Functions.Like(g.Name, $"%{filter}%"))
+                .OrderBy(g => g.Name)
+                .Paged(request)
                 .Select(g => new UserGroupListItem(g.Uid, g.Name))
                 .ToListAsync(cancellationToken);
 
