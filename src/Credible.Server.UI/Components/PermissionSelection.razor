@@ -1,31 +1,62 @@
 ﻿@using Credible.Shared.Models.Permissions
 
-<div class="wrapper">
+<MudPaper Outlined Class="mt-2">
     <MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="@Label" DisableGutters>
-        <MudPaper Outlined>
+        <MudForm @ref="@_newPermissionForm" Class="px-6">
+            <MudAutocomplete T="ObjectListItem"
+                             Label="New permission"
+                             SearchFunc="@SearchObjects"
+                             @bind-Value="@_newPermission"
+                             CloseIcon="@Icons.Filled.Search"
+                             ToStringFunc="@(x => x.Name)"
+                             Immediate
+                             Required
+                             Dense
+                             Variant="@Variant.Filled">
+                <ItemTemplate Context="item">
+                    <div class="d-flex align-center">
+                        <MudIcon Icon="@(item.Type == PermissionType.User ? Icons.Filled.Person : Icons.Filled.Group)" Class="mr-2" />
+                        <MudText Inline>@item.Name</MudText>
+                    </div>
+                </ItemTemplate>
+            </MudAutocomplete>
+            <div class="d-flex align-center mt-2">
+                <MudRadioGroup T="PermissionLevel" Name="NewPermissionLevel" @bind-SelectedOption="@_newPermissionLevel" Required>
+                    <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Read">Read</MudRadio>
+                    <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Write">Write</MudRadio>
+                    <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Deny">Deny</MudRadio>
+                </MudRadioGroup>
+                <MudButton OnClick="@AddPermissionAsync" Color="@Color.Primary" Variant="Variant.Outlined" Class="ml-auto">Add</MudButton>
+            </div>
+        </MudForm>
+        <MudDivider Class="my-4" />
+        <MudForm Class="px-6">
             @if (Permissions?.Any() == true)
             {
                 <MudTextField T="string"
-                              Value="@_searchValue"
-                              ValueChanged="@OnSearchValueChanged"
-                              Placeholder="Search"
-                              Adornment="@Adornment.Start"
-                              AdornmentIcon="@Icons.Material.Filled.Search"
-                              IconSize="@Size.Medium"
-                              Class="mt-0"
-                              Clearable
-                              Immediate
-                              Variant="@Variant.Filled"/>
+                          Value="@_searchValue"
+                          ValueChanged="@OnSearchValueChanged"
+                          Label="Search permissions"
+                          Adornment="@Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          IconSize="@Size.Medium"
+                          Class="mt-0"
+                          Clearable
+                          Immediate
+                          Variant="@Variant.Filled" />
                 <div style="max-height: 200px; overflow-y: auto;">
-                    <MudList>
+                    <MudList Clickable>
                         @foreach (var permission in Permissions)
                         {
-                            <MudListItem>
-                                <MudRadioGroup T="PermissionLevel" Name="@permission.Name">
-                                    <MudRadio Option="@PermissionLevel.Read">Read</MudRadio>
-                                    <MudRadio Option="@PermissionLevel.Write">Write</MudRadio>
-                                    <MudRadio Option="@PermissionLevel.Deny">Deny</MudRadio>
-                                </MudRadioGroup>
+                            <MudListItem DisableGutters Style="cursor:auto;" Icon="@(permission.Type == PermissionType.User ? Icons.Filled.Person : Icons.Filled.Group)">
+                                <div class="d-flex align-center">
+                                    <MudText>@permission.Name</MudText>
+                                    <MudRadioGroup T="PermissionLevel" Name="@permission.Name" @bind-SelectedOption="@permission.Level" Class="ml-auto">
+                                        <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Read">Read</MudRadio>
+                                        <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Write">Write</MudRadio>
+                                        <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Deny">Deny</MudRadio>
+                                    </MudRadioGroup>
+                                </div>
                             </MudListItem>
                         }
                     </MudList>
@@ -35,6 +66,6 @@
             {
                 <MudText>@EmptyText</MudText>
             }
-        </MudPaper>
+        </MudForm>
     </MudExpansionPanel>
-</div>
+</MudPaper>

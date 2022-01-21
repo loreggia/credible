@@ -6,4 +6,4 @@ public record PermissionListRequest(Guid FolderUid) : IRequest<PermissionListRes
 
 public record PermissionListResponse(IEnumerable<PermissionListItem> Items);
 
-public record PermissionListItem(PermissionType Type, Guid ObjectUid, string Name, PermissionLevel? Level);
+public record PermissionListItem(PermissionType Type, Guid ObjectUid, string Name, PermissionLevel Level);

@@ -6,37 +6,35 @@
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
 
-<div class="wrapper">
-    <MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="@($"Icon: {SelectedIcon?.TrimStart('i')}")" DisableGutters>
-        <MudPaper Outlined>
-            <MudTextField T="string"
-                          Value="_searchValue"
-                          ValueChanged="OnSearchValueChanged"
-                          Placeholder="Search"
-                          Adornment="Adornment.Start"
-                          AdornmentIcon="@Icons.Material.Filled.Search"
-                          IconSize="Size.Medium"
-                          Class="mt-0"
-                          Clearable
-                          Immediate
-                          Variant="Variant.Filled"/>
-            <div id="@_id" style="max-height: 200px; overflow-y: auto;">
-                <Virtualize @ref="@_virtualize" TItem="ListItem" ItemsProvider="@ItemsProvider" Context="icon" ItemSize="@ItemHeight">
-                    <ItemContent>
-                        <MudButton Class="@($"mud-width-full {icon.Name}")"
-                                   Color="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)"
-                                   StartIcon="@icon.Icon"
-                                   IconColor="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)"
-                                   OnClick="@(() => OnClick(icon.Name))"
-                                   Style="@($"height:{ItemHeight}px;")">
-                            @icon.Name.TrimStart('i')
-                        </MudButton>
-                    </ItemContent>
-                    <Placeholder>
-                        <MudSkeleton Width="100%" Height="@($"{ItemHeight}px")" />
-                    </Placeholder>
-                </Virtualize>
-            </div>
-        </MudPaper>
+<MudPaper Outlined Class="mt-2">
+    <MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="@($"Icon {SelectedIcon?.TrimStart('i')}")" DisableGutters>
+        <MudTextField T="string"
+                      Value="_searchValue"
+                      ValueChanged="OnSearchValueChanged"
+                      Label="Search icons"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Filled.Search"
+                      IconSize="Size.Medium"
+                      Class="mt-0"
+                      Clearable
+                      Immediate
+                      Variant="Variant.Filled" />
+        <div id="@_id" style="max-height: 200px; overflow-y: auto;">
+            <Virtualize @ref="@_virtualize" TItem="ListItem" ItemsProvider="@ItemsProvider" Context="icon" ItemSize="@ItemHeight">
+                <ItemContent>
+                    <MudButton Class="@($"mud-width-full {icon.Name}")"
+                               Color="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)"
+                               StartIcon="@icon.Icon"
+                               IconColor="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)"
+                               OnClick="@(() => OnClick(icon.Name))"
+                               Style="@($"height:{ItemHeight}px;")">
+                        @icon.Name.TrimStart('i')
+                    </MudButton>
+                </ItemContent>
+                <Placeholder>
+                    <MudSkeleton Width="100%" Height="@($"{ItemHeight}px")" />
+                </Placeholder>
+            </Virtualize>
+        </div>
     </MudExpansionPanel>
-</div>
+</MudPaper>
