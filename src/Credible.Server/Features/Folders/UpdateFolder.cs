@@ -26,12 +26,7 @@ public static class UpdateFolder
 
         public async Task<Unit> Handle(UpdateFolderRequest request, CancellationToken cancellationToken)
         {
-            var permission = await _permissionService.GetFolderPermissionAsync(request.Uid, cancellationToken);
-
-            if (permission != PermissionLevel.Write)
-            {
-                throw ApiException.Forbidden();
-            }
+            await _permissionService.RequireFolderPermissionAsync(request.Uid, PermissionLevel.Write, cancellationToken);
 
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();

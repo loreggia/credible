@@ -1,6 +1,8 @@
 using System.Text;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -12,16 +14,23 @@ public static class UpdateSecret
     public sealed class Handler : IRequestHandler<UpdateSecretRequest>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IPermissionService _permissionService;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService)
         {
             _dbContext = dbContext;
+            _permissionService = permissionService;
         }
 
         public async Task<Unit> Handle(UpdateSecretRequest request, CancellationToken cancellationToken)
         {
-            var secret = await _dbContext.Secrets.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
+            var secret = await _dbContext
+                             .Secrets
+                             .Include(s => s.Folder)
+                             .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
+
+            await _permissionService.RequireFolderPermissionAsync(secret.Folder.Uid, PermissionLevel.Read, cancellationToken);
 
             secret.Name = request.Name;
 

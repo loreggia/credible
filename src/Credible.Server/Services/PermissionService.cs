@@ -1,5 +1,6 @@
 using Credible.Server.Authentication;
 using Credible.Server.Authorization;
+using Credible.Server.Infrastructure;
 using Credible.Shared;
 using Credible.Shared.Models.Permissions;
 
@@ -34,5 +35,15 @@ public class PermissionService : IPermissionService
         }
 
         return folder.GetPermission(userUid);
+    }
+
+    public async Task RequireFolderPermissionAsync(Guid folderUid, PermissionLevel level, CancellationToken cancellationToken = default)
+    {
+        var permission = await GetFolderPermissionAsync(folderUid, cancellationToken);
+
+        if (permission < level)
+        {
+            throw ApiException.Forbidden();
+        }
     }
 }

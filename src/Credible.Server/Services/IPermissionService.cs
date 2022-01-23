@@ -7,4 +7,6 @@ public interface IPermissionService
     bool IsAdmin { get; }
 
     Task<PermissionLevel> GetFolderPermissionAsync(Guid folderUid, CancellationToken cancellationToken = default);
+
+    Task RequireFolderPermissionAsync(Guid folderUid, PermissionLevel level, CancellationToken cancellationToken = default);
 }

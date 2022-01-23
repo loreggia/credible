@@ -1,6 +1,8 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -12,14 +14,18 @@ public static class SecretList
     public sealed class Handler : IRequestHandler<SecretListRequest, ListResponse<SecretListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IPermissionService _permissionService;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService)
         {
             _dbContext = dbContext;
+            _permissionService = permissionService;
         }
 
         public async Task<ListResponse<SecretListItem>> Handle(SecretListRequest request, CancellationToken cancellationToken)
         {
+            await _permissionService.RequireFolderPermissionAsync(request.FolderUid, PermissionLevel.Read, cancellationToken);
+
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.FolderUid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
