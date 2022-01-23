@@ -17,7 +17,7 @@ public class UserGroupsController : ApiController
     }
 
     [HttpPost("")]
-    public async Task<UserGroupCreateResponse> CreateAsync([FromBody] UserGroupCreateRequest request, CancellationToken cancellationToken)
+    public async Task<CreateUserGroupResponse> CreateAsync([FromBody] CreateUserGroupRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }
@@ -25,7 +25,7 @@ public class UserGroupsController : ApiController
     [HttpDelete("{uid:guid}")]
     public async Task DeleteAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new UserGroupDeleteRequest(uid), cancellationToken);
+        await _mediator.Send(new DeleteUserGroupRequest(uid), cancellationToken);
     }
 
     [HttpGet("{uid:guid}")]
@@ -42,7 +42,7 @@ public class UserGroupsController : ApiController
     }
 
     [HttpPut("{uid:guid}")]
-    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UserGroupUpdateRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateUserGroupRequest request, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {

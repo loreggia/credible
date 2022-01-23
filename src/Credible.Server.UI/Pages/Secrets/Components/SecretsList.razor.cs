@@ -93,12 +93,12 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
             if (secret.Uid == null)
             {
-                var request = new SecretCreateRequest(FolderId!.Value, secret.Name!, secret.Value);
+                var request = new CreateSecretRequest(FolderId!.Value, secret.Name!, secret.Value);
                 response = await _httpClient.PostAsJsonAsync("Secrets", request);
             }
             else
             {
-                var request = new SecretUpdateRequest(secret.Uid.Value, secret.Name!, secret.Value);
+                var request = new UpdateSecretRequest(secret.Uid.Value, secret.Name!, secret.Value);
                 response = await _httpClient.PutAsJsonAsync($"Secrets/{secret.Uid}", request);
             }
 

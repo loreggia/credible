@@ -6,9 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.UserGroups;
 
-public static class Create
+public static class CreateUserGroup
 {
-    public sealed class Handler : IRequestHandler<UserGroupCreateRequest, UserGroupCreateResponse>
+    public sealed class Handler : IRequestHandler<CreateUserGroupRequest, CreateUserGroupResponse>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -17,7 +17,7 @@ public static class Create
             _dbContext = dbContext;
         }
 
-        public async Task<UserGroupCreateResponse> Handle(UserGroupCreateRequest request, CancellationToken cancellationToken)
+        public async Task<CreateUserGroupResponse> Handle(CreateUserGroupRequest request, CancellationToken cancellationToken)
         {
             var entity = new UserGroupEntity
             {
@@ -38,7 +38,7 @@ public static class Create
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return new UserGroupCreateResponse(entity.Uid, entity.Name);
+            return new CreateUserGroupResponse(entity.Uid, entity.Name);
         }
     }
 }

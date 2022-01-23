@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.UserGroups;
 
-public static class Detail
+public static class UserGroupDetail
 {
     public sealed class Handler : IRequestHandler<UserGroupDetailRequest, UserGroupDetailResponse>
     {

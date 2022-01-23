@@ -11,9 +11,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Folders;
 
-public static class Create
+public static class CreateFolder
 {
-    public class Handler : IRequestHandler<FolderCreateRequest, FolderCreateResponse>
+    public class Handler : IRequestHandler<CreateFolderRequest, FolderCreateResponse>
     {
         private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
         private readonly ApplicationDbContext _dbContext;
@@ -28,7 +28,7 @@ public static class Create
             _claimsPrincipalAccessor = claimsPrincipalAccessor;
         }
 
-        public async Task<FolderCreateResponse> Handle(FolderCreateRequest request, CancellationToken cancellationToken)
+        public async Task<FolderCreateResponse> Handle(CreateFolderRequest request, CancellationToken cancellationToken)
         {
             FolderEntity? parent = null;
 

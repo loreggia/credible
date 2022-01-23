@@ -19,10 +19,4 @@ public class PermissionsController : ApiController
     {
         return await _mediator.Send(request, cancellationToken);
     }
-
-    [HttpGet("")]
-    public async Task<PermissionListResponse> GetPermissionsAsync([FromQuery] PermissionListRequest request, CancellationToken cancellationToken)
-    {
-        return await _mediator.Send(request, cancellationToken);
-    }
 }

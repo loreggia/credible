@@ -9,9 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Folders;
 
-public static class Update
+public static class UpdateFolder
 {
-    public sealed class Handler : IRequestHandler<FolderUpdateRequest>
+    public sealed class Handler : IRequestHandler<UpdateFolderRequest>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IFolderService _folderService;
@@ -24,7 +24,7 @@ public static class Update
             _permissionService = permissionService;
         }
 
-        public async Task<Unit> Handle(FolderUpdateRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(UpdateFolderRequest request, CancellationToken cancellationToken)
         {
             var permission = await _permissionService.GetFolderPermissionAsync(request.Uid, cancellationToken);
 

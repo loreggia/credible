@@ -5,9 +5,9 @@ using OpenIddict.Abstractions;
 
 namespace Credible.Server.Features.Clients;
 
-public static class Delete
+public static class DeleteClient
 {
-    public sealed class Handler : IRequestHandler<ClientDeleteRequest>
+    public sealed class Handler : IRequestHandler<DeleteClientRequest>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
 
@@ -16,7 +16,7 @@ public static class Delete
             _applicationManager = applicationManager;
         }
 
-        public async Task<Unit> Handle(ClientDeleteRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(DeleteClientRequest request, CancellationToken cancellationToken)
         {
             var app = await _applicationManager.FindByIdAsync(request.Id, cancellationToken)
                 ?? throw ApiException.NotFound();

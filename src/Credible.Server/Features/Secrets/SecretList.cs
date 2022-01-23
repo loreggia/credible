@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Secrets;
 
-public static class List
+public static class SecretList
 {
     public sealed class Handler : IRequestHandler<SecretListRequest, ListResponse<SecretListItem>>
     {

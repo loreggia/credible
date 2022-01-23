@@ -7,9 +7,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Users;
 
-public static class ResetPassword
+public static class ResetUserPassword
 {
-    public sealed class Handler : IRequestHandler<UserResetPasswordRequest, UserResetPasswordResponse>
+    public sealed class Handler : IRequestHandler<ResetUserPasswordRequest, ResetUserPasswordResponse>
     {
         private readonly UserManager<UserEntity> _userManager;
 
@@ -18,7 +18,7 @@ public static class ResetPassword
             _userManager = userManager;
         }
 
-        public async Task<UserResetPasswordResponse> Handle(UserResetPasswordRequest request, CancellationToken cancellationToken)
+        public async Task<ResetUserPasswordResponse> Handle(ResetUserPasswordRequest request, CancellationToken cancellationToken)
         {
             var user = await _userManager.Users.FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
@@ -32,7 +32,7 @@ public static class ResetPassword
                 throw new ValidationException(string.Join(", ", result.Errors.Select(e => e.Description)));
             }
 
-            return new UserResetPasswordResponse(user.Uid, password);
+            return new ResetUserPasswordResponse(user.Uid, password);
         }
     }
 }

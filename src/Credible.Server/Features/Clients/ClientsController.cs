@@ -17,7 +17,7 @@ public class ClientsController : ApiController
     }
 
     [HttpPost("")]
-    public async Task<ClientCreateResponse> CreateAsync([FromBody] ClientCreateRequest request, CancellationToken cancellationToken)
+    public async Task<CreateClientResponse> CreateAsync([FromBody] CreateClientRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }
@@ -25,7 +25,7 @@ public class ClientsController : ApiController
     [HttpDelete("{id}")]
     public async Task DeleteAsync([FromRoute] string id, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new ClientDeleteRequest(id), cancellationToken);
+        await _mediator.Send(new DeleteClientRequest(id), cancellationToken);
     }
 
     [HttpGet("")]
@@ -35,13 +35,13 @@ public class ClientsController : ApiController
     }
 
     [HttpPut("{id}/ResetSecret")]
-    public async Task<ClientResetSecretResponse> ResetSecretAsync([FromRoute] string id, CancellationToken cancellationToken)
+    public async Task<ResetClientSecretResponse> ResetSecretAsync([FromRoute] string id, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new ClientResetSecretRequest(id), cancellationToken);
+        return await _mediator.Send(new ResetClientSecretRequest(id), cancellationToken);
     }
 
     [HttpPut("{id}")]
-    public async Task UpdateAsync([FromRoute] string id, [FromBody] ClientUpdateRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync([FromRoute] string id, [FromBody] UpdateClientRequest request, CancellationToken cancellationToken)
     {
         if (id != request.Id)
         {

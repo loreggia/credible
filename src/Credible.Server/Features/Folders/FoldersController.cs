@@ -1,6 +1,7 @@
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using MediatR;
 
 namespace Credible.Server.Features.Folders;
@@ -15,7 +16,7 @@ public class FoldersController : ApiController
     }
 
     [HttpPost("")]
-    public async Task<FolderCreateResponse> CreateAsync([FromBody] FolderCreateRequest request, CancellationToken cancellationToken)
+    public async Task<FolderCreateResponse> CreateAsync([FromBody] CreateFolderRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }
@@ -23,7 +24,7 @@ public class FoldersController : ApiController
     [HttpDelete("{uid:guid}")]
     public async Task DeleteAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new FolderDeleteRequest(uid), cancellationToken);
+        await _mediator.Send(new DeleteFolderRequest(uid), cancellationToken);
     }
 
     [HttpGet("")]
@@ -32,8 +33,14 @@ public class FoldersController : ApiController
         return await _mediator.Send(new ListRequest<FolderListItem>());
     }
 
+    [HttpGet("{uid:guid}/Permissions")]
+    public async Task<PermissionListResponse> GetPermissionsAsync([FromQuery] FolderPermissionListRequest request, CancellationToken cancellationToken)
+    {
+        return await _mediator.Send(request, cancellationToken);
+    }
+
     [HttpPut("{uid:guid}")]
-    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] FolderUpdateRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateFolderRequest request, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {
@@ -43,8 +50,8 @@ public class FoldersController : ApiController
         await _mediator.Send(request, cancellationToken);
     }
 
-    [HttpPut("{uid:guid}")]
-    public async Task UpdatePermissionsAsync([FromRoute] Guid uid, [FromBody] FolderUpdatePermissionsRequest request, CancellationToken cancellationToken)
+    [HttpPut("{uid:guid}/Permissions")]
+    public async Task UpdatePermissionsAsync([FromRoute] Guid uid, [FromBody] UpdateFolderPermissionsRequest request, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {

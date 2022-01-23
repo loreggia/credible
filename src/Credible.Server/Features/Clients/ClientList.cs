@@ -6,7 +6,7 @@ using OpenIddict.Abstractions;
 
 namespace Credible.Server.Features.Clients;
 
-public static class List
+public static class ClientList
 {
     public sealed class Handler : IRequestHandler<ListRequest<ClientListItem>, ListResponse<ClientListItem>>
     {

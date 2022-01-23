@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.UserGroups;
 
-public static class List
+public static class UserGroupList
 {
     public sealed class Handler : IRequestHandler<ListRequest<UserGroupListItem>, ListResponse<UserGroupListItem>>
     {

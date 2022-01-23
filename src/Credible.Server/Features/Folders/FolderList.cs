@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Folders;
 
-public static class List
+public static class FolderList
 {
     public class Handler : IRequestHandler<ListRequest<FolderListItem>, ListResponse<FolderListItem>>
     {

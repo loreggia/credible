@@ -1,13 +1,13 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
-using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Secrets;
 using MediatR;
 
-namespace Credible.Server.Features.Folders;
+namespace Credible.Server.Features.Secrets;
 
-public static class Delete
+public static class DeleteSecret
 {
-    public sealed class Handler : IRequestHandler<FolderDeleteRequest>
+    public sealed class Handler : IRequestHandler<DeleteSecretRequest>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -16,12 +16,12 @@ public static class Delete
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(FolderDeleteRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(DeleteSecretRequest request, CancellationToken cancellationToken)
         {
-            var secret = await _dbContext.Folders.FindByIdAsync(request.Uid, cancellationToken)
+            var secret = await _dbContext.Secrets.FindByIdAsync(request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            _dbContext.Folders.Remove(secret);
+            _dbContext.Secrets.Remove(secret);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return Unit.Value;

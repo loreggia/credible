@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Users;
 
-public static class List
+public static class UserList
 {
     public sealed class Handler : IRequestHandler<ListRequest<UserListItem>, ListResponse<UserListItem>>
     {

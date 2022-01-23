@@ -6,9 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.UserGroups;
 
-public static class Update
+public static class UpdateUserGroup
 {
-    public sealed class Handler : IRequestHandler<UserGroupUpdateRequest>
+    public sealed class Handler : IRequestHandler<UpdateUserGroupRequest>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -17,7 +17,7 @@ public static class Update
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(UserGroupUpdateRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(UpdateUserGroupRequest request, CancellationToken cancellationToken)
         {
             var entity = await _dbContext
                 .UserGroups

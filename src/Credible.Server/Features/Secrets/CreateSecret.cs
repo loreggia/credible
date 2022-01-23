@@ -8,9 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Secrets;
 
-public static class Create
+public static class CreateSecret
 {
-    public class Handler : IRequestHandler<SecretCreateRequest, SecretCreateResponse>
+    public class Handler : IRequestHandler<CreateSecretRequest, CreateSecretResponse>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -19,7 +19,7 @@ public static class Create
             _dbContext = dbContext;
         }
 
-        public async Task<SecretCreateResponse> Handle(SecretCreateRequest request, CancellationToken cancellationToken)
+        public async Task<CreateSecretResponse> Handle(CreateSecretRequest request, CancellationToken cancellationToken)
         {
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.FolderUid, cancellationToken)
                 ?? throw ApiException.NotFound($"Folder {request.FolderUid} not found.");
@@ -35,7 +35,7 @@ public static class Create
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return new SecretCreateResponse(secret.Uid, secret.Name);
+            return new CreateSecretResponse(secret.Uid, secret.Name);
         }
     }
 }

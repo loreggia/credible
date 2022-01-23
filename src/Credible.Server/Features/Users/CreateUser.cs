@@ -1,6 +1,5 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
-using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Users;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -8,9 +7,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Users;
 
-public static class Update
+public static class CreateUser
 {
-    public sealed class Handler : IRequestHandler<UserUpdateRequest>
+    public sealed class Handler : IRequestHandler<CreateUserRequest, CreateUserResponse>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly UserManager<UserEntity> _userManager;
@@ -21,25 +20,20 @@ public static class Update
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(UserUpdateRequest request, CancellationToken cancellationToken)
+        public async Task<CreateUserResponse> Handle(CreateUserRequest request, CancellationToken cancellationToken)
         {
-            var user = await _userManager
-                .Users
-                .Include(u => u.Groups)
-                .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
-                ?? throw ApiException.NotFound();
-
-            if (user.Email != request.Email)
+            var user = new UserEntity
             {
-                user.Email = request.Email;
-                user.EmailConfirmed = false;
-            }
+                UserName = request.Email,
+                Email = request.Email
+            };
 
-            var result = await _userManager.UpdateAsync(user);
+            var password = Guid.NewGuid().ToString();
+            var result = await _userManager.CreateAsync(user, password);
 
             if (!result.Succeeded)
             {
-                // TODO validation middleware
+                // TODO add custom validation exception / middleware
                 throw new ValidationException(string.Join(", ", result.Errors.Select(e => e.Description)));
             }
 
@@ -50,12 +44,11 @@ public static class Update
                     .Where(g => request.Groups.Contains(g.Uid))
                     .ToListAsync(cancellationToken);
 
-                user.Groups.Clear();
                 user.Groups.AddRange(groups);
                 await _dbContext.SaveChangesAsync(cancellationToken);
             }
 
-            return Unit.Value;
+            return new CreateUserResponse(user.Uid, user.Email, password);
         }
     }
 }

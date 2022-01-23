@@ -1,4 +1,4 @@
-using Credible.Server.DataAccess;
+﻿using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Folders;
@@ -10,7 +10,7 @@ namespace Credible.Server.Features.Folders;
 
 public static class UpdatePermissions
 {
-    public sealed class Handler : IRequestHandler<FolderUpdatePermissionsRequest>
+    public sealed class Handler : IRequestHandler<UpdateFolderPermissionsRequest>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -19,7 +19,7 @@ public static class UpdatePermissions
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(FolderUpdatePermissionsRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(UpdateFolderPermissionsRequest request, CancellationToken cancellationToken)
         {
             if (!request.Permissions.Any())
             {

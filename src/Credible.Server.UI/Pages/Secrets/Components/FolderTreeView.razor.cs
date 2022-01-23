@@ -149,12 +149,12 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
                 if (folder.Uid == null)
                 {
-                    var request = new FolderCreateRequest(folder.Name!, folder.ParentUid, folder.IconName);
+                    var request = new CreateFolderRequest(folder.Name!, folder.ParentUid, folder.IconName);
                     response = await HttpClient.PostAsJsonAsync("Folders", request);
                 }
                 else
                 {
-                    var request = new FolderUpdateRequest(folder.Uid.Value, folder.Name!, folder.ParentUid, folder.IconName);
+                    var request = new UpdateFolderRequest(folder.Uid.Value, folder.Name!, folder.ParentUid, folder.IconName);
                     response = await HttpClient.PutAsJsonAsync($"Folders/{folder.Uid}", request);
                 }
 
@@ -179,7 +179,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                         .Permissions
                         .Where(p => p.IsChanged)
                         .Select(p => new PermissionUpdateItem(p.ObjectUid, p.Type, p.Level));
-                    var permissionsRequest = new FolderUpdatePermissionsRequest(folder.Uid.Value, permissions);
+                    var permissionsRequest = new UpdateFolderPermissionsRequest(folder.Uid.Value, permissions);
                     response = await HttpClient.PutAsJsonAsync($"Folder/{folder.Uid}/Permissions", permissionsRequest);
                 }
 

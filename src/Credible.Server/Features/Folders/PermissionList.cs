@@ -4,11 +4,11 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using MediatR;
 
-namespace Credible.Server.Features.Permissions;
+namespace Credible.Server.Features.Folders;
 
-public static class FolderList
+public static class PermissionList
 {
-    public sealed class Handler : IRequestHandler<PermissionListRequest, PermissionListResponse>
+    public sealed class Handler : IRequestHandler<FolderPermissionListRequest, PermissionListResponse>
     {
         private readonly IFolderService _folderService;
         private readonly IPermissionService _permissionService;
@@ -19,7 +19,7 @@ public static class FolderList
             _folderService = folderService;
         }
 
-        public async Task<PermissionListResponse> Handle(PermissionListRequest request, CancellationToken cancellationToken)
+        public async Task<PermissionListResponse> Handle(FolderPermissionListRequest request, CancellationToken cancellationToken)
         {
             var permission = await _permissionService.GetFolderPermissionAsync(request.FolderUid, cancellationToken);
 

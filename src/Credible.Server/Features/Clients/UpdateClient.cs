@@ -1,13 +1,13 @@
-﻿using Credible.Server.Infrastructure;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Clients;
 using MediatR;
 using OpenIddict.Abstractions;
 
 namespace Credible.Server.Features.Clients;
 
-public static class Update
+public static class UpdateClient
 {
-    public sealed class Handler : IRequestHandler<ClientUpdateRequest>
+    public sealed class Handler : IRequestHandler<UpdateClientRequest>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
 
@@ -16,7 +16,7 @@ public static class Update
             _applicationManager = applicationManager;
         }
 
-        public async Task<Unit> Handle(ClientUpdateRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(UpdateClientRequest request, CancellationToken cancellationToken)
         {
             var application = await _applicationManager.FindByIdAsync(request.Id, cancellationToken);
 

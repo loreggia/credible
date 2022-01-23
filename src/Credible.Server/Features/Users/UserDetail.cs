@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Users;
 
-public static class Detail
+public static class UserDetail
 {
     public sealed class Handler : IRequestHandler<UserDetailRequest, UserDetailResponse>
     {

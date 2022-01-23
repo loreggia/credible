@@ -130,12 +130,12 @@ public partial class Users
         HttpResponseMessage response;
         if (user.Uid == null)
         {
-            var createRequest = new UserCreateRequest(user.Email!, user.UserGroups);
+            var createRequest = new CreateUserRequest(user.Email!, user.UserGroups);
             response = await HttpClient.PostAsJsonAsync("Users", createRequest);
         }
         else
         {
-            var updateRequest = new UserUpdateRequest(user.Uid.Value, user.Email!, user.UserGroups);
+            var updateRequest = new UpdateUserRequest(user.Uid.Value, user.Email!, user.UserGroups);
             response = await HttpClient.PutAsJsonAsync($"Users/{user.Uid}", updateRequest);
         }
 

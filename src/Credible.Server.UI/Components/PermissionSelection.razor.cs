@@ -132,7 +132,7 @@ namespace Credible.Server.UI.Components
                 _isLoadingPermissions = true;
                 StateHasChanged();
 
-                var request = new PermissionListRequest(FolderUid.Value, null);
+                var request = new FolderPermissionListRequest(FolderUid.Value, null);
                 var response = await HttpClient.GetFromJsonAsync<PermissionListResponse>("Permissions", request);
 
                 if (response?.Items != null)

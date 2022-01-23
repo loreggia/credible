@@ -1,13 +1,13 @@
-﻿using Credible.Server.Infrastructure;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Clients;
 using MediatR;
 using OpenIddict.Abstractions;
 
 namespace Credible.Server.Features.Clients;
 
-public static class ResetSecret
+public static class ResetClientSecret
 {
-    public sealed class Handler : IRequestHandler<ClientResetSecretRequest, ClientResetSecretResponse>
+    public sealed class Handler : IRequestHandler<ResetClientSecretRequest, ResetClientSecretResponse>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
 
@@ -16,7 +16,7 @@ public static class ResetSecret
             _applicationManager = applicationManager;
         }
 
-        public async Task<ClientResetSecretResponse> Handle(ClientResetSecretRequest request, CancellationToken cancellationToken)
+        public async Task<ResetClientSecretResponse> Handle(ResetClientSecretRequest request, CancellationToken cancellationToken)
         {
             var application = await _applicationManager.FindByIdAsync(request.Id, cancellationToken);
 
@@ -28,7 +28,7 @@ public static class ResetSecret
             var secret = Guid.NewGuid().ToString("D");
             await _applicationManager.UpdateAsync(application, secret, cancellationToken);
 
-            return new ClientResetSecretResponse(secret);
+            return new ResetClientSecretResponse(secret);
         }
     }
 }

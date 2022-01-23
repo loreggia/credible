@@ -5,9 +5,9 @@ using MediatR;
 
 namespace Credible.Server.Features.UserGroups;
 
-public static class Delete
+public static class DeleteUserGroup
 {
-    public sealed class Handler : IRequestHandler<UserGroupDeleteRequest>
+    public sealed class Handler : IRequestHandler<DeleteUserGroupRequest>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -16,7 +16,7 @@ public static class Delete
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(UserGroupDeleteRequest request, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(DeleteUserGroupRequest request, CancellationToken cancellationToken)
         {
             var secret = await _dbContext.UserGroups.FindByIdAsync(request.Uid, cancellationToken)
                          ?? throw ApiException.NotFound();

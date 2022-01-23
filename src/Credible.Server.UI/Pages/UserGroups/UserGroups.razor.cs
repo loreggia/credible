@@ -131,12 +131,12 @@ public partial class UserGroups
         HttpResponseMessage response;
         if (userGroup.Uid == null)
         {
-            var createRequest = new UserGroupCreateRequest(userGroup.Name!, userGroup.Users);
+            var createRequest = new CreateUserGroupRequest(userGroup.Name!, userGroup.Users);
             response = await HttpClient.PostAsJsonAsync("UserGroups", createRequest);
         }
         else
         {
-            var updateRequest = new UserGroupUpdateRequest(userGroup.Uid.Value, userGroup.Name!, userGroup.Users);
+            var updateRequest = new UpdateUserGroupRequest(userGroup.Uid.Value, userGroup.Name!, userGroup.Users);
             response = await HttpClient.PutAsJsonAsync($"UserGroups/{userGroup.Uid}", updateRequest);
         }
 
