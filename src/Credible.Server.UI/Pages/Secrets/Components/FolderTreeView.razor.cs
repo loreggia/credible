@@ -166,7 +166,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
                 if (folder.Uid == null)
                 {
-                    var createResponse = await response.Content.ReadFromJsonAsync<FolderCreateResponse>();
+                    var createResponse = await response.Content.ReadFromJsonAsync<CreateFolderResponse>();
                     if (createResponse != null)
                     {
                         folder.Uid = createResponse.Uid;

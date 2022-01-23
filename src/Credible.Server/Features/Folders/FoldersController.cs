@@ -16,7 +16,7 @@ public class FoldersController : ApiController
     }
 
     [HttpPost("")]
-    public async Task<FolderCreateResponse> CreateAsync([FromBody] CreateFolderRequest request, CancellationToken cancellationToken)
+    public async Task<CreateFolderResponse> CreateAsync([FromBody] CreateFolderRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }
