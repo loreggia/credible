@@ -46,7 +46,7 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             t.HasOne(p => p.Folder)
                 .WithMany(f => f.Permissions)
                 .OnDelete(DeleteBehavior.Cascade)
-                .IsRequired(false);
+                .IsRequired();
 
             t.HasOne(p => p.User)
                 .WithMany(u => u.Permissions)

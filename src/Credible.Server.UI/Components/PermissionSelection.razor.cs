@@ -10,15 +10,29 @@ namespace Credible.Server.UI.Components
 {
     public class Permission
     {
+        private bool _isChanged;
+        private PermissionLevel _level;
+
         public Permission(PermissionType type, Guid objectUid, string name, PermissionLevel level)
         {
             Type = type;
             ObjectUid = objectUid;
             Name = name;
-            Level = level;
+            _level = level;
         }
 
-        public PermissionLevel Level { get; set; }
+        public bool IsChanged => _isChanged;
+
+        public PermissionLevel Level
+        {
+            get => _level;
+            set
+            {
+                _level = value;
+                _isChanged = true;
+            }
+        }
+
         public string Name { get; }
         public Guid ObjectUid { get; }
         public PermissionType Type { get; }
@@ -26,14 +40,20 @@ namespace Credible.Server.UI.Components
 
     public partial class PermissionSelection
     {
+        private List<Permission> _filteredPermissions = new();
         private bool _isExpanded;
+        private bool _isLoadingPermissions;
         private ObjectListItem? _newPermission;
         private MudForm _newPermissionForm = null!;
         private PermissionLevel _newPermissionLevel;
+        private List<Permission> _permissions = new();
         private string? _searchValue;
 
         [Parameter]
         public string EmptyText { get; set; } = "No records found.";
+
+        [Parameter]
+        public Guid? FolderUid { get; set; }
 
         [Inject]
         public HttpClient HttpClient { get; set; } = null!;
@@ -44,29 +64,40 @@ namespace Credible.Server.UI.Components
         [Parameter]
         public IEnumerable<Permission>? Permissions { get; set; }
 
+        [Parameter]
+        public EventCallback<IEnumerable<Permission>?> PermissionsChanged { get; set; }
+
         [Inject]
         public ISnackbar Snackbar { get; set; } = null!;
+
+        protected override async Task OnInitializedAsync()
+        {
+            await LoadPermissionsAsync();
+        }
 
         private async Task AddPermissionAsync()
         {
             await _newPermissionForm.Validate();
-            if (!_newPermissionForm.IsValid)
+            if (!_newPermissionForm.IsValid || _newPermission == null)
             {
                 return;
             }
+
+            var existing = _permissions.Find(p => p.ObjectUid == _newPermission.Uid);
+            if (existing != null)
+            {
+                existing.Level = _newPermissionLevel;
+            }
+            else
+            {
+                _permissions.Add(new Permission(_newPermission.Type, _newPermission.Uid, _newPermission.Name, _newPermissionLevel));
+                _permissions.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
+            }
+
+            UpdateFilteredPermissions();
         }
 
-        private void OnIsExpandedChanged(bool value)
-        {
-            _isExpanded = value;
-        }
-
-        private void OnSearchValueChanged(string value)
-        {
-            _searchValue = value;
-        }
-
-        private async Task<IEnumerable<ObjectListItem>> SearchObjects(string value)
+        private async Task<IEnumerable<ObjectListItem>> LoadObjectsAsync(string value)
         {
             try
             {
@@ -87,6 +118,65 @@ namespace Credible.Server.UI.Components
             }
 
             return Enumerable.Empty<ObjectListItem>();
+        }
+
+        private async Task LoadPermissionsAsync()
+        {
+            if (FolderUid == null)
+            {
+                return;
+            }
+
+            try
+            {
+                _isLoadingPermissions = true;
+                StateHasChanged();
+
+                var request = new PermissionListRequest(FolderUid.Value, null);
+                var response = await HttpClient.GetFromJsonAsync<PermissionListResponse>("Permissions", request);
+
+                if (response?.Items != null)
+                {
+                    _permissions.Clear();
+                    _permissions.AddRange(response
+                        .Items
+                        .Select(p => new Permission(p.Type, p.ObjectUid, p.Name, p.Level))
+                    );
+                    UpdateFilteredPermissions();
+                }
+            }
+            catch (AccessTokenNotAvailableException ex)
+            {
+                ex.Redirect();
+            }
+            catch (Exception ex)
+            {
+                Snackbar.HandleException(ex);
+            }
+            finally
+            {
+                _isLoadingPermissions = false;
+            }
+        }
+
+        private void OnIsExpandedChanged(bool value)
+        {
+            _isExpanded = value;
+        }
+
+        private void OnSearchValueChanged(string value)
+        {
+            _searchValue = value;
+            UpdateFilteredPermissions();
+        }
+
+        private void UpdateFilteredPermissions()
+        {
+            _filteredPermissions.Clear();
+            var filteredPermissions = !string.IsNullOrEmpty(_searchValue)
+                ? _permissions.Where(p => p.Name.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase))
+                : _permissions;
+            _filteredPermissions.AddRange(filteredPermissions);
         }
     }
 }

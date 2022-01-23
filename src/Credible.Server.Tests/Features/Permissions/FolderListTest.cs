@@ -37,7 +37,7 @@ public class FolderListTest : FeatureTest
 
         await dbContext.SaveChangesAsync();
 
-        var request = new PermissionListRequest(folder.Uid);
+        var request = new PermissionListRequest(folder.Uid, null);
         var mediator = ServiceProvider.GetRequiredService<IMediator>();
         var response = await mediator.Send(request);
 
@@ -65,7 +65,7 @@ public class FolderListTest : FeatureTest
 
         await dbContext.SaveChangesAsync();
 
-        var request = new PermissionListRequest(folder.Uid);
+        var request = new PermissionListRequest(folder.Uid, null);
         var mediator = ServiceProvider.GetRequiredService<IMediator>();
         var response = await mediator.Send(request);
 
@@ -79,7 +79,7 @@ public class FolderListTest : FeatureTest
     [Fact]
     public async Task InvalidFolderUid()
     {
-        var request = new PermissionListRequest(Guid.NewGuid());
+        var request = new PermissionListRequest(Guid.NewGuid(), null);
         var mediator = ServiceProvider.GetRequiredService<IMediator>();
 
         var exception = await Assert.ThrowsAsync<ApiException>(() => mediator.Send(request));

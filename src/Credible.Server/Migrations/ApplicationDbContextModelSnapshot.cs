@@ -73,7 +73,7 @@ namespace Credible.Server.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<long?>("FolderId")
+                    b.Property<long>("FolderId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Level")
@@ -621,7 +621,8 @@ namespace Credible.Server.Migrations
                     b.HasOne("Credible.Server.DataAccess.Entities.FolderEntity", "Folder")
                         .WithMany("Permissions")
                         .HasForeignKey("FolderId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Credible.Server.DataAccess.Entities.UserGroupEntity", "UserGroup")
                         .WithMany("Permissions")

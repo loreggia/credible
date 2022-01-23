@@ -1,5 +1,4 @@
 using System.Net.Http.Json;
-using Credible.Server.UI.Components;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Server.UI.Utilities;
@@ -129,37 +128,9 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         private async Task ShowEditDialogAsync(string title, Folder folder)
         {
-            IEnumerable<Permission>? permissions = null;
-
-            if (folder.Uid != null)
-            {
-                _isLoading = true;
-                try
-                {
-                    var request = new PermissionListRequest(folder.Uid.Value);
-                    var permissionsResponse = await HttpClient.GetFromJsonAsync<PermissionListResponse>("Permissions", request);
-
-                    if (permissionsResponse != null)
-                    {
-                        permissions = permissionsResponse
-                            .Items
-                            .Select(x => new Permission(x.Type, x.ObjectUid, x.Name, x.Level));
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Snackbar.HandleException(ex);
-                }
-                finally
-                {
-                    _isLoading = false;
-                }
-            }
-
             var parameters = new DialogParameters
             {
-                { nameof(EditFolderDialog.Folder), folder },
-                { nameof(EditFolderDialog.Permissions), permissions },
+                { nameof(EditFolderDialog.Folder), folder }
             };
             var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
             var result = await dialog.Result;
@@ -185,6 +156,31 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                 {
                     var request = new FolderUpdateRequest(folder.Uid.Value, folder.Name!, folder.ParentUid, folder.IconName);
                     response = await HttpClient.PutAsJsonAsync($"Folders/{folder.Uid}", request);
+                }
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    Snackbar.HandleResponse(response);
+                    return;
+                }
+
+                if (folder.Uid == null)
+                {
+                    var createResponse = await response.Content.ReadFromJsonAsync<FolderCreateResponse>();
+                    if (createResponse != null)
+                    {
+                        folder.Uid = createResponse.Uid;
+                    }
+                }
+
+                if (folder.Uid != null && folder.Permissions != null)
+                {
+                    var permissions = folder
+                        .Permissions
+                        .Where(p => p.IsChanged)
+                        .Select(p => new PermissionUpdateItem(p.ObjectUid, p.Type, p.Level));
+                    var permissionsRequest = new FolderUpdatePermissionsRequest(folder.Uid.Value, permissions);
+                    response = await HttpClient.PutAsJsonAsync($"Folder/{folder.Uid}/Permissions", permissionsRequest);
                 }
 
                 Snackbar.HandleResponse(response);

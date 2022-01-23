@@ -1,3 +1,5 @@
+using Credible.Server.UI.Components;
+
 namespace Credible.Server.UI.Pages.Secrets.Models;
 
 public class Folder
@@ -10,5 +12,6 @@ public class Folder
     public int ItemCount { get; set; }
     public string? Name { get; set; }
     public Guid? ParentUid { get; set; }
+    public IEnumerable<Permission>? Permissions { get; set; }
     public Guid? Uid { get; set; }
 }

@@ -4,9 +4,9 @@ namespace Credible.Server.DataAccess.Entities;
 
 public class PermissionEntity : Entity
 {
-    public FolderEntity? Folder { get; set; }
+    public FolderEntity Folder { get; set; } = null!;
 
-    public long? FolderId { get; set; }
+    public long FolderId { get; set; }
 
     public PermissionLevel Level { get; set; }
 

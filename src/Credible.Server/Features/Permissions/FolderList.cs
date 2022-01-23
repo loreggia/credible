@@ -1,4 +1,5 @@
 using Credible.Server.Infrastructure;
+using Credible.Server.Models;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using MediatR;
@@ -30,7 +31,14 @@ public static class FolderList
             var folder = await _folderService.GetFolderTreeAsync(request.FolderUid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            var items = folder.Permissions.Select(p => new PermissionListItem(p.Type, p.ObjectUid, p.ObjectName, p.Level));
+            IEnumerable<FolderPermission> permissions = folder.Permissions;
+
+            if (!string.IsNullOrEmpty(request.Filter))
+            {
+                permissions = permissions.Where(p => p.ObjectName.Contains(request.Filter, StringComparison.InvariantCultureIgnoreCase));
+            }
+
+            var items = permissions.Select(p => new PermissionListItem(p.Type, p.ObjectUid, p.ObjectName, p.Level));
 
             return new PermissionListResponse(items);
         }

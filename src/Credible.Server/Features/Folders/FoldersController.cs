@@ -42,4 +42,15 @@ public class FoldersController : ApiController
 
         await _mediator.Send(request, cancellationToken);
     }
+
+    [HttpPut("{uid:guid}")]
+    public async Task UpdatePermissionsAsync([FromRoute] Guid uid, [FromBody] FolderUpdatePermissionsRequest request, CancellationToken cancellationToken)
+    {
+        if (uid != request.Uid)
+        {
+            throw ApiException.BadRequest();
+        }
+
+        await _mediator.Send(request, cancellationToken);
+    }
 }

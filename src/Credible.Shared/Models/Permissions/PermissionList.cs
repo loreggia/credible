@@ -2,7 +2,7 @@ using MediatR;
 
 namespace Credible.Shared.Models.Permissions;
 
-public record PermissionListRequest(Guid FolderUid) : IRequest<PermissionListResponse>;
+public record PermissionListRequest(Guid FolderUid, string? Filter) : IRequest<PermissionListResponse>;
 
 public record PermissionListResponse(IEnumerable<PermissionListItem> Items);
 
