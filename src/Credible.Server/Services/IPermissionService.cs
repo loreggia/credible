@@ -8,5 +8,7 @@ public interface IPermissionService
 
     Task<PermissionLevel> GetFolderPermissionAsync(Guid folderUid, CancellationToken cancellationToken = default);
 
+    Task RefreshCacheAsync();
+
     Task RequireFolderPermissionAsync(Guid folderUid, PermissionLevel level, CancellationToken cancellationToken = default);
 }

@@ -37,6 +37,11 @@ public class PermissionService : IPermissionService
         return folder.GetPermission(userUid);
     }
 
+    public async Task RefreshCacheAsync()
+    {
+        await _folderService.RefreshCacheAsync();
+    }
+
     public async Task RequireFolderPermissionAsync(Guid folderUid, PermissionLevel level, CancellationToken cancellationToken = default)
     {
         var permission = await GetFolderPermissionAsync(folderUid, cancellationToken);

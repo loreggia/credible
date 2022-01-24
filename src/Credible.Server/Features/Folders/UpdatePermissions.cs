@@ -83,6 +83,8 @@ public static class UpdatePermissions
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
+            await _permissionService.RefreshCacheAsync();
+
             return Unit.Value;
         }
     }
