@@ -26,60 +26,64 @@ public static class UpdatePermissions
         {
             await _permissionService.RequireFolderPermissionAsync(request.Uid, PermissionLevel.Write, cancellationToken);
 
-            //if (!request.Permissions.Any())
-            //{
-            //    return Unit.Value;
-            //}
-
             var folder = await _dbContext.Folders.FindByIdAsync(request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            var query = _dbContext
+            var existingPermissions = await _dbContext
                 .Permissions
-                .Where(p => p.FolderId == folder.Id);
+                .Where(p => p.FolderId == folder.Id)
+                .ToListAsync(cancellationToken);
 
             foreach (var permissionItem in request.Permissions)
             {
-                var permission = await FindPermissionAsync(query, permissionItem.Type, permissionItem.ObjectUid, cancellationToken) ??
-                                 await CreatePermissionAsync(folder, permissionItem.Type, permissionItem.ObjectUid, cancellationToken);
+                PermissionEntity? entity;
 
-                permission.Level = permissionItem.Level;
+                if (permissionItem.Uid == null)
+                {
+                    UserEntity? user = null;
+                    UserGroupEntity? userGroup = null;
+
+                    if (permissionItem.Type == PermissionType.User)
+                    {
+                        user = await _dbContext.Users.FindByIdAsync(permissionItem.ObjectUid, cancellationToken);
+                    }
+
+                    if (permissionItem.Type == PermissionType.UserGroup)
+                    {
+                        userGroup = await _dbContext.UserGroups.FindByIdAsync(permissionItem.ObjectUid, cancellationToken);
+                    }
+
+                    entity = new PermissionEntity
+                    {
+                        Folder = folder,
+                        User = user,
+                        UserGroup = userGroup
+                    };
+                    await _dbContext.Permissions.AddAsync(entity, cancellationToken);
+                }
+                else
+                {
+                    entity = existingPermissions.FirstOrDefault(p => p.Uid == permissionItem.Uid.Value);
+                    if (entity != null)
+                    {
+                        existingPermissions.Remove(entity);
+                    }
+                }
+
+                if (entity != null)
+                {
+                    entity.Level = permissionItem.Level;
+                }
+            }
+
+            foreach (var existingPermission in existingPermissions)
+            {
+                _dbContext.Permissions.Remove(existingPermission);
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return Unit.Value;
-        }
-
-        private static async Task<PermissionEntity?> FindPermissionAsync(IQueryable<PermissionEntity> query, PermissionType type, Guid objectUid, CancellationToken cancellationToken)
-        {
-            query = type == PermissionType.User
-                ? query.Where(p => p.User!.Uid == objectUid)
-                : query.Where(p => p.UserGroup!.Uid == objectUid);
-            return await query.FirstOrDefaultAsync(cancellationToken);
-        }
-
-        private async Task<PermissionEntity> CreatePermissionAsync(FolderEntity folder, PermissionType type, Guid objectUid, CancellationToken cancellationToken)
-        {
-            var permission = new PermissionEntity
-            {
-                Folder = folder
-            };
-
-            if (type == PermissionType.User)
-            {
-                permission.User = await _dbContext.Users.FindByIdAsync(objectUid, cancellationToken)
-                                  ?? throw ApiException.BadRequest($"User {objectUid} does not exist.");
-            }
-            else if (type == PermissionType.UserGroup)
-            {
-                permission.UserGroup = await _dbContext.UserGroups.FindByIdAsync(objectUid, cancellationToken)
-                                  ?? throw ApiException.BadRequest($"User group {objectUid} does not exist.");
-            }
-
-            await _dbContext.Permissions.AddAsync(permission, cancellationToken);
-
-            return permission;
         }
     }
 }

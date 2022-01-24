@@ -10,32 +10,20 @@ namespace Credible.Server.UI.Components
 {
     public class Permission
     {
-        private bool _isChanged;
-        private PermissionLevel _level;
-
-        public Permission(PermissionType type, Guid objectUid, string name, PermissionLevel level)
+        public Permission(Guid? uid, PermissionType type, Guid objectUid, string name, PermissionLevel level)
         {
+            Uid = uid;
             Type = type;
             ObjectUid = objectUid;
             Name = name;
-            _level = level;
+            Level = level;
         }
 
-        public bool IsChanged => _isChanged;
-
-        public PermissionLevel Level
-        {
-            get => _level;
-            set
-            {
-                _level = value;
-                _isChanged = true;
-            }
-        }
-
+        public PermissionLevel Level { get; set; }
         public string Name { get; }
         public Guid ObjectUid { get; }
         public PermissionType Type { get; }
+        public Guid? Uid { get; }
     }
 
     public partial class PermissionSelection
@@ -90,11 +78,13 @@ namespace Credible.Server.UI.Components
             }
             else
             {
-                _permissions.Add(new Permission(_newPermission.Type, _newPermission.Uid, _newPermission.Name, _newPermissionLevel));
+                _permissions.Add(new Permission(null, _newPermission.Type, _newPermission.Uid, _newPermission.Name, _newPermissionLevel));
                 _permissions.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
             }
 
             UpdateFilteredPermissions();
+
+            await PermissionsChanged.InvokeAsync(_permissions);
         }
 
         private async Task<IEnumerable<ObjectListItem>> LoadObjectsAsync(string value)
@@ -133,17 +123,19 @@ namespace Credible.Server.UI.Components
                 StateHasChanged();
 
                 var request = new FolderPermissionListRequest(FolderUid.Value, null);
-                var response = await HttpClient.GetFromJsonAsync<PermissionListResponse>("Permissions", request);
+                var response = await HttpClient.GetFromJsonAsync<PermissionListResponse>($"Folders/{FolderUid}/Permissions", request);
 
                 if (response?.Items != null)
                 {
                     _permissions.Clear();
                     _permissions.AddRange(response
                         .Items
-                        .Select(p => new Permission(p.Type, p.ObjectUid, p.Name, p.Level))
+                        .Select(p => new Permission(p.Uid, p.Type, p.ObjectUid, p.Name, p.Level))
                     );
                     UpdateFilteredPermissions();
                 }
+
+                await PermissionsChanged.InvokeAsync(_permissions);
             }
             catch (AccessTokenNotAvailableException ex)
             {
@@ -157,6 +149,13 @@ namespace Credible.Server.UI.Components
             {
                 _isLoadingPermissions = false;
             }
+        }
+
+        private async Task OnDeletePermissionAsync(Permission permission)
+        {
+            _permissions.Remove(permission);
+            UpdateFilteredPermissions();
+            await PermissionsChanged.InvokeAsync(_permissions);
         }
 
         private void OnIsExpandedChanged(bool value)

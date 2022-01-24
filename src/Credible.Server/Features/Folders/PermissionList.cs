@@ -4,7 +4,7 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using MediatR;
 
-namespace Credible.Server.Features.Folders;
+namespace Credible.Server.Features.Permissions;
 
 public static class PermissionList
 {
@@ -38,7 +38,7 @@ public static class PermissionList
                 permissions = permissions.Where(p => p.ObjectName.Contains(request.Filter, StringComparison.InvariantCultureIgnoreCase));
             }
 
-            var items = permissions.Select(p => new PermissionListItem(p.Type, p.ObjectUid, p.ObjectName, p.Level));
+            var items = permissions.Select(p => new PermissionListItem(p.Uid, p.Type, p.ObjectUid, p.ObjectName, p.Level));
 
             return new PermissionListResponse(items);
         }

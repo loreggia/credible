@@ -58,6 +58,7 @@
                                         <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Write">Write</MudRadio>
                                         <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Deny">Deny</MudRadio>
                                     </MudRadioGroup>
+                                    <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => OnDeletePermissionAsync(permission))"/>
                                 </div>
                             </MudListItem>
                         }

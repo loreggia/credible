@@ -177,10 +177,9 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                 {
                     var permissions = folder
                         .Permissions
-                        .Where(p => p.IsChanged)
-                        .Select(p => new PermissionUpdateItem(p.ObjectUid, p.Type, p.Level));
+                        .Select(p => new PermissionUpdateItem(p.Uid, p.ObjectUid, p.Type, p.Level));
                     var permissionsRequest = new UpdateFolderPermissionsRequest(folder.Uid.Value, permissions);
-                    response = await HttpClient.PutAsJsonAsync($"Folder/{folder.Uid}/Permissions", permissionsRequest);
+                    response = await HttpClient.PutAsJsonAsync($"Folders/{folder.Uid}/Permissions", permissionsRequest);
                 }
 
                 Snackbar.HandleResponse(response);
