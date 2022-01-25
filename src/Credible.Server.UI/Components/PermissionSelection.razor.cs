@@ -32,8 +32,8 @@ namespace Credible.Server.UI.Components
         private bool _isExpanded;
         private bool _isLoadingPermissions;
         private ObjectListItem? _newPermission;
-        private MudForm _newPermissionForm = null!;
         private PermissionLevel _newPermissionLevel;
+        private bool _newPermissionValid;
         private List<Permission> _permissions = new();
         private string? _searchValue;
 
@@ -65,8 +65,7 @@ namespace Credible.Server.UI.Components
 
         private async Task AddPermissionAsync()
         {
-            await _newPermissionForm.Validate();
-            if (!_newPermissionForm.IsValid || _newPermission == null)
+            if (_newPermission == null)
             {
                 return;
             }

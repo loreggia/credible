@@ -2,7 +2,7 @@
 
 <MudPaper Outlined Class="mt-2">
     <MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="@Label" DisableGutters>
-        <MudForm @ref="@_newPermissionForm" Class="px-6">
+        <MudForm @bind-IsValid="@_newPermissionValid" Class="px-6">
             <MudAutocomplete T="ObjectListItem"
                              Label="New permission"
                              SearchFunc="@LoadObjectsAsync"
@@ -27,7 +27,7 @@
                     <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Write">Write</MudRadio>
                     <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Deny">Deny</MudRadio>
                 </MudRadioGroup>
-                <MudButton OnClick="@AddPermissionAsync" Color="@Color.Primary" Variant="Variant.Outlined" Class="ml-auto">Add</MudButton>
+                <MudButton OnClick="@AddPermissionAsync" Disabled="@(!_newPermissionValid)" Color="@Color.Primary" Variant="Variant.Outlined" Class="ml-auto">Add</MudButton>
             </div>
         </MudForm>
         <MudDivider Class="my-4" />
