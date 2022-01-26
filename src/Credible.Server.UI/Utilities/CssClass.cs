@@ -31,6 +31,11 @@ public sealed class CssClass
         return new CssClass();
     }
 
+    public static implicit operator string(CssClass cssClass)
+    {
+        return cssClass.ToString();
+    }
+
     public CssClass Add(string value)
     {
         _stringBuilder

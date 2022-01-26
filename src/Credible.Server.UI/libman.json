@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "defaultProvider": "unpkg",
+  "libraries": [
+    {
+      "library": "text-security@3.2.1",
+      "destination": "wwwroot/lib/text-security/"
+    }
+  ]
+}
