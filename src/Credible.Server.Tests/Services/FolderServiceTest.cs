@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -14,8 +15,6 @@ public class FolderServiceTest : DbContextTest
         : base(testOutputHelper)
     {
     }
-
-    protected override string DataSource => nameof(FolderServiceTest);
 
     [Fact]
     public async Task GetFolderTree()
@@ -33,6 +32,7 @@ public class FolderServiceTest : DbContextTest
         await dbContext.SaveChangesAsync();
 
         var service = ServiceProvider.GetRequiredService<FolderService>();
+        await service.RefreshCacheAsync();
         var result = await service.GetFolderTreeAsync();
 
         Assert.NotNull(result);
@@ -44,9 +44,40 @@ public class FolderServiceTest : DbContextTest
         Assert.Contains(children[1].Children, x => x.Name == "folder3");
     }
 
+    [Fact]
+    public async Task RefreshCacheParallel()
+    {
+        // create a large dataset
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        for (int i = 0; i < 100; i++)
+        {
+            var folder = new FolderEntity { Name = $"Folder {i}" };
+            await dbContext.Folders.AddAsync(folder);
+            for (int j = 0; j < 100; j++)
+            {
+                var permission = new PermissionEntity
+                {
+                    Folder = folder,
+                    Level = PermissionLevel.Read,
+                    Type = PermissionType.User,
+                    ObjectUid = Guid.NewGuid()
+                };
+                await dbContext.Permissions.AddAsync(permission);
+            }
+        }
+        await dbContext.SaveChangesAsync();
+
+        var service = ServiceProvider.GetRequiredService<FolderService>();
+        var task1 = service.RefreshCacheAsync();
+        var task2 = service.RefreshCacheAsync();
+
+        await Task.WhenAll(task1, task2);
+    }
+
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
         base.ConfigureServices(services, config);
+        services.AddOpenIddict(options => options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>());
         services.AddScoped<FolderService>();
     }
 }

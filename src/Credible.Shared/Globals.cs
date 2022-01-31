@@ -6,8 +6,7 @@ public static class Globals
 
     public static class ClaimTypes
     {
-        public const string Id = "sub";
-        public const string Uid = "uid";
+        public const string Uid = "sub";
     }
 
     public static class Roles

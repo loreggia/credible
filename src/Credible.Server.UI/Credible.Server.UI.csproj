@@ -19,4 +19,8 @@
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Pages\Transforms\" />
+  </ItemGroup>
+
 </Project>

@@ -26,7 +26,11 @@ public class PermissionService : IPermissionService
             return PermissionLevel.Write;
         }
 
-        var userUid = _claimsPrincipalAccessor.ClaimsPrincipal.GetUserUid();
+        var userUid = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid();
+        if (userUid == null)
+        {
+            return PermissionLevel.Deny;
+        }
 
         var folder = await _folderService.GetFolderTreeAsync(folderUid, cancellationToken);
         if (folder == null)
@@ -34,7 +38,7 @@ public class PermissionService : IPermissionService
             return PermissionLevel.Deny;
         }
 
-        return folder.GetPermission(userUid);
+        return folder.GetPermission(userUid.Value);
     }
 
     public async Task RefreshCacheAsync()

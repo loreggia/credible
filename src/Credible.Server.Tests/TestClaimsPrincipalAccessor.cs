@@ -16,7 +16,6 @@ internal sealed class TestClaimsPrincipalAccessor : IClaimsPrincipalAccessor
         var adminClaims = new[]
         {
             new Claim(Globals.ClaimTypes.Uid, UserUid.ToString("D")),
-            new Claim(Globals.ClaimTypes.Id, "1"),
             new Claim(ClaimTypes.Role, Globals.Roles.Admin)
         };
         _adminPrincipal = new ClaimsPrincipal(new ClaimsIdentity(adminClaims));
@@ -24,7 +23,6 @@ internal sealed class TestClaimsPrincipalAccessor : IClaimsPrincipalAccessor
         var normalClaims = new[]
         {
             new Claim(Globals.ClaimTypes.Uid, UserUid.ToString("D")),
-            new Claim(Globals.ClaimTypes.Id, "1")
         };
         _normalPrincipal = new ClaimsPrincipal(new ClaimsIdentity(normalClaims));
 

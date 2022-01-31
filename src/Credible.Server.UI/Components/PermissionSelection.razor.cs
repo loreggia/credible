@@ -63,6 +63,17 @@ namespace Credible.Server.UI.Components
             await LoadPermissionsAsync();
         }
 
+        private static string GetPermissionIcon(Permission permission)
+        {
+            return permission.Type switch
+            {
+                PermissionType.Client => Icons.Filled.Apps,
+                PermissionType.User => Icons.Filled.Person,
+                PermissionType.UserGroup => Icons.Filled.Group,
+                _ => Icons.Filled.QuestionMark
+            };
+        }
+
         private async Task AddPermissionAsync()
         {
             if (_newPermission == null)

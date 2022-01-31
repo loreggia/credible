@@ -1,7 +1,10 @@
 using Credible.Server.DataAccess;
+using Credible.Server.DataAccess.Entities;
 using Credible.Server.Models;
+using Credible.Shared.Extensions;
 using Credible.Shared.Models.Permissions;
 using Microsoft.EntityFrameworkCore;
+using OpenIddict.Abstractions;
 
 namespace Credible.Server.Services;
 
@@ -9,11 +12,13 @@ public class FolderService : IFolderService
 {
     private static readonly SemaphoreSlim CacheLock = new(1, 1);
     private static readonly Dictionary<Guid, Folder> FolderCache = new();
+    private readonly IOpenIddictApplicationManager _clientApplicationManager;
     private readonly ApplicationDbContext _dbContext;
 
-    public FolderService(ApplicationDbContext dbContext)
+    public FolderService(ApplicationDbContext dbContext, IOpenIddictApplicationManager clientApplicationManager)
     {
         _dbContext = dbContext;
+        _clientApplicationManager = clientApplicationManager;
     }
 
     public async Task<Folder?> GetFolderTreeAsync(Guid? parentUid = null, CancellationToken cancellationToken = default)
@@ -63,62 +68,72 @@ public class FolderService : IFolderService
         }
     }
 
+    private async Task<string> GetPermissionNameAsync(PermissionEntity permission)
+    {
+        return permission.Type switch
+        {
+            PermissionType.User => (await _dbContext.Users.FindByIdAsync(permission.ObjectUid))?.Email,
+            PermissionType.UserGroup => (await _dbContext.UserGroups.FindByIdAsync(permission.ObjectUid))?.Name,
+            PermissionType.Client => await _clientApplicationManager.GetDisplayNameAsync(_clientApplicationManager.FindByClientIdAsync(permission.ObjectUid.ToString("D"))),
+            _ => null
+        } ?? permission.ObjectUid.ToString("D");
+    }
+
+    private async Task<Guid[]> GetPermissionUserUidsAsync(PermissionEntity permission)
+    {
+        if (permission.Type == PermissionType.Client || permission.Type == PermissionType.User)
+        {
+            return new[] { permission.ObjectUid };
+        }
+
+        if (permission.Type == PermissionType.UserGroup)
+        {
+            var query = _dbContext
+                .UserGroups
+                .Where(g => g.Uid == permission.ObjectUid)
+                .SelectMany(g => g.Users.Select(u => u.Uid));
+            return await query.ToArrayAsync();
+        }
+
+        return Array.Empty<Guid>();
+    }
+
     private async Task LoadCacheAsync()
     {
-        var query = from folder in _dbContext.Folders
-                    from permission in folder.Permissions.DefaultIfEmpty()
-                    from userGroupUser in permission.UserGroup!.Users.DefaultIfEmpty()
-                    select new
-                    {
-                        folder.Id,
-                        folder.Uid,
-                        folder.ParentId,
-                        folder.Name,
-                        Permission = new
-                        {
-                            Uid = (Guid?)permission.Uid,
-                            Level = (PermissionLevel?)permission.Level,
-                            UserUid = (Guid?)permission.User!.Uid,
-                            UserName = (string?)permission.User.Email,
-                            UserGroupUid = (Guid?)permission.UserGroup!.Uid,
-                            UserGroupUserUid = (Guid?)userGroupUser.Uid,
-                            UserGroupName = (string?)permission.UserGroup.Name
-                        }
-                    };
-        var data = await query.AsNoTracking().ToListAsync();
+        var query = _dbContext
+            .Folders
+            .Include(f => f.Permissions)
+            .AsNoTracking();
+        var data = await query.ToListAsync();
 
         var folders = new Dictionary<long, Folder>();
-        foreach (var item in data)
+        var nameCache = new Dictionary<Guid, string>();
+        foreach (var folderEntity in data)
         {
-            if (!folders.TryGetValue(item.Id, out var folder))
+            if (!folders.TryGetValue(folderEntity.Id, out var folder))
             {
-                folder = new Folder(item.Id, item.Uid, item.Name, item.ParentId);
-                folders.Add(item.Id, folder);
+                folder = new Folder(folderEntity.Id, folderEntity.Uid, folderEntity.Name, folderEntity.ParentId);
+                folders.Add(folderEntity.Id, folder);
             }
 
-            var objectUid = item.Permission.UserUid ?? item.Permission.UserGroupUid;
-            var userUid = item.Permission.UserUid ?? item.Permission.UserGroupUserUid;
-            if (objectUid == null || item.Permission.Uid == null || item.Permission.Level == null)
+            foreach (var permissionEntity in folderEntity.Permissions)
             {
-                continue;
+                var name = await nameCache.GetOrAddAsync(
+                    permissionEntity.ObjectUid,
+                    async () => await GetPermissionNameAsync(permissionEntity));
+
+                var userUids = await GetPermissionUserUidsAsync(permissionEntity);
+
+                var permission = new FolderPermission(
+                    permissionEntity.Uid,
+                    permissionEntity.Level,
+                    permissionEntity.Type,
+                    permissionEntity.ObjectUid,
+                    name,
+                    userUids);
+
+                folder.AddPermission(permission);
             }
-
-            var permissionType = item.Permission.UserUid != null
-                ? PermissionType.User
-                : PermissionType.UserGroup;
-            var permission = new FolderPermission(
-                item.Permission.Uid.Value,
-                item.Permission.Level.Value,
-                permissionType,
-                objectUid.Value,
-                item.Permission.UserName ?? item.Permission.UserGroupName!);
-
-            if (userUid != null)
-            {
-                permission.AddUser(userUid.Value);
-            }
-
-            folder.AddPermission(permission);
         }
 
         FolderCache.Clear();

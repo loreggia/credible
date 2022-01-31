@@ -26,7 +26,10 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        builder.UseCollation("NOCASE");
+        if (Database.IsSqlite())
+        {
+            builder.UseCollation("NOCASE");
+        }
 
         base.OnModelCreating(builder);
 
@@ -47,16 +50,6 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
                 .WithMany(f => f.Permissions)
                 .OnDelete(DeleteBehavior.Cascade)
                 .IsRequired();
-
-            t.HasOne(p => p.User)
-                .WithMany(u => u.Permissions)
-                .OnDelete(DeleteBehavior.Cascade)
-                .IsRequired(false);
-
-            t.HasOne(p => p.UserGroup)
-                .WithMany(u => u.Permissions)
-                .OnDelete(DeleteBehavior.Cascade)
-                .IsRequired(false);
         });
 
         builder.Entity<SecretEntity>(t =>

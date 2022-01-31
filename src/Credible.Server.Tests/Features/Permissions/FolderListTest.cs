@@ -20,8 +20,6 @@ public class FolderListTest : FeatureTest
     {
     }
 
-    protected override string DataSource => nameof(FolderListTest);
-
     [Fact]
     public async Task FolderUserGroupPermission()
     {
@@ -36,7 +34,7 @@ public class FolderListTest : FeatureTest
         var userGroup = new UserGroupEntity { Name = "user-group" };
         await dbContext.UserGroups.AddAsync(userGroup);
 
-        var permission = new PermissionEntity { Folder = folder, UserGroup = userGroup, Level = PermissionLevel.Read };
+        var permission = new PermissionEntity { Folder = folder, ObjectUid = userGroup.Uid, Level = PermissionLevel.Read, Type = PermissionType.UserGroup };
         await dbContext.Permissions.AddAsync(permission);
 
         await dbContext.SaveChangesAsync();
@@ -67,7 +65,7 @@ public class FolderListTest : FeatureTest
         var user = new UserEntity { Email = "user@test" };
         await dbContext.Users.AddAsync(user);
 
-        var permission = new PermissionEntity { Folder = folder, User = user, Level = PermissionLevel.Read };
+        var permission = new PermissionEntity { Folder = folder, ObjectUid = user.Uid, Type = PermissionType.User, Level = PermissionLevel.Read };
         await dbContext.Permissions.AddAsync(permission);
 
         await dbContext.SaveChangesAsync();
@@ -99,6 +97,7 @@ public class FolderListTest : FeatureTest
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
         base.ConfigureServices(services, config);
+        services.AddOpenIddict(options => options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>());
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
     }

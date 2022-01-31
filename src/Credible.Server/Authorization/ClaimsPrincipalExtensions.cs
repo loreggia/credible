@@ -1,19 +1,19 @@
 using System.Security.Claims;
+using Credible.Server.Infrastructure;
 using Credible.Shared;
 
 namespace Credible.Server.Authorization;
 
 public static class ClaimsPrincipalExtensions
 {
-    public static long GetUserId(this ClaimsPrincipal principal)
+    public static Guid? GetUid(this ClaimsPrincipal principal)
     {
-        var claimValue = principal.Claims.Single(c => c.Type == Globals.ClaimTypes.Id).Value;
-        return long.Parse(claimValue);
-    }
+        var uid = principal.FindFirst(Globals.ClaimTypes.Uid)?.Value;
+        if (uid != null)
+        {
+            return Guid.Parse(uid);
+        }
 
-    public static Guid GetUserUid(this ClaimsPrincipal principal)
-    {
-        var claimValue = principal.Claims.Single(c => c.Type == Globals.ClaimTypes.Uid).Value;
-        return Guid.Parse(claimValue);
+        throw ApiException.Unauthorized();
     }
 }

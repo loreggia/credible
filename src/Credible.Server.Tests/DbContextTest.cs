@@ -12,26 +12,30 @@ namespace Credible.Server.Tests;
 
 public abstract class DbContextTest : IAsyncLifetime
 {
-    private readonly ITestOutputHelper _testOutputHelper;
+    protected readonly ITestOutputHelper TestOutputHelper;
+    private SqliteConnection _connection = null!;
     private IServiceScope _scope = null!;
     private ServiceProvider _serviceProvider = null!;
 
     protected DbContextTest(ITestOutputHelper testOutputHelper)
     {
-        _testOutputHelper = testOutputHelper;
+        TestOutputHelper = testOutputHelper;
     }
 
-    protected abstract string DataSource { get; }
     protected IServiceProvider ServiceProvider => _scope.ServiceProvider;
 
-    public async Task DisposeAsync()
+    public virtual async Task DisposeAsync()
     {
+        await _connection.DisposeAsync();
         _scope.Dispose();
         await _serviceProvider.DisposeAsync();
     }
 
     public virtual async Task InitializeAsync()
     {
+        _connection = new SqliteConnection("Filename=:memory:");
+        await _connection.OpenAsync();
+
         var loggingConfiguration = new LoggingConfigurationProvider();
         var configBuilder = new ConfigurationBuilder()
             .AddJsonFile("appsettings.test.json", false, true)
@@ -47,10 +51,10 @@ public abstract class DbContextTest : IAsyncLifetime
 
         loggingConfiguration.SetLevel(LogLevel.Error, "Microsoft.EntityFrameworkCore.Database.Command");
         var dbContext = _scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        await dbContext.Database.OpenConnectionAsync();
         await dbContext.Database.EnsureCreatedAsync();
 
-        loggingConfiguration.SetLevel(LogLevel.Information, "Microsoft.EntityFrameworkCore.Database.Command");
+        loggingConfiguration.SetLevel(LogLevel.Warning, "Microsoft.EntityFrameworkCore.Database.Command");
+        //loggingConfiguration.SetLevel(LogLevel.Information, "Microsoft.EntityFrameworkCore.Database.Command");
     }
 
     protected virtual void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
@@ -59,17 +63,11 @@ public abstract class DbContextTest : IAsyncLifetime
         {
             options.ClearProviders();
             options.AddConfiguration(config.GetSection("Logging"));
-            options.AddXUnit(_testOutputHelper);
+            options.AddXUnit(TestOutputHelper);
         });
         services.AddDbContext<ApplicationDbContext>(options =>
         {
-            var builder = new SqliteConnectionStringBuilder
-            {
-                DataSource = DataSource,
-                Mode = SqliteOpenMode.Memory,
-                Cache = SqliteCacheMode.Shared
-            };
-            options.UseSqlite(builder.ConnectionString);
+            options.UseSqlite(_connection);
         });
         services.AddTestClaimsPrincipalAccessor();
     }

@@ -50,7 +50,7 @@
                     {
                         @foreach (var permission in _filteredPermissions)
                         {
-                            <MudListItem DisableGutters Style="cursor:auto;" Icon="@(permission.Type == PermissionType.User ? Icons.Filled.Person : Icons.Filled.Group)">
+                            <MudListItem DisableGutters Style="cursor:auto;" Icon="@GetPermissionIcon(permission)">
                                 <div class="d-flex align-center">
                                     <MudText>@permission.Name</MudText>
                                     <MudRadioGroup T="PermissionLevel" Name="@permission.ObjectUid.ToString()" @bind-SelectedOption="@permission.Level" Class="ml-auto">

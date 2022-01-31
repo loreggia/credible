@@ -17,8 +17,6 @@ public class PermissionServiceTest : DbContextTest
     {
     }
 
-    protected override string DataSource => nameof(PermissionServiceTest);
-
     [Fact]
     public async Task GetFolderPermission_Admin()
     {
@@ -63,7 +61,7 @@ public class PermissionServiceTest : DbContextTest
             Name = "folder",
             Permissions =
             {
-                new PermissionEntity{ User = user, Level = PermissionLevel.Read }
+                new PermissionEntity{ ObjectUid = user.Uid, Type = PermissionType.User, Level = PermissionLevel.Read }
             }
         };
         await dbContext.Folders.AddAsync(folder);
@@ -82,13 +80,15 @@ public class PermissionServiceTest : DbContextTest
         var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
         claimsPrincipalAccessor.UseNormalUser();
         var user = new UserEntity { Email = "user@test", Uid = claimsPrincipalAccessor.UserUid };
+        await dbContext.Users.AddAsync(user);
         var userGroup = new UserGroupEntity { Name = "user-group", Users = { user } };
+        await dbContext.UserGroups.AddAsync(userGroup);
         var folder = new FolderEntity
         {
             Name = "folder",
             Permissions =
             {
-                new PermissionEntity{ UserGroup = userGroup, Level = PermissionLevel.Write }
+                new PermissionEntity{ ObjectUid = userGroup.Uid, Type = PermissionType.UserGroup, Level = PermissionLevel.Write }
             }
         };
         await dbContext.Folders.AddAsync(folder);
@@ -107,14 +107,16 @@ public class PermissionServiceTest : DbContextTest
         var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
         claimsPrincipalAccessor.UseNormalUser();
         var user = new UserEntity { Email = "user@test", Uid = claimsPrincipalAccessor.UserUid };
+        await dbContext.Users.AddAsync(user);
         var userGroup = new UserGroupEntity { Name = "user-group", Users = { user } };
+        await dbContext.UserGroups.AddAsync(userGroup);
         var folder = new FolderEntity
         {
             Name = "folder",
             Permissions =
             {
-                new PermissionEntity{ User = user, Level = PermissionLevel.Read },
-                new PermissionEntity{ UserGroup = userGroup, Level = PermissionLevel.Write }
+                new PermissionEntity{ ObjectUid = user.Uid, Type = PermissionType.User, Level = PermissionLevel.Read },
+                new PermissionEntity{ ObjectUid = userGroup.Uid, Type = PermissionType.UserGroup, Level = PermissionLevel.Write }
             }
         };
         await dbContext.Folders.AddAsync(folder);
@@ -129,6 +131,7 @@ public class PermissionServiceTest : DbContextTest
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
         base.ConfigureServices(services, config);
+        services.AddOpenIddict(options => options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>());
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
     }

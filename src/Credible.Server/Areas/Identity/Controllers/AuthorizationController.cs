@@ -1,8 +1,9 @@
 using System.Security.Claims;
 using Credible.Server.Areas.Identity.ViewModels;
+using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
-using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
+using Credible.Shared;
 using Credible.Shared.Extensions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -13,7 +14,7 @@ using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
-namespace Credible.Server.Controllers;
+namespace Credible.Server.Areas.Identity.Controllers;
 
 public class AuthorizationController : Controller
 {
@@ -54,7 +55,7 @@ public class AuthorizationController : Controller
 
         // Retrieve the permanent authorizations associated with the user and the calling client application.
         var authorizations = await _authorizationManager.FindAsync(
-            subject: _userManager.GetUserUid(user),
+            subject: user.GetUidString(),
             client: (await _applicationManager.GetIdAsync(application))!,
             status: Statuses.Valid,
             type: AuthorizationTypes.Permanent,
@@ -90,7 +91,7 @@ public class AuthorizationController : Controller
         {
             authorization = await _authorizationManager.CreateAsync(
                 principal: principal,
-                subject: _userManager.GetUserUid(user),
+                subject: user.GetUidString(),
                 client: (await _applicationManager.GetIdAsync(application))!,
                 type: AuthorizationTypes.Permanent,
                 scopes: principal.GetScopes());
@@ -176,7 +177,7 @@ public class AuthorizationController : Controller
 
         // Retrieve the permanent authorizations associated with the user and the calling client application.
         var authorizations = await _authorizationManager.FindAsync(
-            subject: _userManager.GetUserUid(user),
+            subject: user.GetUidString(),
             client: (await _applicationManager.GetIdAsync(application))!,
             status: Statuses.Valid,
             type: AuthorizationTypes.Permanent,
@@ -216,7 +217,7 @@ public class AuthorizationController : Controller
                 {
                     authorization = await _authorizationManager.CreateAsync(
                         principal: principal,
-                        subject: _userManager.GetUserUid(user),
+                        subject: user.GetUidString(),
                         client: (await _applicationManager.GetIdAsync(application))!,
                         type: AuthorizationTypes.Permanent,
                         scopes: principal.GetScopes());
@@ -315,9 +316,10 @@ public class AuthorizationController : Controller
         {
             // Note: the client credentials are automatically validated by OpenIddict:
             // if client_id or client_secret are invalid, this action won't be invoked.
-
-            var application = await _applicationManager.FindByClientIdAsync(request.ClientId!) ??
+            var clientId = request.ClientId!;
+            var application = await _applicationManager.FindByClientIdAsync(clientId) ??
                               throw new InvalidOperationException("The application cannot be found.");
+            var displayName = await _applicationManager.GetDisplayNameAsync(application) ?? clientId;
 
             // Create a new ClaimsIdentity containing the claims that
             // will be used to create an id_token, a token or a code.
@@ -325,14 +327,10 @@ public class AuthorizationController : Controller
                 TokenValidationParameters.DefaultAuthenticationType,
                 Claims.Name, Claims.Role);
 
-            // Use the client_id as the subject identifier.
-            identity.AddClaim(Claims.Subject,
-                await _applicationManager.GetClientIdAsync(application) ?? string.Empty,
-                Destinations.AccessToken, Destinations.IdentityToken);
-
-            identity.AddClaim(Claims.Name,
-                await _applicationManager.GetDisplayNameAsync(application) ?? string.Empty,
-                Destinations.AccessToken, Destinations.IdentityToken);
+            // add claims
+            identity.AddClaim(Claims.Subject, clientId, Destinations.AccessToken, Destinations.IdentityToken);
+            identity.AddClaim(Globals.ClaimTypes.Uid, clientId, Destinations.AccessToken, Destinations.IdentityToken);
+            identity.AddClaim(Claims.Name, displayName, Destinations.AccessToken, Destinations.IdentityToken);
 
             foreach (var scope in request.GetScopes())
             {

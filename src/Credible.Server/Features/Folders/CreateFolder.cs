@@ -61,8 +61,9 @@ public static class CreateFolder
                 var permission = new PermissionEntity
                 {
                     Folder = folder,
-                    UserId = _claimsPrincipalAccessor.ClaimsPrincipal.GetUserId(),
-                    Level = PermissionLevel.Write
+                    ObjectUid = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid()!.Value,
+                    Level = PermissionLevel.Write,
+                    Type = PermissionType.User
                 };
                 await _dbContext.Permissions.AddAsync(permission, cancellationToken);
 

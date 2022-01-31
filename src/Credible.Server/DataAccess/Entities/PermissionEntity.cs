@@ -10,11 +10,7 @@ public class PermissionEntity : Entity
 
     public PermissionLevel Level { get; set; }
 
-    public UserEntity? User { get; set; }
+    public Guid ObjectUid { get; set; }
 
-    public UserGroupEntity? UserGroup { get; set; } = null!;
-
-    public long? UserGroupId { get; set; }
-
-    public long? UserId { get; set; }
+    public PermissionType Type { get; set; }
 }

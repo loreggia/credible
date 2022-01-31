@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 using IdentityModel.Client;
@@ -22,9 +23,9 @@ static async Task Test()
     var tokenRequest = new ClientCredentialsTokenRequest
     {
         Address = discoveryResult.TokenEndpoint,
-        ClientId = "Credible.CLI",
-        ClientSecret = "7A15D2E7-2440-4F07-909C-CB4C22B6D415",
-        Scope = "api"
+        ClientId = "6ff68ae5-2342-4ce3-be0f-188c290f95cb",
+        ClientSecret = "ed629dc6-978f-4dab-a8cc-23d4eddf7df7",
+        Scope = $"{Globals.Scopes.Api}"
     };
     var tokenResponse = await client.RequestClientCredentialsTokenAsync(tokenRequest);
 
@@ -36,11 +37,11 @@ static async Task Test()
 
     using var apiClient = new HttpClient
     {
-        BaseAddress = new Uri(baseUrl + "/api/v1"),
+        BaseAddress = new Uri(baseUrl + "/api/v1/"),
     };
     apiClient.SetBearerToken(tokenResponse.AccessToken);
 
-    var apiResponse = await apiClient.GetAsync("Clients");
+    var apiResponse = await apiClient.GetAsync("Secrets");
 
     if (!apiResponse.IsSuccessStatusCode)
     {

@@ -40,24 +40,11 @@ public static class UpdatePermissions
 
                 if (permissionItem.Uid == null)
                 {
-                    UserEntity? user = null;
-                    UserGroupEntity? userGroup = null;
-
-                    if (permissionItem.Type == PermissionType.User)
-                    {
-                        user = await _dbContext.Users.FindByIdAsync(permissionItem.ObjectUid, cancellationToken);
-                    }
-
-                    if (permissionItem.Type == PermissionType.UserGroup)
-                    {
-                        userGroup = await _dbContext.UserGroups.FindByIdAsync(permissionItem.ObjectUid, cancellationToken);
-                    }
-
                     entity = new PermissionEntity
                     {
                         Folder = folder,
-                        User = user,
-                        UserGroup = userGroup
+                        Type = permissionItem.Type,
+                        ObjectUid = permissionItem.ObjectUid
                     };
                     await _dbContext.Permissions.AddAsync(entity, cancellationToken);
                 }

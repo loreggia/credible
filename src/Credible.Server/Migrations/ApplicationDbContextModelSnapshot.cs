@@ -86,22 +86,28 @@ namespace Credible.Server.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid>("ObjectUid")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
                     b.Property<Guid>("Uid")
                         .HasColumnType("TEXT");
 
-                    b.Property<long?>("UserGroupId")
+                    b.Property<long?>("UserEntityId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<long?>("UserId")
+                    b.Property<long?>("UserGroupEntityId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
                     b.HasIndex("FolderId");
 
-                    b.HasIndex("UserGroupId");
+                    b.HasIndex("UserEntityId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserGroupEntityId");
 
                     b.ToTable("Permission", (string)null);
                 });
@@ -624,21 +630,15 @@ namespace Credible.Server.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Credible.Server.DataAccess.Entities.UserGroupEntity", "UserGroup")
+                    b.HasOne("Credible.Server.DataAccess.Entities.UserEntity", null)
                         .WithMany("Permissions")
-                        .HasForeignKey("UserGroupId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .HasForeignKey("UserEntityId");
 
-                    b.HasOne("Credible.Server.DataAccess.Entities.UserEntity", "User")
+                    b.HasOne("Credible.Server.DataAccess.Entities.UserGroupEntity", null)
                         .WithMany("Permissions")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .HasForeignKey("UserGroupEntityId");
 
                     b.Navigation("Folder");
-
-                    b.Navigation("User");
-
-                    b.Navigation("UserGroup");
                 });
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
