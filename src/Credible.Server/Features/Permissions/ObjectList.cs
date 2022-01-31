@@ -4,7 +4,6 @@ using Credible.Shared.Models.Permissions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
-using OpenIddict.Core;
 
 namespace Credible.Server.Features.Permissions;
 
@@ -15,7 +14,7 @@ public static class ObjectList
         private readonly IOpenIddictApplicationManager _clientApplicationManager;
         private readonly ApplicationDbContext _dbContext;
 
-        public Handler(ApplicationDbContext dbContext, OpenIddictApplicationManager<OpenIddictApplicationDescriptor> clientApplicationManager)
+        public Handler(ApplicationDbContext dbContext, IOpenIddictApplicationManager clientApplicationManager)
         {
             _dbContext = dbContext;
             _clientApplicationManager = clientApplicationManager;
@@ -35,11 +34,11 @@ public static class ObjectList
             {
                 var clientId = await _clientApplicationManager.GetClientIdAsync(client, cancellationToken);
                 var name = await _clientApplicationManager.GetDisplayNameAsync(client, cancellationToken);
-                if (clientId == null || name == null)
+                if (clientId == null || name == null || !Guid.TryParse(clientId, out var clientUid))
                 {
                     continue;
                 }
-                list.Add(new ObjectListItem(PermissionType.Client, Guid.Parse(clientId), name));
+                list.Add(new ObjectListItem(PermissionType.Client, clientUid, name));
             }
 
             IEnumerable<ObjectListItem> result = list;

@@ -172,6 +172,7 @@ public static class Program
 
         services.AddHttpContextAccessor();
         services.TryAddScoped<IClaimsPrincipalAccessor, HttpContextClaimsPrincipalAccessor>();
+        services.AddScoped<IUserClaimsPrincipalFactory<UserEntity>, IdentityUserClaimsPrincipalFactory>();
 
         services.AddTransient<IStartupFilter, RolesStartupFilter>();
 

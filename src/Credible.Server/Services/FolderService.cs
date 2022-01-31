@@ -74,7 +74,7 @@ public class FolderService : IFolderService
         {
             PermissionType.User => (await _dbContext.Users.FindByIdAsync(permission.ObjectUid))?.Email,
             PermissionType.UserGroup => (await _dbContext.UserGroups.FindByIdAsync(permission.ObjectUid))?.Name,
-            PermissionType.Client => await _clientApplicationManager.GetDisplayNameAsync(_clientApplicationManager.FindByClientIdAsync(permission.ObjectUid.ToString("D"))),
+            PermissionType.Client => await _clientApplicationManager.GetDisplayNameAsync(await _clientApplicationManager.FindByClientIdAsync(permission.ObjectUid.ToString("D"))),
             _ => null
         } ?? permission.ObjectUid.ToString("D");
     }
