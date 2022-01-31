@@ -303,10 +303,12 @@ namespace Credible.Server.Migrations
                 {
                     Id = table.Column<long>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    FolderId = table.Column<long>(type: "INTEGER", nullable: true),
+                    FolderId = table.Column<long>(type: "INTEGER", nullable: false),
                     Level = table.Column<int>(type: "INTEGER", nullable: false),
-                    UserGroupId = table.Column<long>(type: "INTEGER", nullable: true),
-                    UserId = table.Column<long>(type: "INTEGER", nullable: true),
+                    ObjectUid = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Type = table.Column<int>(type: "INTEGER", nullable: false),
+                    UserEntityId = table.Column<long>(type: "INTEGER", nullable: true),
+                    UserGroupEntityId = table.Column<long>(type: "INTEGER", nullable: true),
                     Created = table.Column<DateTimeOffset>(type: "TEXT", nullable: false),
                     Creator = table.Column<string>(type: "TEXT", nullable: false),
                     Modified = table.Column<DateTimeOffset>(type: "TEXT", nullable: false),
@@ -317,11 +319,10 @@ namespace Credible.Server.Migrations
                 {
                     table.PrimaryKey("PK_Permission", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Permission_AspNetUsers_UserId",
-                        column: x => x.UserId,
+                        name: "FK_Permission_AspNetUsers_UserEntityId",
+                        column: x => x.UserEntityId,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Permission_Folder_FolderId",
                         column: x => x.FolderId,
@@ -329,11 +330,10 @@ namespace Credible.Server.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Permission_UserGroup_UserGroupId",
-                        column: x => x.UserGroupId,
+                        name: "FK_Permission_UserGroup_UserGroupEntityId",
+                        column: x => x.UserGroupEntityId,
                         principalTable: "UserGroup",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -474,14 +474,14 @@ namespace Credible.Server.Migrations
                 column: "FolderId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Permission_UserGroupId",
+                name: "IX_Permission_UserEntityId",
                 table: "Permission",
-                column: "UserGroupId");
+                column: "UserEntityId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Permission_UserId",
+                name: "IX_Permission_UserGroupEntityId",
                 table: "Permission",
-                column: "UserId");
+                column: "UserGroupEntityId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Secret_FolderId",
