@@ -1,57 +1,56 @@
-using System.Net.Http.Json;
-using Credible.Shared;
-using Credible.Shared.Models;
-using Credible.Shared.Models.Clients;
-using IdentityModel.Client;
+using System.CommandLine;
+using System.CommandLine.Builder;
+using System.CommandLine.Help;
+using System.CommandLine.Hosting;
+using System.CommandLine.Parsing;
+using Credible.CLI;
+using Credible.CLI.Commands;
+using Credible.CLI.Commands.Secrets;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Spectre.Console;
 
-const string baseUrl = "https://localhost:5063";
+var parser = BuildCommandLine()
+    .UseHost(
+        _ => Host.CreateDefaultBuilder(args),
+        builder => builder
+            .ConfigureLogging((ctx, logging) =>
+            {
+                var verbose = ctx.GetInvocationContext().ParseResult.FindResultFor(VerboseOption.Instance)?.GetValueOrDefault<bool>();
+                if (verbose != true)
+                {
+                    logging.SetMinimumLevel(LogLevel.Warning);
+                }
+            })
+          .ConfigureServices(ConfigureServices)
+          .UseCommandHandler<SetEnvVarCommand, SetEnvVarCommand.CommandHandler>()
+          .UseCommandHandler<TestConnectionCommand, TestConnectionCommand.CommandHandler>()
+        )
+    .UseDefaults()
+    .UseHelp(ctx => ctx.HelpBuilder.CustomizeLayout(_ => HelpBuilder.Default.GetLayout().Skip(1).Prepend(_ => WriteTitle())))
+    .Build();
 
-await Test();
+return await parser.InvokeAsync(args);
 
-Console.ReadLine();
-
-static async Task Test()
+static void ConfigureServices(IServiceCollection services)
 {
-    using var client = new HttpClient();
-    var discoveryResult = await client.GetDiscoveryDocumentAsync(baseUrl);
-    if (discoveryResult.IsError)
-    {
-        Console.WriteLine(discoveryResult.Error);
-        return;
-    }
-
-    var tokenRequest = new ClientCredentialsTokenRequest
-    {
-        Address = discoveryResult.TokenEndpoint,
-        ClientId = "6ff68ae5-2342-4ce3-be0f-188c290f95cb",
-        ClientSecret = "ed629dc6-978f-4dab-a8cc-23d4eddf7df7",
-        Scope = $"{Globals.Scopes.Api}"
-    };
-    var tokenResponse = await client.RequestClientCredentialsTokenAsync(tokenRequest);
-
-    if (tokenResponse.IsError)
-    {
-        Console.WriteLine(tokenResponse.Error);
-        return;
-    }
-
-    using var apiClient = new HttpClient
-    {
-        BaseAddress = new Uri(baseUrl + "/api/v1/"),
-    };
-    apiClient.SetBearerToken(tokenResponse.AccessToken);
-
-    var apiResponse = await apiClient.GetAsync("Secrets");
-
-    if (!apiResponse.IsSuccessStatusCode)
-    {
-        Console.WriteLine(apiResponse.StatusCode);
-        return;
-    }
-
-    var response = await apiResponse.Content.ReadFromJsonAsync<ListResponse<ClientListItem>>();
-    foreach (var weatherForecast in response!.Items)
-    {
-        Console.WriteLine(weatherForecast.Name);
-    }
+    services.AddOptions<ServerOptions>()
+        .BindConfiguration(ServerOptions.Section)
+        .ValidateDataAnnotations();
 }
+
+static CommandLineBuilder BuildCommandLine()
+{
+    var root = new RootCommand("Credible CLI")
+    {
+        new TransformsCommand(),
+        new SecretsCommand(),
+        new TestConnectionCommand()
+    };
+    root.SetHandler(WriteTitle);
+    root.AddGlobalOption(VerboseOption.Instance);
+    return new CommandLineBuilder(root);
+}
+
+static void WriteTitle() => AnsiConsole.Write(new FigletText("Credible CLI").Color(Color.Green));

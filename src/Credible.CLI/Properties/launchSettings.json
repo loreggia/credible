@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Credible.CLI": {
+      "commandName": "Project",
+      "commandLineArgs": "tc --verbose",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
