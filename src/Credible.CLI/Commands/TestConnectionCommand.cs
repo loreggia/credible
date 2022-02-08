@@ -1,12 +1,8 @@
 using System.CommandLine;
 using System.CommandLine.Invocation;
 using System.Net.Http.Json;
-using Credible.Shared;
-using Credible.Shared.Models;
-using Credible.Shared.Models.Clients;
-using IdentityModel.Client;
+using Credible.CLI.Infrastructure;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace Credible.CLI.Commands;
 
@@ -20,62 +16,31 @@ public class TestConnectionCommand : Command
 
     public class CommandHandler : ICommandHandler
     {
+        private readonly HttpClientProvider _clientProvider;
         private readonly ILogger<CommandHandler> _logger;
-        private readonly ServerOptions _serverOptions;
 
-        public CommandHandler(IOptions<ServerOptions> serverOptions, ILogger<CommandHandler> logger)
+        public CommandHandler(HttpClientProvider clientProvider, ILogger<CommandHandler> logger)
         {
+            _clientProvider = clientProvider;
             _logger = logger;
-            _serverOptions = serverOptions.Value;
         }
 
         public async Task<int> InvokeAsync(InvocationContext context)
         {
-            _logger.LogInformation("Testing connection to {url}", _serverOptions.Url);
-            using var client = new HttpClient();
-            var discoveryResponse = await client.GetDiscoveryDocumentAsync(_serverOptions.Url);
-            if (discoveryResponse.IsError)
-            {
-                _logger.LogError("Error connecting to the discovery URL. Response: {@response}", discoveryResponse);
-                return 1;
-            }
+            var client = await _clientProvider.CreateAuthenticatedAsync();
 
-            var tokenRequest = new ClientCredentialsTokenRequest
-            {
-                Address = discoveryResponse.TokenEndpoint,
-                ClientId = "6ff68ae5-2342-4ce3-be0f-188c290f95cb",
-                ClientSecret = "ed629dc6-978f-4dab-a8cc-23d4eddf7df7",
-                Scope = $"{Globals.Scopes.Api}"
-            };
-            var tokenResponse = await client.RequestClientCredentialsTokenAsync(tokenRequest);
+            _logger.LogInformation("Testing connection to {url}", client.BaseAddress);
 
-            if (tokenResponse.IsError)
-            {
-                _logger.LogError("Error while getting the access token. Response: {@response}", tokenResponse);
-                return 1;
-            }
-
-            using var apiClient = new HttpClient
-            {
-                BaseAddress = new Uri(_serverOptions.Url + "/api/v1/"),
-            };
-            apiClient.SetBearerToken(tokenResponse.AccessToken);
-
-            // TODO
-            var apiResponse = await apiClient.GetAsync("Secrets");
+            var apiResponse = await client.GetAsync("/api/v1/Connection/Api");
 
             if (!apiResponse.IsSuccessStatusCode)
             {
-                _logger.LogError("Could not connect to the server. Response: {@response}", apiResponse);
+                _logger.LogError("Could not connect to the server. Error: {error}, Response: {@response}", apiResponse.ReasonPhrase, apiResponse);
                 return 1;
             }
 
-            var response = await apiResponse.Content.ReadFromJsonAsync<ListResponse<ClientListItem>>();
-            foreach (var weatherForecast in response!.Items)
-            {
-                Console.WriteLine(weatherForecast.Name);
-            }
-            return 0;
+            var result = await apiResponse.Content.ReadFromJsonAsync<bool>();
+            return result ? 0 : 1;
         }
     }
 }
