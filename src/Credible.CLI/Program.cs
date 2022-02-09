@@ -4,6 +4,7 @@ using System.CommandLine.Help;
 using System.CommandLine.Hosting;
 using System.CommandLine.Invocation;
 using System.CommandLine.Parsing;
+using System.Diagnostics;
 using Credible.CLI.Commands;
 using Credible.CLI.Infrastructure;
 using IdentityModel.Client;
@@ -24,6 +25,8 @@ public static class Program
             .ConfigureStartupLogger()
             .CreateLogger();
 
+        int result;
+
         try
         {
             Log.Information("Starting...");
@@ -38,16 +41,34 @@ public static class Program
 
                 )
                 .UseDefaults()
-                .UseHelp(ctx => ctx.HelpBuilder.CustomizeLayout(_ => HelpBuilder.Default.GetLayout().Skip(1).Prepend(_ => WriteTitle())))
+                .UseHelp(ctx =>
+                    ctx.HelpBuilder.CustomizeLayout(_ =>
+                        HelpBuilder.Default.GetLayout().Skip(1).Prepend(_ => WriteTitle())))
                 .Build();
 
-            return await parser.InvokeAsync(args);
+            result = await parser.InvokeAsync(args);
+        }
+        catch (CliException ex)
+        {
+            if (ex.LogMessage)
+            {
+                Log.Fatal(ex, "Error");
+            }
+
+            result = (int)ex.ReturnCode;
         }
         catch (Exception ex)
         {
             Log.Fatal(ex, "Unexpected error");
-            return 1;
+            result = 1;
         }
+
+        if (Debugger.IsAttached)
+        {
+            Console.ReadLine();
+        }
+
+        return result;
     }
 
     private static CommandLineBuilder BuildCommandLine()
@@ -67,6 +88,9 @@ public static class Program
     {
         services.AddOptions<ServerOptions>()
             .BindConfiguration(ServerOptions.Section)
+            .ValidateDataAnnotations();
+        services.AddOptions<AuthenticationOptions>()
+            .BindConfiguration(AuthenticationOptions.Section)
             .ValidateDataAnnotations();
 
         services.AddSingleton<AuthenticationService>();

@@ -1,8 +1,6 @@
 using System.CommandLine;
 using System.CommandLine.Invocation;
 using System.Net.Http.Json;
-using Credible.CLI.Infrastructure;
-using Microsoft.Extensions.Logging;
 
 namespace Credible.CLI.Commands;
 
@@ -40,7 +38,15 @@ public class TestConnectionCommand : Command
             }
 
             var result = await apiResponse.Content.ReadFromJsonAsync<bool>();
-            return result ? 0 : 1;
+
+            if (result)
+            {
+                _logger.LogInformation("Connection successful.");
+                return 0;
+            }
+            
+            _logger.LogError("Connection succeeded but returned false.");
+            return 1;
         }
     }
 }

@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace Credible.CLI;
 
 public class ServerOptions

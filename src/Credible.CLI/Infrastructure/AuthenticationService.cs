@@ -1,16 +1,16 @@
 using System.Net.Http.Headers;
-using Credible.Shared;
 using IdentityModel.Client;
-using Microsoft.Extensions.Logging;
 
 namespace Credible.CLI.Infrastructure;
 
 public class AuthenticationService
 {
+    private readonly IOptions<AuthenticationOptions> _options;
     private readonly ILogger<AuthenticationService> _logger;
 
-    public AuthenticationService(ILogger<AuthenticationService> logger)
+    public AuthenticationService(IOptions<AuthenticationOptions> options, ILogger<AuthenticationService> logger)
     {
+        _options = options;
         _logger = logger;
     }
 
@@ -19,23 +19,25 @@ public class AuthenticationService
         var discoveryResponse = await client.GetDiscoveryDocumentAsync();
         if (discoveryResponse.IsError)
         {
-            _logger.LogError("Error connecting to the discovery URL. Error: {error}, Response: {@response}", discoveryResponse.Error, discoveryResponse);
-            throw new ApplicationException("Error connecting to the discovery URL.");
+            _logger.LogError("Could not connect to the authentication endpoint: {error}", discoveryResponse.Error);
+            _logger.LogDebug("Error connecting to the discovery URL. Error: {error}, Response: {@response}", discoveryResponse.Error, discoveryResponse);
+            throw new CliException(ReturnCode.ConnectionFailed);
         }
 
         var tokenRequest = new ClientCredentialsTokenRequest
         {
             Address = discoveryResponse.TokenEndpoint,
-            ClientId = "6ff68ae5-2342-4ce3-be0f-188c290f95cb",
-            ClientSecret = "ed629dc6-978f-4dab-a8cc-23d4eddf7df7",
-            Scope = $"{Globals.Scopes.Api}"
+            ClientId = _options.Value.ClientId,
+            ClientSecret = _options.Value.ClientSecret,
+            Scope = Shared.Globals.Scopes.Api
         };
         var tokenResponse = await client.RequestClientCredentialsTokenAsync(tokenRequest);
 
         if (tokenResponse.IsError)
         {
-            _logger.LogError("Error while getting the access token. Error: {error}, Response: {@response}", tokenResponse.Error, tokenResponse);
-            throw new ApplicationException("Error getting the access token.");
+            _logger.LogError("Authentication failed: {error}", tokenResponse.Error);
+            _logger.LogDebug("Error while getting the access token. Error: {error}, Response: {@response}", tokenResponse.Error, tokenResponse);
+            throw new CliException(ReturnCode.AuthenticationFailed);
         }
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokenResponse.AccessToken);
