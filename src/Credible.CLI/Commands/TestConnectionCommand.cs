@@ -14,7 +14,7 @@ public class TestConnectionCommand : Command
         AddAlias("tc");
     }
 
-    public class CommandHandler : ICommandHandler
+    public class CommandHandler : ICommandHandler<TestConnectionCommand>
     {
         private readonly HttpClientProvider _clientProvider;
         private readonly ILogger<CommandHandler> _logger;

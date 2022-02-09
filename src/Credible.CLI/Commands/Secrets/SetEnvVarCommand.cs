@@ -15,7 +15,7 @@ public class SetEnvVarCommand : Command
         AddOption(new Option<bool>("system", "Sets the environment variable for system instead of the current process environment."));
     }
 
-    public class CommandHandler : ICommandHandler
+    public class CommandHandler : ICommandHandler<SetEnvVarCommand>
     {
         private readonly ILogger<CommandHandler> _logger;
 
