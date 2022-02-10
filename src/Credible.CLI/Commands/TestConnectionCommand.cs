@@ -1,5 +1,3 @@
-using System.Net.Http.Json;
-
 namespace Credible.CLI.Commands;
 
 public sealed class TestConnectionCommand : Command
@@ -10,7 +8,7 @@ public sealed class TestConnectionCommand : Command
         AddAlias(Globals.Commands.TestConnectionAlias);
     }
 
-    public sealed class CommandHandler : ICommandHandler<TestConnectionCommand>
+    public sealed class CommandHandler : CommandHandler<TestConnectionCommand>
     {
         private readonly IHttpClientProvider _clientProvider;
         private readonly ILogger<CommandHandler> _logger;
@@ -21,30 +19,30 @@ public sealed class TestConnectionCommand : Command
             _logger = logger;
         }
 
-        public async Task<int> InvokeAsync(InvocationContext context)
+        protected override async Task<ExitCode> InvokeCommandAsync(InvocationContext context)
         {
             var client = await _clientProvider.Client.Value;
 
             _logger.LogInformation("Testing connection to {url}", client.BaseAddress);
 
-            var apiResponse = await client.GetAsync("/api/v1/Connection/Api");
-
-            if (!apiResponse.IsSuccessStatusCode)
+            try
             {
-                _logger.LogError("Could not connect to the server. Error: {error}, Response: {@response}", apiResponse.ReasonPhrase, apiResponse);
-                return 1;
+                var result = await client.GetFromJsonAsync<bool>("/api/v1/Connection/Api");
+                if (result)
+                {
+                    _logger.LogInformation("Connection successful.");
+                    return ExitCode.Success;
+                }
+
+                _logger.LogError("Connection succeeded but returned false.");
+                return ExitCode.UnknownError;
             }
-
-            var result = await apiResponse.Content.ReadFromJsonAsync<bool>();
-
-            if (result)
+            catch (Exception ex)
             {
-                _logger.LogInformation("Connection successful.");
-                return 0;
+                _logger.LogError("Could not connect to the server. Error: {error}", ex.Message);
+                _logger.LogDebug(ex, "Connection exception.");
+                return ExitCode.ConnectionFailed;
             }
-
-            _logger.LogError("Connection succeeded but returned false.");
-            return 1;
         }
     }
 }

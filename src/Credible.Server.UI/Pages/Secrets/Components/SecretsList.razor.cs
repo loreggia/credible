@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
+using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components;

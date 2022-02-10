@@ -1,33 +1,37 @@
+using Credible.Shared.Models.Secrets;
+
 namespace Credible.CLI.Commands.Secrets;
 
 public sealed class SetEnvVarCommand : Command
 {
     public SetEnvVarCommand()
-        : base(Globals.Commands.SetEnvVar, "Sets a secret as the value of an environment variable.")
+        : base(Globals.Commands.SetEnvVar, "Sets a secret as the value of an environment variable")
     {
         AddAlias(Globals.Commands.SetEnvVarAlias);
 
-        AddOption(new Option<string>("--variable", "The name of the environment variable."));
-        AddOption(new Option<string>("--name", "The name of the secret."));
-        AddOption(new Option<bool>("--user", "Sets the environment variable for the current user instead of the current process environment."));
-        AddOption(new Option<bool>("--system", "Sets the environment variable for system instead of the current process environment."));
+        AddOption(new Option<string>("--variable", "The name of the environment variable").WithAlias("-v").IsRequired());
+        AddOption(new Option<string>("--secret", "The path/name of the secret in the form '<folder-name>/<subfolder-name>/<secret-name>'").WithAlias("-s").IsRequired());
+        AddOption(new Option<bool>("--user", "Sets the environment variable for the current user instead of the current process environment").WithAlias("-u"));
+        AddOption(new Option<bool>("--system", "Sets the environment variable for system instead of the current process environment").WithAlias("-sys"));
     }
 
-    public class CommandHandler : ICommandHandler<SetEnvVarCommand>
+    public class CommandHandler : CommandHandler<SetEnvVarCommand>
     {
+        private readonly IHttpClientProvider _httpClientProvider;
         private readonly ILogger<CommandHandler> _logger;
 
-        public CommandHandler(ILogger<CommandHandler> logger)
+        public CommandHandler(IHttpClientProvider httpClientProvider, ILogger<CommandHandler> logger)
         {
+            _httpClientProvider = httpClientProvider;
             _logger = logger;
         }
 
-        public string Name { get; set; } = null!;
+        public string Secret { get; set; } = null!;
         public bool System { get; set; }
         public bool User { get; set; }
         public string Variable { get; set; } = null!;
 
-        public async Task<int> InvokeAsync(InvocationContext context)
+        protected override async Task<ExitCode> InvokeCommandAsync(InvocationContext context)
         {
             var target = EnvironmentVariableTarget.Process;
             if (User)
@@ -38,9 +42,33 @@ public sealed class SetEnvVarCommand : Command
             {
                 target = EnvironmentVariableTarget.Machine;
             }
-            _logger.LogInformation("Setting {target} environment variable {variable} to secret {name}.", target, Variable, Name);
-            Environment.SetEnvironmentVariable(Variable, "TODO", EnvironmentVariableTarget.Process);
-            return 0;
+            _logger.LogInformation("Setting {target} environment variable {variable} to secret {name}.", target, Variable, Secret);
+
+            try
+            {
+                var client = await _httpClientProvider.Client.Value;
+
+                var request = new GetSecretRequest(Secret);
+                var result = await client.GetFromJsonAsync<GetSecretResponse>("/api/v1/Secrets", request);
+
+                if (result != null)
+                {
+                    Environment.SetEnvironmentVariable(Variable, result.Value, EnvironmentVariableTarget.Process);
+                }
+                else
+                {
+                    _logger.LogError("Secret not found.");
+                    return ExitCode.UnknownError;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Failed to set the environment variable: {error}", ex.Message);
+                _logger.LogDebug(ex, "SetEnvVar exception");
+                return ExitCode.UnknownError;
+            }
+
+            return ExitCode.Success;
         }
     }
 }

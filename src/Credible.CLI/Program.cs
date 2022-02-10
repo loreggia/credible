@@ -3,8 +3,8 @@ using System.CommandLine.Help;
 using System.CommandLine.Hosting;
 using System.CommandLine.Parsing;
 using System.Diagnostics;
+using Credible.CLI.Commands;
 using Credible.CLI.Configuration;
-using Credible.CLI.Options;
 using IdentityModel.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -81,20 +81,17 @@ public static class Program
 
     private static CommandLineBuilder BuildCommandLine()
     {
-        var root = new RootCommand("Credible CLI");
+        var root = new RootCommand("Credible CLI")
+        {
+            new SecretsCommand(),
+            new TransformsCommand(),
+            new TestConnectionCommand()
+        };
         root.SetHandler(RootCommandHandler);
         root.AddGlobalOption(VerboseOption.Instance);
         root.AddGlobalOption(ServerOption.Instance);
-
-        var commandTypes = typeof(Program)
-            .Assembly
-            .GetTypes()
-            .Where(t => typeof(Command).IsAssignableFrom(t))
-            .OrderBy(t => t.Name);
-        foreach (var commandType in commandTypes)
-        {
-            root.AddCommand((Command?)Activator.CreateInstance(commandType) ?? throw new Exception($"Failed to create an instance of the {commandType} command type."));
-        }
+        root.AddGlobalOption(ClientIdOption.Instance);
+        root.AddGlobalOption(ClientSecretOption.Instance);
 
         return new CommandLineBuilder(root);
     }
@@ -118,6 +115,21 @@ public static class Program
             .ValidateDataAnnotations();
         services.AddOptions<AuthenticationOptions>()
             .BindConfiguration(AuthenticationOptions.Section)
+            .PostConfigure(options =>
+            {
+                var parseResult = ctx.GetInvocationContext().ParseResult;
+                var clientId = parseResult.GetValueForOption(ClientIdOption.Instance);
+                if (!string.IsNullOrEmpty(clientId))
+                {
+                    options.ClientId = clientId;
+                }
+
+                var clientSecret = parseResult.GetValueForOption(ClientSecretOption.Instance);
+                if (!string.IsNullOrEmpty(clientSecret))
+                {
+                    options.ClientSecret = clientSecret;
+                }
+            })
             .ValidateDataAnnotations();
 
         services.AddSingleton<IAuthenticationService, AuthenticationService>();

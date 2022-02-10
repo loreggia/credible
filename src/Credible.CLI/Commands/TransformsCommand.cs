@@ -3,8 +3,8 @@ namespace Credible.CLI.Commands;
 public class TransformsCommand : Command
 {
     public TransformsCommand()
-        : base("transform", "Execute file transformations")
+        : base(Globals.Commands.Transform, "Execute file transformations")
     {
-        AddAlias("t");
+        AddAlias(Globals.Commands.TransformAlias);
     }
 }

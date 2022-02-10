@@ -2,7 +2,7 @@ using System.Collections;
 using System.Net.Http.Json;
 using System.Reflection;
 
-namespace Credible.Server.UI.Extensions;
+namespace Credible.Shared.Extensions;
 
 public static class HttpClientExtensions
 {

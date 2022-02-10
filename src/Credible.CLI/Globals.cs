@@ -2,9 +2,12 @@ global using System;
 global using System.CommandLine;
 global using System.CommandLine.Invocation;
 global using System.ComponentModel.DataAnnotations;
+global using System.Net.Http.Json;
 global using Credible.CLI;
 global using Credible.CLI.Infrastructure;
+global using Credible.CLI.Options;
 global using Credible.Shared;
+global using Credible.Shared.Extensions;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Options;
 
@@ -26,6 +29,10 @@ public static class Globals
 
     public static class GlobalOptions
     {
+        public const string ClientId = "--client-id";
+        public const string ClientIdAlias = "-ci";
+        public const string ClientSecret = "--client-secret";
+        public const string ClientSecretAlias = "-cs";
         public const string Server = "--server";
         public const string ServerAlias = "-s";
         public const string Verbose = "--verbose";

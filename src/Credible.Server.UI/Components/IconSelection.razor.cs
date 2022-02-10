@@ -1,4 +1,4 @@
-using Credible.Server.UI.Extensions;
+using Credible.Shared.Extensions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
 using Microsoft.JSInterop;

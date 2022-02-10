@@ -1,10 +1,13 @@
+using Credible.CLI.Commands.Secrets;
+
 namespace Credible.CLI.Commands;
 
 public class SecretsCommand : Command
 {
     public SecretsCommand()
-        : base("secret", "Secret value handling")
+        : base(Globals.Commands.Secret, "Secret value handling")
     {
-        AddAlias("s");
+        AddAlias(Globals.Commands.SecretAlias);
+        AddCommand(new SetEnvVarCommand());
     }
 }
