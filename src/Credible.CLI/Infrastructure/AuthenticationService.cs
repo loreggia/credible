@@ -1,21 +1,24 @@
-using System.Net.Http.Headers;
 using IdentityModel.Client;
 
 namespace Credible.CLI.Infrastructure;
 
-public class AuthenticationService
+public class AuthenticationService : IAuthenticationService
 {
-    private readonly IOptions<AuthenticationOptions> _options;
     private readonly ILogger<AuthenticationService> _logger;
+    private readonly IOptions<AuthenticationOptions> _options;
+    private readonly IOptions<ServerOptions> _serverOptions;
 
-    public AuthenticationService(IOptions<AuthenticationOptions> options, ILogger<AuthenticationService> logger)
+    public AuthenticationService(IOptions<AuthenticationOptions> options, IOptions<ServerOptions> serverOptions, ILogger<AuthenticationService> logger)
     {
         _options = options;
+        _serverOptions = serverOptions;
         _logger = logger;
     }
 
-    public async Task AuthenticateClientAsync(HttpClient client)
+    public async Task<string> GetAccessTokenAsync()
     {
+        using var client = new HttpClient { BaseAddress = new Uri(_serverOptions.Value.Url) };
+
         var discoveryResponse = await client.GetDiscoveryDocumentAsync();
         if (discoveryResponse.IsError)
         {
@@ -40,6 +43,6 @@ public class AuthenticationService
             throw new CliException(ReturnCode.AuthenticationFailed);
         }
 
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokenResponse.AccessToken);
+        return tokenResponse.AccessToken;
     }
 }

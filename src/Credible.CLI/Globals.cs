@@ -1,5 +1,7 @@
 global using System;
 global using System.Collections.Generic;
+global using System.CommandLine;
+global using System.CommandLine.Invocation;
 global using System.ComponentModel.DataAnnotations;
 global using Credible.CLI;
 global using Credible.CLI.Infrastructure;

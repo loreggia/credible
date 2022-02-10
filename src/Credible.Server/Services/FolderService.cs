@@ -74,14 +74,20 @@ public class FolderService : IFolderService
         {
             PermissionType.User => (await _dbContext.Users.FindByIdAsync(permission.ObjectUid))?.Email,
             PermissionType.UserGroup => (await _dbContext.UserGroups.FindByIdAsync(permission.ObjectUid))?.Name,
-            PermissionType.Client => await _clientApplicationManager.GetDisplayNameAsync(await _clientApplicationManager.FindByClientIdAsync(permission.ObjectUid.ToString("D"))),
+            PermissionType.Client => await GetClientName(),
             _ => null
         } ?? permission.ObjectUid.ToString("D");
+
+        async Task<string?> GetClientName()
+        {
+            var client = await _clientApplicationManager.FindByClientIdAsync(permission.ObjectUid.ToString("D"));
+            return client != null ? await _clientApplicationManager.GetDisplayNameAsync(client) : null;
+        }
     }
 
     private async Task<Guid[]> GetPermissionUserUidsAsync(PermissionEntity permission)
     {
-        if (permission.Type == PermissionType.Client || permission.Type == PermissionType.User)
+        if (permission.Type is PermissionType.Client or PermissionType.User)
         {
             return new[] { permission.ObjectUid };
         }

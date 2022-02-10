@@ -1,33 +1,23 @@
-using Microsoft.Extensions.Options;
+using System.Net.Http.Headers;
 
 namespace Credible.CLI.Infrastructure;
 
-public class HttpClientProvider : IDisposable
+public class HttpClientProvider : IHttpClientProvider, IDisposable
 {
-    private readonly AuthenticationService _authenticationService;
-    private readonly IOptions<ServerOptions> _options;
     private HttpClient? _client;
 
-    public HttpClientProvider(IOptions<ServerOptions> options, AuthenticationService authenticationService)
+    public HttpClientProvider(IOptions<ServerOptions> options, IAuthenticationService authenticationService)
     {
-        _options = options;
-        _authenticationService = authenticationService;
-    }
-
-    public HttpClient Create()
-    {
-        return _client ??= new HttpClient
+        Client = new AsyncLazy<HttpClient>(async () =>
         {
-            BaseAddress = new Uri(_options.Value.Url)
-        };
+            var accessToken = await authenticationService.GetAccessTokenAsync();
+            _client = new HttpClient { BaseAddress = new Uri(options.Value.Url) };
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            return _client;
+        });
     }
 
-    public async Task<HttpClient> CreateAuthenticatedAsync()
-    {
-        var client = Create();
-        await _authenticationService.AuthenticateClientAsync(client);
-        return client;
-    }
+    public AsyncLazy<HttpClient> Client { get; }
 
     public void Dispose()
     {

@@ -1,5 +1,3 @@
-using System.CommandLine;
-using System.CommandLine.Invocation;
 using System.Net.Http.Json;
 
 namespace Credible.CLI.Commands;
@@ -14,10 +12,10 @@ public class TestConnectionCommand : Command
 
     public class CommandHandler : ICommandHandler<TestConnectionCommand>
     {
-        private readonly HttpClientProvider _clientProvider;
+        private readonly IHttpClientProvider _clientProvider;
         private readonly ILogger<CommandHandler> _logger;
 
-        public CommandHandler(HttpClientProvider clientProvider, ILogger<CommandHandler> logger)
+        public CommandHandler(IHttpClientProvider clientProvider, ILogger<CommandHandler> logger)
         {
             _clientProvider = clientProvider;
             _logger = logger;
@@ -25,7 +23,7 @@ public class TestConnectionCommand : Command
 
         public async Task<int> InvokeAsync(InvocationContext context)
         {
-            var client = await _clientProvider.CreateAuthenticatedAsync();
+            var client = await _clientProvider.Client.Value;
 
             _logger.LogInformation("Testing connection to {url}", client.BaseAddress);
 
@@ -44,7 +42,7 @@ public class TestConnectionCommand : Command
                 _logger.LogInformation("Connection successful.");
                 return 0;
             }
-            
+
             _logger.LogError("Connection succeeded but returned false.");
             return 1;
         }

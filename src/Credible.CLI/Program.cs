@@ -1,12 +1,9 @@
-using System.CommandLine;
 using System.CommandLine.Builder;
 using System.CommandLine.Help;
 using System.CommandLine.Hosting;
-using System.CommandLine.Invocation;
 using System.CommandLine.Parsing;
 using System.Diagnostics;
 using Credible.CLI.Commands;
-using Credible.CLI.Infrastructure;
 using IdentityModel.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -29,8 +26,6 @@ public static class Program
 
         try
         {
-            Log.Information("Starting...");
-
             var parser = BuildCommandLine()
                 .UseHost(
                     _ => Host.CreateDefaultBuilder(args),
@@ -41,21 +36,27 @@ public static class Program
 
                 )
                 .UseDefaults()
+                .UseExceptionHandler((ex, ctx) =>
+                {
+                    if (ex is CliException cliEx)
+                    {
+                        if (cliEx.LogMessage)
+                        {
+                            Log.Fatal(cliEx, "Error.");
+                        }
+                        ctx.ExitCode = (int)cliEx.ReturnCode;
+                    }
+                    else
+                    {
+                        Log.Fatal(ex, "Unknown error.");
+                    }
+                }, (int)ReturnCode.UnknownError)
                 .UseHelp(ctx =>
                     ctx.HelpBuilder.CustomizeLayout(_ =>
                         HelpBuilder.Default.GetLayout().Skip(1).Prepend(_ => WriteTitle())))
                 .Build();
 
             result = await parser.InvokeAsync(args);
-        }
-        catch (CliException ex)
-        {
-            if (ex.LogMessage)
-            {
-                Log.Fatal(ex, "Error");
-            }
-
-            result = (int)ex.ReturnCode;
         }
         catch (Exception ex)
         {
@@ -79,7 +80,7 @@ public static class Program
             new SecretsCommand(),
             new TestConnectionCommand()
         };
-        root.SetHandler(WriteTitle);
+        root.SetHandler(RootCommandHandler);
         root.AddGlobalOption(VerboseOption.Instance);
         return new CommandLineBuilder(root);
     }
@@ -93,17 +94,24 @@ public static class Program
             .BindConfiguration(AuthenticationOptions.Section)
             .ValidateDataAnnotations();
 
-        services.AddSingleton<AuthenticationService>();
-        services.AddSingleton<HttpClientProvider>();
+        services.AddSingleton<IAuthenticationService, AuthenticationService>();
+        services.AddSingleton<IHttpClientProvider, HttpClientProvider>();
     }
 
     private static LoggerConfiguration ConfigureStartupLogger(this LoggerConfiguration config)
     {
         return config
             .MinimumLevel.Information()
-            .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            .MinimumLevel.Override("System", LogEventLevel.Warning)
             .Enrich.FromLogContext()
             .WriteTo.Console();
+    }
+
+    private static void RootCommandHandler()
+    {
+        WriteTitle();
+        Log.Information("Pass --help for usage information.");
     }
 
     private static IHostBuilder UseCommandHandlers(this IHostBuilder builder)
@@ -134,6 +142,7 @@ public static class Program
             config
                 .MinimumLevel.Information()
                 .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                .MinimumLevel.Override("System", LogEventLevel.Warning)
                 .Enrich.FromLogContext()
                 .Destructure
                     .ByTransforming<HttpResponseMessage>(m => new { m.StatusCode, m.ReasonPhrase, m.Headers, m.RequestMessage?.RequestUri })
