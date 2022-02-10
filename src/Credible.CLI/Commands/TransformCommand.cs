@@ -1,8 +1,8 @@
 namespace Credible.CLI.Commands;
 
-public class TransformsCommand : Command
+public class TransformCommand : Command
 {
-    public TransformsCommand()
+    public TransformCommand()
         : base(Globals.Commands.Transform, "Execute file transformations")
     {
         AddAlias(Globals.Commands.TransformAlias);

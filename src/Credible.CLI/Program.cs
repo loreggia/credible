@@ -83,8 +83,8 @@ public static class Program
     {
         var root = new RootCommand("Credible CLI")
         {
-            new SecretsCommand(),
-            new TransformsCommand(),
+            new SecretCommand(),
+            new TransformCommand(),
             new TestConnectionCommand()
         };
         root.SetHandler(RootCommandHandler);
