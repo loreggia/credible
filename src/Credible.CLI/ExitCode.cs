@@ -1,6 +1,6 @@
 namespace Credible.CLI;
 
-public enum ReturnCode
+public enum ExitCode
 {
     Success = 0,
     UnknownError = 1,

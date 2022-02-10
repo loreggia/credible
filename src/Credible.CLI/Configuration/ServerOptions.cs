@@ -1,4 +1,4 @@
-namespace Credible.CLI;
+namespace Credible.CLI.Configuration;
 
 public class ServerOptions
 {

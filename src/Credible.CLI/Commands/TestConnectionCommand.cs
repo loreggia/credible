@@ -2,15 +2,15 @@ using System.Net.Http.Json;
 
 namespace Credible.CLI.Commands;
 
-public class TestConnectionCommand : Command
+public sealed class TestConnectionCommand : Command
 {
     public TestConnectionCommand()
-        : base("test-connection", "Tests the connection to the server")
+        : base(Globals.Commands.TestConnection, "Tests the connection to the server")
     {
-        AddAlias("tc");
+        AddAlias(Globals.Commands.TestConnectionAlias);
     }
 
-    public class CommandHandler : ICommandHandler<TestConnectionCommand>
+    public sealed class CommandHandler : ICommandHandler<TestConnectionCommand>
     {
         private readonly IHttpClientProvider _clientProvider;
         private readonly ILogger<CommandHandler> _logger;

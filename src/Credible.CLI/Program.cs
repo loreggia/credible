@@ -3,7 +3,8 @@ using System.CommandLine.Help;
 using System.CommandLine.Hosting;
 using System.CommandLine.Parsing;
 using System.Diagnostics;
-using Credible.CLI.Commands;
+using Credible.CLI.Configuration;
+using Credible.CLI.Options;
 using IdentityModel.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -33,24 +34,30 @@ public static class Program
                         .ConfigureServices(ConfigureServices)
                         .UseSerilog()
                         .UseCommandHandlers()
-
                 )
                 .UseDefaults()
                 .UseExceptionHandler((ex, ctx) =>
                 {
-                    if (ex is CliException cliEx)
+                    switch (ex)
                     {
-                        if (cliEx.LogMessage)
-                        {
-                            Log.Fatal(cliEx, "Error.");
-                        }
-                        ctx.ExitCode = (int)cliEx.ReturnCode;
+                        case CommandLineConfigurationException clcEx:
+                            Log.Fatal("Error: {error}", clcEx.Message);
+                            break;
+
+                        case CliException cliEx:
+                            if (cliEx.LogMessage)
+                            {
+                                Log.Fatal(cliEx, "Error.");
+                            }
+
+                            ctx.ExitCode = (int)cliEx.ExitCode;
+                            break;
+
+                        default:
+                            Log.Fatal(ex, "Unknown error.");
+                            break;
                     }
-                    else
-                    {
-                        Log.Fatal(ex, "Unknown error.");
-                    }
-                }, (int)ReturnCode.UnknownError)
+                }, (int)ExitCode.UnknownError)
                 .UseHelp(ctx =>
                     ctx.HelpBuilder.CustomizeLayout(_ =>
                         HelpBuilder.Default.GetLayout().Skip(1).Prepend(_ => WriteTitle())))
@@ -74,21 +81,40 @@ public static class Program
 
     private static CommandLineBuilder BuildCommandLine()
     {
-        var root = new RootCommand("Credible CLI")
-        {
-            new TransformsCommand(),
-            new SecretsCommand(),
-            new TestConnectionCommand()
-        };
+        var root = new RootCommand("Credible CLI");
         root.SetHandler(RootCommandHandler);
         root.AddGlobalOption(VerboseOption.Instance);
+        root.AddGlobalOption(ServerOption.Instance);
+
+        var commandTypes = typeof(Program)
+            .Assembly
+            .GetTypes()
+            .Where(t => typeof(Command).IsAssignableFrom(t))
+            .OrderBy(t => t.Name);
+        foreach (var commandType in commandTypes)
+        {
+            root.AddCommand((Command?)Activator.CreateInstance(commandType) ?? throw new Exception($"Failed to create an instance of the {commandType} command type."));
+        }
+
         return new CommandLineBuilder(root);
     }
 
-    private static void ConfigureServices(IServiceCollection services)
+    private static void ConfigureServices(HostBuilderContext ctx, IServiceCollection services)
     {
         services.AddOptions<ServerOptions>()
             .BindConfiguration(ServerOptions.Section)
+            .PostConfigure(options =>
+            {
+                var optionUrl = ctx.GetInvocationContext().ParseResult.GetValueForOption(ServerOption.Instance);
+                if (!string.IsNullOrEmpty(optionUrl))
+                {
+                    if (!Uri.TryCreate(optionUrl, UriKind.Absolute, out var uri))
+                    {
+                        throw new CommandLineConfigurationException($"Invalid server URL '{optionUrl}'");
+                    }
+                    options.Url = uri.ToString();
+                }
+            })
             .ValidateDataAnnotations();
         services.AddOptions<AuthenticationOptions>()
             .BindConfiguration(AuthenticationOptions.Section)
@@ -154,15 +180,14 @@ public static class Program
             var verbose = ctx
                 .GetInvocationContext()
                 .ParseResult
-                .FindResultFor(VerboseOption.Instance)
-                ?.GetValueOrDefault<bool>();
+                .GetValueForOption(VerboseOption.Instance);
 
-            if (verbose == true)
+            if (verbose)
             {
                 config.MinimumLevel.Debug();
                 config.MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information);
             }
-        });
+        }, true);
     }
 
     private static void WriteTitle() => AnsiConsole.Write(new FigletText("Credible CLI").Color(Color.Green));

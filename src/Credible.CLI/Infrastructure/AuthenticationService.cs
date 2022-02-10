@@ -1,3 +1,4 @@
+using Credible.CLI.Configuration;
 using IdentityModel.Client;
 
 namespace Credible.CLI.Infrastructure;
@@ -24,7 +25,7 @@ public class AuthenticationService : IAuthenticationService
         {
             _logger.LogError("Could not connect to the authentication endpoint: {error}", discoveryResponse.Error);
             _logger.LogDebug("Error connecting to the discovery URL. Error: {error}, Response: {@response}", discoveryResponse.Error, discoveryResponse);
-            throw new CliException(ReturnCode.ConnectionFailed);
+            throw new CliException(ExitCode.ConnectionFailed);
         }
 
         var tokenRequest = new ClientCredentialsTokenRequest
@@ -40,7 +41,7 @@ public class AuthenticationService : IAuthenticationService
         {
             _logger.LogError("Authentication failed: {error}", tokenResponse.Error);
             _logger.LogDebug("Error while getting the access token. Error: {error}, Response: {@response}", tokenResponse.Error, tokenResponse);
-            throw new CliException(ReturnCode.AuthenticationFailed);
+            throw new CliException(ExitCode.AuthenticationFailed);
         }
 
         return tokenResponse.AccessToken;

@@ -1,18 +1,16 @@
-using System.CommandLine;
-using System.CommandLine.Invocation;
-using Microsoft.Extensions.Logging;
-
 namespace Credible.CLI.Commands.Secrets;
 
-public class SetEnvVarCommand : Command
+public sealed class SetEnvVarCommand : Command
 {
     public SetEnvVarCommand()
-        : base("setenv", "Sets a secret as the value of an environment variable.")
+        : base(Globals.Commands.SetEnvVar, "Sets a secret as the value of an environment variable.")
     {
-        AddOption(new Option<string>("variable", "The name of the environment variable."));
-        AddOption(new Option<string>("name", "The name of the secret."));
-        AddOption(new Option<bool>("user", "Sets the environment variable for the current user instead of the current process environment."));
-        AddOption(new Option<bool>("system", "Sets the environment variable for system instead of the current process environment."));
+        AddAlias(Globals.Commands.SetEnvVarAlias);
+
+        AddOption(new Option<string>("--variable", "The name of the environment variable."));
+        AddOption(new Option<string>("--name", "The name of the secret."));
+        AddOption(new Option<bool>("--user", "Sets the environment variable for the current user instead of the current process environment."));
+        AddOption(new Option<bool>("--system", "Sets the environment variable for system instead of the current process environment."));
     }
 
     public class CommandHandler : ICommandHandler<SetEnvVarCommand>

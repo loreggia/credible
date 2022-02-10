@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using Credible.CLI.Configuration;
 
 namespace Credible.CLI.Infrastructure;
 

@@ -1,5 +1,4 @@
 global using System;
-global using System.Collections.Generic;
 global using System.CommandLine;
 global using System.CommandLine.Invocation;
 global using System.ComponentModel.DataAnnotations;
@@ -13,4 +12,23 @@ namespace Credible.CLI;
 
 public static class Globals
 {
+    public static class Commands
+    {
+        public const string Secret = "secret";
+        public const string SecretAlias = "s";
+        public const string SetEnvVar = "set-env-var";
+        public const string SetEnvVarAlias = "var";
+        public const string TestConnection = "test-connection";
+        public const string TestConnectionAlias = "tc";
+        public const string Transform = "transform";
+        public const string TransformAlias = "t";
+    }
+
+    public static class GlobalOptions
+    {
+        public const string Server = "--server";
+        public const string ServerAlias = "-s";
+        public const string Verbose = "--verbose";
+        public const string VerboseAlias = "-v";
+    }
 }
