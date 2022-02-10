@@ -42,10 +42,10 @@ public static class CreateUser
                 var groups = await _dbContext
                     .UserGroups
                     .Where(g => request.Groups.Contains(g.Uid))
-                    .ToListAsync(cancellationToken);
+                    .ToListAsync(CancellationToken.None);
 
                 user.Groups.AddRange(groups);
-                await _dbContext.SaveChangesAsync(cancellationToken);
+                await _dbContext.SaveChangesAsync(CancellationToken.None);
             }
 
             return new CreateUserResponse(user.Uid, user.Email, password);

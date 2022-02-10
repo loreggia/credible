@@ -28,7 +28,7 @@ public static class DeleteSecret
                 ?? throw ApiException.NotFound();
 
             _dbContext.Secrets.Remove(secret);
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return Unit.Value;
         }

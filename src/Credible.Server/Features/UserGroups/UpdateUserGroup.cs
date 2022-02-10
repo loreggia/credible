@@ -32,12 +32,12 @@ public static class UpdateUserGroup
                 var users = await _dbContext
                     .Users
                     .Where(u => request.Users.Contains(u.Uid))
-                    .ToListAsync(cancellationToken);
+                    .ToListAsync(CancellationToken.None);
                 entity.Users.Clear();
                 entity.Users.AddRange(users);
             }
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return Unit.Value;
         }

@@ -42,7 +42,7 @@ public static class UpdateFolder
             folder.Parent = parent;
             folder.Icon = request.Icon;
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             await _folderService.RefreshCacheAsync();
 

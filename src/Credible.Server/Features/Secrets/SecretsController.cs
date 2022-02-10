@@ -27,6 +27,12 @@ public class SecretsController : ApiController
     }
 
     [HttpGet("")]
+    public async Task<GetSecretResponse> GetSecretAsync([FromQuery] GetSecretRequest request, CancellationToken cancellationToken)
+    {
+        return await _mediator.Send(request, cancellationToken);
+    }
+
+    [HttpGet("")]
     public async Task<ListResponse<SecretListItem>> ListSecretsAsync([FromQuery] SecretListRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);

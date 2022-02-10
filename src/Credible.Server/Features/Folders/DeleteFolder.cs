@@ -28,7 +28,7 @@ public static class DeleteFolder
                 ?? throw ApiException.NotFound();
 
             _dbContext.Folders.Remove(secret);
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return Unit.Value;
         }

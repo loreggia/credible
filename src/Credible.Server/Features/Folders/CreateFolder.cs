@@ -65,12 +65,12 @@ public static class CreateFolder
                     Level = PermissionLevel.Write,
                     Type = PermissionType.User
                 };
-                await _dbContext.Permissions.AddAsync(permission, cancellationToken);
+                await _dbContext.Permissions.AddAsync(permission, CancellationToken.None);
 
                 await _folderService.RefreshCacheAsync();
             }
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return new CreateFolderResponse(folder.Uid, folder.Name, parent?.Uid, folder.Icon);
         }

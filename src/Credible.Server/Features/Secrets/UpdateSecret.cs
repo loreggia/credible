@@ -39,7 +39,7 @@ public static class UpdateSecret
                 secret.Value = Encoding.UTF8.GetBytes(request.Value);
             }
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return Unit.Value;
         }

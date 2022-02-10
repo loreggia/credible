@@ -46,7 +46,7 @@ public static class UpdatePermissions
                         Type = permissionItem.Type,
                         ObjectUid = permissionItem.ObjectUid
                     };
-                    await _dbContext.Permissions.AddAsync(entity, cancellationToken);
+                    await _dbContext.Permissions.AddAsync(entity, CancellationToken.None);
                 }
                 else
                 {
@@ -68,7 +68,7 @@ public static class UpdatePermissions
                 _dbContext.Permissions.Remove(existingPermission);
             }
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             await _permissionService.RefreshCacheAsync();
 

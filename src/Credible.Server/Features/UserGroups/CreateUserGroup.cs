@@ -31,12 +31,12 @@ public static class CreateUserGroup
                 var users = await _dbContext
                     .Users
                     .Where(u => request.Users.Contains(u.Uid))
-                    .ToListAsync(cancellationToken);
+                    .ToListAsync(CancellationToken.None);
 
                 entity.Users.AddRange(users);
             }
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return new CreateUserGroupResponse(entity.Uid, entity.Name);
         }

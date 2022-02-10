@@ -22,7 +22,7 @@ public static class DeleteUserGroup
                          ?? throw ApiException.NotFound();
 
             _dbContext.UserGroups.Remove(secret);
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return Unit.Value;
         }
