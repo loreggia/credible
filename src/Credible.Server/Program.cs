@@ -2,6 +2,7 @@ using Credible.Server.Authentication;
 using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Swagger;
 using Credible.Server.Services;
 using Credible.Shared;
@@ -45,6 +46,8 @@ public static class Program
             // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
             app.UseHsts();
         }
+
+        app.UseMiddleware<UnhandledExceptionMiddleware>();
 
         app.UseHttpsRedirection();
 
@@ -140,6 +143,8 @@ public static class Program
                 options.UseAspNetCore();
             });
         services.AddHostedService<RegisterClientStartupService>();
+
+        services.AddSingleton<UnhandledExceptionMiddleware>();
 
         services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
         services.AddAuthorization(options =>

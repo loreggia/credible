@@ -2,7 +2,7 @@
   "profiles": {
     "Credible.CLI": {
       "commandName": "Project",
-      "commandLineArgs": "s var -var x -s y -v",
+      "commandLineArgs": "s var -var x -s y/z",
       "environmentVariables": {
         "DOTNET_ENVIRONMENT": "Development"
       }
