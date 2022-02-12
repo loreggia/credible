@@ -22,13 +22,13 @@ public class RolesStartupFilter : IStartupFilter
     {
         using var roleManager = serviceProvider.GetRequiredService<RoleManager<RoleEntity>>();
 
-        var adminRole = await roleManager.FindByNameAsync(Globals.Roles.Admin);
+        var adminRole = await roleManager.FindByNameAsync(SharedGlobals.Roles.Admin);
 
         if (adminRole == null)
         {
             adminRole = new RoleEntity
             {
-                Name = Globals.Roles.Admin
+                Name = SharedGlobals.Roles.Admin
             };
             await roleManager.CreateAsync(adminRole);
         }

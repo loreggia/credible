@@ -8,7 +8,7 @@ public static class ClaimsPrincipalExtensions
 {
     public static Guid? GetUid(this ClaimsPrincipal principal)
     {
-        var uid = principal.FindFirst(Globals.ClaimTypes.Uid)?.Value;
+        var uid = principal.FindFirst(SharedGlobals.ClaimTypes.Uid)?.Value;
         if (uid != null)
         {
             return Guid.Parse(uid);

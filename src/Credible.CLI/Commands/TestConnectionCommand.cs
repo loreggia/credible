@@ -8,7 +8,7 @@ public sealed class TestConnectionCommand : Command
         AddAlias(Globals.Commands.TestConnectionAlias);
     }
 
-    public sealed class CommandHandler : CommandHandler<TestConnectionCommand>
+    public sealed class CommandHandler : ICommandHandler<TestConnectionCommand>
     {
         private readonly IHttpClientProvider _clientProvider;
         private readonly ILogger<CommandHandler> _logger;
@@ -19,7 +19,7 @@ public sealed class TestConnectionCommand : Command
             _logger = logger;
         }
 
-        protected override async Task<ExitCode> InvokeCommandAsync(InvocationContext context)
+        public async Task<int> InvokeAsync(InvocationContext context)
         {
             var client = await _clientProvider.Client.Value;
 
@@ -31,17 +31,17 @@ public sealed class TestConnectionCommand : Command
                 if (result)
                 {
                     _logger.LogInformation("Connection successful.");
-                    return ExitCode.Success;
+                    return Globals.ExitCodes.Success;
                 }
 
                 _logger.LogError("Connection succeeded but returned false.");
-                return ExitCode.UnknownError;
+                return Globals.ExitCodes.UnknownError;
             }
             catch (Exception ex)
             {
                 _logger.LogError("Could not connect to the server. Error: {error}", ex.Message);
                 _logger.LogDebug(ex, "Connection exception.");
-                return ExitCode.ConnectionFailed;
+                return Globals.ExitCodes.ConnectionFailed;
             }
         }
     }

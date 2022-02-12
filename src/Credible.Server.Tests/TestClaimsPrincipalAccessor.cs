@@ -15,14 +15,14 @@ internal sealed class TestClaimsPrincipalAccessor : IClaimsPrincipalAccessor
 
         var adminClaims = new[]
         {
-            new Claim(Globals.ClaimTypes.Uid, UserUid.ToString("D")),
-            new Claim(ClaimTypes.Role, Globals.Roles.Admin)
+            new Claim(SharedGlobals.ClaimTypes.Uid, UserUid.ToString("D")),
+            new Claim(ClaimTypes.Role, SharedGlobals.Roles.Admin)
         };
         _adminPrincipal = new ClaimsPrincipal(new ClaimsIdentity(adminClaims));
 
         var normalClaims = new[]
         {
-            new Claim(Globals.ClaimTypes.Uid, UserUid.ToString("D")),
+            new Claim(SharedGlobals.ClaimTypes.Uid, UserUid.ToString("D")),
         };
         _normalPrincipal = new ClaimsPrincipal(new ClaimsIdentity(normalClaims));
 

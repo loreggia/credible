@@ -22,12 +22,12 @@ public class IdentityUserClaimsPrincipalFactory : UserClaimsPrincipalFactory<Use
 
         if (principal.Identity is ClaimsIdentity identity)
         {
-            var existing = identity.FindFirst(Globals.ClaimTypes.Uid);
+            var existing = identity.FindFirst(SharedGlobals.ClaimTypes.Uid);
             if (existing != null)
             {
                 identity.RemoveClaim(existing);
             }
-            identity.AddClaim(new Claim(Globals.ClaimTypes.Uid, user.Uid.ToString("D")));
+            identity.AddClaim(new Claim(SharedGlobals.ClaimTypes.Uid, user.Uid.ToString("D")));
         }
 
         return principal;

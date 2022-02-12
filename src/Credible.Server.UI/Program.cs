@@ -25,11 +25,11 @@ services.AddOptions();
 services.AddOidcAuthentication(options =>
 {
     options.ProviderOptions.Authority = "https://localhost:5063/";
-    options.ProviderOptions.ClientId = Globals.UiClientId;
+    options.ProviderOptions.ClientId = SharedGlobals.UiClientId;
     options.ProviderOptions.ResponseType = "code";
-    options.ProviderOptions.DefaultScopes.Add(Globals.Scopes.Admin);
-    options.ProviderOptions.DefaultScopes.Add(Globals.Scopes.Api);
-    options.ProviderOptions.DefaultScopes.Add(Globals.Scopes.Roles);
+    options.ProviderOptions.DefaultScopes.Add(SharedGlobals.Scopes.Admin);
+    options.ProviderOptions.DefaultScopes.Add(SharedGlobals.Scopes.Api);
+    options.ProviderOptions.DefaultScopes.Add(SharedGlobals.Scopes.Roles);
 
     // From: https://github.com/openiddict/openiddict-samples/blob/dev/samples/Balosar/Balosar.Client/Program.cs
     // Note: response_mode=fragment is the best option for a SPA. Unfortunately, the Blazor WASM

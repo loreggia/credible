@@ -126,7 +126,7 @@ public static class Program
                 //options.AddEncryptionCertificate(encryptionThumbprint);
                 //options.DisableAccessTokenEncryption();
 
-                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, Globals.Scopes.Api, Globals.Scopes.Admin);
+                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, SharedGlobals.Scopes.Api, SharedGlobals.Scopes.Admin);
 
                 options.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
@@ -147,17 +147,17 @@ public static class Program
             options.AddPolicy(ServerGlobals.Policies.ApiScope, policy =>
             {
                 policy.RequireAuthenticatedUser();
-                policy.RequireAssertion(context => context.User.HasScope(Globals.Scopes.Api));
+                policy.RequireAssertion(context => context.User.HasScope(SharedGlobals.Scopes.Api));
             });
             options.AddPolicy(ServerGlobals.Policies.AdminScope, policy =>
             {
                 policy.RequireAuthenticatedUser();
-                policy.RequireAssertion(context => context.User.HasScope(Globals.Scopes.Admin));
+                policy.RequireAssertion(context => context.User.HasScope(SharedGlobals.Scopes.Admin));
             });
             options.AddPolicy(ServerGlobals.Policies.AdminRole, policy =>
             {
                 policy.RequireAuthenticatedUser();
-                policy.RequireRole(Globals.Roles.Admin);
+                policy.RequireRole(SharedGlobals.Roles.Admin);
             });
         });
 

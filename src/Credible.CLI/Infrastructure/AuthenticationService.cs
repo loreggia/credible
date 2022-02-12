@@ -25,7 +25,7 @@ public class AuthenticationService : IAuthenticationService
         {
             _logger.LogError("Could not connect to the authentication endpoint: {error}", discoveryResponse.Error);
             _logger.LogDebug("Error connecting to the discovery URL. Error: {error}, Response: {@response}", discoveryResponse.Error, discoveryResponse);
-            throw new CliException(ExitCode.ConnectionFailed);
+            throw new CliException(Globals.ExitCodes.ConnectionFailed);
         }
 
         var tokenRequest = new ClientCredentialsTokenRequest
@@ -33,7 +33,7 @@ public class AuthenticationService : IAuthenticationService
             Address = discoveryResponse.TokenEndpoint,
             ClientId = _options.Value.ClientId,
             ClientSecret = _options.Value.ClientSecret,
-            Scope = Shared.Globals.Scopes.Api
+            Scope = Shared.SharedGlobals.Scopes.Api
         };
         var tokenResponse = await client.RequestClientCredentialsTokenAsync(tokenRequest);
 
@@ -41,7 +41,7 @@ public class AuthenticationService : IAuthenticationService
         {
             _logger.LogError("Authentication failed: {error}", tokenResponse.Error);
             _logger.LogDebug("Error while getting the access token. Error: {error}, Response: {@response}", tokenResponse.Error, tokenResponse);
-            throw new CliException(ExitCode.AuthenticationFailed);
+            throw new CliException(Globals.ExitCodes.AuthenticationFailed);
         }
 
         return tokenResponse.AccessToken;

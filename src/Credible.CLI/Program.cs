@@ -5,17 +5,14 @@ using System.CommandLine.Parsing;
 using System.Diagnostics;
 using Credible.CLI.Commands;
 using Credible.CLI.Configuration;
-using IdentityModel.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
-using Serilog.Events;
-using Serilog.Formatting.Compact;
 using Spectre.Console;
 
 namespace Credible.CLI;
 
-public static class Program
+public class Program
 {
     public static async Task<int> Main(string[] args)
     {
@@ -32,9 +29,14 @@ public static class Program
                     _ => Host.CreateDefaultBuilder(args),
                     builder => builder
                         .ConfigureServices(ConfigureServices)
-                        .UseSerilog()
                         .UseCommandHandlers()
+                        .UseSerilog()
                 )
+                .AddMiddleware(ctx =>
+                {
+                    var logger = ctx.GetHost().Services.GetRequiredService<ILogger<Program>>();
+                    logger.LogDebug("Executing command: {command}", ctx.ParseResult.Diagram());
+                })
                 .UseDefaults()
                 .UseExceptionHandler((ex, ctx) =>
                 {
@@ -50,14 +52,14 @@ public static class Program
                                 Log.Fatal(cliEx, "Error.");
                             }
 
-                            ctx.ExitCode = (int)cliEx.ExitCode;
+                            ctx.ExitCode = cliEx.ExitCode;
                             break;
 
                         default:
                             Log.Fatal(ex, "Unknown error.");
                             break;
                     }
-                }, (int)ExitCode.UnknownError)
+                }, Globals.ExitCodes.UnknownError)
                 .UseHelp(ctx =>
                     ctx.HelpBuilder.CustomizeLayout(_ =>
                         HelpBuilder.Default.GetLayout().Skip(1).Prepend(_ => WriteTitle())))
@@ -136,70 +138,10 @@ public static class Program
         services.AddSingleton<IHttpClientProvider, HttpClientProvider>();
     }
 
-    private static LoggerConfiguration ConfigureStartupLogger(this LoggerConfiguration config)
-    {
-        return config
-            .MinimumLevel.Information()
-            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-            .MinimumLevel.Override("System", LogEventLevel.Warning)
-            .Enrich.FromLogContext()
-            .WriteTo.Console();
-    }
-
     private static void RootCommandHandler()
     {
         WriteTitle();
         Log.Information("Pass --help for usage information.");
-    }
-
-    private static IHostBuilder UseCommandHandlers(this IHostBuilder builder)
-    {
-        var commands = typeof(Program)
-            .Assembly
-            .GetTypes()
-            .Where(t => t.IsClass && typeof(ICommandHandler).IsAssignableFrom(t))
-            .Select(t =>
-            {
-                var handlerInterface = t.GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICommandHandler<>));
-                return new { HandlerType = t, CommandType = handlerInterface?.GenericTypeArguments[0] };
-            })
-            .Where(x => x.CommandType != null);
-
-        foreach (var command in commands)
-        {
-            builder = builder.UseCommandHandler(command.CommandType, command.HandlerType);
-        }
-
-        return builder;
-    }
-
-    private static IHostBuilder UseSerilog(this IHostBuilder builder)
-    {
-        return builder.UseSerilog((ctx, config) =>
-        {
-            config
-                .MinimumLevel.Information()
-                .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-                .MinimumLevel.Override("System", LogEventLevel.Warning)
-                .Enrich.FromLogContext()
-                .Destructure
-                    .ByTransforming<HttpResponseMessage>(m => new { m.StatusCode, m.ReasonPhrase, m.Headers, m.RequestMessage?.RequestUri })
-                .Destructure
-                    .ByTransformingWhere<ProtocolResponse>(x => typeof(ProtocolResponse).IsAssignableFrom(x), r => new { r.HttpStatusCode, r.HttpErrorReason, r.Error, r.ErrorType })
-                .WriteTo.Console()
-                .WriteTo.File(new CompactJsonFormatter(), "logs/Credible.CLI.log");
-
-            var verbose = ctx
-                .GetInvocationContext()
-                .ParseResult
-                .GetValueForOption(VerboseOption.Instance);
-
-            if (verbose)
-            {
-                config.MinimumLevel.Debug();
-                config.MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information);
-            }
-        }, true);
     }
 
     private static void WriteTitle() => AnsiConsole.Write(new FigletText("Credible CLI").Color(Color.Green));

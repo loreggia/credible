@@ -27,6 +27,15 @@ public static class Globals
         public const string TransformAlias = "t";
     }
 
+    public static class ExitCodes
+    {
+        public const int AuthenticationFailed = 11;
+        public const int ConnectionFailed = 10;
+        public const int FileNotFound = 20;
+        public const int Success = 0;
+        public const int UnknownError = 1;
+    }
+
     public static class GlobalOptions
     {
         public const string ClientId = "--client-id";

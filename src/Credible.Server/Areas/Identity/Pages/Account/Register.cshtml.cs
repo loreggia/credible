@@ -83,7 +83,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
                     var userCount = await _userManager.Users.CountAsync();
                     if (userCount == 1)
                     {
-                        var roleResult = await _userManager.AddToRoleAsync(user, Globals.Roles.Admin);
+                        var roleResult = await _userManager.AddToRoleAsync(user, SharedGlobals.Roles.Admin);
                         if (roleResult.Succeeded)
                         {
                             _logger.LogInformation("Added user to admin role.");

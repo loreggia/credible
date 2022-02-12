@@ -1,4 +1,4 @@
-using Credible.CLI.Commands.Secrets;
+using Credible.CLI.Commands.Secret;
 
 namespace Credible.CLI.Commands;
 

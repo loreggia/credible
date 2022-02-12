@@ -117,8 +117,8 @@ public static class Extensions
                 c.SwaggerEndpoint($"{description.GroupName}/swagger.json", description.GroupName.ToUpperInvariant());
             }
 
-            c.OAuthClientId(Globals.UiClientId);
-            c.OAuthScopes(Globals.Scopes.Admin, Globals.Scopes.Api);
+            c.OAuthClientId(SharedGlobals.UiClientId);
+            c.OAuthScopes(SharedGlobals.Scopes.Admin, SharedGlobals.Scopes.Api);
             c.OAuthUsePkce();
             c.PersistAuthorization();
         });

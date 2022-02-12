@@ -1,6 +1,6 @@
 namespace Credible.Shared;
 
-public static class Globals
+public static class SharedGlobals
 {
     public const string UiClientId = "Credible.UI";
 

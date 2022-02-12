@@ -7,11 +7,11 @@ public class TransformEnvCommand : Command
     {
     }
 
-    public class TransformEnvCommandHandler : CommandHandler<TransformJsonCommand>
+    public class TransformEnvCommandHandler : ICommandHandler<TransformJsonCommand>
     {
-        protected override async Task<ExitCode> InvokeCommandAsync(InvocationContext context)
+        public async Task<int> InvokeAsync(InvocationContext context)
         {
-            return ExitCode.Success;
+            return Globals.ExitCodes.Success;
         }
     }
 }

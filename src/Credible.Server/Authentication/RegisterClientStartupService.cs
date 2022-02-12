@@ -30,14 +30,14 @@ public class RegisterClientStartupService : IHostedService
 
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
 
-        if (await manager.FindByClientIdAsync(Globals.UiClientId, cancellationToken) is { } uiApp)
+        if (await manager.FindByClientIdAsync(SharedGlobals.UiClientId, cancellationToken) is { } uiApp)
         {
             await manager.DeleteAsync(uiApp, cancellationToken);
         }
 
         var descriptor = new OpenIddictApplicationDescriptor
         {
-            ClientId = Globals.UiClientId,
+            ClientId = SharedGlobals.UiClientId,
             DisplayName = "Credible UI",
             PostLogoutRedirectUris = { new Uri(authority + "/authentication/logout-callback") },
             Permissions =
@@ -51,8 +51,8 @@ public class RegisterClientStartupService : IHostedService
                 Permissions.Scopes.Email,
                 Permissions.Scopes.Profile,
                 Permissions.Scopes.Roles,
-                Permissions.Prefixes.Scope + Globals.Scopes.Admin,
-                Permissions.Prefixes.Scope + Globals.Scopes.Api
+                Permissions.Prefixes.Scope + SharedGlobals.Scopes.Admin,
+                Permissions.Prefixes.Scope + SharedGlobals.Scopes.Api
             },
             Type = ClientTypes.Public,
             ConsentType = ConsentTypes.Implicit

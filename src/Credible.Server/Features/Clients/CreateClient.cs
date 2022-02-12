@@ -28,7 +28,7 @@ public static class CreateClient
                 {
                     OpenIddictConstants.Permissions.Endpoints.Token,
                     OpenIddictConstants.Permissions.GrantTypes.ClientCredentials,
-                    OpenIddictConstants.Permissions.Prefixes.Scope + Shared.Globals.Scopes.Api
+                    OpenIddictConstants.Permissions.Prefixes.Scope + Shared.SharedGlobals.Scopes.Api
                 }
             };
             var appObject = await _applicationManager.CreateAsync(desc, cancellationToken);

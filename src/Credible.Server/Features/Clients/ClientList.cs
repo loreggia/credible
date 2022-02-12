@@ -26,7 +26,7 @@ public static class ClientList
             await foreach (var appObject in list.WithCancellation(cancellationToken))
             {
                 var clientId = await _applicationManager.GetClientIdAsync(appObject, cancellationToken);
-                if (clientId == Globals.UiClientId)
+                if (clientId == SharedGlobals.UiClientId)
                 {
                     continue;
                 }

@@ -331,7 +331,7 @@ public class AuthorizationController : Controller
 
             // add claims
             identity.AddClaim(Claims.Subject, clientId, Destinations.AccessToken, Destinations.IdentityToken);
-            identity.AddClaim(Globals.ClaimTypes.Uid, clientId, Destinations.AccessToken, Destinations.IdentityToken);
+            identity.AddClaim(SharedGlobals.ClaimTypes.Uid, clientId, Destinations.AccessToken, Destinations.IdentityToken);
             identity.AddClaim(Claims.Name, displayName, Destinations.AccessToken, Destinations.IdentityToken);
 
             foreach (var scope in request.GetScopes())
