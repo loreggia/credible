@@ -50,7 +50,7 @@ public static class UpdatePermissions
                 }
                 else
                 {
-                    entity = existingPermissions.FirstOrDefault(p => p.Uid == permissionItem.Uid.Value);
+                    entity = existingPermissions.Find(p => p.Uid == permissionItem.Uid.Value);
                     if (entity != null)
                     {
                         existingPermissions.Remove(entity);

@@ -17,7 +17,7 @@ public static class HostBuilderExtensions
             .Where(t => t.IsClass && !t.IsAbstract && typeof(ICommandHandler).IsAssignableFrom(t))
             .Select(t =>
             {
-                var handlerInterface = t.GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICommandHandler<>));
+                var handlerInterface = Array.Find(t.GetInterfaces(), i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICommandHandler<>));
                 return new { HandlerType = t, CommandType = handlerInterface?.GenericTypeArguments[0] };
             })
             .Where(x => x.CommandType != null);

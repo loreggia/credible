@@ -13,7 +13,7 @@ namespace Credible.Server.UI.Pages.UserGroups;
 
 public partial class UserGroups
 {
-    private readonly List<User> _users = new List<User>();
+    private readonly List<User> _users = new();
     private string? _searchValue;
     private MudTable<UserGroup> _table = null!;
 

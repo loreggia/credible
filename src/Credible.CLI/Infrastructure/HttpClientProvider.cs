@@ -3,7 +3,7 @@ using Credible.CLI.Configuration;
 
 namespace Credible.CLI.Infrastructure;
 
-public class HttpClientProvider : IHttpClientProvider, IDisposable
+public sealed class HttpClientProvider : IHttpClientProvider, IDisposable
 {
     private HttpClient? _client;
 
