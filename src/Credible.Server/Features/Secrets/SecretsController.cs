@@ -26,7 +26,7 @@ public class SecretsController : ApiController
         await _mediator.Send(new DeleteSecretRequest(uid), cancellationToken);
     }
 
-    [HttpGet("{path}")]
+    [HttpGet("{**path}")]
     public async Task<GetSecretResponse> GetSecretAsync([FromRoute] string path, CancellationToken cancellationToken)
     {
         var request = new GetSecretRequest(path);

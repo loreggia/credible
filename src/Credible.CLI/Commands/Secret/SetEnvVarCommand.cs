@@ -48,8 +48,7 @@ public sealed class SetEnvVarCommand : Command
 
             try
             {
-                var request = new GetSecretRequest(Secret);
-                var result = await client.GetFromJsonAsync<GetSecretResponse>("/api/v1/Secrets", request);
+                var result = await client.GetFromJsonAsync<GetSecretResponse>($"/api/v1/Secrets/{Secret}");
 
                 if (result != null)
                 {

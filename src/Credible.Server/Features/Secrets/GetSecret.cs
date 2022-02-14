@@ -28,7 +28,7 @@ public static class GetSecret
         public async Task<GetSecretResponse> Handle(GetSecretRequest request, CancellationToken cancellationToken)
         {
             var pathElements = request.Path.Split('/');
-            var folderNames = pathElements[..^2];
+            var folderNames = pathElements[..^1];
             var secretName = pathElements[^1];
 
             Folder folder = await _folderService.GetFolderTreeAsync(null, cancellationToken)
@@ -44,7 +44,7 @@ public static class GetSecret
 
             await _permissionService.RequireFolderPermissionAsync(folder.Uid, PermissionLevel.Read, cancellationToken);
 
-            var secret = await _dbContext.Secrets.FirstOrDefaultAsync(s => s.FolderId == folder.Id && s.Name == secretName, cancellationToken)
+            var secret = await _dbContext.Secrets.FirstOrDefaultAsync(s => s.FolderId == folder.Id && EF.Functions.Like(s.Name, secretName), cancellationToken)
                 ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
 
             var value = secret.Value != null ? Encoding.UTF8.GetString(secret.Value) : null;
