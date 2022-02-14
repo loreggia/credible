@@ -19,15 +19,15 @@ public class TransformTextCommand : Command
         public string File { get; set; } = null!;
         public string? OutFile { get; set; }
 
-        public async Task<int> InvokeAsync(InvocationContext context)
+        public Task<int> InvokeAsync(InvocationContext context)
         {
             if (!System.IO.File.Exists(File))
             {
                 _logger.LogError("The file {file} does not exist.", File);
-                return Globals.ExitCodes.FileNotFound;
+                return Task.FromResult(Globals.ExitCodes.FileNotFound);
             }
 
-            return Globals.ExitCodes.Success;
+            return Task.FromResult(Globals.ExitCodes.Success);
         }
     }
 }

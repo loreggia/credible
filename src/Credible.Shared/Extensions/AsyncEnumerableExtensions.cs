@@ -1,4 +1,4 @@
-﻿namespace Credible.Shared.Extensions;
+namespace Credible.Shared.Extensions;
 
 public static class AsyncEnumerableExtensions
 {

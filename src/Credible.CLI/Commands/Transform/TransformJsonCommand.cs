@@ -9,9 +9,9 @@ public class TransformJsonCommand : Command
 
     public class TransformJsonCommandHandler : ICommandHandler<TransformJsonCommand>
     {
-        public async Task<int> InvokeAsync(InvocationContext context)
+        public Task<int> InvokeAsync(InvocationContext context)
         {
-            return Globals.ExitCodes.Success;
+            return Task.FromResult(Globals.ExitCodes.Success);
         }
     }
 }
