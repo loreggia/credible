@@ -45,7 +45,11 @@ jobs:
     - name: ZIP CLI linux-x64
       run: zip -r cli-linux-x64.zip ./src/Credible.CLI/bin/publish/linux-x64 -x ./src/Credible.CLI/bin/publish/*
 
-    - name: Publish CLI osx-x64
-      run: dotnet publish ./src/Credible.CLI/Credible.CLI.csproj -p:PublishProfile=osx-x64
-    - name: ZIP CLI osx-x64
-      run: zip -r cli-osx-x64.zip ./src/Credible.CLI/bin/publish/osx-x64 -x ./src/Credible.CLI/bin/publish/*
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v2
+      with:
+        name: artifacts
+        retention-days: 1
+        path: |
+          LICENSE
+          *.zip
