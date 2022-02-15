@@ -1,0 +1,64 @@
+name: "pre-release"
+
+on:
+  push:
+    branches:
+      - "master"
+
+jobs:
+  pre-release:
+    name: "Pre Release"
+    runs-on: "ubuntu-latest"
+
+    steps:
+    - uses: actions/checkout@v2
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v1      
+      with:
+        dotnet-version: 6.x
+
+    - name: Restore dependencies
+      run: dotnet restore
+      
+    - name: Build
+      run: dotnet build --no-restore      
+
+    - name: Test
+      run: dotnet test --no-build --verbosity normal      
+
+    - name: Publish Server win-x64
+      run: dotnet publish ./src/Credible.Server/Credible.Server.csproj --no-build -p:PublishProfile=win-x64
+    - name: ZIP Server win-x64
+      run: zip -r server-win-x64.zip ./src/Credible.Server/bin/publish/win-x64
+
+    - name: Publish Server linux-x64
+      run: dotnet publish ./src/Credible.Server/Credible.Server.csproj --no-build -p:PublishProfile=linux-x64
+    - name: ZIP Server linux-x64
+      run: zip -r server-linux-x64.zip ./src/Credible.Server/bin/publish/linux-x64
+      
+    - name: Publish CLI win-x64
+      run: dotnet publish ./src/Credible.CLI/Credible.CLI.csproj --no-build -p:PublishProfile=win-x64
+    - name: ZIP CLI win-x64
+      run: zip -r cli-win-x64.zip ./src/Credible.CLI/bin/publish/win-x64
+
+    - name: Publish CLI linux-x64
+      run: dotnet publish ./src/Credible.CLI/Credible.CLI.csproj --no-build -p:PublishProfile=linux-x64
+    - name: ZIP CLI linux-x64
+      run: zip -r cli-linux-x64.zip ./src/Credible.CLI/bin/publish/linux-x64
+
+    - name: Publish CLI osx-x64
+      run: dotnet publish ./src/Credible.CLI/Credible.CLI.csproj --no-build -p:PublishProfile=osx-x64
+    - name: ZIP CLI osx-x64
+      run: zip -r cli-osx-x64.zip ./src/Credible.CLI/bin/publish/osx-x64
+
+    - name: Create Release
+      uses: "marvinpinto/action-automatic-releases@latest"
+      with:
+        repo_token: "${{ secrets.GITHUB_TOKEN }}"
+        automatic_release_tag: "latest"
+        prerelease: true
+        title: "Development Build"
+        files: |
+          LICENSE
+          *.zip
