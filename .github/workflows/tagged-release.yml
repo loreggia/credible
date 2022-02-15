@@ -4,10 +4,6 @@ on:
   push:
     tags: [ "v*" ]
   workflow_dispatch:
-    inputs:
-      ref:
-        description: "git ref"
-        required: true
 
 jobs:
   tagged-release:
