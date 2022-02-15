@@ -11,13 +11,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Shared", "src\Cred
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.CLI", "src\Credible.CLI\Credible.CLI.csproj", "{EE6F8FD3-9867-4F93-B126-6503F0E9E633}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{5F1E777B-FA8E-4872-B0F3-83EA00774F80}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Build", "Build", "{5F1E777B-FA8E-4872-B0F3-83EA00774F80}"
 	ProjectSection(SolutionItems) = preProject
 		.editorconfig = .editorconfig
-		.gitignore = .gitignore
 		Directory.Build.props = Directory.Build.props
-		LICENSE = LICENSE
-		README.md = README.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}"
@@ -25,6 +22,21 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Server.Tests", "src\Credible.Server.Tests\Credible.Server.Tests.csproj", "{BBC44EA7-46EA-440B-948E-292F11254E82}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Tests.Common", "src\Credible.Tests.Common\Credible.Tests.Common.csproj", "{F609E594-D689-4F7D-88DC-389D5BA00713}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "GitHub", "GitHub", "{94150447-8309-4BBE-B4B5-A93C2B76DB89}"
+	ProjectSection(SolutionItems) = preProject
+		.github\workflows\ci.yml = .github\workflows\ci.yml
+		.github\dependabot.yml = .github\dependabot.yml
+		.github\workflows\pre-release.yml = .github\workflows\pre-release.yml
+		.github\workflows\tagged-release.yml = .github\workflows\tagged-release.yml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "General", "General", "{3CA3ECF6-D368-46FB-BD52-AEB4D2EA1FF1}"
+	ProjectSection(SolutionItems) = preProject
+		.gitignore = .gitignore
+		LICENSE = LICENSE
+		README.md = README.md
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
