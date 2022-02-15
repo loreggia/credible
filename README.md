@@ -9,3 +9,4 @@ Credible is a secret/password manager server aimed for usage in CI/CD pipelines 
 # Builds
 
 [![CI](https://github.com/loreggia/credible/actions/workflows/ci.yml/badge.svg)](https://github.com/loreggia/credible/actions/workflows/ci.yml)
+[![pre-release](https://github.com/loreggia/credible/actions/workflows/pre-release.yml/badge.svg)](https://github.com/loreggia/credible/actions/workflows/pre-release.yml)
