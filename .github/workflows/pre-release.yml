@@ -6,16 +6,14 @@ on:
   workflow_dispatch:
 
 jobs:
+  publish:
+    uses: ./.github/workflows/.publish.yml
+
   pre-release:
     name: "Pre Release"
     runs-on: "ubuntu-latest"
 
     steps:
-    - uses: actions/checkout@v2
-
-    - name: "Publish"
-      uses: ./.github/workflows/.publish.yml
-
     - name: Create Release
       uses: "marvinpinto/action-automatic-releases@latest"
       with:
