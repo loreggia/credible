@@ -98,7 +98,7 @@ public static class Program
             config
                 .ReadFrom.Configuration(ctx.Configuration)
                 .ConfigureLogger();
-        });
+        }, true);
         return builder;
     }
 
