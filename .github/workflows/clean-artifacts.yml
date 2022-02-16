@@ -10,7 +10,7 @@ jobs:
   clean:
     runs-on: "ubuntu-latest"
     steps:
-    - uses: kolpav/purge-artifacts-action@v1
+    - uses: kolpav/purge-artifacts-action@f7d250863e189b08fbab5e8c59aabbbf900c6b36
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
         expire-in: 0
