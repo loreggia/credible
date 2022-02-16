@@ -12,3 +12,5 @@ jobs:
       tag: "latest"
       prerelease: true
       title: "Development Build"
+    secrets:
+      repo-token: ${{ secrets.PAT }}

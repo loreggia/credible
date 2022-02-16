@@ -13,6 +13,9 @@ on:
       title:
         required: false
         type: string
+    secrets:
+      repo-token:
+        required: true
 
 jobs:
   dotnet-publish:
@@ -59,7 +62,7 @@ jobs:
     - name: Create Release
       uses: "marvinpinto/action-automatic-releases@latest"
       with:
-        repo_token: "${{ secrets.PAT }}"
+        repo_token: "${{ secrets.repo_token }}"
         automatic_release_tag: ${{ inputs.tag }}
         prerelease: ${{ inputs.prerelease }}
         title: ${{ inputs.title }}

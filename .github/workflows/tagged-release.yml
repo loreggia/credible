@@ -8,3 +8,5 @@ on:
 jobs:
   dotnet-publish:
     uses: ./.github/workflows/.dotnet-publish.yml
+    secrets:
+      repo-token: ${{ secrets.PAT }}
