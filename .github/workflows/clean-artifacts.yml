@@ -1,0 +1,13 @@
+name: "clean-artifacts"
+
+on:
+  workflow_run:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    - uses: kolpav/purge-artifacts-action@v1
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        expire-in: 0
+        onlyPrefix: tmp_

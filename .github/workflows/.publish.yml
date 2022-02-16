@@ -48,7 +48,7 @@ jobs:
     - name: Upload artifacts
       uses: actions/upload-artifact@v2
       with:
-        name: artifacts
+        name: tmp_artifacts
         retention-days: 1
         path: |
           LICENSE
