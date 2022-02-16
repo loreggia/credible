@@ -2,6 +2,7 @@ name: "clean-artifacts"
 
 on:
   workflow_run:
+    workflows: ["release", "pre-release"]
   workflow_dispatch:
 
 jobs:
