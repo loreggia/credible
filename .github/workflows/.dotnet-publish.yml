@@ -2,6 +2,17 @@ name: "dotnet publish"
 
 on:
   workflow_call:
+    inputs:
+      tag:
+        required: false
+        type: string
+      prerelease:
+        required: false
+        type: boolean
+        default: false
+      title:
+        required: false
+        type: string
 
 jobs:
   dotnet-publish:
@@ -45,11 +56,13 @@ jobs:
     - name: ZIP CLI linux-x64
       run: cd ./src/Credible.CLI/bin/publish && zip -r ../../../../credible-cli-linux-x64.zip ./credible-cli-linux-x64
 
-    - name: Upload artifacts
-      uses: actions/upload-artifact@v2
+    - name: Create Release
+      uses: "marvinpinto/action-automatic-releases@latest"
       with:
-        name: tmp_artifacts
-        retention-days: 1
-        path: |
+        repo_token: "${{ secrets.PAT }}"
+        automatic_release_tag: ${{ inputs.tag }}
+        prerelease: ${{ inputs.prerelease }}
+        title: ${{ inputs.title }}
+        files: |
           LICENSE
           *.zip

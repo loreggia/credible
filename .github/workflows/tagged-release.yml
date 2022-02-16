@@ -2,29 +2,9 @@ name: "release"
 
 on:
   push:
-    tags: [ "v*" ]
+    tags: [ "[0-9]+.[0-9]+.[0-9]+-?*" ]
   workflow_dispatch:
 
 jobs:
   dotnet-publish:
     uses: ./.github/workflows/.dotnet-publish.yml
-
-  tagged-release:
-    name: "Tagged Release"
-    runs-on: "ubuntu-latest"
-    needs: "dotnet-publish"
-
-    steps:
-    - name: Download artifacts
-      uses: actions/download-artifact@v2
-      with:
-        name: tmp_artifacts
-
-    - name: Create release
-      uses: "marvinpinto/action-automatic-releases@latest"
-      with:
-        repo_token: "${{ secrets.PAT }}"
-        prerelease: false
-        files: |
-          LICENSE
-          *.zip
