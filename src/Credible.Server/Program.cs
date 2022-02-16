@@ -13,6 +13,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
+using Serilog;
+using Serilog.Events;
+using Serilog.Formatting.Compact;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
 
@@ -20,23 +23,38 @@ namespace Credible.Server;
 
 public static class Program
 {
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
-        var builder = WebApplication.CreateBuilder(args);
-        ConfigureServices(builder.Services, builder.Configuration);
-        var app = builder.Build();
-        ConfigureApp(app, app.Services, app.Environment);
-        app.Run();
+        Log.Logger = new LoggerConfiguration()
+            .ConfigureLogger()
+            .CreateLogger();
+
+        try
+        {
+            WebApplication.CreateBuilder(args)
+                .ConfigureHost()
+                .ConfigureServices()
+                .Build()
+                .ConfigureApp()
+                .Run();
+
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Unhandled exception");
+            return 1;
+        }
     }
 
-    private static void ConfigureApp(IApplicationBuilder app, IServiceProvider services, IHostEnvironment environment)
+    private static WebApplication ConfigureApp(this WebApplication app)
     {
-        using var startupScope = services.CreateScope();
+        using var startupScope = app.Services.CreateScope();
         var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         dbContext.Database.Migrate();
 
         // Configure the HTTP request pipeline.
-        if (environment.IsDevelopment())
+        if (app.Environment.IsDevelopment())
         {
             app.UseWebAssemblyDebugging();
         }
@@ -46,6 +64,8 @@ public static class Program
             // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
             app.UseHsts();
         }
+
+        app.UseSerilogRequestLogging();
 
         app.UseMiddleware<UnhandledExceptionMiddleware>();
 
@@ -67,16 +87,69 @@ public static class Program
             options.MapControllers();
             options.MapFallbackToFile("index.html");
         });
+
+        return app;
     }
 
-    private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
+    private static WebApplicationBuilder ConfigureHost(this WebApplicationBuilder builder)
     {
+        builder.Host.UseSerilog((ctx, config) =>
+        {
+            config
+                .ReadFrom.Configuration(ctx.Configuration)
+                .ConfigureLogger();
+        });
+        return builder;
+    }
+
+    private static LoggerConfiguration ConfigureLogger(this LoggerConfiguration config)
+    {
+        return config
+            .MinimumLevel.Warning()
+            .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
+            .Enrich.FromLogContext()
+            .WriteTo.Console()
+            .WriteTo.File(new CompactJsonFormatter(), Path.Combine("logs", "log.txt"));
+    }
+
+    private static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder)
+    {
+        var services = builder.Services;
+        var configuration = builder.Configuration;
+
+        services.AddOptions<AuthenticationOptions>()
+            .BindConfiguration(AuthenticationOptions.Section)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddOptions<DbOptions>()
+            .BindConfiguration(DbOptions.Section)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
         services.AddControllersWithViews();
         services.AddRazorPages();
 
         services.AddDbContext<ApplicationDbContext>(options =>
         {
-            options.UseSqlite(configuration.GetConnectionString("Default"));
+            var dbOptions = configuration
+                .GetRequiredSection(DbOptions.Section)
+                .Get<DbOptions>();
+
+            switch (dbOptions.Provider)
+            {
+                case DbProviderType.Sqlite:
+                    options.UseSqlite(dbOptions.ConnectionString);
+                    break;
+
+                case DbProviderType.SqlServer:
+                    options.UseSqlServer(dbOptions.ConnectionString);
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+
             options.UseOpenIddict();
         });
 
@@ -146,7 +219,24 @@ public static class Program
 
         services.AddSingleton<UnhandledExceptionMiddleware>();
 
-        services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
+        var authOptions = configuration
+            .GetRequiredSection(AuthenticationOptions.Section)
+            .Get<AuthenticationOptions>();
+        var authBuilder = services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
+
+        if (authOptions.AzureAd.IsEnabled)
+        {
+            authBuilder.AddOpenIdConnect("AzureAD", "Azure AD",
+                options =>
+                {
+                    options.ClientId = authOptions.AzureAd.ApplicationId;
+                    options.Authority = $"{authOptions.AzureAd.Instance.TrimEnd('/')}/{authOptions.AzureAd.TenantId}";
+                    options.SignInScheme = IdentityConstants.ExternalScheme;
+                    options.UseTokenLifetime = true;
+                    options.RequireHttpsMetadata = false;
+                });
+        }
+
         services.AddAuthorization(options =>
         {
             options.AddPolicy(ServerGlobals.Policies.ApiScope, policy =>
@@ -166,11 +256,6 @@ public static class Program
             });
         });
 
-        services.AddOptions<AuthenticationOptions>()
-            .BindConfiguration(AuthenticationOptions.Section)
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
         services.AddSwaggerDefault(configuration, new[] { typeof(Program).Assembly });
 
         services.AddMediatR(typeof(Program).Assembly);
@@ -183,5 +268,7 @@ public static class Program
 
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
+
+        return builder;
     }
 }
