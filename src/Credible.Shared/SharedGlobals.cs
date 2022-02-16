@@ -6,7 +6,7 @@ public static class SharedGlobals
 
     public static class ClaimTypes
     {
-        public const string Uid = "sub";
+        public const string Uid = "uid";
     }
 
     public static class Roles

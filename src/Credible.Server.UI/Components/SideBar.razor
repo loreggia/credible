@@ -3,7 +3,7 @@
     <MudNavLink Href="/secrets">Secrets</MudNavLink>
     <MudNavGroup Title="Security" Expanded="true">
         <MudNavLink Href="/clients">Clients</MudNavLink>
-        <AuthorizeView Roles="Admin">
+        <AuthorizeView Roles="@SharedGlobals.Roles.Admin">
             <MudNavLink Href="/users">Users</MudNavLink>
             <MudNavLink Href="/usergroups">User Groups</MudNavLink>
         </AuthorizeView>
