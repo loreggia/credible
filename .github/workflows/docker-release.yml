@@ -2,7 +2,7 @@ name: "docker publish"
 
 on:
   release:
-    types: [published, edited]
+    types: [released, prereleased, edited]
 
 jobs:
   docker-publish:
