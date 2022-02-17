@@ -8,15 +8,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="ApplicationDbContext.*" />
+    <None Remove="data/**" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Remove="libman.json" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <_WebToolingArtifacts Remove="Properties\PublishProfiles\linux-x64.pubxml" />
+    <None Include="libman.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
@@ -50,17 +49,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Credible.Server.UI\Credible.Server.UI.csproj" />
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Features\Connection\" />
-    <Folder Include="Features\Transforms\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="libman.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
 
 </Project>

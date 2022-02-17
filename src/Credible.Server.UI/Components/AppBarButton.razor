@@ -13,7 +13,7 @@
     public string? Href { get; set; }
 
     [Parameter]
-    public EventCallback<MouseEventArgs> OnClick { get; set; } = new EventCallback<MouseEventArgs>();
+    public EventCallback<MouseEventArgs> OnClick { get; set; }
 
     private async Task OnClicked(MouseEventArgs e)
     {

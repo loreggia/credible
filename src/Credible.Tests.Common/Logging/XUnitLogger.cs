@@ -73,7 +73,7 @@ public class XUnitLogger : ILogger
         {
             scopeState.Append("\n  => ");
 
-            if (scope is IEnumerable<KeyValuePair<string, object>> dict)
+            if (scope is IEnumerable<KeyValuePair<string, object?>> dict)
             {
                 scopeState.Append(dict.ToLogString());
             }

@@ -52,6 +52,7 @@ public class SwaggerDefaultValues : IOperationFilter
 
             if (parameter.Description == null)
             {
+                // ReSharper disable once ConstantConditionalAccessQualifier
                 parameter.Description = description.ModelMetadata?.Description;
             }
 

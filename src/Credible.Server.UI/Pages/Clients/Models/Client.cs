@@ -4,9 +4,9 @@ namespace Credible.Server.UI.Pages.Clients.Models;
 
 public class Client
 {
-    public string? ClientId { get; set; }
+    public string? ClientId { get; init; }
 
-    public string? Id { get; set; }
+    public string? Id { get; init; }
 
     [Required]
     public string? Name { get; set; }

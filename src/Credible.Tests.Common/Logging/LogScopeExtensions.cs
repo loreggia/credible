@@ -4,7 +4,7 @@ namespace Credible.Tests.Common.Logging;
 
 public static class LogScopeExtensions
 {
-    public static string ToLogString(this IEnumerable<KeyValuePair<string, object>> dict)
+    public static string ToLogString(this IEnumerable<KeyValuePair<string, object?>> dict)
     {
         var result = new List<string>();
 

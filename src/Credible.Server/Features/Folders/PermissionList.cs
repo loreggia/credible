@@ -4,7 +4,7 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using MediatR;
 
-namespace Credible.Server.Features.Permissions;
+namespace Credible.Server.Features.Folders;
 
 public static class PermissionList
 {

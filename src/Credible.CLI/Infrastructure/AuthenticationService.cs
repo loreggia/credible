@@ -33,7 +33,7 @@ public class AuthenticationService : IAuthenticationService
             Address = discoveryResponse.TokenEndpoint,
             ClientId = _options.Value.ClientId,
             ClientSecret = _options.Value.ClientSecret,
-            Scope = Shared.SharedGlobals.Scopes.Api
+            Scope = SharedGlobals.Scopes.Api
         };
         var tokenResponse = await client.RequestClientCredentialsTokenAsync(tokenRequest);
 
