@@ -2,6 +2,7 @@ using Credible.Server.Authentication;
 using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.DataAccess.ProviderContexts;
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Swagger;
 using Credible.Server.Services;
@@ -10,6 +11,7 @@ using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
@@ -40,11 +42,25 @@ public static class Program
 
             return 0;
         }
+        catch (OptionsValidationException ex)
+        {
+            foreach (var failure in ex.Failures)
+            {
+                Log.Error(failure);
+            }
+        }
         catch (Exception ex)
         {
+            // https://stackoverflow.com/questions/70247187/microsoft-extensions-hosting-hostfactoryresolverhostinglistenerstopthehostexce
+            if (ex.GetType().Name.EndsWith("StopTheHostException"))
+            {
+                return 0;
+            }
+
             Log.Error(ex, "Unhandled exception");
-            return 1;
         }
+
+        return 1;
     }
 
     private static WebApplication ConfigureApp(this WebApplication app)
@@ -117,6 +133,9 @@ public static class Program
         var services = builder.Services;
         var configuration = builder.Configuration;
 
+        services.AddControllersWithViews();
+        services.AddRazorPages();
+
         services.AddOptions<AuthenticationOptions>()
             .BindConfiguration(AuthenticationOptions.Section)
             .ValidateDataAnnotations()
@@ -127,31 +146,27 @@ public static class Program
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddControllersWithViews();
-        services.AddRazorPages();
+        var dbOptions = configuration
+            .GetRequiredSection(DbOptions.Section)
+            .Get<DbOptions>();
 
-        services.AddDbContext<ApplicationDbContext>(options =>
+        switch (dbOptions.Provider)
         {
-            var dbOptions = configuration
-                .GetRequiredSection(DbOptions.Section)
-                .Get<DbOptions>();
+            case DbProviderType.Sqlite:
+                services.AddDbContext<ApplicationDbContext, SqliteDbContext>();
+                break;
 
-            switch (dbOptions.Provider)
-            {
-                case DbProviderType.Sqlite:
-                    options.UseSqlite(dbOptions.ConnectionString);
-                    break;
+            case DbProviderType.SqlServer:
+                services.AddDbContext<ApplicationDbContext, SqlServerDbContext>();
+                break;
 
-                case DbProviderType.SqlServer:
-                    options.UseSqlServer(dbOptions.ConnectionString);
-                    break;
+            case DbProviderType.PostgreSql:
+                services.AddDbContext<ApplicationDbContext, PostgreSqlDbContext>();
+                break;
 
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-
-            options.UseOpenIddict();
-        });
+            default:
+                throw new ArgumentOutOfRangeException(nameof(dbOptions.Provider), "Invalid db provider.");
+        }
 
         services.AddDefaultIdentity<UserEntity>(options =>
             {

@@ -24,7 +24,7 @@ builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().Cre
 services.AddOptions();
 services.AddOidcAuthentication(options =>
 {
-    options.ProviderOptions.Authority = "https://localhost:5063/";
+    options.ProviderOptions.Authority = builder.HostEnvironment.BaseAddress;
     options.ProviderOptions.ClientId = SharedGlobals.UiClientId;
     options.ProviderOptions.ResponseType = "code";
     options.ProviderOptions.DefaultScopes.Add(SharedGlobals.Scopes.Admin);
@@ -37,7 +37,7 @@ services.AddOidcAuthentication(options =>
     // authorization error responses (e.g error=access_denied responses) from the URL fragment.
     // For more information about this bug, visit https://github.com/dotnet/aspnetcore/issues/28344.
     options.ProviderOptions.ResponseMode = "query";
-    options.AuthenticationPaths.RemoteRegisterPath = "https://localhost:44310/Identity/Account/Register";
+    options.AuthenticationPaths.RemoteRegisterPath = $"{builder.HostEnvironment.BaseAddress}/Identity/Account/Register";
     options.UserOptions.RoleClaim = "role";
 });
 

@@ -1,5 +1,7 @@
 FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 WORKDIR /app
+VOLUME /app/data
+VOLUME /app/logs
 EXPOSE 80
 EXPOSE 443
 
@@ -19,4 +21,5 @@ RUN dotnet publish "Credible.Server.csproj" -c Release -o /app/publish
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+
 ENTRYPOINT ["dotnet", "Credible.Server.dll"]

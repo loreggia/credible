@@ -24,13 +24,14 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     public DbSet<UserGroupEntity> UserGroups { get; set; } = null!;
 
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        optionsBuilder.UseOpenIddict();
+        base.OnConfiguring(optionsBuilder);
+    }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        if (Database.IsSqlite())
-        {
-            builder.UseCollation("NOCASE");
-        }
-
         base.OnModelCreating(builder);
 
         builder.Entity<FolderEntity>(t =>
