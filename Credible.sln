@@ -45,6 +45,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{566E
 		scripts\New-Migration.ps1 = scripts\New-Migration.ps1
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docker", "Docker", "{CC0E4BEE-7CCB-43FB-A4A8-B96338CF581C}"
+	ProjectSection(SolutionItems) = preProject
+		docker\docker-compose-up.ps1 = docker\docker-compose-up.ps1
+		docker\docker-compose.yml = docker\docker-compose.yml
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

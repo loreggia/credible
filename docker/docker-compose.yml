@@ -1,10 +1,11 @@
+# Example for running the server together with a PostgreSQL database
 version: '3.4'
 
 services:
   credible:
     image: loreggia/credible:latest
     build:
-      context: ../..
+      context: ../
       dockerfile: ./src/Credible.Server/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
@@ -19,9 +20,8 @@ services:
       - "9080:80"
       - "9443:443"
     volumes:
-      - "${APPDATA}/ASP.NET/Https:/root/.aspnet/https:ro"
-      - "${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro"
-    restart: always
+      - "./https:/root/.aspnet/https:ro"
+    #restart: always
 
   database:
     image: postgres
