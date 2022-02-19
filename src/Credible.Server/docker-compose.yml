@@ -13,7 +13,7 @@ services:
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/root/.aspnet/https/Credible.Server.pfx
       - ASPNETCORE_Kestrel__Certificates__Default__Password=71bd8a76-5619-40fd-bc0f-e6f0abbf1987
       - Credible__Authentication__Authority=https://localhost:9443
-      - Credible__Database__ConnectionString=Host=database;Database=credible;Username=credible;Password=4xHaAlk1OblVtBeE;
+      - Credible__Database__ConnectionString=Host=database;Database=credible;Username=credible;Password=changeme;
       - Credible__Database__Provider=PostgreSql
     ports:
       - "9080:80"
@@ -21,11 +21,11 @@ services:
     volumes:
       - "${APPDATA}/ASP.NET/Https:/root/.aspnet/https:ro"
       - "${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro"
-    #restart: always
+    restart: always
 
   database:
     image: postgres
     restart: always
     environment:
       - POSTGRES_USER=credible
-      - POSTGRES_PASSWORD=4xHaAlk1OblVtBeE
+      - POSTGRES_PASSWORD=changeme
