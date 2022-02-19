@@ -44,6 +44,18 @@ public static class Program
 
             return 0;
         }
+        catch (AggregateException ex)
+            when (ex.InnerExceptions.All(iex => iex is OptionsValidationException))
+        {
+            foreach (var iex in ex.InnerExceptions)
+            {
+                var validationEx = (OptionsValidationException)iex;
+                foreach (var failure in validationEx.Failures)
+                {
+                    Log.Error(failure);
+                }
+            }
+        }
         catch (OptionsValidationException ex)
         {
             foreach (var failure in ex.Failures)
