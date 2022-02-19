@@ -4,11 +4,13 @@ using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.DataAccess.ProviderContexts;
 using Credible.Server.Infrastructure;
+using Credible.Server.Infrastructure.Email;
 using Credible.Server.Infrastructure.Swagger;
 using Credible.Server.Services;
 using Credible.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -166,6 +168,29 @@ public static class Program
 
             default:
                 throw new ArgumentOutOfRangeException(nameof(dbOptions.Provider), "Invalid db provider.");
+        }
+
+        services.AddOptions<EmailOptions>()
+            .BindConfiguration(EmailOptions.Section)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        var emailOptions = configuration
+            .GetRequiredSection(EmailOptions.Section)
+            .Get<EmailOptions>();
+
+        switch (emailOptions.Provider)
+        {
+            case EmailProviderType.Smtp:
+                services.AddTransient<IEmailSender, SmtpEmailSender>();
+                break;
+
+            case EmailProviderType.SendGrid:
+                services.AddTransient<IEmailSender, SendGridEmailSender>();
+                break;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(emailOptions.Provider), "Invalid email provider.");
         }
 
         services.AddDefaultIdentity<UserEntity>(options =>

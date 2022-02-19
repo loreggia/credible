@@ -1,0 +1,42 @@
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.Extensions.Options;
+using SendGrid;
+using SendGrid.Helpers.Mail;
+
+namespace Credible.Server.Infrastructure.Email
+{
+    public class SendGridEmailSender : IEmailSender
+    {
+        private readonly ILogger<SendGridEmailSender> _logger;
+        private readonly IOptions<EmailOptions> _options;
+
+        public SendGridEmailSender(IOptions<EmailOptions> options, ILogger<SendGridEmailSender> logger)
+        {
+            _options = options;
+            _logger = logger;
+        }
+
+        public async Task SendEmailAsync(string email, string subject, string htmlMessage)
+        {
+            _logger.LogInformation("Sending email to {to} via SendGrid. Subject: {subject}", email, subject);
+
+            var options = _options.Value;
+
+            var client = new SendGridClient(options.SendGrid.ApiKey);
+            var from = new EmailAddress(options.FromAddress, options.FromName);
+            var to = new EmailAddress(email);
+            var message = MailHelper.CreateSingleEmail(from, to, subject, htmlMessage, htmlMessage);
+            message.SetClickTracking(false, false);
+            var response = await client.SendEmailAsync(message);
+
+            if (response.IsSuccessStatusCode)
+            {
+                _logger.LogInformation("Email to {to} sent via SendGrid.", email);
+            }
+            else
+            {
+                _logger.LogError("Failed to send email to {to} via SendGrid. Subject: {subject}", email, subject);
+            }
+        }
+    }
+}
