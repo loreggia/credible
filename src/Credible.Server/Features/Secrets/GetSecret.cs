@@ -1,7 +1,5 @@
-using System.Text;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
-using Credible.Server.Models;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -31,8 +29,8 @@ public static class GetSecret
             var folderNames = pathElements[..^1];
             var secretName = pathElements[^1];
 
-            Folder folder = await _folderService.GetFolderTreeAsync(null, cancellationToken)
-                            ?? throw ApiException.NotFound();
+            var folder = await _folderService.GetFolderTreeAsync(null, cancellationToken)
+                         ?? throw ApiException.NotFound();
 
             foreach (var folderName in folderNames)
             {
@@ -47,8 +45,7 @@ public static class GetSecret
             var secret = await _dbContext.Secrets.FirstOrDefaultAsync(s => s.FolderId == folder.Id && EF.Functions.Like(s.Name, secretName), cancellationToken)
                 ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
 
-            var value = secret.Value != null ? Encoding.UTF8.GetString(secret.Value) : null;
-            return new GetSecretResponse(secret.Uid, secret.Name, value);
+            return new GetSecretResponse(secret.Uid, secret.Name, secret.Value);
         }
     }
 }

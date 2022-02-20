@@ -1,4 +1,3 @@
-using System.Text;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
@@ -33,11 +32,7 @@ public static class UpdateSecret
             await _permissionService.RequireFolderPermissionAsync(secret.Folder.Uid, PermissionLevel.Read, cancellationToken);
 
             secret.Name = request.Name;
-
-            if (request.Value != null)
-            {
-                secret.Value = Encoding.UTF8.GetBytes(request.Value);
-            }
+            secret.Value = request.Value;
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);
 

@@ -184,14 +184,61 @@ namespace Credible.Server.Migrations.SqlServer
                     b.Property<Guid>("Uid")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<byte[]>("Value")
-                        .HasColumnType("varbinary(max)");
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("FolderId");
 
                     b.ToTable("Secret", (string)null);
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretFileEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"), 1L, 1);
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Creator")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("Modified")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Modifier")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("SecretId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SecretId");
+
+                    b.ToTable("SecretFile", (string)null);
                 });
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>
@@ -676,6 +723,17 @@ namespace Credible.Server.Migrations.SqlServer
                     b.Navigation("Folder");
                 });
 
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretFileEntity", b =>
+                {
+                    b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
+                        .WithMany("Files")
+                        .HasForeignKey("SecretId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Secret");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
                 {
                     b.HasOne("Credible.Server.DataAccess.Entities.RoleEntity", null)
@@ -773,6 +831,11 @@ namespace Credible.Server.Migrations.SqlServer
                     b.Navigation("Permissions");
 
                     b.Navigation("Secrets");
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
+                {
+                    b.Navigation("Files");
                 });
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>

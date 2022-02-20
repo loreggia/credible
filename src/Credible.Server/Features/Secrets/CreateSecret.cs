@@ -1,4 +1,3 @@
-using System.Text;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
@@ -34,7 +33,7 @@ public static class CreateSecret
             {
                 Folder = folder,
                 Name = request.Name,
-                Value = request.Value != null ? Encoding.UTF8.GetBytes(request.Value) : null
+                Value = request.Value
             };
 
             await _dbContext.Secrets.AddAsync(secret, cancellationToken);

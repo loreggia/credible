@@ -183,14 +183,61 @@ namespace Credible.Server.Migrations.PostgreSql
                     b.Property<Guid>("Uid")
                         .HasColumnType("uuid");
 
-                    b.Property<byte[]>("Value")
-                        .HasColumnType("bytea");
+                    b.Property<string>("Value")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
                     b.HasIndex("FolderId");
 
                     b.ToTable("Secret", (string)null);
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretFileEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Creator")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Modified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Modifier")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("SecretId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SecretId");
+
+                    b.ToTable("SecretFile", (string)null);
                 });
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>
@@ -671,6 +718,17 @@ namespace Credible.Server.Migrations.PostgreSql
                     b.Navigation("Folder");
                 });
 
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretFileEntity", b =>
+                {
+                    b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
+                        .WithMany("Files")
+                        .HasForeignKey("SecretId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Secret");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
                 {
                     b.HasOne("Credible.Server.DataAccess.Entities.RoleEntity", null)
@@ -768,6 +826,11 @@ namespace Credible.Server.Migrations.PostgreSql
                     b.Navigation("Permissions");
 
                     b.Navigation("Secrets");
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
+                {
+                    b.Navigation("Files");
                 });
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>
