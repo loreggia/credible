@@ -31,18 +31,13 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         private async Task CreateAsync()
         {
-            if (FolderUid == null)
-            {
-                return;
-            }
-
-            await ShowEditDialogAsync("Create secret", new Secret(FolderUid.Value));
+            await ShowEditDialogAsync("Create secret", null);
             await _table.ReloadServerData();
         }
 
         private async Task EditAsync(Secret secret)
         {
-            await ShowEditDialogAsync("Edit secret", secret);
+            await ShowEditDialogAsync("Edit secret", secret.Uid);
             await _table.ReloadServerData();
         }
 
@@ -83,9 +78,18 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             await _table.ReloadServerData();
         }
 
-        private async Task ShowEditDialogAsync(string title, Secret secret)
+        private async Task ShowEditDialogAsync(string title, Guid? secretUid)
         {
-            var parameters = new DialogParameters { { nameof(EditSecretDialog.SecretUid), secret.Uid } };
+            if (FolderUid == null)
+            {
+                return;
+            }
+
+            var parameters = new DialogParameters
+            {
+                { nameof(EditSecretDialog.SecretUid), secretUid },
+                { nameof(EditSecretDialog.FolderUid), FolderUid.Value }
+            };
             await _dialogService.Show<EditSecretDialog>(title, parameters).Result;
             await _table.ReloadServerData();
         }

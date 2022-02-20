@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
@@ -16,6 +17,9 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         private Secret _secret = null!;
         private bool _valueInputDots = true;
 
+        [Parameter, Required]
+        public Guid FolderUid { get; set; }
+
         [Inject]
         public HttpClient HttpClient { get; set; } = null!;
 
@@ -23,7 +27,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         public MudDialogInstance MudDialog { get; set; } = null!;
 
         [Parameter]
-        public Guid SecretUid { get; set; }
+        public Guid? SecretUid { get; set; }
 
         [Inject]
         public ISnackbar Snackbar { get; set; } = null!;
@@ -54,6 +58,12 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         private async Task LoadDataAsync()
         {
+            if (SecretUid == null)
+            {
+                _secret = new Secret(FolderUid);
+                return;
+            }
+
             try
             {
                 _isLoading = true;
@@ -102,7 +112,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                 }
                 else
                 {
-                    var request = new UpdateSecretRequest(_secret.FolderUid, _secret.Name!, _secret.Value);
+                    var request = new UpdateSecretRequest(_secret.Uid.Value, _secret.Name!, _secret.Value);
                     response = await HttpClient.PutAsJsonAsync($"Secrets/{_secret.Uid}", request);
                 }
 

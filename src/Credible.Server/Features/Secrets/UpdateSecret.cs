@@ -23,13 +23,19 @@ public static class UpdateSecret
 
         public async Task<Unit> Handle(UpdateSecretRequest request, CancellationToken cancellationToken)
         {
-            var secret = await _dbContext
+            var query = await _dbContext
                              .Secrets
-                             .Include(s => s.Folder)
-                             .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
+                             .Select(s => new
+                             {
+                                 Secret = s,
+                                 FolderUid = s.Folder.Uid
+                             })
+                             .FirstOrDefaultAsync(x => x.Secret.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            await _permissionService.RequireFolderPermissionAsync(secret.Folder.Uid, PermissionLevel.Read, cancellationToken);
+            await _permissionService.RequireFolderPermissionAsync(query.FolderUid, PermissionLevel.Write, cancellationToken);
+
+            var secret = query.Secret;
 
             secret.Name = request.Name;
             secret.Value = request.Value;
