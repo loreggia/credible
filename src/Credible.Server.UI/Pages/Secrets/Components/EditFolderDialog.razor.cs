@@ -26,10 +26,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         [Inject]
         public ISnackbar Snackbar { get; set; } = null!;
 
-        private void Cancel()
-        {
-            MudDialog.Cancel();
-        }
+        private void Cancel() => MudDialog.Cancel();
 
         private async Task Submit()
         {
@@ -77,7 +74,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
                 Snackbar.HandleResponse(response);
 
-                MudDialog.Close(DialogResult.Ok(true));
+                MudDialog.Close();
             }
             catch (Exception ex)
             {

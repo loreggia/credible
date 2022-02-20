@@ -33,10 +33,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             await LoadDataAsync();
         }
 
-        private void Cancel()
-        {
-            MudDialog.Cancel();
-        }
+        private void Cancel() => MudDialog.Cancel();
 
         private void ChangeValueInputType()
         {
@@ -76,13 +73,13 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                 else
                 {
                     Snackbar.Add("Failed to load secret.", Severity.Error);
-                    MudDialog.Close(DialogResult.Cancel());
+                    MudDialog.Cancel();
                 }
             }
             catch (Exception ex)
             {
                 Snackbar.HandleException(ex);
-                MudDialog.Close(DialogResult.Cancel());
+                MudDialog.Cancel();
             }
             finally
             {
@@ -111,7 +108,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
                 Snackbar.HandleResponse(response);
 
-                MudDialog.Close(DialogResult.Ok(true));
+                MudDialog.Close();
             }
             catch (Exception ex)
             {

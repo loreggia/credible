@@ -56,7 +56,7 @@ namespace Credible.Server.UI.Pages.UserGroups.Components
 
                 Snackbar.HandleResponse(response);
 
-                MudDialog.Close(DialogResult.Ok(true));
+                MudDialog.Close();
             }
             catch (Exception ex)
             {
