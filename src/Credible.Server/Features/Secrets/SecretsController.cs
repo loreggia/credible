@@ -26,6 +26,14 @@ public class SecretsController : ApiController
         await _mediator.Send(new DeleteSecretRequest(uid), cancellationToken);
     }
 
+    [HttpGet("File/{uid:guid}")]
+    public async Task<FileResult> GetFileAsync(Guid uid, CancellationToken cancellationToken)
+    {
+        var request = new GetSecretFileRequest(uid);
+        var response = await _mediator.Send(request, cancellationToken);
+        return File(response.Stream, response.ContentType, response.Name);
+    }
+
     [HttpGet("{**path}")]
     public async Task<GetSecretResponse> GetSecretAsync([FromRoute] string path, CancellationToken cancellationToken)
     {

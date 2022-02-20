@@ -20,6 +20,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     public DbSet<PermissionEntity> Permissions { get; set; } = null!;
 
+    public DbSet<SecretFileEntity> SecretFiles { get; set; } = null!;
+
     public DbSet<SecretEntity> Secrets { get; set; } = null!;
 
     public DbSet<UserGroupEntity> UserGroups { get; set; } = null!;
@@ -59,6 +61,16 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
             t.HasOne(s => s.Folder)
                 .WithMany(f => f.Secrets)
+                .OnDelete(DeleteBehavior.Cascade)
+                .IsRequired();
+        });
+
+        builder.Entity<SecretFileEntity>(t =>
+        {
+            t.ToTable("SecretFile");
+
+            t.HasOne(f => f.Secret)
+                .WithMany(s => s.Files)
                 .OnDelete(DeleteBehavior.Cascade)
                 .IsRequired();
         });

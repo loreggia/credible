@@ -36,6 +36,18 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             _valueInputDots = !_valueInputDots;
         }
 
+        private void DeleteFile(SecretFile file)
+        {
+            Secret.Files.Remove(file);
+        }
+
+        private string GetDownloadLink(SecretFile file)
+        {
+            return file.Uid != null
+                ? $"{HttpClient.BaseAddress}/Secrets/File/{file.Uid}"
+                : string.Empty;
+        }
+
         private async Task Submit()
         {
             try
@@ -69,8 +81,11 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             }
         }
 
-        private void UploadFiles(InputFileChangeEventArgs obj)
+        private void UploadFiles(InputFileChangeEventArgs e)
         {
+            var files = e.GetMultipleFiles()
+                .Select(f => new SecretFile(f));
+            Secret.Files.AddRange(files);
         }
     }
 }
