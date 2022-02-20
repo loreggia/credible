@@ -9,7 +9,17 @@ public class Secret
         FolderUid = folderUid;
     }
 
-    public List<SecretFile> Files { get; set; } = new();
+    public Secret(Guid? uid, Guid folderUid, string name, string? value, IEnumerable<SecretFile> files)
+    {
+        Uid = uid;
+        FolderUid = folderUid;
+        Name = name;
+        Value = value;
+
+        Files.AddRange(files);
+    }
+
+    public List<SecretFile> Files { get; } = new();
     public Guid FolderUid { get; }
     public string? Name { get; set; }
     public Guid? Uid { get; set; }
@@ -22,18 +32,18 @@ public class SecretFile
     {
         FileUpload = fileUpload;
         Name = fileUpload.Name;
-        Size = fileUpload.Size;
+        ContentType = fileUpload.ContentType;
     }
 
-    public SecretFile(Guid uid, string name, long size)
+    public SecretFile(Guid uid, string name, string contentType)
     {
         Uid = uid;
         Name = name;
-        Size = size;
+        ContentType = contentType;
     }
 
+    public string ContentType { get; }
     public IBrowserFile? FileUpload { get; }
     public string Name { get; }
-    public long Size { get; }
     public Guid? Uid { get; }
 }

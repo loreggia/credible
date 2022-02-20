@@ -8,9 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Secrets;
 
-public static class GetSecret
+public static class GetSecretValue
 {
-    public sealed class Handler : IRequestHandler<GetSecretRequest, GetSecretResponse>
+    public sealed class Handler : IRequestHandler<GetSecretValueRequest, GetSecretValueResponse>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IFolderService _folderService;
@@ -23,7 +23,7 @@ public static class GetSecret
             _permissionService = permissionService;
         }
 
-        public async Task<GetSecretResponse> Handle(GetSecretRequest request, CancellationToken cancellationToken)
+        public async Task<GetSecretValueResponse> Handle(GetSecretValueRequest request, CancellationToken cancellationToken)
         {
             var pathElements = request.Path.Split('/');
             var folderNames = pathElements[..^1];
@@ -45,7 +45,7 @@ public static class GetSecret
             var secret = await _dbContext.Secrets.FirstOrDefaultAsync(s => s.FolderId == folder.Id && EF.Functions.Like(s.Name, secretName), cancellationToken)
                 ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
 
-            return new GetSecretResponse(secret.Uid, secret.Name, secret.Value);
+            return new GetSecretValueResponse(secret.Uid, secret.Name, secret.Value);
         }
     }
 }

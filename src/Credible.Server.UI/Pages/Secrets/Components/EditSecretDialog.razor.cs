@@ -5,6 +5,7 @@ using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
+using SecretFile = Credible.Server.UI.Pages.Secrets.Models.SecretFile;
 
 namespace Credible.Server.UI.Pages.Secrets.Components
 {
@@ -12,6 +13,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
     {
         private bool _isLoading;
         private bool _isValid;
+        private Secret _secret = null!;
         private bool _valueInputDots = true;
 
         [Inject]
@@ -21,10 +23,15 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         public MudDialogInstance MudDialog { get; set; } = null!;
 
         [Parameter]
-        public Secret Secret { get; set; } = null!;
+        public Guid SecretUid { get; set; }
 
         [Inject]
         public ISnackbar Snackbar { get; set; } = null!;
+
+        protected override async Task OnParametersSetAsync()
+        {
+            await LoadDataAsync();
+        }
 
         private void Cancel()
         {
@@ -38,7 +45,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         private void DeleteFile(SecretFile file)
         {
-            Secret.Files.Remove(file);
+            _secret!.Files.Remove(file);
         }
 
         private string GetDownloadLink(SecretFile file)
@@ -46,6 +53,41 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             return file.Uid != null
                 ? $"{HttpClient.BaseAddress}/Secrets/File/{file.Uid}"
                 : string.Empty;
+        }
+
+        private async Task LoadDataAsync()
+        {
+            try
+            {
+                _isLoading = true;
+                StateHasChanged();
+
+                var response = await HttpClient.GetFromJsonAsync<GetSecretResponse>($"Secrets/{SecretUid}");
+                if (response != null)
+                {
+                    _secret = new Secret(
+                        response.Uid,
+                        response.FolderUid,
+                        response.Name,
+                        response.Value,
+                        response.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType))
+                    );
+                }
+                else
+                {
+                    Snackbar.Add("Failed to load secret.", Severity.Error);
+                    MudDialog.Close(DialogResult.Cancel());
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.HandleException(ex);
+                MudDialog.Close(DialogResult.Cancel());
+            }
+            finally
+            {
+                _isLoading = false;
+            }
         }
 
         private async Task Submit()
@@ -56,15 +98,15 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                 StateHasChanged();
 
                 HttpResponseMessage response;
-                if (Secret.Uid == null)
+                if (_secret.Uid == null)
                 {
-                    var request = new CreateSecretRequest(Secret.FolderUid, Secret.Name!, Secret.Value);
+                    var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, _secret.Value);
                     response = await HttpClient.PostAsJsonAsync("Secrets", request);
                 }
                 else
                 {
-                    var request = new UpdateSecretRequest(Secret.FolderUid, Secret.Name!, Secret.Value);
-                    response = await HttpClient.PutAsJsonAsync($"Secrets/{Secret.Uid}", request);
+                    var request = new UpdateSecretRequest(_secret.FolderUid, _secret.Name!, _secret.Value);
+                    response = await HttpClient.PutAsJsonAsync($"Secrets/{_secret.Uid}", request);
                 }
 
                 Snackbar.HandleResponse(response);
@@ -85,7 +127,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         {
             var files = e.GetMultipleFiles()
                 .Select(f => new SecretFile(f));
-            Secret.Files.AddRange(files);
+            _secret.Files.AddRange(files);
         }
     }
 }

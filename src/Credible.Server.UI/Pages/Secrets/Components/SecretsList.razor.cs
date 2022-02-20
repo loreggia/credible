@@ -85,14 +85,9 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         private async Task ShowEditDialogAsync(string title, Secret secret)
         {
-            var parameters = new DialogParameters { { nameof(EditSecretDialog.Secret), secret } };
-            var dialog = _dialogService.Show<EditSecretDialog>(title, parameters);
-            var result = await dialog.Result;
-
-            if (!result.Cancelled)
-            {
-                await _table.ReloadServerData();
-            }
+            var parameters = new DialogParameters { { nameof(EditSecretDialog.SecretUid), secret.Uid } };
+            await _dialogService.Show<EditSecretDialog>(title, parameters).Result;
+            await _table.ReloadServerData();
         }
     }
 }

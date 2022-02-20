@@ -34,10 +34,17 @@ public class SecretsController : ApiController
         return File(response.Stream, response.ContentType, response.Name);
     }
 
-    [HttpGet("{**path}")]
-    public async Task<GetSecretResponse> GetSecretAsync([FromRoute] string path, CancellationToken cancellationToken)
+    [HttpGet("{uid:guid}")]
+    public async Task<GetSecretResponse> GetSecretAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
     {
-        var request = new GetSecretRequest(path);
+        var request = new GetSecretRequest(uid);
+        return await _mediator.Send(request, cancellationToken);
+    }
+
+    [HttpGet("{**path}")]
+    public async Task<GetSecretValueResponse> GetSecretValueAsync([FromRoute] string path, CancellationToken cancellationToken)
+    {
+        var request = new GetSecretValueRequest(path);
         return await _mediator.Send(request, cancellationToken);
     }
 
