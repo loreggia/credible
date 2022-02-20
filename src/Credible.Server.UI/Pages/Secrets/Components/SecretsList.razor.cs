@@ -1,5 +1,4 @@
 using System.Net.Http.Json;
-using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
@@ -17,14 +16,14 @@ namespace Credible.Server.UI.Pages.Secrets.Components
         private MudTable<Secret> _table = null!;
 
         [Parameter]
-        public Guid? FolderId { get; set; }
+        public Guid? FolderUid { get; set; }
 
         protected override async Task OnParametersSetAsync()
         {
-            if (FolderId != _prevFolderId)
+            if (FolderUid != _prevFolderId)
             {
                 await _table.ReloadServerData();
-                _prevFolderId = FolderId;
+                _prevFolderId = FolderUid;
             }
 
             await base.OnParametersSetAsync();
@@ -32,7 +31,12 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         private async Task CreateAsync()
         {
-            await ShowEditDialogAsync("Create secret", new Secret());
+            if (FolderUid == null)
+            {
+                return;
+            }
+
+            await ShowEditDialogAsync("Create secret", new Secret(FolderUid.Value));
             await _table.ReloadServerData();
         }
 
@@ -49,19 +53,19 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                 Items = Enumerable.Empty<Secret>()
             };
 
-            if (FolderId == null)
+            if (FolderUid == null)
             {
                 return result;
             }
 
             try
             {
-                var request = new SecretListRequest(FolderId.Value, tableState.Page, tableState.PageSize, _searchValue);
+                var request = new SecretListRequest(FolderUid.Value, tableState.Page, tableState.PageSize, _searchValue);
                 var response = await _httpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request);
 
                 if (response?.Items != null)
                 {
-                    result.Items = response.Items.Select(i => new Secret { Uid = i.Uid, Name = i.Name });
+                    result.Items = response.Items.Select(i => new Secret(FolderUid.Value) { Uid = i.Uid, Name = i.Name });
                     result.TotalItems = (int)response.TotalCount;
                 }
             }
@@ -85,25 +89,10 @@ namespace Credible.Server.UI.Pages.Secrets.Components
             var dialog = _dialogService.Show<EditSecretDialog>(title, parameters);
             var result = await dialog.Result;
 
-            if (result.Cancelled)
+            if (!result.Cancelled)
             {
-                return;
+                await _table.ReloadServerData();
             }
-
-            HttpResponseMessage response;
-
-            if (secret.Uid == null)
-            {
-                var request = new CreateSecretRequest(FolderId!.Value, secret.Name!, secret.Value);
-                response = await _httpClient.PostAsJsonAsync("Secrets", request);
-            }
-            else
-            {
-                var request = new UpdateSecretRequest(secret.Uid.Value, secret.Name!, secret.Value);
-                response = await _httpClient.PutAsJsonAsync($"Secrets/{secret.Uid}", request);
-            }
-
-            _snackbar.HandleResponse(response);
         }
     }
 }
