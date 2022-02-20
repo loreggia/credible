@@ -35,15 +35,17 @@ public class SecretFile
         ContentType = fileUpload.ContentType;
     }
 
-    public SecretFile(Guid uid, string name, string contentType)
+    public SecretFile(Guid uid, string name, string contentType, DateTimeOffset uploadDate)
     {
         Uid = uid;
         Name = name;
         ContentType = contentType;
+        UploadDate = uploadDate;
     }
 
     public string ContentType { get; }
     public IBrowserFile? FileUpload { get; }
     public string Name { get; }
     public Guid? Uid { get; }
+    public DateTimeOffset? UploadDate { get; }
 }

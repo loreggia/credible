@@ -55,13 +55,14 @@ public class SecretsController : ApiController
     }
 
     [HttpPut("{uid:guid}")]
-    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateSecretRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync([FromRoute] Guid uid, [FromMultipartJson] UpdateSecretRequest request, IFormFileCollection files, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {
             throw ApiException.BadRequest();
         }
 
-        await _mediator.Send(request, cancellationToken);
+        var wrapper = new UpdateSecret.UpdateSecretInternalRequest(request, files);
+        await _mediator.Send(wrapper, cancellationToken);
     }
 }

@@ -35,7 +35,8 @@ namespace Credible.Server.Features.Secrets
                         {
                             f.Uid,
                             f.Name,
-                            f.ContentType
+                            f.ContentType,
+                            f.Created
                         })
                     })
                     .FirstOrDefaultAsync(cancellationToken)
@@ -48,7 +49,7 @@ namespace Credible.Server.Features.Secrets
                     secret.FolderUid,
                     secret.Name,
                     secret.Value,
-                    secret.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType))
+                    secret.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.Created))
                 );
             }
         }

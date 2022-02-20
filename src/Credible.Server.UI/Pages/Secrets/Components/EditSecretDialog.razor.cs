@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
@@ -12,6 +13,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 {
     public partial class EditSecretDialog
     {
+        private readonly List<Guid> _deletedFiles = new();
         private bool _isLoading;
         private bool _isValid;
         private Secret _secret = null!;
@@ -46,7 +48,11 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
         private void DeleteFile(SecretFile file)
         {
-            _secret!.Files.Remove(file);
+            _secret.Files.Remove(file);
+            if (file.Uid != null)
+            {
+                _deletedFiles.Add(file.Uid.Value);
+            }
         }
 
         private string GetDownloadLink(SecretFile file)
@@ -77,7 +83,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                         response.FolderUid,
                         response.Name,
                         response.Value,
-                        response.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType))
+                        response.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.UploadDate))
                     );
                 }
                 else
@@ -105,18 +111,32 @@ namespace Credible.Server.UI.Pages.Secrets.Components
                 StateHasChanged();
 
                 HttpResponseMessage response;
+                using var content = new MultipartFormDataContent();
+
+                foreach (var file in _secret.Files.Where(f => f.FileUpload != null))
+                {
+                    var fileContent = new StreamContent(file.FileUpload!.OpenReadStream())
+                    {
+                        Headers = { ContentType = new MediaTypeHeaderValue(file.ContentType) }
+                    };
+                    content.Add(fileContent, "files", file.Name);
+                }
+
                 if (_secret.Uid == null)
                 {
                     var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, _secret.Value);
-                    response = await HttpClient.PostAsJsonAsync("Secrets", request);
+                    content.Add(JsonContent.Create(request), "request");
+                    response = await HttpClient.PostAsync("Secrets", content);
                 }
                 else
                 {
-                    var request = new UpdateSecretRequest(_secret.Uid.Value, _secret.Name!, _secret.Value);
-                    response = await HttpClient.PutAsJsonAsync($"Secrets/{_secret.Uid}", request);
+                    var request = new UpdateSecretRequest(_secret.Uid.Value, _secret.Name!, _secret.Value, _deletedFiles);
+                    content.Add(JsonContent.Create(request), "request");
+                    response = await HttpClient.PutAsync($"Secrets/{_secret.Uid}", content);
                 }
 
                 Snackbar.HandleResponse(response);
+                response.Dispose();
 
                 MudDialog.Close();
             }
