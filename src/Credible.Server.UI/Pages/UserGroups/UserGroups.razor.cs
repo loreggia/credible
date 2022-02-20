@@ -124,24 +124,9 @@ public partial class UserGroups
         var dialog = DialogService.Show<EditUserGroupDialog>(title, parameters);
         var result = await dialog.Result;
 
-        if (result.Cancelled)
+        if (!result.Cancelled)
         {
-            return;
+            await _table.ReloadServerData();
         }
-
-        HttpResponseMessage response;
-        if (userGroup.Uid == null)
-        {
-            var createRequest = new CreateUserGroupRequest(userGroup.Name!, userGroup.Users);
-            response = await HttpClient.PostAsJsonAsync("UserGroups", createRequest);
-        }
-        else
-        {
-            var updateRequest = new UpdateUserGroupRequest(userGroup.Uid.Value, userGroup.Name!, userGroup.Users);
-            response = await HttpClient.PutAsJsonAsync($"UserGroups/{userGroup.Uid}", updateRequest);
-        }
-
-        Snackbar.HandleResponse(response);
-        await _table.ReloadServerData();
     }
 }

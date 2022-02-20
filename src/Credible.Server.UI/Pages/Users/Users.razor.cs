@@ -123,24 +123,9 @@ public partial class Users
         var dialog = DialogService.Show<EditUserDialog>(title, parameters);
         var result = await dialog.Result;
 
-        if (result.Cancelled)
+        if (!result.Cancelled)
         {
-            return;
+            await _table.ReloadServerData();
         }
-
-        HttpResponseMessage response;
-        if (user.Uid == null)
-        {
-            var createRequest = new CreateUserRequest(user.Email!, user.UserGroups);
-            response = await HttpClient.PostAsJsonAsync("Users", createRequest);
-        }
-        else
-        {
-            var updateRequest = new UpdateUserRequest(user.Uid.Value, user.Email!, user.UserGroups);
-            response = await HttpClient.PutAsJsonAsync($"Users/{user.Uid}", updateRequest);
-        }
-
-        Snackbar.HandleResponse(response);
-        await _table.ReloadServerData();
     }
 }

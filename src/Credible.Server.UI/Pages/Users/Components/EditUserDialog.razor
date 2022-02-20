@@ -1,36 +1,18 @@
-﻿<MudDialog>
+﻿<MudDialog ClassContent="relative">
     <DialogContent>
-        @*<MudField Label="ID">@User.Uid</MudField>*@
-        <MudTextField Label="E-Mail" T="string" @bind-Value="@User.Email" Required Immediate />
-        <MudSelect Label="User Groups" T="Guid" @bind-SelectedValues="@User.UserGroups" MultiSelection MultiSelectionTextFunc="@GetUserGroupSelectionText" TransformOrigin="@Origin.BottomCenter">
-            @foreach (var userGroup in UserGroups)
-            {
-                <MudSelectItem T="Guid" Value="@userGroup.Uid">@userGroup.Name</MudSelectItem>
-            }
-        </MudSelect>
+        <MudForm @bind-IsValid="@_isValid">
+            <MudTextField Label="E-Mail" T="string" @bind-Value="@User.Email" Required Immediate />
+            <MudSelect Label="User Groups" T="Guid" @bind-SelectedValues="@User.UserGroups" MultiSelection MultiSelectionTextFunc="@GetUserGroupSelectionText" TransformOrigin="@Origin.BottomCenter">
+                @foreach (var userGroup in UserGroups)
+                {
+                    <MudSelectItem T="Guid" Value="@userGroup.Uid">@userGroup.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </MudForm>
+        <Loader IsLoading="@_isLoading" />
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="@Cancel">Cancel</MudButton>
-        <MudButton Color="@Color.Primary" OnClick="@Submit">Save</MudButton>
+        <MudButton Color="@Color.Primary" Disabled="@(!_isValid || _isLoading)" OnClick="@Submit">Save</MudButton>
     </DialogActions>
 </MudDialog>
-
-@code
-{
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; } = null!;
-
-    [Parameter, Required]
-    public User User { get; set; } = null!;
-
-    [Parameter, Required]
-    public IEnumerable<UserGroup> UserGroups { get; set; } = null!;
-
-    private void Submit() => MudDialog.Close(DialogResult.Ok(true));
-    private void Cancel() => MudDialog.Cancel();
-
-    private static string GetUserGroupSelectionText(List<string> values)
-    {
-        return $"{values.Count} selected";
-    }
-}

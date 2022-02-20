@@ -80,6 +80,12 @@ public partial class Clients
         {
             var request = new CreateClientRequest(_selectedItem.Name!);
             response = await HttpClient.PostAsJsonAsync("Clients", request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var createResponse = await response.Content.ReadFromJsonAsync<CreateClientResponse>();
+                await ShowSecretDialogAsync(_selectedItem, createResponse?.ClientSecret ?? "Failed to fetch secret.");
+            }
         }
         else
         {
