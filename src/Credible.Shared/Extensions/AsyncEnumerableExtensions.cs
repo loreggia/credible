@@ -2,25 +2,20 @@ namespace Credible.Shared.Extensions;
 
 public static class AsyncEnumerableExtensions
 {
-    public static Task<List<T>> ToListAsync<T>(this IAsyncEnumerable<T> source)
+    public static async Task<List<T>> ToListAsync<T>(this IAsyncEnumerable<T> source)
     {
         if (source == null)
         {
             throw new ArgumentNullException(nameof(source));
         }
 
-        return ExecuteAsync();
+        var list = new List<T>();
 
-        async Task<List<T>> ExecuteAsync()
+        await foreach (var element in source)
         {
-            var list = new List<T>();
-
-            await foreach (var element in source)
-            {
-                list.Add(element);
-            }
-
-            return list;
+            list.Add(element);
         }
+
+        return list;
     }
 }
