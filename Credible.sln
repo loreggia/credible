@@ -54,6 +54,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docker", "Docker", "{CC0E4B
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credible.Shared.Tests", "src\Credible.Shared.Tests\Credible.Shared.Tests.csproj", "{53A2D61D-3D7D-416E-BBF2-65215BB3C963}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credible.CLI.Tests", "src\Credible.CLI.Tests\Credible.CLI.Tests.csproj", "{3D688E0E-3A62-48E1-AA37-200FE110FCFF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -88,6 +90,10 @@ Global
 		{53A2D61D-3D7D-416E-BBF2-65215BB3C963}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{53A2D61D-3D7D-416E-BBF2-65215BB3C963}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{53A2D61D-3D7D-416E-BBF2-65215BB3C963}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3D688E0E-3A62-48E1-AA37-200FE110FCFF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3D688E0E-3A62-48E1-AA37-200FE110FCFF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3D688E0E-3A62-48E1-AA37-200FE110FCFF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3D688E0E-3A62-48E1-AA37-200FE110FCFF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -96,6 +102,7 @@ Global
 		{BBC44EA7-46EA-440B-948E-292F11254E82} = {9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}
 		{F609E594-D689-4F7D-88DC-389D5BA00713} = {9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}
 		{53A2D61D-3D7D-416E-BBF2-65215BB3C963} = {9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}
+		{3D688E0E-3A62-48E1-AA37-200FE110FCFF} = {9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {747163B0-489A-46AD-B213-70A554794E8E}
