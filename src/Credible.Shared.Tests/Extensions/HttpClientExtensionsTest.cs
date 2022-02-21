@@ -1,4 +1,6 @@
+using System.Net;
 using Credible.Shared.Extensions;
+using Credible.Tests.Common;
 using Xunit;
 
 namespace Credible.Shared.Tests.Extensions
@@ -16,6 +18,20 @@ namespace Credible.Shared.Tests.Extensions
                 yield return new object?[] { new { A = 3, B = "test" }, "A=3&B=test" };
                 yield return new object?[] { new { Test = Enumerable.Range(0, 5) }, "Test=0&Test=1&Test=2&Test=3&Test=4" };
             }
+        }
+
+        [Fact]
+        public async Task GetFromJsonAsync()
+        {
+            var handler = new HttpMessageHandlerMock("true", HttpStatusCode.OK);
+            var client = new HttpClient(handler);
+
+            var request = new { Item = "Value" };
+            var result = await client.GetFromJsonAsync<bool>("http://test/api/path", request);
+
+            Assert.True(result);
+            Assert.Equal("http://test/api/path?Item=Value", handler.RequestUri?.ToString());
+            Assert.Equal(1, handler.CallCount);
         }
 
         [Theory]

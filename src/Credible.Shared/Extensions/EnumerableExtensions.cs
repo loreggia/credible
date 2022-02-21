@@ -15,21 +15,24 @@ public static class EnumerableExtensions
             index++;
         }
 
+        index = -1;
         return false;
     }
 
     public static async Task<IEnumerable<T>> WhereAsync<T>(this IEnumerable<T> source, Func<T, Task<bool>> predicate, CancellationToken cancellationToken = default)
     {
+        return await WhereAsync(source, async (item, _) => await predicate(item), cancellationToken);
+    }
+
+    public static async Task<IEnumerable<T>> WhereAsync<T>(this IEnumerable<T> source, Func<T, CancellationToken, Task<bool>> predicate, CancellationToken cancellationToken = default)
+    {
         var result = new List<T>();
 
         foreach (var item in source)
         {
-            if (cancellationToken.IsCancellationRequested)
-            {
-                break;
-            }
+            cancellationToken.ThrowIfCancellationRequested();
 
-            if (await predicate(item))
+            if (await predicate(item, cancellationToken))
             {
                 result.Add(item);
             }
