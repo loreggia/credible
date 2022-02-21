@@ -11,11 +11,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Credible.Server.Tests.Features.Permissions;
+namespace Credible.Server.Tests.Features.Folders;
 
-public class FolderListTest : FeatureTest
+public class PermissionListTest : FeatureTest
 {
-    public FolderListTest(ITestOutputHelper testOutputHelper)
+    public PermissionListTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
     {
     }
