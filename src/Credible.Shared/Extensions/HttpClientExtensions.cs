@@ -13,7 +13,7 @@ public static class HttpClientExtensions
         return await HttpClientJsonExtensions.GetFromJsonAsync<T>(client, url, cancellationToken);
     }
 
-    private static string ToQueryString(object? parameters)
+    public static string ToQueryString(this object? parameters)
     {
         if (parameters == null)
         {
