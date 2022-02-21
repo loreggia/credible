@@ -115,6 +115,7 @@ public class Program
                 }
             })
             .ValidateDataAnnotations();
+
         services.AddOptions<AuthenticationOptions>()
             .BindConfiguration(AuthenticationOptions.Section)
             .PostConfigure(options =>

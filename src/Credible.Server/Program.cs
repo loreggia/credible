@@ -1,27 +1,14 @@
 using Credible.Server.Authentication;
-using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
-using Credible.Server.DataAccess.Entities;
-using Credible.Server.DataAccess.ProviderContexts;
+using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
-using Credible.Server.Infrastructure.Email;
 using Credible.Server.Infrastructure.Swagger;
 using Credible.Server.Services;
-using Credible.Shared;
 using MediatR;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using OpenIddict.Abstractions;
-using OpenIddict.Validation.AspNetCore;
-using Quartz;
 using Serilog;
-using Serilog.Events;
-using Serilog.Formatting.Compact;
-using static OpenIddict.Abstractions.OpenIddictConstants;
-using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
 
 namespace Credible.Server;
 
@@ -30,7 +17,7 @@ public static class Program
     public static int Main(string[] args)
     {
         Log.Logger = new LoggerConfiguration()
-            .ConfigureLogger()
+            .ConfigureDefault()
             .CreateLogger();
 
         try
@@ -127,19 +114,9 @@ public static class Program
         {
             config
                 .ReadFrom.Configuration(ctx.Configuration)
-                .ConfigureLogger();
+                .ConfigureDefault();
         }, true);
         return builder;
-    }
-
-    private static LoggerConfiguration ConfigureLogger(this LoggerConfiguration config)
-    {
-        return config
-            .MinimumLevel.Warning()
-            .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
-            .Enrich.FromLogContext()
-            .WriteTo.Console()
-            .WriteTo.File(new CompactJsonFormatter(), Path.Combine("logs", "log.txt"));
     }
 
     private static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder)
@@ -147,176 +124,23 @@ public static class Program
         var services = builder.Services;
         var configuration = builder.Configuration;
 
+        var serverAssemblies = new[] { typeof(Program).Assembly };
+
         services.AddControllersWithViews();
         services.AddRazorPages();
 
-        services.AddOptions<AuthenticationOptions>()
-            .BindConfiguration(AuthenticationOptions.Section)
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
+        services.AddCredibleDatabase(configuration);
 
-        services.AddOptions<DbOptions>()
-            .BindConfiguration(DbOptions.Section)
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
-        var dbOptions = configuration
-            .GetRequiredSection(DbOptions.Section)
-            .Get<DbOptions>();
-
-        switch (dbOptions.Provider)
-        {
-            case DbProviderType.Sqlite:
-                services.AddDbContext<ApplicationDbContext, SqliteDbContext>();
-                break;
-
-            case DbProviderType.SqlServer:
-                services.AddDbContext<ApplicationDbContext, SqlServerDbContext>();
-                break;
-
-            case DbProviderType.PostgreSql:
-                services.AddDbContext<ApplicationDbContext, PostgreSqlDbContext>();
-                break;
-
-            default:
-                throw new ArgumentOutOfRangeException(nameof(dbOptions.Provider), "Invalid db provider.");
-        }
-
-        services.AddOptions<EmailOptions>()
-            .BindConfiguration(EmailOptions.Section)
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
-        var emailOptions = configuration
-            .GetRequiredSection(EmailOptions.Section)
-            .Get<EmailOptions>();
-
-        switch (emailOptions.Provider)
-        {
-            case EmailProviderType.Smtp:
-                services.AddTransient<IEmailSender, SmtpEmailSender>();
-                break;
-
-            case EmailProviderType.SendGrid:
-                services.AddTransient<IEmailSender, SendGridEmailSender>();
-                break;
-
-            default:
-                throw new ArgumentOutOfRangeException(nameof(emailOptions.Provider), "Invalid email provider.");
-        }
-
-        services.AddDefaultIdentity<UserEntity>(options =>
-            {
-                options.SignIn.RequireConfirmedAccount = true;
-                options.User.RequireUniqueEmail = true;
-
-                options.ClaimsIdentity.UserNameClaimType = Claims.Name;
-                options.ClaimsIdentity.UserIdClaimType = Claims.Subject;
-                options.ClaimsIdentity.RoleClaimType = Claims.Role;
-            })
-            .AddRoles<RoleEntity>()
-            .AddEntityFrameworkStores<ApplicationDbContext>()
-            .AddDefaultTokenProviders();
-
-        services.AddQuartz(options =>
-        {
-            options.UseMicrosoftDependencyInjectionJobFactory();
-            options.UseSimpleTypeLoader();
-            options.UseInMemoryStore();
-        });
-
-        services.AddOpenIddict()
-            .AddCore(options =>
-            {
-                options.UseEntityFrameworkCore()
-                    .UseDbContext<ApplicationDbContext>();
-
-                // Enable Quartz.NET integration.
-                options.UseQuartz();
-            })
-            .AddServer(options =>
-            {
-                options.SetAuthorizationEndpointUris("/connect/authorize")
-                    .SetLogoutEndpointUris("/connect/logout")
-                    .SetTokenEndpointUris("/connect/token")
-                    .SetUserinfoEndpointUris("/connect/userinfo");
-
-                options
-                    .AllowClientCredentialsFlow()
-                    .AllowAuthorizationCodeFlow()
-                    .RequireProofKeyForCodeExchange()
-                    .AllowRefreshTokenFlow();
-
-                options
-                    .AddDevelopmentEncryptionCertificate()
-                    .AddDevelopmentSigningCertificate();
-                //options.AddSigningCertificate(signingThumbprint);
-                //options.AddEncryptionCertificate(encryptionThumbprint);
-                //options.DisableAccessTokenEncryption();
-
-                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, SharedGlobals.Scopes.Api, SharedGlobals.Scopes.Admin);
-
-                options.UseAspNetCore()
-                    .EnableAuthorizationEndpointPassthrough()
-                    .EnableLogoutEndpointPassthrough()
-                    .EnableStatusCodePagesIntegration()
-                    .EnableTokenEndpointPassthrough();
-            })
-            .AddValidation(options =>
-            {
-                options.UseLocalServer();
-                options.UseAspNetCore();
-            });
-        services.AddHostedService<RegisterClientStartupService>();
+        services.AddCredibleIdentity(configuration);
 
         services.AddSingleton<UnhandledExceptionMiddleware>();
 
-        var authOptions = configuration
-            .GetRequiredSection(AuthenticationOptions.Section)
-            .Get<AuthenticationOptions>();
-        var authBuilder = services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
+        services.AddSwaggerDefault(configuration, serverAssemblies);
 
-        if (authOptions.AzureAd.IsEnabled)
-        {
-            authBuilder.AddOpenIdConnect("AzureAD", "Azure AD",
-                options =>
-                {
-                    options.ClientId = authOptions.AzureAd.ApplicationId;
-                    options.Authority = $"{authOptions.AzureAd.Instance.TrimEnd('/')}/{authOptions.AzureAd.TenantId}";
-                    options.SignInScheme = IdentityConstants.ExternalScheme;
-                    options.UseTokenLifetime = true;
-                    options.RequireHttpsMetadata = false;
-                });
-        }
-
-        services.AddAuthorization(options =>
-        {
-            options.AddPolicy(ServerGlobals.Policies.ApiScope, policy =>
-            {
-                policy.RequireAuthenticatedUser();
-                policy.RequireAssertion(context => context.User.HasScope(SharedGlobals.Scopes.Api));
-            });
-            options.AddPolicy(ServerGlobals.Policies.AdminScope, policy =>
-            {
-                policy.RequireAuthenticatedUser();
-                policy.RequireAssertion(context => context.User.HasScope(SharedGlobals.Scopes.Admin));
-            });
-            options.AddPolicy(ServerGlobals.Policies.AdminRole, policy =>
-            {
-                policy.RequireAuthenticatedUser();
-                policy.RequireRole(SharedGlobals.Roles.Admin);
-            });
-        });
-
-        services.AddSwaggerDefault(configuration, new[] { typeof(Program).Assembly });
-
-        services.AddMediatR(typeof(Program).Assembly);
+        services.AddMediatR(serverAssemblies);
 
         services.AddHttpContextAccessor();
         services.TryAddScoped<IClaimsPrincipalAccessor, HttpContextClaimsPrincipalAccessor>();
-        services.AddScoped<IUserClaimsPrincipalFactory<UserEntity>, IdentityUserClaimsPrincipalFactory>();
-
-        services.AddTransient<IStartupFilter, RolesStartupFilter>();
 
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
