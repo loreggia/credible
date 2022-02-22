@@ -1,5 +1,4 @@
 using System.Net;
-using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
@@ -21,8 +20,7 @@ public class PermissionListTest : FeatureTest
     [Fact]
     public async Task FolderUserGroupPermission()
     {
-        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
-        claimsPrincipalAccessor.UseAdminUser();
+        UseAdminUser();
 
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
@@ -52,8 +50,7 @@ public class PermissionListTest : FeatureTest
     [Fact]
     public async Task FolderUserPermission()
     {
-        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
-        claimsPrincipalAccessor.UseAdminUser();
+        UseAdminUser();
 
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
@@ -82,8 +79,7 @@ public class PermissionListTest : FeatureTest
     [Fact]
     public async Task InvalidFolderUid()
     {
-        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
-        claimsPrincipalAccessor.UseAdminUser();
+        UseAdminUser();
 
         var request = new FolderPermissionListRequest(Guid.NewGuid(), null);
         var mediator = ServiceProvider.GetRequiredService<IMediator>();

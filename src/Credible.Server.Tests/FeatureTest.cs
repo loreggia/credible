@@ -1,3 +1,4 @@
+using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.Extensions;
 using Credible.Server.Services;
@@ -34,5 +35,17 @@ public abstract class FeatureTest : DbContextTest
     {
         var mediator = ServiceProvider.GetRequiredService<IMediator>();
         return await mediator.Send(request, cancellationToken);
+    }
+
+    protected virtual void UseAdminUser()
+    {
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        claimsPrincipalAccessor.UseAdminUser();
+    }
+
+    protected virtual void UseNormalUser()
+    {
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        claimsPrincipalAccessor.UseNormalUser();
     }
 }
