@@ -683,7 +683,8 @@ namespace Credible.Server.Migrations.PostgreSql
                 {
                     b.HasOne("Credible.Server.DataAccess.Entities.FolderEntity", "Parent")
                         .WithMany("Children")
-                        .HasForeignKey("ParentId");
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Parent");
                 });

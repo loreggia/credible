@@ -22,6 +22,7 @@ public abstract class DbContextTest : IAsyncLifetime
         TestOutputHelper = testOutputHelper;
     }
 
+    protected ApplicationDbContext DbContext => ServiceProvider.GetRequiredService<ApplicationDbContext>();
     protected IServiceProvider ServiceProvider => _scope.ServiceProvider;
 
     public virtual async Task DisposeAsync()

@@ -22,12 +22,12 @@ public static class DeleteFolder
 
         public async Task<Unit> Handle(DeleteFolderRequest request, CancellationToken cancellationToken)
         {
+            var folder = await _dbContext.Folders.FindByIdAsync(request.Uid, cancellationToken)
+                         ?? throw ApiException.NotFound();
+
             await _permissionService.RequireFolderPermissionAsync(request.Uid, PermissionLevel.Write, cancellationToken);
 
-            var secret = await _dbContext.Folders.FindByIdAsync(request.Uid, cancellationToken)
-                ?? throw ApiException.NotFound();
-
-            _dbContext.Folders.Remove(secret);
+            _dbContext.Folders.Remove(folder);
             await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return Unit.Value;

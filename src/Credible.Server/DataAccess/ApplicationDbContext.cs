@@ -42,6 +42,7 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
             t.HasOne(f => f.Parent)
                 .WithMany(f => f.Children)
+                .OnDelete(DeleteBehavior.Cascade)
                 .IsRequired(false);
         });
 
