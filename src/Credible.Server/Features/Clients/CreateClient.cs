@@ -1,4 +1,5 @@
 using Credible.Shared.Models.Clients;
+using FluentValidation;
 using MediatR;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -34,6 +35,14 @@ public static class CreateClient
             var appObject = await _applicationManager.CreateAsync(desc, cancellationToken);
             var name = await _applicationManager.GetDisplayNameAsync(appObject, cancellationToken);
             return new CreateClientResponse(name!, desc.ClientId, desc.ClientSecret);
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<CreateClientRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Name).NotEmpty();
         }
     }
 }

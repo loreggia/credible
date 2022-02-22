@@ -124,7 +124,7 @@ public static class Program
         var services = builder.Services;
         var configuration = builder.Configuration;
 
-        var serverAssemblies = new[] { typeof(Program).Assembly };
+        var serverAssembly = typeof(Program).Assembly;
 
         services.AddControllersWithViews();
         services.AddRazorPages();
@@ -135,9 +135,10 @@ public static class Program
 
         services.AddSingleton<UnhandledExceptionMiddleware>();
 
-        services.AddSwaggerDefault(configuration, serverAssemblies);
+        services.AddSwaggerDefault(configuration, new[] { serverAssembly });
 
-        services.AddMediatR(serverAssemblies);
+        services.AddMediatR(serverAssembly);
+        services.AddRequestValidation(serverAssembly);
 
         services.AddHttpContextAccessor();
         services.TryAddScoped<IClaimsPrincipalAccessor, HttpContextClaimsPrincipalAccessor>();

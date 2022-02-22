@@ -3,10 +3,8 @@ using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
-using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using MediatR;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Xunit.Abstractions;
@@ -92,13 +90,5 @@ public class PermissionListTest : FeatureTest
 
         var exception = await Assert.ThrowsAsync<ApiException>(() => mediator.Send(request));
         Assert.Equal(HttpStatusCode.NotFound, exception.StatusCode);
-    }
-
-    protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
-    {
-        base.ConfigureServices(services, config);
-        services.AddOpenIddict(options => options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>());
-        services.AddScoped<IFolderService, FolderService>();
-        services.AddScoped<IPermissionService, PermissionService>();
     }
 }

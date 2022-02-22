@@ -6,6 +6,7 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -73,6 +74,15 @@ public static class CreateFolder
             await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return new CreateFolderResponse(folder.Uid, folder.Name, parent?.Uid, folder.Icon);
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<CreateFolderRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.ParentUid).NotEqual(Guid.Empty);
         }
     }
 }

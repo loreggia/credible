@@ -1,10 +1,14 @@
+using System.Reflection;
 using Credible.Server.Authentication;
 using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.DataAccess.ProviderContexts;
+using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Infrastructure.Email;
 using Credible.Shared;
+using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using OpenIddict.Abstractions;
@@ -188,6 +192,13 @@ namespace Credible.Server.Extensions
 
             services.AddTransient<IStartupFilter, RolesStartupFilter>();
 
+            return services;
+        }
+
+        public static IServiceCollection AddRequestValidation(this IServiceCollection services, params Assembly[] validatorAssemblies)
+        {
+            services.AddValidatorsFromAssemblies(validatorAssemblies);
+            services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
             return services;
         }
     }

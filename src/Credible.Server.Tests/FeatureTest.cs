@@ -1,3 +1,6 @@
+using Credible.Server.DataAccess;
+using Credible.Server.Extensions;
+using Credible.Server.Services;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +18,21 @@ public abstract class FeatureTest : DbContextTest
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
         base.ConfigureServices(services, config);
-        services.AddMediatR(typeof(Program).Assembly);
+
+        var serverAssembly = typeof(Program).Assembly;
+
+        services.AddMediatR(serverAssembly);
+        services.AddRequestValidation(serverAssembly);
+
+        services.AddOpenIddict(options => options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>());
+
+        services.AddScoped<IFolderService, FolderService>();
+        services.AddScoped<IPermissionService, PermissionService>();
+    }
+
+    protected virtual async Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+    {
+        var mediator = ServiceProvider.GetRequiredService<IMediator>();
+        return await mediator.Send(request, cancellationToken);
     }
 }
