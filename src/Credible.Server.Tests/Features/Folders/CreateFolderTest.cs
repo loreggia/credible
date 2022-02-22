@@ -1,6 +1,10 @@
+using System.Net;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -13,6 +17,29 @@ namespace Credible.Server.Tests.Features.Folders
         public CreateFolderTest(ITestOutputHelper testOutputHelper)
             : base(testOutputHelper)
         {
+        }
+
+        [Fact]
+        public async Task CreateFolder_EnsurePermissions()
+        {
+            var request = new CreateFolderRequest("Test", null, null);
+            var response = await SendAsync(request);
+
+            var permissionService = ServiceProvider.GetRequiredService<IPermissionService>();
+            var permission = await permissionService.GetFolderPermissionAsync(response.Uid);
+            Assert.Equal(PermissionLevel.Write, permission);
+
+            UseNormalUser(Guid.NewGuid());
+            permission = await permissionService.GetFolderPermissionAsync(response.Uid);
+            Assert.Equal(PermissionLevel.Deny, permission);
+        }
+
+        [Fact]
+        public async Task CreateFolder_InvalidParent()
+        {
+            var request = new CreateFolderRequest("asdf", Guid.NewGuid(), null);
+            var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
+            Assert.Equal(HttpStatusCode.BadRequest, ex.StatusCode);
         }
 
         [Fact]
@@ -73,6 +100,23 @@ namespace Credible.Server.Tests.Features.Folders
 
             request = new CreateFolderRequest("Test", Guid.Empty, null);
             await Assert.ThrowsAsync<ValidationException>(() => SendAsync(request));
+        }
+
+        [Fact]
+        public async Task CreateSubfolder_NoPermissions()
+        {
+            var userUid1 = Guid.NewGuid();
+            UseNormalUser(userUid1);
+
+            var request = new CreateFolderRequest("Parent", null, null);
+            var parent = await SendAsync(request);
+
+            var userUid2 = Guid.NewGuid();
+            UseNormalUser(userUid2);
+
+            request = new CreateFolderRequest("Child", parent.Uid, null);
+            var exception = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
+            Assert.Equal(HttpStatusCode.Forbidden, exception.StatusCode);
         }
     }
 }

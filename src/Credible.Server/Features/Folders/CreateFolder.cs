@@ -35,16 +35,16 @@ public static class CreateFolder
 
             if (request.ParentUid != null)
             {
-                var parentPermission = await _permissionService.GetFolderPermissionAsync(request.ParentUid.Value, cancellationToken);
-                if (parentPermission != PermissionLevel.Write)
-                {
-                    throw ApiException.Forbidden();
-                }
-
                 parent = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.ParentUid.Value, cancellationToken);
                 if (parent == null)
                 {
                     throw ApiException.BadRequest();
+                }
+
+                var parentPermission = await _permissionService.GetFolderPermissionAsync(request.ParentUid.Value, cancellationToken);
+                if (parentPermission != PermissionLevel.Write)
+                {
+                    throw ApiException.Forbidden();
                 }
             }
 

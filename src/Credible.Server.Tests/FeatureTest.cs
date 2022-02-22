@@ -37,15 +37,15 @@ public abstract class FeatureTest : DbContextTest
         return await mediator.Send(request, cancellationToken);
     }
 
-    protected virtual void UseAdminUser()
+    protected virtual void UseAdminUser(Guid? userUid = null)
     {
         var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
-        claimsPrincipalAccessor.UseAdminUser();
+        claimsPrincipalAccessor.UseAdminUser(userUid);
     }
 
-    protected virtual void UseNormalUser()
+    protected virtual void UseNormalUser(Guid? userUid = null)
     {
         var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
-        claimsPrincipalAccessor.UseNormalUser();
+        claimsPrincipalAccessor.UseNormalUser(userUid);
     }
 }
