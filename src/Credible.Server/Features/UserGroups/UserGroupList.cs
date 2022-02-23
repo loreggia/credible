@@ -1,5 +1,4 @@
 using Credible.Server.DataAccess;
-using Credible.Server.DataAccess.Entities;
 using Credible.Shared.Models;
 using Credible.Shared.Models.UserGroups;
 using MediatR;
@@ -20,7 +19,7 @@ public static class UserGroupList
 
         public async Task<ListResponse<UserGroupListItem>> Handle(ListRequest<UserGroupListItem> request, CancellationToken cancellationToken)
         {
-            IQueryable<UserGroupEntity> query = _dbContext
+            var query = _dbContext
                 .UserGroups
                 .Filtered(request, filter => g => EF.Functions.Like(g.Name, $"%{filter}%"));
 
