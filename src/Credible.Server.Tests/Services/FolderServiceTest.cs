@@ -49,11 +49,11 @@ public class FolderServiceTest : DbContextTest
     {
         // create a large dataset
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        for (int i = 0; i < 100; i++)
+        for (var i = 0; i < 50; i++)
         {
             var folder = new FolderEntity { Name = $"Folder {i}" };
             await dbContext.Folders.AddAsync(folder);
-            for (int j = 0; j < 100; j++)
+            for (var j = 0; j < 50; j++)
             {
                 var permission = new PermissionEntity
                 {
