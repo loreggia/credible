@@ -24,22 +24,28 @@ public static class FolderList
 
         public async Task<ListResponse<FolderListItem>> Handle(ListRequest<FolderListItem> request, CancellationToken cancellationToken)
         {
-            var query = _dbContext.Folders
-                .Filtered(request, filter => f => EF.Functions.Like(f.Name, $"%{filter}%"));
-
-            var totalItems = await query.LongCountAsync(cancellationToken);
-
-            var items = await query
+            var data = await _dbContext
+                .Folders
+                .Filtered(request, filter => f => EF.Functions.Like(f.Name, $"%{filter}%"))
+                .Select(f => new { f.Uid, f.Name, f.Icon, ParentUid = (Guid?)f.Parent!.Uid })
                 .OrderBy(f => f.Name)
+                .ToListAsync();
+
+            var permitted = (await data
+                .WhereAsync(
+                    async item => await _permissionService.GetFolderPermissionAsync(item.Uid, cancellationToken) != PermissionLevel.Deny,
+                    cancellationToken)
+                )
+                .ToList();
+
+            var totalItems = permitted.Count;
+
+            var items = permitted
                 .Paged(request)
-                .Select(f => new FolderListItem(f.Uid, f.Name, f.Parent!.Uid, f.Icon))
-                .ToArrayAsync(cancellationToken);
+                .Select(x => new FolderListItem(x.Uid, x.Name, x.ParentUid, x.Icon))
+                .ToArray();
 
-            var permitted = await items.WhereAsync(
-                async item => await _permissionService.GetFolderPermissionAsync(item.Uid, cancellationToken) != PermissionLevel.Deny,
-                cancellationToken);
-
-            return new ListResponse<FolderListItem>(totalItems, permitted);
+            return new ListResponse<FolderListItem>(totalItems, items);
         }
     }
 }

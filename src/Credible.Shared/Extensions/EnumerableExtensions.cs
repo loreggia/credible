@@ -1,7 +1,24 @@
+using Credible.Shared.Models;
+
 namespace Credible.Shared.Extensions;
 
 public static class EnumerableExtensions
 {
+    public static IEnumerable<T> Paged<T>(this IEnumerable<T> source, IListRequest request)
+    {
+        return source.Paged(request.PageIndex, request.PageSize);
+    }
+
+    public static IEnumerable<T> Paged<T>(this IEnumerable<T> source, int? pageIndex = null, int? pageSize = null)
+    {
+        if (pageIndex != null && pageSize != null)
+        {
+            source = source.Skip(pageIndex.Value * pageSize.Value).Take(pageSize.Value);
+        }
+
+        return source;
+    }
+
     public static bool TryFindIndex<T>(this IEnumerable<T> source, Func<T, bool> predicate, out int index)
     {
         index = 0;
