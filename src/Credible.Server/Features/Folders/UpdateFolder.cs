@@ -4,6 +4,7 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -47,6 +48,15 @@ public static class UpdateFolder
             await _folderService.RefreshCacheAsync();
 
             return Unit.Value;
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<UpdateFolderRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.ParentUid).NotEqual(Guid.Empty);
         }
     }
 }
