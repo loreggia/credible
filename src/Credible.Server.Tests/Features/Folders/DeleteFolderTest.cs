@@ -25,7 +25,7 @@ namespace Credible.Server.Tests.Features.Folders
 
             await SendAsync(new DeleteFolderRequest(folder.Uid));
 
-            var entity = await DbContext.Folders.FindByIdAsync(folder.Uid);
+            var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
             Assert.Null(entity);
 
             var subFolderExists = await DbContext.Folders.AnyAsync(f => f.Uid == subFolder.Uid);

@@ -18,7 +18,7 @@ public static class DeleteUser
 
         public async Task<Unit> Handle(DeleteUserRequest request, CancellationToken cancellationToken)
         {
-            var entity = await _dbContext.Users.FindByIdAsync(request.Uid, cancellationToken)
+            var entity = await _dbContext.Users.FindByUidAsync(request.Uid, cancellationToken)
                          ?? throw ApiException.NotFound();
 
             _dbContext.Users.Remove(entity);

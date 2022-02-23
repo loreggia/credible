@@ -18,7 +18,7 @@ public static class DeleteUserGroup
 
         public async Task<Unit> Handle(DeleteUserGroupRequest request, CancellationToken cancellationToken)
         {
-            var secret = await _dbContext.UserGroups.FindByIdAsync(request.Uid, cancellationToken)
+            var secret = await _dbContext.UserGroups.FindByUidAsync(request.Uid, cancellationToken)
                          ?? throw ApiException.NotFound();
 
             _dbContext.UserGroups.Remove(secret);

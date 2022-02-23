@@ -26,7 +26,7 @@ public static class UpdatePermissions
         {
             await _permissionService.RequireFolderPermissionAsync(request.Uid, PermissionLevel.Write, cancellationToken);
 
-            var folder = await _dbContext.Folders.FindByIdAsync(request.Uid, cancellationToken)
+            var folder = await _dbContext.Folders.FindByUidAsync(request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
             var existingPermissions = await _dbContext

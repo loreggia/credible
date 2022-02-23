@@ -17,10 +17,10 @@ public static class QueryableExtensions
         return source;
     }
 
-    public static async Task<T?> FindByIdAsync<T>(this IQueryable<T> source, Guid id, CancellationToken cancellationToken = default)
-            where T : IIdentifiable
+    public static async Task<T?> FindByUidAsync<T>(this IQueryable<T> source, Guid id, CancellationToken cancellationToken = default)
+        where T : IIdentifiable
     {
-        return await source.FirstOrDefaultAsync(x => x.Uid == id, cancellationToken);
+        return await source.SingleOrDefaultAsync(x => x.Uid == id, cancellationToken);
     }
 
     public static IQueryable<T> Paged<T>(this IQueryable<T> source, IListRequest request)

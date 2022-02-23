@@ -58,7 +58,7 @@ namespace Credible.Server.Tests.Features.Folders
             var request = new UpdateFolderRequest(folder.Uid, "New Name", null, "Icon");
             await SendAsync(request);
 
-            var entity = await DbContext.Folders.FindByIdAsync(folder.Uid);
+            var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
             Assert.NotNull(entity);
             Assert.Equal("New Name", entity!.Name);
             Assert.Equal("Icon", entity.Icon);
@@ -76,7 +76,7 @@ namespace Credible.Server.Tests.Features.Folders
 
             Assert.Equal(HttpStatusCode.Forbidden, ex.StatusCode);
 
-            var entity = await DbContext.Folders.FindByIdAsync(folder.Uid);
+            var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
             Assert.NotNull(entity);
             Assert.Equal("Test", entity!.Name);
             Assert.Null(entity.Icon);

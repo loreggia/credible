@@ -24,7 +24,7 @@ public static class DeleteSecret
         {
             await _permissionService.RequireFolderPermissionAsync(request.Uid, PermissionLevel.Write, cancellationToken);
 
-            var secret = await _dbContext.Secrets.FindByIdAsync(request.Uid, cancellationToken)
+            var secret = await _dbContext.Secrets.FindByUidAsync(request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
             _dbContext.Secrets.Remove(secret);

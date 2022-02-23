@@ -56,7 +56,7 @@ namespace Credible.Server.Tests.Features.Folders
             Assert.Null(response.ParentUid);
 
             var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            var folder = await dbContext.Folders.FindByIdAsync(response.Uid);
+            var folder = await dbContext.Folders.FindByUidAsync(response.Uid);
             Assert.NotNull(folder);
             Assert.Equal("Name", folder!.Name);
             Assert.Equal("Icon", folder.Icon);
@@ -84,7 +84,7 @@ namespace Credible.Server.Tests.Features.Folders
             Assert.Equal(parent.Uid, response.ParentUid);
             Assert.Null(response.Icon);
 
-            var folder = await dbContext.Folders.FindByIdAsync(response.Uid);
+            var folder = await dbContext.Folders.FindByUidAsync(response.Uid);
             Assert.NotNull(folder);
             Assert.Equal("Name", folder!.Name);
             Assert.Equal(response.Uid, folder.Uid);

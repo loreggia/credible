@@ -72,8 +72,8 @@ public class FolderService : IFolderService
     {
         return permission.Type switch
         {
-            PermissionType.User => (await _dbContext.Users.FindByIdAsync(permission.ObjectUid))?.Email,
-            PermissionType.UserGroup => (await _dbContext.UserGroups.FindByIdAsync(permission.ObjectUid))?.Name,
+            PermissionType.User => (await _dbContext.Users.FindByUidAsync(permission.ObjectUid))?.Email,
+            PermissionType.UserGroup => (await _dbContext.UserGroups.FindByUidAsync(permission.ObjectUid))?.Name,
             PermissionType.Client => await GetClientName(),
             _ => null
         } ?? permission.ObjectUid.ToString("D");
