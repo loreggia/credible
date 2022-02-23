@@ -39,7 +39,7 @@ namespace Credible.Server.Features.Secrets
                             f.Created
                         })
                     })
-                    .FirstOrDefaultAsync(cancellationToken)
+                    .SingleOrDefaultAsync(s=>s.Uid == request.Uid, cancellationToken)
                     ?? throw ApiException.NotFound();
 
                 await _permissionService.RequireFolderPermissionAsync(secret.FolderUid, PermissionLevel.Read, cancellationToken);
