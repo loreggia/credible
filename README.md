@@ -38,6 +38,7 @@ TODO
 
 - [coverlet.collector](https://github.com/coverlet-coverage/coverlet)
 - [Docker](https://www.docker.com)
+- [FluentValidation](https://fluentvalidation.net)
 - [IdentityModel](https://github.com/IdentityModel/IdentityModel)
 - [LibSassBuilder](https://github.com/johan-v-r/LibSassBuilder)
 - [MediatR](https://github.com/jbogard/MediatR)
