@@ -35,6 +35,8 @@ public static class ClientList
                 items.Add(new ClientListItem(id!, clientId!, name!));
             }
 
+            items.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.InvariantCultureIgnoreCase));
+
             return new ListResponse<ClientListItem>(count, items);
         }
     }
