@@ -11,7 +11,7 @@ namespace Credible.Server.Features.Folders;
 
 public static class FolderList
 {
-    public class Handler : IRequestHandler<ListRequest<FolderListItem>, ListResponse<FolderListItem>>
+    public class Handler : IRequestHandler<FolderListRequest, ListResponse<FolderListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
@@ -22,14 +22,14 @@ public static class FolderList
             _permissionService = permissionService;
         }
 
-        public async Task<ListResponse<FolderListItem>> Handle(ListRequest<FolderListItem> request, CancellationToken cancellationToken)
+        public async Task<ListResponse<FolderListItem>> Handle(FolderListRequest request, CancellationToken cancellationToken)
         {
             var data = await _dbContext
                 .Folders
                 .Filtered(request, filter => f => EF.Functions.Like(f.Name, $"%{filter}%"))
                 .Select(f => new { f.Uid, f.Name, f.Icon, ParentUid = (Guid?)f.Parent!.Uid })
                 .OrderBy(f => f.Name)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var permitted = (await data
                 .WhereAsync(

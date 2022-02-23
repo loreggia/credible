@@ -29,7 +29,7 @@ public class ClientsController : ApiController
     }
 
     [HttpGet("")]
-    public async Task<ListResponse<ClientListItem>> ListAsync([FromQuery] ListRequest<ClientListItem> request, CancellationToken cancellationToken)
+    public async Task<ListResponse<ClientListItem>> ListAsync([FromQuery] ClientListRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }

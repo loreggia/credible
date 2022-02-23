@@ -8,7 +8,7 @@ namespace Credible.Server.Features.UserGroups;
 
 public static class UserGroupList
 {
-    public sealed class Handler : IRequestHandler<ListRequest<UserGroupListItem>, ListResponse<UserGroupListItem>>
+    public sealed class Handler : IRequestHandler<UserGroupListRequest, ListResponse<UserGroupListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -17,7 +17,7 @@ public static class UserGroupList
             _dbContext = dbContext;
         }
 
-        public async Task<ListResponse<UserGroupListItem>> Handle(ListRequest<UserGroupListItem> request, CancellationToken cancellationToken)
+        public async Task<ListResponse<UserGroupListItem>> Handle(UserGroupListRequest request, CancellationToken cancellationToken)
         {
             var query = _dbContext
                 .UserGroups

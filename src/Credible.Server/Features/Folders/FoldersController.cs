@@ -28,9 +28,9 @@ public class FoldersController : ApiController
     }
 
     [HttpGet("")]
-    public async Task<ListResponse<FolderListItem>> GetListAsync()
+    public async Task<ListResponse<FolderListItem>> GetListAsync([FromQuery] FolderListRequest request)
     {
-        return await _mediator.Send(new ListRequest<FolderListItem>());
+        return await _mediator.Send(request);
     }
 
     [HttpGet("{uid:guid}/Permissions")]

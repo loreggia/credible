@@ -9,7 +9,7 @@ namespace Credible.Server.Features.Permissions;
 
 public static class ObjectList
 {
-    public sealed class Handler : IRequestHandler<ListRequest<ObjectListItem>, ListResponse<ObjectListItem>>
+    public sealed class Handler : IRequestHandler<ObjectListRequest, ListResponse<ObjectListItem>>
     {
         private readonly IOpenIddictApplicationManager _clientApplicationManager;
         private readonly ApplicationDbContext _dbContext;
@@ -20,7 +20,7 @@ public static class ObjectList
             _clientApplicationManager = clientApplicationManager;
         }
 
-        public async Task<ListResponse<ObjectListItem>> Handle(ListRequest<ObjectListItem> request, CancellationToken cancellationToken)
+        public async Task<ListResponse<ObjectListItem>> Handle(ObjectListRequest request, CancellationToken cancellationToken)
         {
             var users = _dbContext.Users.Select(u => new { Type = PermissionType.User, Uid = u.Uid, Name = u.Email });
             var userGroups = _dbContext.UserGroups.Select(g => new { Type = PermissionType.UserGroup, Uid = g.Uid, Name = g.Name });

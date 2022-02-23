@@ -52,9 +52,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docker", "Docker", "{CC0E4B
 		docker\docker-compose.yml = docker\docker-compose.yml
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credible.Shared.Tests", "src\Credible.Shared.Tests\Credible.Shared.Tests.csproj", "{53A2D61D-3D7D-416E-BBF2-65215BB3C963}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Shared.Tests", "src\Credible.Shared.Tests\Credible.Shared.Tests.csproj", "{53A2D61D-3D7D-416E-BBF2-65215BB3C963}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credible.CLI.Tests", "src\Credible.CLI.Tests\Credible.CLI.Tests.csproj", "{3D688E0E-3A62-48E1-AA37-200FE110FCFF}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.CLI.Tests", "src\Credible.CLI.Tests\Credible.CLI.Tests.csproj", "{3D688E0E-3A62-48E1-AA37-200FE110FCFF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

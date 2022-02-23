@@ -36,9 +36,9 @@ public class UserGroupsController : ApiController
     }
 
     [HttpGet("")]
-    public async Task<ListResponse<UserGroupListItem>> GetListAsync()
+    public async Task<ListResponse<UserGroupListItem>> GetListAsync([FromQuery] UserGroupListRequest request, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new ListRequest<UserGroupListItem>());
+        return await _mediator.Send(request, cancellationToken);
     }
 
     [HttpPut("{uid:guid}")]

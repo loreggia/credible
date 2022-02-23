@@ -15,7 +15,7 @@ public class PermissionsController : ApiController
     }
 
     [HttpGet("Objects")]
-    public async Task<ListResponse<ObjectListItem>> GetObjectsAsync([FromQuery] ListRequest<ObjectListItem> request, CancellationToken cancellationToken)
+    public async Task<ListResponse<ObjectListItem>> GetObjectsAsync([FromQuery] ObjectListRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }

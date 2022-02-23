@@ -62,7 +62,12 @@ public partial class UserGroups
 
         try
         {
-            var request = new ListRequest<UserGroupListItem>(tableState.Page, tableState.PageSize, _searchValue);
+            var request = new UserGroupListRequest
+            {
+                PageIndex = tableState.Page,
+                PageSize = tableState.PageSize,
+                Filter = _searchValue
+            };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<UserGroupListItem>>("UserGroups", request);
             if (response?.Items != null)
             {

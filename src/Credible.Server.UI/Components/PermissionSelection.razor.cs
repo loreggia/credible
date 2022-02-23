@@ -29,13 +29,14 @@ namespace Credible.Server.UI.Components
 
     public partial class PermissionSelection
     {
-        private List<Permission> _filteredPermissions = new();
+        private readonly List<Permission> _filteredPermissions = new();
+        private readonly List<Permission> _permissions = new();
+
         private bool _isExpanded;
         private bool _isLoadingPermissions;
         private ObjectListItem? _newPermission;
         private PermissionLevel _newPermissionLevel;
         private bool _newPermissionValid;
-        private List<Permission> _permissions = new();
         private string? _searchValue;
 
         [Parameter]
@@ -102,7 +103,10 @@ namespace Credible.Server.UI.Components
         {
             try
             {
-                var request = new ListRequest<ObjectListItem>(null, null, value);
+                var request = new ObjectListRequest
+                {
+                    Filter = value
+                };
                 var response = await HttpClient.GetFromJsonAsync<ListResponse<ObjectListItem>>("Permissions/Objects", request);
                 if (response?.Items != null)
                 {

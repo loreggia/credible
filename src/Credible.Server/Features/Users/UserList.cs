@@ -8,7 +8,7 @@ namespace Credible.Server.Features.Users;
 
 public static class UserList
 {
-    public sealed class Handler : IRequestHandler<ListRequest<UserListItem>, ListResponse<UserListItem>>
+    public sealed class Handler : IRequestHandler<UserListRequest, ListResponse<UserListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
 
@@ -17,7 +17,7 @@ public static class UserList
             _dbContext = dbContext;
         }
 
-        public async Task<ListResponse<UserListItem>> Handle(ListRequest<UserListItem> request, CancellationToken cancellationToken)
+        public async Task<ListResponse<UserListItem>> Handle(UserListRequest request, CancellationToken cancellationToken)
         {
             var query = _dbContext.Users
                 .Filtered(request, filter => g => EF.Functions.Like(g.Email, $"%{filter}%"));

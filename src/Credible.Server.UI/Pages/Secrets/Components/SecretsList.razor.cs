@@ -55,7 +55,12 @@ namespace Credible.Server.UI.Pages.Secrets.Components
 
             try
             {
-                var request = new SecretListRequest(FolderUid.Value, tableState.Page, tableState.PageSize, _searchValue);
+                var request = new SecretListRequest(FolderUid.Value)
+                {
+                    PageIndex = tableState.Page,
+                    PageSize = tableState.PageSize,
+                    Filter = _searchValue
+                };
                 var response = await _httpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request);
 
                 if (response?.Items != null)

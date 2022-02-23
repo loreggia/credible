@@ -8,7 +8,7 @@ namespace Credible.Server.Features.Clients;
 
 public static class ClientList
 {
-    public sealed class Handler : IRequestHandler<ListRequest<ClientListItem>, ListResponse<ClientListItem>>
+    public sealed class Handler : IRequestHandler<ClientListRequest, ListResponse<ClientListItem>>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
 
@@ -17,7 +17,7 @@ public static class ClientList
             _applicationManager = applicationManager;
         }
 
-        public async Task<ListResponse<ClientListItem>> Handle(ListRequest<ClientListItem> request, CancellationToken cancellationToken)
+        public async Task<ListResponse<ClientListItem>> Handle(ClientListRequest request, CancellationToken cancellationToken)
         {
             var items = new List<ClientListItem>(request.PageSize ?? 1);
             var count = await _applicationManager.CountAsync(cancellationToken);

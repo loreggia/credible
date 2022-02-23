@@ -62,7 +62,12 @@ public partial class Users
 
         try
         {
-            var request = new ListRequest<UserListItem>(tableState.Page, tableState.PageSize, _searchValue);
+            var request = new UserListRequest
+            {
+                PageIndex = tableState.Page,
+                PageSize = tableState.PageSize,
+                Filter = _searchValue
+            };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<UserListItem>>("Users", request);
             if (response?.Items != null)
             {

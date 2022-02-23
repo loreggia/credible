@@ -36,9 +36,9 @@ public class UsersController : ApiController
     }
 
     [HttpGet("")]
-    public async Task<ListResponse<UserListItem>> GetListAsync(CancellationToken cancellationToken)
+    public async Task<ListResponse<UserListItem>> GetListAsync([FromQuery] UserListRequest request, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new ListRequest<UserListItem>(), cancellationToken);
+        return await _mediator.Send(request, cancellationToken);
     }
 
     [HttpPut("{uid:guid}/ResetPassword")]
