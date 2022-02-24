@@ -14,13 +14,13 @@ namespace Credible.Server.Tests.Features.Folders
         }
 
         [Fact]
-        public async Task AddUserPermission()
+        public async Task AddAndRemoveUserPermission()
         {
             var userUid1 = Guid.NewGuid();
-            var userUid2 = Guid.NewGuid();
             UseNormalUser(userUid1);
             var folder = await SendAsync(new CreateFolderRequest("Folder", null, null));
 
+            var userUid2 = Guid.NewGuid();
             var request = new UpdateFolderPermissionsRequest(folder.Uid, new[] { new PermissionUpdateItem(null, userUid2, PermissionType.User, PermissionLevel.Read) });
             await SendAsync(request);
 
@@ -28,6 +28,11 @@ namespace Credible.Server.Tests.Features.Folders
             var getFolderResponse = await SendAsync(new FolderListRequest());
             Assert.NotNull(getFolderResponse);
             Assert.Contains(getFolderResponse.Items, x => x.Uid == folder.Uid);
+
+            UseNormalUser(userUid1);
+            getFolderResponse = await SendAsync(new FolderListRequest());
+            Assert.NotNull(getFolderResponse);
+            Assert.DoesNotContain(getFolderResponse.Items, x => x.Uid == folder.Uid);
         }
 
         [Fact]
