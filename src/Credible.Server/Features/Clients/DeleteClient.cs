@@ -19,7 +19,7 @@ public static class DeleteClient
 
         public async Task<Unit> Handle(DeleteClientRequest request, CancellationToken cancellationToken)
         {
-            var app = await _applicationManager.FindByIdAsync(request.Id, cancellationToken)
+            var app = await _applicationManager.FindByClientIdAsync(request.Id, cancellationToken)
                 ?? throw ApiException.NotFound();
 
             await _applicationManager.DeleteAsync(app, cancellationToken);

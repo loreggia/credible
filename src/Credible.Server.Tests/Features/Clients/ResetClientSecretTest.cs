@@ -13,6 +13,19 @@ namespace Credible.Server.Tests.Features.Clients
         }
 
         [Fact]
+        public async Task ResetSecret()
+        {
+            var client = await SendAsync(new CreateClientRequest("Test"));
+            var initialSecret = client.Secret;
+
+            var request = new ResetClientSecretRequest(client.Id);
+            var response = await SendAsync(request);
+
+            Assert.NotNull(response.Secret);
+            Assert.NotEqual(initialSecret, response.Secret);
+        }
+
+        [Fact]
         public async Task Validation()
         {
             await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new ResetClientSecretRequest("")));

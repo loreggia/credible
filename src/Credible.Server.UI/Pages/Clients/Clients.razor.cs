@@ -43,9 +43,8 @@ public partial class Clients
                 _items.Clear();
                 _items.AddRange(clients.Items.Select(i => new Client
                 {
-                    Id = i.Id,
                     Name = i.Name,
-                    ClientId = i.ClientId
+                    Id = i.Id
                 }));
             }
         }
@@ -84,7 +83,7 @@ public partial class Clients
             if (response.IsSuccessStatusCode)
             {
                 var createResponse = await response.Content.ReadFromJsonAsync<CreateClientResponse>();
-                await ShowSecretDialogAsync(_selectedItem, createResponse?.ClientSecret ?? "Failed to fetch secret.");
+                await ShowSecretDialogAsync(_selectedItem, createResponse?.Secret ?? "Failed to fetch secret.");
             }
         }
         else
@@ -117,7 +116,7 @@ public partial class Clients
     {
         return string.IsNullOrEmpty(_searchValue) ||
                item.Name?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true ||
-               item.ClientId?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true;
+               item.Id?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true;
     }
 
     private async Task OnResetSecret(Client client)
@@ -140,7 +139,7 @@ public partial class Clients
         if (response.IsSuccessStatusCode)
         {
             var result = await response.Content.ReadFromJsonAsync<ResetClientSecretResponse>();
-            await ShowSecretDialogAsync(client, result?.ClientSecret ?? "Failed to fetch secret.");
+            await ShowSecretDialogAsync(client, result?.Secret ?? "Failed to fetch secret.");
         }
         else
         {

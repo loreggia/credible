@@ -23,11 +23,11 @@ namespace Credible.Server.Tests.Features.Clients
 
             Assert.NotNull(response);
             Assert.Equal("Test", response.Name);
-            Assert.NotEmpty(response.ClientId);
-            Assert.NotEmpty(response.ClientSecret);
+            Assert.NotEmpty(response.Id);
+            Assert.NotEmpty(response.Secret);
 
             var applicationManager = ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
-            var clientApplication = await applicationManager.FindByClientIdAsync(response.ClientId);
+            var clientApplication = await applicationManager.FindByClientIdAsync(response.Id);
             Assert.NotNull(clientApplication);
         }
 

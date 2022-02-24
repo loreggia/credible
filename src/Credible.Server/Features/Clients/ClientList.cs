@@ -30,9 +30,8 @@ public static class ClientList
                 {
                     continue;
                 }
-                var id = await _applicationManager.GetIdAsync(appObject, cancellationToken);
                 var name = await _applicationManager.GetDisplayNameAsync(appObject, cancellationToken);
-                items.Add(new ClientListItem(id!, clientId!, name!));
+                items.Add(new ClientListItem(clientId!, name!));
             }
 
             items.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.InvariantCultureIgnoreCase));

@@ -19,7 +19,7 @@ public static class ResetClientSecret
 
         public async Task<ResetClientSecretResponse> Handle(ResetClientSecretRequest request, CancellationToken cancellationToken)
         {
-            var application = await _applicationManager.FindByIdAsync(request.Id, cancellationToken);
+            var application = await _applicationManager.FindByClientIdAsync(request.Id, cancellationToken);
 
             if (application == null)
             {

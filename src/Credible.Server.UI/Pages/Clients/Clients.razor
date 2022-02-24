@@ -40,7 +40,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">@context.Name</MudTd>
-        <MudTd DataLabel="ClientId">@context.ClientId</MudTd>
+        <MudTd DataLabel="ClientId">@context.Id</MudTd>
         <MudTd>
             <div class="d-flex">
                 <MudTooltip Text="Reset Secret">
@@ -56,7 +56,7 @@
         <MudTd DataLabel="Name">
             <MudTextField @bind-Value="@context.Name" Label="Name" Required Immediate />
         </MudTd>
-        <MudTd DataLabel="ClientId">@context.ClientId</MudTd>
+        <MudTd DataLabel="ClientId">@context.Id</MudTd>
         <MudTd></MudTd>
     </RowEditingTemplate>
     <NoRecordsContent>
