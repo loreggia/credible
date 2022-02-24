@@ -1,5 +1,6 @@
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Clients;
+using FluentValidation;
 using MediatR;
 using OpenIddict.Abstractions;
 
@@ -31,6 +32,15 @@ public static class UpdateClient
             await _applicationManager.UpdateAsync(application, descriptor, cancellationToken);
 
             return Unit.Value;
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<UpdateClientRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Id).NotEmpty();
+            RuleFor(x => x.Name).NotEmpty();
         }
     }
 }

@@ -1,5 +1,6 @@
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Clients;
+using FluentValidation;
 using MediatR;
 using OpenIddict.Abstractions;
 
@@ -29,6 +30,14 @@ public static class ResetClientSecret
             await _applicationManager.UpdateAsync(application, secret, cancellationToken);
 
             return new ResetClientSecretResponse(secret);
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<ResetClientSecretRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Id).NotEmpty();
         }
     }
 }

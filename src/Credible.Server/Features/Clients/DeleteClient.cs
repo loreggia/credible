@@ -1,5 +1,6 @@
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Clients;
+using FluentValidation;
 using MediatR;
 using OpenIddict.Abstractions;
 
@@ -24,6 +25,14 @@ public static class DeleteClient
             await _applicationManager.DeleteAsync(app, cancellationToken);
 
             return Unit.Value;
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<DeleteClientRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Id).NotEmpty();
         }
     }
 }
