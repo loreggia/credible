@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Credible.Server.Areas.Identity.Pages
@@ -21,6 +22,11 @@ namespace Credible.Server.Areas.Identity.Pages
         public void OnGet()
         {
             RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+            var exceptionHandlerPathFeature = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+            if (exceptionHandlerPathFeature?.Error is { } ex)
+            {
+                _logger.LogError(ex, "Unhandled Error");
+            }
         }
     }
 }
