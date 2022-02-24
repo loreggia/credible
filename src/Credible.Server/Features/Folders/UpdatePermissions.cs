@@ -4,6 +4,7 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -73,6 +74,15 @@ public static class UpdatePermissions
             await _permissionService.RefreshCacheAsync();
 
             return Unit.Value;
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<UpdateFolderPermissionsRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Uid).NotEqual(Guid.Empty);
+            RuleFor(x => x.Permissions).NotNull();
         }
     }
 }
