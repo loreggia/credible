@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Credible.Shared.Models.Permissions;
 
 namespace Credible.Server.Models;
@@ -70,6 +71,7 @@ public class Folder
         folder.ParentId = null;
     }
 
+    [SuppressMessage("Roslynator", "RCS1146:Use conditional access.", Justification = "Readability")]
     public void SetParent(Folder? parent)
     {
         Parent?._children.Remove(this);
