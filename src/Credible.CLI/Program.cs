@@ -43,7 +43,7 @@ public class Program
                     switch (ex)
                     {
                         case CommandLineConfigurationException clcEx:
-                            Log.Fatal("Error: {error}", clcEx.Message);
+                            Log.Fatal("Error: {message}", clcEx.Message);
                             break;
 
                         case CliException cliEx:

@@ -8,20 +8,18 @@ services:
       context: ../
       dockerfile: ./src/Credible.Server/Dockerfile
     environment:
-      - ASPNETCORE_ENVIRONMENT=Production
-      - ASPNETCORE_URLS=https://+:443;http://+:80
       - ASPNETCORE_HTTPS_PORT=9443
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/root/.aspnet/https/Credible.Server.pfx
       - ASPNETCORE_Kestrel__Certificates__Default__Password=71bd8a76-5619-40fd-bc0f-e6f0abbf1987
       - Credible__Authentication__Authority=https://localhost:9443
-      - Credible__Database__ConnectionString=Host=database;Database=credible;Username=credible;Password=changeme;
       - Credible__Database__Provider=PostgreSql
+      - Credible__Database__ConnectionString=Host=database;Database=credible;Username=credible;Password=changeme;
     ports:
       - "9080:80"
       - "9443:443"
     volumes:
       - "./https:/root/.aspnet/https:ro"
-    #restart: always
+    restart: always
 
   database:
     image: postgres

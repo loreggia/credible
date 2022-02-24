@@ -5,6 +5,7 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Swagger;
 using Credible.Server.Services;
 using MediatR;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -39,7 +40,7 @@ public static class Program
                 var validationEx = (OptionsValidationException)iex;
                 foreach (var failure in validationEx.Failures)
                 {
-                    Log.Error(failure);
+                    Log.Error("Invalid configuration: {error}", failure);
                 }
             }
         }
@@ -47,7 +48,7 @@ public static class Program
         {
             foreach (var failure in ex.Failures)
             {
-                Log.Error(failure);
+                Log.Error("Invalid configuration: {error}", failure);
             }
         }
         catch (Exception ex)
@@ -71,6 +72,8 @@ public static class Program
         dbContext.Database.Migrate();
 
         // Configure the HTTP request pipeline.
+        app.UseForwardedHeaders();
+
         if (app.Environment.IsDevelopment())
         {
             app.UseWebAssemblyDebugging();
@@ -128,6 +131,8 @@ public static class Program
 
         services.AddControllersWithViews();
         services.AddRazorPages();
+
+        services.Configure<ForwardedHeadersOptions>(x => x.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
         services.AddCredibleDatabase(configuration);
 

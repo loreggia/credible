@@ -23,12 +23,14 @@ public class SmtpEmailSender : IEmailSender
 
         var from = new MailAddress(options.FromAddress, options.FromName);
         var to = new MailAddress(email);
-        var message = new MailMessage(from, to);
-        message.Subject = subject;
-        message.SubjectEncoding = Encoding.UTF8;
-        message.Body = htmlMessage;
-        message.BodyEncoding = Encoding.UTF8;
-        message.IsBodyHtml = true;
+        var message = new MailMessage(from, to)
+        {
+            Subject = subject,
+            SubjectEncoding = Encoding.UTF8,
+            Body = htmlMessage,
+            BodyEncoding = Encoding.UTF8,
+            IsBodyHtml = true
+        };
 
         var client = new SmtpClient(options.Smtp.Host, options.Smtp.Port);
 

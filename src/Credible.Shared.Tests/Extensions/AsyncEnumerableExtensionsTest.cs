@@ -15,7 +15,7 @@ namespace Credible.Shared.Tests.Extensions
             Assert.Equal(Enumerable.Range(0, 10), result);
         }
 
-        private async IAsyncEnumerable<int> AsyncValueFactory()
+        private static async IAsyncEnumerable<int> AsyncValueFactory()
         {
             for (var i = 0; i < 10; i++)
             {

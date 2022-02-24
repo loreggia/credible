@@ -5,10 +5,7 @@ namespace Credible.Server.Infrastructure
 {
     public class MultipartJsonModelBinder : IModelBinder
     {
-        private static readonly JsonSerializerOptions DefaultSerializerOptions = new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        };
+        private static readonly JsonSerializerOptions DefaultSerializerOptions = new() { PropertyNameCaseInsensitive = true };
 
         public MultipartJsonModelBinder(JsonSerializerOptions? serializerOptions = null)
         {

@@ -1,7 +1,12 @@
 FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 WORKDIR /app
+
 VOLUME /app/data
 VOLUME /app/logs
+
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=https://+:443;http://+:80
+
 EXPOSE 80
 EXPOSE 443
 
