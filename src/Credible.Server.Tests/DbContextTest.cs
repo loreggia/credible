@@ -34,7 +34,12 @@ public abstract class DbContextTest : IAsyncLifetime
 
     public virtual async Task InitializeAsync()
     {
-        _connection = new SqliteConnection("Filename=:memory:");
+        var csBuilder = new SqliteConnectionStringBuilder
+        {
+            DataSource = Guid.NewGuid().ToString(),
+            Mode = SqliteOpenMode.Memory
+        };
+        _connection = new SqliteConnection(csBuilder.ConnectionString);
         await _connection.OpenAsync();
 
         var loggingConfiguration = new LoggingConfigurationProvider();
