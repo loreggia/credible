@@ -49,7 +49,7 @@ namespace Credible.Server.Tests.Features.Users
 
             var entity = await DbContext.Users.Include(u => u.Groups).FindByUidAsync(response.Uid);
             Assert.NotNull(entity);
-            Assert.Equal("asdf@localhost", entity.Email);
+            Assert.Equal("asdf@localhost", entity!.Email);
             Assert.Equal(entity.Email, entity.UserName);
             Assert.NotNull(entity.PasswordHash);
             Assert.Contains(entity!.Groups, g => g.Uid == userGroup.Uid);
