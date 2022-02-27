@@ -80,15 +80,7 @@ namespace Credible.Server.Extensions
             }
 
             // add asp.net identity
-            services.AddDefaultIdentity<UserEntity>(options =>
-                {
-                    options.SignIn.RequireConfirmedAccount = true;
-                    options.User.RequireUniqueEmail = true;
-
-                    options.ClaimsIdentity.UserNameClaimType = Claims.Name;
-                    options.ClaimsIdentity.UserIdClaimType = Claims.Subject;
-                    options.ClaimsIdentity.RoleClaimType = Claims.Role;
-                })
+            services.AddDefaultIdentity<UserEntity>(options => options.ConfigureDefaults())
                 .AddRoles<RoleEntity>()
                 .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddDefaultTokenProviders();
@@ -230,6 +222,22 @@ namespace Credible.Server.Extensions
 
             services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
             return services;
+        }
+
+        public static void ConfigureDefaults(this IdentityOptions options)
+        {
+            options.Password.RequiredLength = 8;
+            options.Password.RequireDigit = true;
+            options.Password.RequireLowercase = true;
+            options.Password.RequireUppercase = false;
+
+            options.SignIn.RequireConfirmedAccount = true;
+
+            options.User.RequireUniqueEmail = true;
+
+            options.ClaimsIdentity.UserNameClaimType = Claims.Name;
+            options.ClaimsIdentity.UserIdClaimType = Claims.Subject;
+            options.ClaimsIdentity.RoleClaimType = Claims.Role;
         }
     }
 }

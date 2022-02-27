@@ -1,6 +1,8 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Users;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -33,8 +35,7 @@ public static class CreateUser
 
             if (!result.Succeeded)
             {
-                // TODO add custom validation exception / middleware
-                throw new ValidationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+                throw ApiException.Error("Failed to create the user.", result.Errors.Select(e => e.Description).ToArray());
             }
 
             if (request.Groups != null)
@@ -49,6 +50,14 @@ public static class CreateUser
             }
 
             return new CreateUserResponse(user.Uid, user.Email, password);
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<CreateUserRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Email).NotEmpty().EmailAddress();
         }
     }
 }

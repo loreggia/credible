@@ -22,7 +22,7 @@ public class UnhandledExceptionMiddleware : IMiddleware
         catch (ApiException ex)
             when (LogApiException(ex))
         {
-            var errorResponse = new ErrorResponse(ex.Message);
+            var errorResponse = new ErrorResponse(ex.Message, ex.Errors.Select(e => new ErrorDetail(e)).ToArray());
             context.Response.StatusCode = (int)ex.StatusCode;
             await context.Response.WriteAsJsonAsync(errorResponse);
         }
