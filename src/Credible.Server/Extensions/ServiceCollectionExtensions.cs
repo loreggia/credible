@@ -7,6 +7,7 @@ using Credible.Server.DataAccess.ProviderContexts;
 using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Infrastructure.Email;
 using Credible.Shared;
+using Credible.Shared.Extensions;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -198,6 +199,35 @@ namespace Credible.Server.Extensions
         public static IServiceCollection AddRequestValidation(this IServiceCollection services, params Assembly[] validatorAssemblies)
         {
             services.AddValidatorsFromAssemblies(validatorAssemblies);
+
+            // add shared validators
+            var types = validatorAssemblies
+                .Append(typeof(SharedGlobals).Assembly)
+                .Distinct()
+                .SelectMany(a => a.GetTypes())
+                .ToList();
+
+            var validatorType = typeof(IValidator<>);
+            var abstractValidatorType = typeof(AbstractValidator<>);
+            var sharedValidatorTypes = types
+                .Where(t => !t.IsGenericType && !t.IsAbstract)
+                .Select(t => new
+                {
+                    Type = t,
+                    BaseType = t.GetBaseType(abstractValidatorType)
+                })
+                .Where(x => x.BaseType is { GenericTypeArguments.Length: 1 } && x.BaseType.GenericTypeArguments[0] is { IsInterface: true } or { IsAbstract: true })
+                .ToList();
+
+            foreach (var sharedValidatorType in sharedValidatorTypes)
+            {
+                var sharedType = sharedValidatorType.BaseType!.GenericTypeArguments[0];
+                foreach (var constraintType in types.Where(t => sharedType.IsAssignableFrom(t) && t.IsClass && !t.IsAbstract && !t.IsGenericType))
+                {
+                    services.AddTransient(validatorType.MakeGenericType(constraintType), sharedValidatorType.Type);
+                }
+            }
+
             services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
             return services;
         }

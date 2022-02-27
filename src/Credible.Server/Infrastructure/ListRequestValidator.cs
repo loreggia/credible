@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace Credible.Server.Infrastructure
 {
-    public sealed class ListRequestValidator<T> : AbstractValidator<ListRequest<T>>
+    public sealed class ListRequestValidator : AbstractValidator<IListRequest>
     {
         public ListRequestValidator()
         {

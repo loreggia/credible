@@ -1,3 +1,5 @@
+using System.Net;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Clients;
 using FluentValidation;
 using Xunit;
@@ -10,6 +12,13 @@ namespace Credible.Server.Tests.Features.Clients
         public ResetClientSecretTest(ITestOutputHelper testOutputHelper)
             : base(testOutputHelper)
         {
+        }
+
+        [Fact]
+        public async Task NonExisting()
+        {
+            var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new ResetClientSecretRequest("asdf")));
+            Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
         }
 
         [Fact]
