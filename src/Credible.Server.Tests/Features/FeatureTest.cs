@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit.Abstractions;
 
-namespace Credible.Server.Tests;
+namespace Credible.Server.Tests.Features;
 
 public abstract class FeatureTest : DbContextTest
 {
