@@ -6,12 +6,15 @@ using Credible.Server.DataAccess.Entities;
 using Credible.Server.DataAccess.ProviderContexts;
 using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Infrastructure.Email;
+using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Extensions;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Routing;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
@@ -78,6 +81,14 @@ namespace Credible.Server.Extensions
                 default:
                     throw new ArgumentOutOfRangeException(nameof(emailOptions.Provider), "Invalid email provider.");
             }
+
+            services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
+            services.AddScoped<IUrlHelper>(sp =>
+            {
+                var actionContext = sp.GetRequiredService<IActionContextAccessor>().ActionContext;
+                return sp.GetRequiredService<IUrlHelperFactory>().GetUrlHelper(actionContext!);
+            });
+            services.AddScoped<IIdentityEmailService, IdentityEmailService>();
 
             // add asp.net identity
             services.AddDefaultIdentity<UserEntity>(options => options.ConfigureDefaults())

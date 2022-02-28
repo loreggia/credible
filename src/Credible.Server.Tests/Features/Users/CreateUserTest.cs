@@ -1,12 +1,8 @@
 using Credible.Server.DataAccess;
-using Credible.Server.DataAccess.Entities;
-using Credible.Server.Extensions;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -63,14 +59,6 @@ namespace Credible.Server.Tests.Features.Users
             await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("email", null)));
             await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("email@", null)));
             await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("@email", null)));
-        }
-
-        protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
-        {
-            base.ConfigureServices(services, config);
-
-            services.AddIdentity<UserEntity, RoleEntity>(options => options.ConfigureDefaults())
-                .AddEntityFrameworkStores<ApplicationDbContext>();
         }
     }
 }

@@ -1,5 +1,4 @@
 using Credible.Server.Authentication;
-using Credible.Server.DataAccess;
 using Credible.Server.Extensions;
 using Credible.Server.Services;
 using MediatR;
@@ -25,7 +24,7 @@ public abstract class FeatureTest : DbContextTest
         services.AddMediatR(serverAssembly);
         services.AddRequestValidation(serverAssembly);
 
-        services.AddOpenIddict(options => options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>());
+        services.AddTestIdentity();
 
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();

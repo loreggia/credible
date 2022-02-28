@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Users;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -29,10 +30,18 @@ public static class ResetUserPassword
 
             if (!result.Succeeded)
             {
-                throw new ValidationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+                throw ApiException.Error("Password reset failed.", result.Errors.Select(e => e.Description).ToArray());
             }
 
             return new ResetUserPasswordResponse(user.Uid, password);
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<ResetUserPasswordRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Uid).NotEqual(Guid.Empty);
         }
     }
 }

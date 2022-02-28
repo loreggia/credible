@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Users;
+using FluentValidation;
 using MediatR;
 
 namespace Credible.Server.Features.Users;
@@ -25,6 +26,14 @@ public static class DeleteUser
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return Unit.Value;
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<DeleteUserRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Uid).NotEqual(Guid.Empty);
         }
     }
 }

@@ -1,7 +1,9 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared.Models.Users;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -13,11 +15,13 @@ public static class UpdateUser
     public sealed class Handler : IRequestHandler<UpdateUserRequest>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IIdentityEmailService _emailService;
         private readonly UserManager<UserEntity> _userManager;
 
-        public Handler(UserManager<UserEntity> userManager, ApplicationDbContext dbContext)
+        public Handler(UserManager<UserEntity> userManager, IIdentityEmailService emailService, ApplicationDbContext dbContext)
         {
             _userManager = userManager;
+            _emailService = emailService;
             _dbContext = dbContext;
         }
 
@@ -32,6 +36,7 @@ public static class UpdateUser
             if (user.Email != request.Email)
             {
                 user.Email = request.Email;
+                user.UserName = request.Email;
                 user.EmailConfirmed = false;
             }
 
@@ -39,9 +44,10 @@ public static class UpdateUser
 
             if (!result.Succeeded)
             {
-                // TODO validation middleware
-                throw new ValidationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+                throw ApiException.Error("Failed to update the user.", result.Errors.Select(e => e.Description).ToArray());
             }
+
+            await _emailService.SendEmailVerificationMessage(user);
 
             if (request.Groups != null)
             {
@@ -56,6 +62,15 @@ public static class UpdateUser
             }
 
             return Unit.Value;
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<UpdateUserRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Uid).NotEqual(Guid.Empty);
+            RuleFor(x => x.Email).NotEmpty().EmailAddress();
         }
     }
 }
