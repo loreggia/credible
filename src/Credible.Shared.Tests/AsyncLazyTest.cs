@@ -1,40 +1,39 @@
 using Xunit;
 
-namespace Credible.Shared.Tests
+namespace Credible.Shared.Tests;
+
+public class AsyncLazyTest
 {
-    public class AsyncLazyTest
+    [Fact]
+    public async Task AsyncValueFactory()
     {
-        [Fact]
-        public async Task AsyncValueFactory()
+        var wasCalled = false;
+        var asyncLazy = new AsyncLazy<bool>(async () =>
         {
-            var wasCalled = false;
-            var asyncLazy = new AsyncLazy<bool>(async () =>
-            {
-                await Task.Yield();
-                return wasCalled = true;
-            });
+            await Task.Yield();
+            return wasCalled = true;
+        });
 
-            Assert.False(asyncLazy.IsValueCreated);
+        Assert.False(asyncLazy.IsValueCreated);
 
-            var value = await asyncLazy.Value;
-            Assert.True(wasCalled);
-            Assert.True(value);
-        }
+        var value = await asyncLazy.Value;
+        Assert.True(wasCalled);
+        Assert.True(value);
+    }
 
-        [Fact]
-        public async Task SyncValueFactory()
+    [Fact]
+    public async Task SyncValueFactory()
+    {
+        var wasCalled = false;
+        var asyncLazy = new AsyncLazy<bool>(() =>
         {
-            var wasCalled = false;
-            var asyncLazy = new AsyncLazy<bool>(() =>
-            {
-                return wasCalled = true;
-            });
+            return wasCalled = true;
+        });
 
-            Assert.False(asyncLazy.IsValueCreated);
+        Assert.False(asyncLazy.IsValueCreated);
 
-            var value = await asyncLazy.Value;
-            Assert.True(wasCalled);
-            Assert.True(value);
-        }
+        var value = await asyncLazy.Value;
+        Assert.True(wasCalled);
+        Assert.True(value);
     }
 }

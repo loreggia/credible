@@ -10,113 +10,112 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Credible.Server.Tests.Features.Folders
+namespace Credible.Server.Tests.Features.Folders;
+
+public class CreateFolderTest : FeatureTest
 {
-    public class CreateFolderTest : FeatureTest
+    public CreateFolderTest(ITestOutputHelper testOutputHelper)
+        : base(testOutputHelper)
     {
-        public CreateFolderTest(ITestOutputHelper testOutputHelper)
-            : base(testOutputHelper)
-        {
-        }
+    }
 
-        [Fact]
-        public async Task CreateFolder_EnsurePermissions()
-        {
-            var request = new CreateFolderRequest("Test", null, null);
-            var response = await SendAsync(request);
+    [Fact]
+    public async Task CreateFolder_EnsurePermissions()
+    {
+        var request = new CreateFolderRequest("Test", null, null);
+        var response = await SendAsync(request);
 
-            var permissionService = ServiceProvider.GetRequiredService<IPermissionService>();
-            var permission = await permissionService.GetFolderPermissionAsync(response.Uid);
-            Assert.Equal(PermissionLevel.Write, permission);
+        var permissionService = ServiceProvider.GetRequiredService<IPermissionService>();
+        var permission = await permissionService.GetFolderPermissionAsync(response.Uid);
+        Assert.Equal(PermissionLevel.Write, permission);
 
-            UseNormalUser(Guid.NewGuid());
-            permission = await permissionService.GetFolderPermissionAsync(response.Uid);
-            Assert.Equal(PermissionLevel.Deny, permission);
-        }
+        UseNormalUser(Guid.NewGuid());
+        permission = await permissionService.GetFolderPermissionAsync(response.Uid);
+        Assert.Equal(PermissionLevel.Deny, permission);
+    }
 
-        [Fact]
-        public async Task CreateFolder_InvalidParent()
-        {
-            var request = new CreateFolderRequest("asdf", Guid.NewGuid(), null);
-            var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
-            Assert.Equal(HttpStatusCode.BadRequest, ex.StatusCode);
-        }
+    [Fact]
+    public async Task CreateFolder_InvalidParent()
+    {
+        var request = new CreateFolderRequest("asdf", Guid.NewGuid(), null);
+        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
+        Assert.Equal(HttpStatusCode.BadRequest, ex.StatusCode);
+    }
 
-        [Fact]
-        public async Task CreateFolder_NoParent()
-        {
-            var request = new CreateFolderRequest("Name", null, "Icon");
+    [Fact]
+    public async Task CreateFolder_NoParent()
+    {
+        var request = new CreateFolderRequest("Name", null, "Icon");
 
-            var response = await SendAsync(request);
+        var response = await SendAsync(request);
 
-            Assert.NotNull(response);
-            Assert.Equal("Name", response.Name);
-            Assert.Equal("Icon", response.Icon);
-            Assert.NotEqual(Guid.Empty, response.Uid);
-            Assert.Null(response.ParentUid);
+        Assert.NotNull(response);
+        Assert.Equal("Name", response.Name);
+        Assert.Equal("Icon", response.Icon);
+        Assert.NotEqual(Guid.Empty, response.Uid);
+        Assert.Null(response.ParentUid);
 
-            var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            var folder = await dbContext.Folders.FindByUidAsync(response.Uid);
-            Assert.NotNull(folder);
-            Assert.Equal("Name", folder!.Name);
-            Assert.Equal("Icon", folder.Icon);
-            Assert.Equal(response.Uid, folder.Uid);
-            Assert.Null(folder.ParentId);
-        }
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var folder = await dbContext.Folders.FindByUidAsync(response.Uid);
+        Assert.NotNull(folder);
+        Assert.Equal("Name", folder!.Name);
+        Assert.Equal("Icon", folder.Icon);
+        Assert.Equal(response.Uid, folder.Uid);
+        Assert.Null(folder.ParentId);
+    }
 
-        [Fact]
-        public async Task CreateFolder_Parent()
-        {
-            UseAdminUser();
+    [Fact]
+    public async Task CreateFolder_Parent()
+    {
+        UseAdminUser();
 
-            var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            var parent = new FolderEntity { Name = "Parent" };
-            await dbContext.Folders.AddAsync(parent);
-            await dbContext.SaveChangesAsync();
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var parent = new FolderEntity { Name = "Parent" };
+        await dbContext.Folders.AddAsync(parent);
+        await dbContext.SaveChangesAsync();
 
-            var request = new CreateFolderRequest("Name", parent.Uid, null);
+        var request = new CreateFolderRequest("Name", parent.Uid, null);
 
-            var response = await SendAsync(request);
+        var response = await SendAsync(request);
 
-            Assert.NotNull(response);
-            Assert.Equal("Name", response.Name);
-            Assert.NotEqual(Guid.Empty, response.Uid);
-            Assert.Equal(parent.Uid, response.ParentUid);
-            Assert.Null(response.Icon);
+        Assert.NotNull(response);
+        Assert.Equal("Name", response.Name);
+        Assert.NotEqual(Guid.Empty, response.Uid);
+        Assert.Equal(parent.Uid, response.ParentUid);
+        Assert.Null(response.Icon);
 
-            var folder = await dbContext.Folders.FindByUidAsync(response.Uid);
-            Assert.NotNull(folder);
-            Assert.Equal("Name", folder!.Name);
-            Assert.Equal(response.Uid, folder.Uid);
-            Assert.Equal(parent.Id, folder.ParentId);
-            Assert.Null(folder.Icon);
-        }
+        var folder = await dbContext.Folders.FindByUidAsync(response.Uid);
+        Assert.NotNull(folder);
+        Assert.Equal("Name", folder!.Name);
+        Assert.Equal(response.Uid, folder.Uid);
+        Assert.Equal(parent.Id, folder.ParentId);
+        Assert.Null(folder.Icon);
+    }
 
-        [Fact]
-        public async Task CreateFolder_Validation()
-        {
-            var request = new CreateFolderRequest("", null, null);
-            await Assert.ThrowsAsync<ValidationException>(() => SendAsync(request));
+    [Fact]
+    public async Task CreateFolder_Validation()
+    {
+        var request = new CreateFolderRequest("", null, null);
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(request));
 
-            request = new CreateFolderRequest("Test", Guid.Empty, null);
-            await Assert.ThrowsAsync<ValidationException>(() => SendAsync(request));
-        }
+        request = new CreateFolderRequest("Test", Guid.Empty, null);
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(request));
+    }
 
-        [Fact]
-        public async Task CreateSubfolder_NoPermissions()
-        {
-            var userUid1 = Guid.NewGuid();
-            UseNormalUser(userUid1);
+    [Fact]
+    public async Task CreateSubfolder_NoPermissions()
+    {
+        var userUid1 = Guid.NewGuid();
+        UseNormalUser(userUid1);
 
-            var request = new CreateFolderRequest("Parent", null, null);
-            var parent = await SendAsync(request);
+        var request = new CreateFolderRequest("Parent", null, null);
+        var parent = await SendAsync(request);
 
-            var userUid2 = Guid.NewGuid();
-            UseNormalUser(userUid2);
+        var userUid2 = Guid.NewGuid();
+        UseNormalUser(userUid2);
 
-            request = new CreateFolderRequest("Child", parent.Uid, null);
-            var exception = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
-            Assert.Equal(HttpStatusCode.Forbidden, exception.StatusCode);
-        }
+        request = new CreateFolderRequest("Child", parent.Uid, null);
+        var exception = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
+        Assert.Equal(HttpStatusCode.Forbidden, exception.StatusCode);
     }
 }

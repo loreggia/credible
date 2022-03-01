@@ -6,66 +6,65 @@ using Credible.Shared.Models.UserGroups;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 
-namespace Credible.Server.UI.Pages.UserGroups.Components
+namespace Credible.Server.UI.Pages.UserGroups.Components;
+
+public partial class EditUserGroupDialog
 {
-    public partial class EditUserGroupDialog
+    private bool _isLoading;
+    private bool _isValid;
+
+    [Inject]
+    public HttpClient HttpClient { get; set; } = null!;
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; } = null!;
+
+    [Inject]
+    public ISnackbar Snackbar { get; set; } = null!;
+
+    [Parameter, Required]
+    public UserGroup UserGroup { get; set; } = null!;
+
+    [Parameter, Required]
+    public IEnumerable<User> Users { get; set; } = null!;
+
+    private static string GetUserSelectionText(List<string> values)
     {
-        private bool _isLoading;
-        private bool _isValid;
+        return $"{values.Count} selected";
+    }
 
-        [Inject]
-        public HttpClient HttpClient { get; set; } = null!;
+    private void Cancel() => MudDialog.Cancel();
 
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; } = null!;
-
-        [Inject]
-        public ISnackbar Snackbar { get; set; } = null!;
-
-        [Parameter, Required]
-        public UserGroup UserGroup { get; set; } = null!;
-
-        [Parameter, Required]
-        public IEnumerable<User> Users { get; set; } = null!;
-
-        private static string GetUserSelectionText(List<string> values)
+    private async Task Submit()
+    {
+        try
         {
-            return $"{values.Count} selected";
+            _isLoading = true;
+            StateHasChanged();
+
+            HttpResponseMessage response;
+            if (UserGroup.Uid == null)
+            {
+                var createRequest = new CreateUserGroupRequest(UserGroup.Name!, UserGroup.Users);
+                response = await HttpClient.PostAsJsonAsync("UserGroups", createRequest);
+            }
+            else
+            {
+                var updateRequest = new UpdateUserGroupRequest(UserGroup.Uid.Value, UserGroup.Name!, UserGroup.Users);
+                response = await HttpClient.PutAsJsonAsync($"UserGroups/{UserGroup.Uid}", updateRequest);
+            }
+
+            Snackbar.HandleResponse(response);
+
+            MudDialog.Close();
         }
-
-        private void Cancel() => MudDialog.Cancel();
-
-        private async Task Submit()
+        catch (Exception ex)
         {
-            try
-            {
-                _isLoading = true;
-                StateHasChanged();
-
-                HttpResponseMessage response;
-                if (UserGroup.Uid == null)
-                {
-                    var createRequest = new CreateUserGroupRequest(UserGroup.Name!, UserGroup.Users);
-                    response = await HttpClient.PostAsJsonAsync("UserGroups", createRequest);
-                }
-                else
-                {
-                    var updateRequest = new UpdateUserGroupRequest(UserGroup.Uid.Value, UserGroup.Name!, UserGroup.Users);
-                    response = await HttpClient.PutAsJsonAsync($"UserGroups/{UserGroup.Uid}", updateRequest);
-                }
-
-                Snackbar.HandleResponse(response);
-
-                MudDialog.Close();
-            }
-            catch (Exception ex)
-            {
-                Snackbar.HandleException(ex);
-            }
-            finally
-            {
-                _isLoading = false;
-            }
+            Snackbar.HandleException(ex);
+        }
+        finally
+        {
+            _isLoading = false;
         }
     }
 }

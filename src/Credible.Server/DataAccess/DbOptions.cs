@@ -1,26 +1,25 @@
-namespace Credible.Server.DataAccess
+namespace Credible.Server.DataAccess;
+
+public enum DbProviderType
 {
-    public enum DbProviderType
+    Sqlite,
+    SqlServer,
+    PostgreSql
+}
+
+public class DbOptions
+{
+    public const string Section = "Credible:Database";
+
+    public DbOptions()
     {
-        Sqlite,
-        SqlServer,
-        PostgreSql
+        ConnectionString = "Data Source=./data/ApplicationDbContext.db";
+        Provider = DbProviderType.Sqlite;
     }
 
-    public class DbOptions
-    {
-        public const string Section = "Credible:Database";
+    [Required]
+    public string ConnectionString { get; set; }
 
-        public DbOptions()
-        {
-            ConnectionString = "Data Source=./data/ApplicationDbContext.db";
-            Provider = DbProviderType.Sqlite;
-        }
-
-        [Required]
-        public string ConnectionString { get; set; }
-
-        [Required]
-        public DbProviderType Provider { get; set; }
-    }
+    [Required]
+    public DbProviderType Provider { get; set; }
 }

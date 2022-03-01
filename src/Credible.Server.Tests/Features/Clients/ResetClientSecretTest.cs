@@ -5,40 +5,39 @@ using FluentValidation;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Credible.Server.Tests.Features.Clients
+namespace Credible.Server.Tests.Features.Clients;
+
+public class ResetClientSecretTest : FeatureTest
 {
-    public class ResetClientSecretTest : FeatureTest
+    public ResetClientSecretTest(ITestOutputHelper testOutputHelper)
+        : base(testOutputHelper)
     {
-        public ResetClientSecretTest(ITestOutputHelper testOutputHelper)
-            : base(testOutputHelper)
-        {
-        }
+    }
 
-        [Fact]
-        public async Task NonExisting()
-        {
-            var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new ResetClientSecretRequest("asdf")));
-            Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
-        }
+    [Fact]
+    public async Task NonExisting()
+    {
+        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new ResetClientSecretRequest("asdf")));
+        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+    }
 
-        [Fact]
-        public async Task ResetSecret()
-        {
-            var client = await SendAsync(new CreateClientRequest("Test"));
-            var initialSecret = client.Secret;
+    [Fact]
+    public async Task ResetSecret()
+    {
+        var client = await SendAsync(new CreateClientRequest("Test"));
+        var initialSecret = client.Secret;
 
-            var request = new ResetClientSecretRequest(client.Id);
-            var response = await SendAsync(request);
+        var request = new ResetClientSecretRequest(client.Id);
+        var response = await SendAsync(request);
 
-            Assert.NotNull(response.Secret);
-            Assert.NotEqual(initialSecret, response.Secret);
-        }
+        Assert.NotNull(response.Secret);
+        Assert.NotEqual(initialSecret, response.Secret);
+    }
 
-        [Fact]
-        public async Task Validation()
-        {
-            await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new ResetClientSecretRequest("")));
-            await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new ResetClientSecretRequest(null!)));
-        }
+    [Fact]
+    public async Task Validation()
+    {
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new ResetClientSecretRequest("")));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new ResetClientSecretRequest(null!)));
     }
 }

@@ -44,16 +44,19 @@ public static class UpdateSecret
             secret.Value = request.Value;
 
             // delete files
-            var deletedFileUids = request.DeletedFiles.ToArray();
-            var deletedFiles = await _dbContext
-                .SecretFiles
-                .Where(f => deletedFileUids.Contains(f.Uid))
-                .Select(f => new SecretFileEntity
-                {
-                    Id = f.Id
-                })
-                .ToListAsync(cancellationToken);
-            _dbContext.RemoveRange(deletedFiles);
+            if (request.DeletedFiles != null)
+            {
+                var deletedFileUids = request.DeletedFiles.ToArray();
+                var deletedFiles = await _dbContext
+                    .SecretFiles
+                    .Where(f => deletedFileUids.Contains(f.Uid))
+                    .Select(f => new SecretFileEntity
+                    {
+                        Id = f.Id
+                    })
+                    .ToListAsync(cancellationToken);
+                _dbContext.RemoveRange(deletedFiles);
+            }
 
             // handle file upload
             if (requestWrapper.Files.Count > 0)

@@ -2,37 +2,36 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Credible.Server.Migrations.PostgreSql
+namespace Credible.Server.Migrations.PostgreSql;
+
+public partial class CascadeDeleteSubfolders : Migration
 {
-    public partial class CascadeDeleteSubfolders : Migration
+    protected override void Down(MigrationBuilder migrationBuilder)
     {
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Folder_Folder_ParentId",
-                table: "Folder");
+        migrationBuilder.DropForeignKey(
+            name: "FK_Folder_Folder_ParentId",
+            table: "Folder");
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_Folder_Folder_ParentId",
-                table: "Folder",
-                column: "ParentId",
-                principalTable: "Folder",
-                principalColumn: "Id");
-        }
+        migrationBuilder.AddForeignKey(
+            name: "FK_Folder_Folder_ParentId",
+            table: "Folder",
+            column: "ParentId",
+            principalTable: "Folder",
+            principalColumn: "Id");
+    }
 
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Folder_Folder_ParentId",
-                table: "Folder");
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropForeignKey(
+            name: "FK_Folder_Folder_ParentId",
+            table: "Folder");
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_Folder_Folder_ParentId",
-                table: "Folder",
-                column: "ParentId",
-                principalTable: "Folder",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
-        }
+        migrationBuilder.AddForeignKey(
+            name: "FK_Folder_Folder_ParentId",
+            table: "Folder",
+            column: "ParentId",
+            principalTable: "Folder",
+            principalColumn: "Id",
+            onDelete: ReferentialAction.Cascade);
     }
 }

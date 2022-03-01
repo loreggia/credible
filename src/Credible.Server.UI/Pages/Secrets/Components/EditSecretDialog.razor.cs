@@ -9,152 +9,151 @@ using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using SecretFile = Credible.Server.UI.Pages.Secrets.Models.SecretFile;
 
-namespace Credible.Server.UI.Pages.Secrets.Components
+namespace Credible.Server.UI.Pages.Secrets.Components;
+
+public partial class EditSecretDialog
 {
-    public partial class EditSecretDialog
+    private readonly List<Guid> _deletedFiles = new();
+    private bool _isLoading;
+    private bool _isValid;
+    private Secret _secret = null!;
+    private bool _valueInputDots = true;
+
+    [Parameter, Required]
+    public Guid FolderUid { get; set; }
+
+    [Inject]
+    public HttpClient HttpClient { get; set; } = null!;
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter]
+    public Guid? SecretUid { get; set; }
+
+    [Inject]
+    public ISnackbar Snackbar { get; set; } = null!;
+
+    protected override async Task OnParametersSetAsync()
     {
-        private readonly List<Guid> _deletedFiles = new();
-        private bool _isLoading;
-        private bool _isValid;
-        private Secret _secret = null!;
-        private bool _valueInputDots = true;
+        await LoadDataAsync();
+    }
 
-        [Parameter, Required]
-        public Guid FolderUid { get; set; }
+    private void Cancel() => MudDialog.Cancel();
 
-        [Inject]
-        public HttpClient HttpClient { get; set; } = null!;
+    private void ChangeValueInputType()
+    {
+        _valueInputDots = !_valueInputDots;
+    }
 
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; } = null!;
-
-        [Parameter]
-        public Guid? SecretUid { get; set; }
-
-        [Inject]
-        public ISnackbar Snackbar { get; set; } = null!;
-
-        protected override async Task OnParametersSetAsync()
+    private void DeleteFile(SecretFile file)
+    {
+        _secret.Files.Remove(file);
+        if (file.Uid != null)
         {
-            await LoadDataAsync();
+            _deletedFiles.Add(file.Uid.Value);
+        }
+    }
+
+    private string GetDownloadLink(SecretFile file)
+    {
+        return file.Uid != null
+            ? $"{HttpClient.BaseAddress}/Secrets/File/{file.Uid}"
+            : string.Empty;
+    }
+
+    private async Task LoadDataAsync()
+    {
+        if (SecretUid == null)
+        {
+            _secret = new Secret(FolderUid);
+            return;
         }
 
-        private void Cancel() => MudDialog.Cancel();
-
-        private void ChangeValueInputType()
+        try
         {
-            _valueInputDots = !_valueInputDots;
-        }
+            _isLoading = true;
+            StateHasChanged();
 
-        private void DeleteFile(SecretFile file)
-        {
-            _secret.Files.Remove(file);
-            if (file.Uid != null)
+            var response = await HttpClient.GetFromJsonAsync<GetSecretResponse>($"Secrets/{SecretUid}");
+            if (response != null)
             {
-                _deletedFiles.Add(file.Uid.Value);
+                _secret = new Secret(
+                    response.Uid,
+                    response.FolderUid,
+                    response.Name,
+                    response.Value,
+                    response.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.UploadDate))
+                );
             }
-        }
-
-        private string GetDownloadLink(SecretFile file)
-        {
-            return file.Uid != null
-                ? $"{HttpClient.BaseAddress}/Secrets/File/{file.Uid}"
-                : string.Empty;
-        }
-
-        private async Task LoadDataAsync()
-        {
-            if (SecretUid == null)
+            else
             {
-                _secret = new Secret(FolderUid);
-                return;
-            }
-
-            try
-            {
-                _isLoading = true;
-                StateHasChanged();
-
-                var response = await HttpClient.GetFromJsonAsync<GetSecretResponse>($"Secrets/{SecretUid}");
-                if (response != null)
-                {
-                    _secret = new Secret(
-                        response.Uid,
-                        response.FolderUid,
-                        response.Name,
-                        response.Value,
-                        response.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.UploadDate))
-                    );
-                }
-                else
-                {
-                    Snackbar.Add("Failed to load secret.", Severity.Error);
-                    MudDialog.Cancel();
-                }
-            }
-            catch (Exception ex)
-            {
-                Snackbar.HandleException(ex);
+                Snackbar.Add("Failed to load secret.", Severity.Error);
                 MudDialog.Cancel();
             }
-            finally
-            {
-                _isLoading = false;
-            }
         }
-
-        private async Task Submit()
+        catch (Exception ex)
         {
-            try
-            {
-                _isLoading = true;
-                StateHasChanged();
-
-                HttpResponseMessage response;
-                using var content = new MultipartFormDataContent();
-
-                foreach (var file in _secret.Files.Where(f => f.FileUpload != null))
-                {
-                    var fileContent = new StreamContent(file.FileUpload!.OpenReadStream())
-                    {
-                        Headers = { ContentType = new MediaTypeHeaderValue(file.ContentType) }
-                    };
-                    content.Add(fileContent, "files", file.Name);
-                }
-
-                if (_secret.Uid == null)
-                {
-                    var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, _secret.Value);
-                    content.Add(JsonContent.Create(request), "request");
-                    response = await HttpClient.PostAsync("Secrets", content);
-                }
-                else
-                {
-                    var request = new UpdateSecretRequest(_secret.Uid.Value, _secret.Name!, _secret.Value, _deletedFiles);
-                    content.Add(JsonContent.Create(request), "request");
-                    response = await HttpClient.PutAsync($"Secrets/{_secret.Uid}", content);
-                }
-
-                Snackbar.HandleResponse(response);
-                response.Dispose();
-
-                MudDialog.Close();
-            }
-            catch (Exception ex)
-            {
-                Snackbar.HandleException(ex);
-            }
-            finally
-            {
-                _isLoading = false;
-            }
+            Snackbar.HandleException(ex);
+            MudDialog.Cancel();
         }
-
-        private void UploadFiles(InputFileChangeEventArgs e)
+        finally
         {
-            var files = e.GetMultipleFiles()
-                .Select(f => new SecretFile(f));
-            _secret.Files.AddRange(files);
+            _isLoading = false;
         }
+    }
+
+    private async Task Submit()
+    {
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            HttpResponseMessage response;
+            using var content = new MultipartFormDataContent();
+
+            foreach (var file in _secret.Files.Where(f => f.FileUpload != null))
+            {
+                var fileContent = new StreamContent(file.FileUpload!.OpenReadStream())
+                {
+                    Headers = { ContentType = new MediaTypeHeaderValue(file.ContentType) }
+                };
+                content.Add(fileContent, "files", file.Name);
+            }
+
+            if (_secret.Uid == null)
+            {
+                var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, _secret.Value);
+                content.Add(JsonContent.Create(request), "request");
+                response = await HttpClient.PostAsync("Secrets", content);
+            }
+            else
+            {
+                var request = new UpdateSecretRequest(_secret.Uid.Value, _secret.Name!, _secret.Value, _deletedFiles);
+                content.Add(JsonContent.Create(request), "request");
+                response = await HttpClient.PutAsync($"Secrets/{_secret.Uid}", content);
+            }
+
+            Snackbar.HandleResponse(response);
+            response.Dispose();
+
+            MudDialog.Close();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.HandleException(ex);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void UploadFiles(InputFileChangeEventArgs e)
+    {
+        var files = e.GetMultipleFiles()
+            .Select(f => new SecretFile(f));
+        _secret.Files.AddRange(files);
     }
 }

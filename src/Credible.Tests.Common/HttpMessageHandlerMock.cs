@@ -1,36 +1,35 @@
 using System.Net;
 
-namespace Credible.Tests.Common
+namespace Credible.Tests.Common;
+
+public class HttpMessageHandlerMock : HttpMessageHandler
 {
-    public class HttpMessageHandlerMock : HttpMessageHandler
+    private readonly string _responseContent;
+    private readonly HttpStatusCode _statusCode;
+
+    public HttpMessageHandlerMock(string responseContent, HttpStatusCode statusCode)
     {
-        private readonly string _responseContent;
-        private readonly HttpStatusCode _statusCode;
+        _responseContent = responseContent;
+        _statusCode = statusCode;
+    }
 
-        public HttpMessageHandlerMock(string responseContent, HttpStatusCode statusCode)
+    public int CallCount { get; set; }
+    public string? RequestContent { get; set; }
+    public Uri? RequestUri { get; set; }
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        CallCount++;
+        RequestUri = request.RequestUri;
+
+        if (request.Content != null)
         {
-            _responseContent = responseContent;
-            _statusCode = statusCode;
+            RequestContent = await request.Content.ReadAsStringAsync(cancellationToken);
         }
 
-        public int CallCount { get; set; }
-        public string? RequestContent { get; set; }
-        public Uri? RequestUri { get; set; }
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        return new HttpResponseMessage(_statusCode)
         {
-            CallCount++;
-            RequestUri = request.RequestUri;
-
-            if (request.Content != null)
-            {
-                RequestContent = await request.Content.ReadAsStringAsync(cancellationToken);
-            }
-
-            return new HttpResponseMessage(_statusCode)
-            {
-                Content = new StringContent(_responseContent)
-            };
-        }
+            Content = new StringContent(_responseContent)
+        };
     }
 }

@@ -8,136 +8,135 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using MudBlazor;
 
-namespace Credible.Server.UI.Pages.Secrets.Components
+namespace Credible.Server.UI.Pages.Secrets.Components;
+
+public partial class FolderTreeView
 {
-    public partial class FolderTreeView
+    private readonly HashSet<Folder> _items = new();
+    private bool _isLoading;
+
+    [Inject]
+    public IDialogService DialogService { get; set; } = null!;
+
+    [Inject]
+    public HttpClient HttpClient { get; set; } = null!;
+
+    [Inject]
+    public IconProvider IconProvider { get; set; } = null!;
+
+    [Parameter]
+    public Guid? SelectedFolderId { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid?> SelectedFolderIdChanged { get; set; }
+
+    [Inject]
+    public ISnackbar Snackbar { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
     {
-        private readonly HashSet<Folder> _items = new();
-        private bool _isLoading;
+        await base.OnInitializedAsync();
 
-        [Inject]
-        public IDialogService DialogService { get; set; } = null!;
+        await GetDataAsync();
+    }
 
-        [Inject]
-        public HttpClient HttpClient { get; set; } = null!;
-
-        [Inject]
-        public IconProvider IconProvider { get; set; } = null!;
-
-        [Parameter]
-        public Guid? SelectedFolderId { get; set; }
-
-        [Parameter]
-        public EventCallback<Guid?> SelectedFolderIdChanged { get; set; }
-
-        [Inject]
-        public ISnackbar Snackbar { get; set; } = null!;
-
-        protected override async Task OnInitializedAsync()
+    private async Task ChangeSelectedValueAsync(Folder? folder)
+    {
+        if (folder != null)
         {
-            await base.OnInitializedAsync();
-
-            await GetDataAsync();
+            folder.IsSelected = true;
         }
+        await SelectedFolderIdChanged.InvokeAsync(folder?.Uid);
+    }
 
-        private async Task ChangeSelectedValueAsync(Folder? folder)
+    private void CollapseAll()
+    {
+        foreach (var folder in _items)
         {
-            if (folder != null)
+            folder.IsExpanded = false;
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        await ShowEditDialogAsync("New Folder", new Folder());
+        await GetDataAsync();
+    }
+
+    private async Task EditAsync(Folder folder)
+    {
+        await ShowEditDialogAsync("Edit Folder", folder);
+        await GetDataAsync();
+    }
+
+    private void ExpandAll()
+    {
+        foreach (var folder in _items)
+        {
+            folder.IsExpanded = true;
+        }
+    }
+
+    private async Task GetDataAsync()
+    {
+        _isLoading = true;
+        StateHasChanged();
+
+        _items.Clear();
+
+        try
+        {
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<FolderListItem>>("folders");
+
+            if (response?.Items != null)
             {
-                folder.IsSelected = true;
-            }
-            await SelectedFolderIdChanged.InvokeAsync(folder?.Uid);
-        }
-
-        private void CollapseAll()
-        {
-            foreach (var folder in _items)
-            {
-                folder.IsExpanded = false;
-            }
-        }
-
-        private async Task CreateAsync()
-        {
-            await ShowEditDialogAsync("New Folder", new Folder());
-            await GetDataAsync();
-        }
-
-        private async Task EditAsync(Folder folder)
-        {
-            await ShowEditDialogAsync("Edit Folder", folder);
-            await GetDataAsync();
-        }
-
-        private void ExpandAll()
-        {
-            foreach (var folder in _items)
-            {
-                folder.IsExpanded = true;
-            }
-        }
-
-        private async Task GetDataAsync()
-        {
-            _isLoading = true;
-            StateHasChanged();
-
-            _items.Clear();
-
-            try
-            {
-                var response = await HttpClient.GetFromJsonAsync<ListResponse<FolderListItem>>("folders");
-
-                if (response?.Items != null)
+                foreach (var folder in response.Items)
                 {
-                    foreach (var folder in response.Items)
+                    _items.Add(new Folder
                     {
-                        _items.Add(new Folder
-                        {
-                            Uid = folder.Uid,
-                            Name = folder.Name,
-                            ParentUid = folder.ParentUid,
-                            IconName = folder.Icon,
-                            Icon = IconProvider.GetIcon(folder.Icon)
-                        });
-                    }
+                        Uid = folder.Uid,
+                        Name = folder.Name,
+                        ParentUid = folder.ParentUid,
+                        IconName = folder.Icon,
+                        Icon = IconProvider.GetIcon(folder.Icon)
+                    });
+                }
 
-                    foreach (var folder in _items)
+                foreach (var folder in _items)
+                {
+                    foreach (var child in _items.Where(c => c.ParentUid == folder.Uid))
                     {
-                        foreach (var child in _items.Where(c => c.ParentUid == folder.Uid))
-                        {
-                            folder.Children.Add(child);
-                        }
+                        folder.Children.Add(child);
                     }
                 }
             }
-            catch (AccessTokenNotAvailableException ex)
-            {
-                ex.Redirect();
-            }
-            catch (Exception ex)
-            {
-                Snackbar.HandleException(ex);
-            }
-            finally
-            {
-                _isLoading = false;
-            }
         }
-
-        private async Task ShowEditDialogAsync(string title, Folder folder)
+        catch (AccessTokenNotAvailableException ex)
         {
-            var parameters = new DialogParameters
-            {
-                { nameof(EditFolderDialog.Folder), folder }
-            };
-            var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
-            var result = await dialog.Result;
+            ex.Redirect();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.HandleException(ex);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
 
-            if (!result.Cancelled)
-            {
-                await GetDataAsync();
-            }
+    private async Task ShowEditDialogAsync(string title, Folder folder)
+    {
+        var parameters = new DialogParameters
+        {
+            { nameof(EditFolderDialog.Folder), folder }
+        };
+        var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
+        var result = await dialog.Result;
+
+        if (!result.Cancelled)
+        {
+            await GetDataAsync();
         }
     }
 }
