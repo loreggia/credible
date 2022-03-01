@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
+using FluentValidation;
 using MediatR;
 
 namespace Credible.Server.Features.UserGroups;
@@ -25,6 +26,14 @@ public static class DeleteUserGroup
             await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return Unit.Value;
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<DeleteUserGroupRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Uid).NotEqual(Guid.Empty);
         }
     }
 }

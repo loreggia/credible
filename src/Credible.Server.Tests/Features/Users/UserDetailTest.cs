@@ -1,3 +1,5 @@
+using System.Net;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using FluentValidation;
@@ -26,6 +28,13 @@ namespace Credible.Server.Tests.Features.Users
             Assert.Equal(user.Uid, response.Uid);
             Assert.Equal("user@detail", response.Email);
             Assert.Contains(group.Uid, response.Groups);
+        }
+
+        [Fact]
+        public async Task NonExisting()
+        {
+            var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UserDetailRequest(Guid.NewGuid())));
+            Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
         }
 
         [Fact]

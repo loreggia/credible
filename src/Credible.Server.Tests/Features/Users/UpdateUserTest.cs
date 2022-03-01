@@ -1,4 +1,6 @@
+using System.Net;
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using FluentValidation;
@@ -19,6 +21,13 @@ namespace Credible.Server.Tests.Features.Users
             : base(testOutputHelper)
         {
             _emailSender = new TestEmailSender();
+        }
+
+        [Fact]
+        public async Task NonExisting()
+        {
+            var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "test@email", null)));
+            Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
         }
 
         [Fact]

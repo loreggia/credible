@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Shared.Models.UserGroups;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,6 +40,14 @@ public static class CreateUserGroup
             await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return new CreateUserGroupResponse(entity.Uid, entity.Name);
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<CreateUserGroupRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Name).NotEmpty();
         }
     }
 }

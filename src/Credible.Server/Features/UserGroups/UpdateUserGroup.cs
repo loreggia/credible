@@ -1,6 +1,8 @@
+using System.Data;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,6 +42,15 @@ public static class UpdateUserGroup
             await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             return Unit.Value;
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<UpdateUserGroupRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Uid).NotEqual(Guid.Empty);
+            RuleFor(x => x.Name).NotEmpty();
         }
     }
 }

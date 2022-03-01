@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,12 +25,21 @@ public static class UserGroupDetail
                 .Select(g => new
                 {
                     g.Uid,
+                    g.Name,
                     Users = g.Users.Select(u => u.Uid)
                 })
                 .FirstOrDefaultAsync(g => g.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            return new UserGroupDetailResponse(group.Uid, group.Users);
+            return new UserGroupDetailResponse(group.Uid, group.Name, group.Users);
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<UserGroupDetailRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Uid).NotEqual(Guid.Empty);
         }
     }
 }
