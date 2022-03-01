@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Users;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,6 +32,14 @@ public static class UserDetail
                 ?? throw ApiException.NotFound();
 
             return new UserDetailResponse(user.Uid, user.Email, user.Groups);
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<UserDetailRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Uid).NotEqual(Guid.Empty);
         }
     }
 }
