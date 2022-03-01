@@ -4,6 +4,7 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,7 +12,7 @@ namespace Credible.Server.Features.Secrets;
 
 public static class CreateSecret
 {
-    public class Handler : IRequestHandler<CreateSecretRequest, CreateSecretResponse>
+    public sealed class Handler : IRequestHandler<CreateSecretRequest, CreateSecretResponse>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
@@ -41,6 +42,15 @@ public static class CreateSecret
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return new CreateSecretResponse(secret.Uid, secret.Name);
+        }
+    }
+
+    public sealed class Validator : AbstractValidator<CreateSecretRequest>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.FolderUid).NotEqual(Guid.Empty);
+            RuleFor(x => x.Name).NotEmpty();
         }
     }
 }

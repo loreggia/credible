@@ -35,8 +35,4 @@
     <ProjectReference Include="..\Credible.Tests.Common\Credible.Tests.Common.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Users\" />
-  </ItemGroup>
-
 </Project>
