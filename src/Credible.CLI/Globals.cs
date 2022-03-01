@@ -3,7 +3,6 @@ global using System.CommandLine;
 global using System.CommandLine.Invocation;
 global using System.ComponentModel.DataAnnotations;
 global using System.Net.Http.Json;
-global using Credible.CLI;
 global using Credible.CLI.Infrastructure;
 global using Credible.CLI.Options;
 global using Credible.Shared;

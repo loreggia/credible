@@ -1,4 +1,3 @@
-﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -7,6 +6,21 @@ namespace Credible.Server.Migrations.Sqlite
 {
     public partial class SecretFiles : Migration
     {
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropTable(
+                name: "SecretFile");
+
+            migrationBuilder.AlterColumn<byte[]>(
+                name: "Value",
+                table: "Secret",
+                type: "BLOB",
+                nullable: true,
+                oldClrType: typeof(string),
+                oldType: "TEXT",
+                oldNullable: true);
+        }
+
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AlterColumn<string>(
@@ -49,21 +63,6 @@ namespace Credible.Server.Migrations.Sqlite
                 name: "IX_SecretFile_SecretId",
                 table: "SecretFile",
                 column: "SecretId");
-        }
-
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropTable(
-                name: "SecretFile");
-
-            migrationBuilder.AlterColumn<byte[]>(
-                name: "Value",
-                table: "Secret",
-                type: "BLOB",
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "TEXT",
-                oldNullable: true);
         }
     }
 }

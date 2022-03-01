@@ -1,4 +1,3 @@
-﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -8,6 +7,21 @@ namespace Credible.Server.Migrations.PostgreSql
 {
     public partial class SecretFiles : Migration
     {
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropTable(
+                name: "SecretFile");
+
+            migrationBuilder.AlterColumn<byte[]>(
+                name: "Value",
+                table: "Secret",
+                type: "bytea",
+                nullable: true,
+                oldClrType: typeof(string),
+                oldType: "text",
+                oldNullable: true);
+        }
+
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AlterColumn<string>(
@@ -50,21 +64,6 @@ namespace Credible.Server.Migrations.PostgreSql
                 name: "IX_SecretFile_SecretId",
                 table: "SecretFile",
                 column: "SecretId");
-        }
-
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropTable(
-                name: "SecretFile");
-
-            migrationBuilder.AlterColumn<byte[]>(
-                name: "Value",
-                table: "Secret",
-                type: "bytea",
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "text",
-                oldNullable: true);
         }
     }
 }

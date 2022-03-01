@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -6,6 +6,20 @@ namespace Credible.Server.Migrations.PostgreSql
 {
     public partial class CascadeDeleteSubfolders : Migration
     {
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropForeignKey(
+                name: "FK_Folder_Folder_ParentId",
+                table: "Folder");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_Folder_Folder_ParentId",
+                table: "Folder",
+                column: "ParentId",
+                principalTable: "Folder",
+                principalColumn: "Id");
+        }
+
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropForeignKey(
@@ -19,20 +33,6 @@ namespace Credible.Server.Migrations.PostgreSql
                 principalTable: "Folder",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Cascade);
-        }
-
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Folder_Folder_ParentId",
-                table: "Folder");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Folder_Folder_ParentId",
-                table: "Folder",
-                column: "ParentId",
-                principalTable: "Folder",
-                principalColumn: "Id");
         }
     }
 }

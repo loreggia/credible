@@ -4,6 +4,11 @@ namespace Credible.Server.UI.Extensions;
 
 public static class SnackbarExtensions
 {
+    public static void HandleException(this ISnackbar snackbar, Exception ex)
+    {
+        snackbar.Add($"An error occurred: {ex.Message}", Severity.Error, options => options.RequireInteraction = true);
+    }
+
     public static void HandleResponse(this ISnackbar snackbar, HttpResponseMessage response)
     {
         if (response.IsSuccessStatusCode)
@@ -21,10 +26,5 @@ public static class SnackbarExtensions
         {
             snackbar.Add($"Could not save data: {response.ReasonPhrase}", Severity.Error, options => options.RequireInteraction = true);
         }
-    }
-
-    public static void HandleException(this ISnackbar snackbar, Exception ex)
-    {
-        snackbar.Add($"An error occurred: {ex.Message}", Severity.Error, options => options.RequireInteraction = true);
     }
 }
