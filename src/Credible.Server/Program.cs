@@ -129,7 +129,7 @@ public static class Program
 
         var serverAssembly = typeof(Program).Assembly;
 
-        services.AddControllersWithViews();
+        services.AddControllersWithViews(x => x.ModelBinderProviders.Insert(0, new MultipartJsonModelBinderProvider()));
         services.AddRazorPages();
 
         services.Configure<ForwardedHeadersOptions>(x => x.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);

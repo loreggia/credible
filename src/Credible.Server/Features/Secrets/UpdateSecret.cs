@@ -11,7 +11,7 @@ namespace Credible.Server.Features.Secrets;
 
 public static class UpdateSecret
 {
-    public sealed class Handler : IRequestHandler<UpdateSecretInternalRequest>
+    public sealed class Handler : IRequestHandler<UpdateSecretRequest>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
@@ -22,10 +22,8 @@ public static class UpdateSecret
             _permissionService = permissionService;
         }
 
-        public async Task<Unit> Handle(UpdateSecretInternalRequest requestWrapper, CancellationToken cancellationToken)
+        public async Task<Unit> Handle(UpdateSecretRequest request, CancellationToken cancellationToken)
         {
-            var request = requestWrapper.Request;
-
             var query = await _dbContext
                              .Secrets
                              .Select(s => new
@@ -59,10 +57,10 @@ public static class UpdateSecret
             }
 
             // handle file upload
-            if (requestWrapper.Files.Count > 0)
+            if (request.Files?.Count > 0)
             {
                 await using var ms = new MemoryStream();
-                foreach (var formFile in requestWrapper.Files)
+                foreach (var formFile in request.Files)
                 {
                     ms.SetLength(0);
                     await formFile.CopyToAsync(ms, cancellationToken);
@@ -82,6 +80,4 @@ public static class UpdateSecret
             return Unit.Value;
         }
     }
-
-    public record UpdateSecretInternalRequest(UpdateSecretRequest Request, IFormFileCollection Files) : IRequest;
 }

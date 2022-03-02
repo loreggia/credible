@@ -14,6 +14,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 public partial class EditSecretDialog
 {
     private readonly List<Guid> _deletedFiles = new();
+    private string? _baseAddress;
     private bool _isLoading;
     private bool _isValid;
     private Secret _secret = null!;
@@ -37,6 +38,7 @@ public partial class EditSecretDialog
     protected override async Task OnParametersSetAsync()
     {
         await LoadDataAsync();
+        _baseAddress = HttpClient.BaseAddress?.ToString().TrimEnd('/');
     }
 
     private void Cancel() => MudDialog.Cancel();
@@ -58,7 +60,7 @@ public partial class EditSecretDialog
     private string GetDownloadLink(SecretFile file)
     {
         return file.Uid != null
-            ? $"{HttpClient.BaseAddress}/Secrets/File/{file.Uid}"
+            ? $"{_baseAddress}/Secrets/File/{file.Uid}"
             : string.Empty;
     }
 
@@ -115,7 +117,7 @@ public partial class EditSecretDialog
 
             foreach (var file in _secret.Files.Where(f => f.FileUpload != null))
             {
-                var fileContent = new StreamContent(file.FileUpload!.OpenReadStream())
+                var fileContent = new StreamContent(file.FileUpload!.OpenReadStream(1024 * 1024 * 5))
                 {
                     Headers = { ContentType = new MediaTypeHeaderValue(file.ContentType) }
                 };

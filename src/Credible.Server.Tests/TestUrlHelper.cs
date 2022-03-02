@@ -8,7 +8,7 @@ namespace Credible.Server.Tests;
 
 public class TestUrlHelper : IUrlHelper
 {
-    public ActionContext ActionContext => new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor());
+    public ActionContext ActionContext => new(new DefaultHttpContext(), new RouteData(), new ActionDescriptor());
 
     public string? Action(UrlActionContext actionContext)
     {

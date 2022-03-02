@@ -1,14 +1,11 @@
 using System.Net;
-using System.Text;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using FluentValidation;
-using Microsoft.AspNetCore.Http;
 using Xunit;
 using Xunit.Abstractions;
-using static Credible.Server.Features.Secrets.UpdateSecret;
 
 namespace Credible.Server.Tests.Features.Secrets;
 
@@ -20,16 +17,11 @@ public class DeleteSecretTest : FeatureTest
     }
 
     [Fact]
-    public async Task DeleteSecret_DeletesData()
+    public async Task DeleteSecret()
     {
         var folder = await SendAsync(new CreateFolderRequest("Folder", null, null));
         var secret = await SendAsync(new CreateSecretRequest(folder.Uid, "Secret", "Value"));
-        await using var fileStream = new MemoryStream();
-        fileStream.Write(Encoding.UTF8.GetBytes("Test"));
-        fileStream.Position = 0;
-        var formFile = new FormFile(fileStream, 0, fileStream.Length, "files", "test.txt") { Headers = new HeaderDictionary { { "Content-Type", "text/plain" } } };
-        var formFiles = new FormFileCollection { formFile };
-        await SendAsync(new UpdateSecretInternalRequest(new UpdateSecretRequest(secret.Uid, secret.Name, "Value", null), formFiles));
+        await SendAsync(new UpdateSecretRequest(secret.Uid, secret.Name, "Value", null) { Files = Utils.CreateTestFileCollection() });
 
         var request = new DeleteSecretRequest(secret.Uid);
         await SendAsync(request);
