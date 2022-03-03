@@ -48,7 +48,7 @@ public class CreateUserTest : FeatureTest
         Assert.Equal("asdf@localhost", entity!.Email);
         Assert.Equal(entity.Email, entity.UserName);
         Assert.NotNull(entity.PasswordHash);
-        Assert.Contains(entity!.Groups, g => g.Uid == userGroup.Uid);
+        Assert.Contains(entity.Groups, g => g.Uid == userGroup.Uid);
     }
 
     [Fact]

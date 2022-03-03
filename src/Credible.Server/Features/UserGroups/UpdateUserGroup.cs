@@ -1,4 +1,3 @@
-using System.Data;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;

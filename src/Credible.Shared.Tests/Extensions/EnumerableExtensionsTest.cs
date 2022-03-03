@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Credible.Shared.Extensions;
 using Xunit;
 
@@ -6,6 +7,7 @@ namespace Credible.Shared.Tests.Extensions;
 public class EnumerableExtensionsTest
 {
     [Fact]
+    [SuppressMessage("ReSharper", "PossibleMultipleEnumeration")]
     public void TryFindIndex()
     {
         var source = Enumerable.Range(1, 9);
