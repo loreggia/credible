@@ -36,8 +36,9 @@ public static class CreateSecret
                 Name = request.Name,
                 Value = request.Value
             };
-
             await _dbContext.Secrets.AddAsync(secret, cancellationToken);
+
+            await request.HandleSecretFileUpload(_dbContext, secret, cancellationToken);
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 

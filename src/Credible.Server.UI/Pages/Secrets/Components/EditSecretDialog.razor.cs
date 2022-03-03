@@ -121,7 +121,7 @@ public partial class EditSecretDialog
                 {
                     Headers = { ContentType = new MediaTypeHeaderValue(file.ContentType) }
                 };
-                content.Add(fileContent, "files", file.Name);
+                content.Add(fileContent, nameof(CreateSecretRequest.Files), file.Name);
             }
 
             if (_secret.Uid == null)

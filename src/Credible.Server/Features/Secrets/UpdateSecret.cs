@@ -57,23 +57,7 @@ public static class UpdateSecret
             }
 
             // handle file upload
-            if (request.Files?.Count > 0)
-            {
-                await using var ms = new MemoryStream();
-                foreach (var formFile in request.Files)
-                {
-                    ms.SetLength(0);
-                    await formFile.CopyToAsync(ms, cancellationToken);
-                    var file = new SecretFileEntity
-                    {
-                        Secret = secret,
-                        Name = formFile.FileName,
-                        ContentType = formFile.ContentType,
-                        Content = ms.ToArray()
-                    };
-                    await _dbContext.SecretFiles.AddAsync(file, cancellationToken);
-                }
-            }
+            await request.HandleSecretFileUpload(_dbContext, secret, cancellationToken);
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);
 
