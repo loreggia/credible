@@ -23,20 +23,14 @@ public class FolderService : IFolderService
 
     public async Task<Folder?> GetFolderTreeAsync(Guid? parentUid = null, CancellationToken cancellationToken = default)
     {
-        parentUid ??= Guid.Empty;
-
-        if (FolderCache.TryGetValue(parentUid.Value, out var folder))
+        if (parentUid != null && FolderCache.TryGetValue(parentUid.Value, out var folder))
         {
             return folder;
         }
 
-        await CacheLock.WaitAsync(cancellationToken);
+        parentUid ??= Guid.Empty;
 
-        if (cancellationToken.IsCancellationRequested)
-        {
-            CacheLock.Release();
-            return null;
-        }
+        await CacheLock.WaitAsync(cancellationToken);
 
         if (FolderCache.TryGetValue(parentUid.Value, out folder))
         {
@@ -46,13 +40,12 @@ public class FolderService : IFolderService
         try
         {
             await LoadCacheAsync();
+            return FolderCache.TryGetValue(parentUid.Value, out folder) ? folder : null;
         }
         finally
         {
             CacheLock.Release();
         }
-
-        return FolderCache.TryGetValue(parentUid.Value, out folder) ? folder : null;
     }
 
     public async Task RefreshCacheAsync()
