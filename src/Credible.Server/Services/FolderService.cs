@@ -14,33 +14,34 @@ public class FolderService : IFolderService
     private static readonly Dictionary<Guid, Folder> FolderCache = new();
     private readonly IOpenIddictApplicationManager _clientApplicationManager;
     private readonly ApplicationDbContext _dbContext;
+    private readonly ILogger<FolderService> _logger;
 
-    public FolderService(ApplicationDbContext dbContext, IOpenIddictApplicationManager clientApplicationManager)
+    public FolderService(ApplicationDbContext dbContext, IOpenIddictApplicationManager clientApplicationManager, ILogger<FolderService> logger)
     {
         _dbContext = dbContext;
         _clientApplicationManager = clientApplicationManager;
+        _logger = logger;
     }
 
-    public async Task<Folder?> GetFolderTreeAsync(Guid? parentUid = null, CancellationToken cancellationToken = default)
+    public async Task<Folder?> GetFolderTreeAsync(Guid parentUid = default, CancellationToken cancellationToken = default)
     {
-        if (parentUid != null && FolderCache.TryGetValue(parentUid.Value, out var folder))
+        if (FolderCache.TryGetValue(parentUid, out var folder))
         {
             return folder;
         }
-
-        parentUid ??= Guid.Empty;
 
         await CacheLock.WaitAsync(cancellationToken);
 
-        if (FolderCache.TryGetValue(parentUid.Value, out folder))
-        {
-            return folder;
-        }
-
         try
         {
+            if (FolderCache.TryGetValue(parentUid, out folder))
+            {
+                return folder;
+            }
+
             await LoadCacheAsync();
-            return FolderCache.TryGetValue(parentUid.Value, out folder) ? folder : null;
+
+            return FolderCache.TryGetValue(parentUid, out folder) ? folder : null;
         }
         finally
         {
@@ -50,6 +51,7 @@ public class FolderService : IFolderService
 
     public async Task RefreshCacheAsync()
     {
+        _logger.LogInformation("Refreshing folder cache");
         await CacheLock.WaitAsync();
         try
         {
@@ -59,6 +61,7 @@ public class FolderService : IFolderService
         {
             CacheLock.Release();
         }
+        _logger.LogInformation("Refreshed folder cache");
     }
 
     private async Task<string> GetPermissionNameAsync(PermissionEntity permission)
@@ -99,6 +102,8 @@ public class FolderService : IFolderService
 
     private async Task LoadCacheAsync()
     {
+        _logger.LogInformation("Loading folder cache");
+
         var query = _dbContext
             .Folders
             .Include(f => f.Permissions)
@@ -150,5 +155,7 @@ public class FolderService : IFolderService
 
             FolderCache.Add(folder.Uid, folder);
         }
+
+        _logger.LogInformation("Loaded folder cache");
     }
 }

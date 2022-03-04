@@ -4,7 +4,7 @@ namespace Credible.Server.Services;
 
 public interface IFolderService
 {
-    Task<Folder?> GetFolderTreeAsync(Guid? parentUid, CancellationToken cancellationToken = default);
+    Task<Folder?> GetFolderTreeAsync(Guid parentUid, CancellationToken cancellationToken = default);
 
     Task RefreshCacheAsync();
 }

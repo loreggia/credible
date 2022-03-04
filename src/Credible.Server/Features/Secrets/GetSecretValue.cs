@@ -29,7 +29,7 @@ public static class GetSecretValue
             var folderNames = pathElements[..^1];
             var secretName = pathElements[^1];
 
-            var folder = await _folderService.GetFolderTreeAsync(null, cancellationToken)
+            var folder = await _folderService.GetFolderTreeAsync(default, cancellationToken)
                          ?? throw ApiException.NotFound();
 
             foreach (var folderName in folderNames)
