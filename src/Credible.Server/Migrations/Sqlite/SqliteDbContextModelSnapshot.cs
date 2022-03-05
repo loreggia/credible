@@ -60,6 +60,29 @@ namespace Credible.Server.Migrations.Sqlite
                     b.ToTable("Folder", (string)null);
                 });
 
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.OneTimeTokenEntity", b =>
+                {
+                    b.Property<Guid>("Uid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Scopes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Token")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserUid")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Uid");
+
+                    b.ToTable("OneTimeToken", (string)null);
+                });
+
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.PermissionEntity", b =>
                 {
                     b.Property<long>("Id")

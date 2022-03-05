@@ -65,6 +65,29 @@ namespace Credible.Server.Migrations.PostgreSql
                     b.ToTable("Folder", (string)null);
                 });
 
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.OneTimeTokenEntity", b =>
+                {
+                    b.Property<Guid>("Uid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Scopes")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Token")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserUid")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Uid");
+
+                    b.ToTable("OneTimeToken", (string)null);
+                });
+
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.PermissionEntity", b =>
                 {
                     b.Property<long>("Id")

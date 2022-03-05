@@ -1,0 +1,23 @@
+namespace Credible.Server.DataAccess.Entities;
+
+public class OneTimeTokenEntity
+{
+    public OneTimeTokenEntity()
+    {
+        Uid = Guid.NewGuid();
+    }
+
+    [Required]
+    public DateTimeOffset ExpiresAt { get; set; }
+
+    public string? Scopes { get; set; }
+
+    [Required]
+    public Guid Token { get; set; }
+
+    [Key]
+    public Guid Uid { get; set; }
+
+    [Required]
+    public Guid UserUid { get; set; }
+}

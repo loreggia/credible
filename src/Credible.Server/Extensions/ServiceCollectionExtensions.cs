@@ -6,6 +6,7 @@ using Credible.Server.DataAccess.Entities;
 using Credible.Server.DataAccess.ProviderContexts;
 using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Infrastructure.Email;
+using Credible.Server.Jobs;
 using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Extensions;
@@ -96,14 +97,28 @@ public static class ServiceCollectionExtensions
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
-        // add OpenIddict
+        services.AddAuthentication(options =>
+        {
+            options.AddScheme<OneTimeTokenAuthenticationHandler>(OneTimeTokenAuthenticationHandler.DefaultScheme, null);
+        });
+
+        // add Quartz
         services.AddQuartz(options =>
         {
             options.UseMicrosoftDependencyInjectionJobFactory();
             options.UseSimpleTypeLoader();
             options.UseInMemoryStore();
+
+            options.AddJob<OneTimeTokenCleanupJob>(OneTimeTokenCleanupJob.Key)
+                .AddTrigger(t =>
+                {
+                    t.ForJob(OneTimeTokenCleanupJob.Key)
+                        .WithSimpleSchedule(s => s.WithIntervalInMinutes(5).RepeatForever())
+                        .StartNow();
+                });
         });
 
+        // add OpenIddict
         services.AddOpenIddict()
             .AddCore(options =>
             {

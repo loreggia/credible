@@ -57,6 +57,7 @@
 
   <ItemGroup>
     <Folder Include="Infrastructure\Behaviors\" />
+    <Folder Include="Jobs\" />
   </ItemGroup>
 
 </Project>

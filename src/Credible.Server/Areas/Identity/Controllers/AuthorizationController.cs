@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Credible.Server.Areas.Identity.ViewModels;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Extensions;
 using Microsoft.AspNetCore.Authentication;
@@ -19,6 +20,7 @@ public class AuthorizationController : Controller
 {
     private readonly IOpenIddictApplicationManager _applicationManager;
     private readonly IOpenIddictAuthorizationManager _authorizationManager;
+    private readonly IOneTimeTokenService _oneTimeTokenService;
     private readonly IOpenIddictScopeManager _scopeManager;
     private readonly SignInManager<UserEntity> _signInManager;
     private readonly UserManager<UserEntity> _userManager;
@@ -28,13 +30,15 @@ public class AuthorizationController : Controller
         IOpenIddictAuthorizationManager authorizationManager,
         IOpenIddictScopeManager scopeManager,
         SignInManager<UserEntity> signInManager,
-        UserManager<UserEntity> userManager)
+        UserManager<UserEntity> userManager,
+        IOneTimeTokenService oneTimeTokenService)
     {
         _applicationManager = applicationManager;
         _authorizationManager = authorizationManager;
         _scopeManager = scopeManager;
         _signInManager = signInManager;
         _userManager = userManager;
+        _oneTimeTokenService = oneTimeTokenService;
     }
 
     [Authorize, FormValueRequired("submit.Accept")]
@@ -252,6 +256,14 @@ public class AuthorizationController : Controller
                     Scope = request.Scope ?? string.Empty
                 });
         }
+    }
+
+    [Authorize]
+    [HttpPost("~/connect/ott")]
+    public async Task<IActionResult> CreateOneTimeToken()
+    {
+        var token = await _oneTimeTokenService.CreateTokenAsync(DateTimeOffset.Now.AddHours(1), SharedGlobals.Scopes.Api);
+        return Ok(token);
     }
 
     [Authorize, FormValueRequired("submit.Deny")]

@@ -150,6 +150,7 @@ public static class Program
 
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
+        services.AddScoped<IOneTimeTokenService, OneTimeTokenService>();
 
         return builder;
     }

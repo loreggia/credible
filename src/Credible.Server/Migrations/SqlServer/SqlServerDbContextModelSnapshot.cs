@@ -65,6 +65,29 @@ namespace Credible.Server.Migrations.SqlServer
                     b.ToTable("Folder", (string)null);
                 });
 
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.OneTimeTokenEntity", b =>
+                {
+                    b.Property<Guid>("Uid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Scopes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("Token")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserUid")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Uid");
+
+                    b.ToTable("OneTimeToken", (string)null);
+                });
+
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.PermissionEntity", b =>
                 {
                     b.Property<long>("Id")
