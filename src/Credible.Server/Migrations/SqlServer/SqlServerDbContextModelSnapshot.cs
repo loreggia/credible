@@ -74,13 +74,16 @@ namespace Credible.Server.Migrations.SqlServer
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<int>("IdentityType")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("IdentityUid")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Scopes")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("Token")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("UserUid")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Uid");

@@ -1,13 +1,18 @@
+using System.Collections.Immutable;
+using Credible.Shared.Models.Authentication;
+
 namespace Credible.Server.Models;
 
 public class OneTimeToken
 {
-    public OneTimeToken(Guid userUid, IEnumerable<string>? scopes)
+    public OneTimeToken(Guid identityUid, IdentityType identityType, IEnumerable<string>? scopes)
     {
-        UserUid = userUid;
-        Scopes = scopes?.ToArray() ?? Array.Empty<string>();
+        IdentityUid = identityUid;
+        IdentityType = identityType;
+        Scopes = scopes?.ToImmutableArray() ?? ImmutableArray<string>.Empty;
     }
 
-    public IReadOnlyCollection<string> Scopes { get; }
-    public Guid UserUid { get; }
+    public IdentityType IdentityType { get; }
+    public Guid IdentityUid { get; }
+    public ImmutableArray<string> Scopes { get; }
 }

@@ -1,16 +1,22 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using Credible.Server.DataAccess.Entities;
 using Credible.Server.Services;
-using Credible.Shared;
+using Credible.Shared.Models.Authentication;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Credible.Server.Authentication;
 
 public class OneTimeTokenAuthenticationHandler : AuthenticationHandler<OneTimeTokenAuthenticationOptions>
 {
     public const string DefaultScheme = "OTT";
+    private readonly ClientApplicationPrincipalFactory _clientApplicationPrincipalFactory;
+    private readonly SignInManager<UserEntity> _signInManager;
     private readonly IOneTimeTokenService _tokenService;
 
     public OneTimeTokenAuthenticationHandler(
@@ -18,10 +24,14 @@ public class OneTimeTokenAuthenticationHandler : AuthenticationHandler<OneTimeTo
         ILoggerFactory logger,
         UrlEncoder encoder,
         ISystemClock clock,
-        IOneTimeTokenService tokenService)
+        IOneTimeTokenService tokenService,
+        SignInManager<UserEntity> signInManager,
+        ClientApplicationPrincipalFactory clientApplicationPrincipalFactory)
         : base(options, logger, encoder, clock)
     {
         _tokenService = tokenService;
+        _signInManager = signInManager;
+        _clientApplicationPrincipalFactory = clientApplicationPrincipalFactory;
     }
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -36,18 +46,40 @@ public class OneTimeTokenAuthenticationHandler : AuthenticationHandler<OneTimeTo
             return AuthenticateResult.Fail("Invalid token format.");
         }
 
-        var tokenModel = await _tokenService.ValidateTokenAsync(guid);
+        var tokenModel = await _tokenService.ValidateAndDeleteTokenAsync(guid);
 
         if (tokenModel == null)
         {
             return AuthenticateResult.Fail("Invalid token.");
         }
 
-        var identity = new ClaimsIdentity(nameof(OneTimeTokenAuthenticationHandler));
-        identity.AddClaim(ClaimTypes.NameIdentifier, tokenModel.UserUid.ToString("D"));
-        identity.AddClaim(SharedGlobals.ClaimTypes.Uid, tokenModel.UserUid.ToString("D"));
-        identity.AddClaims(tokenModel.Scopes.Select(scope => new Claim(OpenIddictConstants.Claims.Private.Scope, scope)));
-        var principal = new ClaimsPrincipal(identity);
+        ClaimsPrincipal principal;
+
+        switch (tokenModel.IdentityType)
+        {
+            case IdentityType.User:
+                var user = await _signInManager.UserManager.Users.FirstOrDefaultAsync(u => u.Uid == tokenModel.IdentityUid);
+
+                if (user == null || user.LockoutEnd > DateTimeOffset.Now)
+                {
+                    return AuthenticateResult.Fail("Invalid user.");
+                }
+
+                principal = await _signInManager.CreateUserPrincipalAsync(user);
+                principal.SetClaims(Claims.Private.Scope, tokenModel.Scopes);
+                break;
+
+            case IdentityType.Client:
+                principal = await _clientApplicationPrincipalFactory.CreatePrincipalAsync(tokenModel.IdentityUid.ToString(), tokenModel.Scopes);
+                break;
+
+            default:
+                return AuthenticateResult.Fail("Invalid token.");
+        }
+
+        // we need to recreate the identity to specify the correct authentication type
+        var identity = new ClaimsIdentity(principal.Claims, nameof(OneTimeTokenAuthenticationHandler), Claims.Name, Claims.Role);
+        principal = new ClaimsPrincipal(identity);
 
         return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
     }

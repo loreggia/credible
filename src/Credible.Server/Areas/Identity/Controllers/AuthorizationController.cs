@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Credible.Server.Areas.Identity.ViewModels;
+using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
@@ -9,7 +10,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Primitives;
-using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -19,6 +19,7 @@ namespace Credible.Server.Areas.Identity.Controllers;
 public class AuthorizationController : Controller
 {
     private readonly IOpenIddictApplicationManager _applicationManager;
+    private readonly ClientApplicationPrincipalFactory _applicationPrincipalFactory;
     private readonly IOpenIddictAuthorizationManager _authorizationManager;
     private readonly IOneTimeTokenService _oneTimeTokenService;
     private readonly IOpenIddictScopeManager _scopeManager;
@@ -31,7 +32,8 @@ public class AuthorizationController : Controller
         IOpenIddictScopeManager scopeManager,
         SignInManager<UserEntity> signInManager,
         UserManager<UserEntity> userManager,
-        IOneTimeTokenService oneTimeTokenService)
+        IOneTimeTokenService oneTimeTokenService,
+        ClientApplicationPrincipalFactory applicationPrincipalFactory)
     {
         _applicationManager = applicationManager;
         _authorizationManager = authorizationManager;
@@ -39,6 +41,7 @@ public class AuthorizationController : Controller
         _signInManager = signInManager;
         _userManager = userManager;
         _oneTimeTokenService = oneTimeTokenService;
+        _applicationPrincipalFactory = applicationPrincipalFactory;
     }
 
     [Authorize, FormValueRequired("submit.Accept")]
@@ -314,11 +317,6 @@ public class AuthorizationController : Controller
                     }));
             }
 
-            if (principal.Identity is ClaimsIdentity claimsIdentity && !claimsIdentity.HasClaim(SharedGlobals.ClaimTypes.Uid))
-            {
-                claimsIdentity.AddClaim(new Claim(SharedGlobals.ClaimTypes.Uid, user.Uid.ToString("D")));
-            }
-
             foreach (var claim in principal.Claims)
             {
                 claim.SetDestinations(GetDestinations(claim, principal));
@@ -333,28 +331,10 @@ public class AuthorizationController : Controller
             // Note: the client credentials are automatically validated by OpenIddict:
             // if client_id or client_secret are invalid, this action won't be invoked.
             var clientId = request.ClientId!;
-            var application = await _applicationManager.FindByClientIdAsync(clientId) ??
-                              throw new InvalidOperationException("The application cannot be found.");
-            var displayName = await _applicationManager.GetDisplayNameAsync(application) ?? clientId;
 
-            // Create a new ClaimsIdentity containing the claims that
-            // will be used to create an id_token, a token or a code.
-            var identity = new ClaimsIdentity(
-                TokenValidationParameters.DefaultAuthenticationType,
-                Claims.Name, Claims.Role);
+            var principal = await _applicationPrincipalFactory.CreatePrincipalAsync(clientId, request.GetScopes());
 
-            // add claims
-            identity.AddClaim(Claims.Subject, clientId, Destinations.AccessToken, Destinations.IdentityToken);
-            identity.AddClaim(SharedGlobals.ClaimTypes.Uid, clientId, Destinations.AccessToken, Destinations.IdentityToken);
-            identity.AddClaim(Claims.Name, displayName, Destinations.AccessToken, Destinations.IdentityToken);
-
-            foreach (var scope in request.GetScopes())
-            {
-                identity.AddClaim(Claims.Scope, scope);
-            }
-
-            var principal = new ClaimsPrincipal(identity);
-            foreach (var claim in identity.Claims)
+            foreach (var claim in principal.Claims)
             {
                 claim.SetDestinations(GetDestinations(claim, principal));
             }

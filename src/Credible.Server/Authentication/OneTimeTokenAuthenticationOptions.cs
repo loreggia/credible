@@ -6,7 +6,7 @@ public class OneTimeTokenAuthenticationOptions : AuthenticationSchemeOptions
 {
     public OneTimeTokenAuthenticationOptions()
     {
-        ParameterName = "token";
+        ParameterName = "ott";
     }
 
     public string ParameterName { get; set; }

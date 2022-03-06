@@ -23,12 +23,14 @@ public class OneTimeTokenService : IOneTimeTokenService
 
     public async Task<Guid> CreateTokenAsync(DateTimeOffset expiresAt, params string[] scopes)
     {
-        var userUid = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid()
-                      ?? throw ApiException.Unauthorized();
+        var principal = _claimsPrincipalAccessor.ClaimsPrincipal;
+        var identityUid = principal.GetUid() ?? throw ApiException.Unauthorized();
+        var identityType = principal.GetIdentityType() ?? throw ApiException.Unauthorized();
 
         var entity = new OneTimeTokenEntity
         {
-            UserUid = userUid,
+            IdentityUid = identityUid,
+            IdentityType = identityType,
             Token = Guid.NewGuid(),
             ExpiresAt = expiresAt,
             Scopes = string.Join(",", scopes)
@@ -39,7 +41,7 @@ public class OneTimeTokenService : IOneTimeTokenService
         return entity.Token;
     }
 
-    public async Task<OneTimeToken?> ValidateTokenAsync(Guid token)
+    public async Task<OneTimeToken?> ValidateAndDeleteTokenAsync(Guid token)
     {
         var tokenEntity = await _dbContext.OneTimeTokens.FirstOrDefaultAsync(t => t.Token == token);
 
@@ -48,13 +50,11 @@ public class OneTimeTokenService : IOneTimeTokenService
             return null;
         }
 
-        var userEntity = await _dbContext.Users.FindByUidAsync(tokenEntity.UserUid);
+        var result = new OneTimeToken(tokenEntity.IdentityUid, tokenEntity.IdentityType, tokenEntity.Scopes?.Split(','));
 
-        if (userEntity == null)
-        {
-            return null;
-        }
+        _dbContext.OneTimeTokens.Remove(tokenEntity);
+        await _dbContext.SaveChangesAsync();
 
-        return new OneTimeToken(userEntity.Uid, tokenEntity.Scopes?.Split(','));
+        return result;
     }
 }

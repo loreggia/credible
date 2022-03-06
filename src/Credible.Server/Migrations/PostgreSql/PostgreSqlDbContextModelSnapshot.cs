@@ -74,13 +74,16 @@ namespace Credible.Server.Migrations.PostgreSql
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("IdentityType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("IdentityUid")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Scopes")
                         .HasColumnType("text");
 
                     b.Property<Guid>("Token")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("UserUid")
                         .HasColumnType("uuid");
 
                     b.HasKey("Uid");

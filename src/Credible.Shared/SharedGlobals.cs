@@ -6,6 +6,7 @@ public static class SharedGlobals
 
     public static class ClaimTypes
     {
+        public const string IdentityType = "idt";
         public const string Uid = "uid";
     }
 

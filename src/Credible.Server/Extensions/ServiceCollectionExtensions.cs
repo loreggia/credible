@@ -208,6 +208,7 @@ public static class ServiceCollectionExtensions
         });
 
         services.AddScoped<IUserClaimsPrincipalFactory<UserEntity>, IdentityUserClaimsPrincipalFactory>();
+        services.AddScoped<ClientApplicationPrincipalFactory>();
 
         services.AddTransient<IStartupFilter, RolesStartupFilter>();
 

@@ -6,5 +6,5 @@ public interface IOneTimeTokenService
 {
     Task<Guid> CreateTokenAsync(DateTimeOffset expiresAt, params string[] scopes);
 
-    Task<OneTimeToken?> ValidateTokenAsync(Guid token);
+    Task<OneTimeToken?> ValidateAndDeleteTokenAsync(Guid token);
 }

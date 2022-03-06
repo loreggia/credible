@@ -1,3 +1,5 @@
+using Credible.Shared.Models.Authentication;
+
 namespace Credible.Server.DataAccess.Entities;
 
 public class OneTimeTokenEntity
@@ -10,6 +12,12 @@ public class OneTimeTokenEntity
     [Required]
     public DateTimeOffset ExpiresAt { get; set; }
 
+    [Required]
+    public IdentityType IdentityType { get; set; }
+
+    [Required]
+    public Guid IdentityUid { get; set; }
+
     public string? Scopes { get; set; }
 
     [Required]
@@ -17,7 +25,4 @@ public class OneTimeTokenEntity
 
     [Key]
     public Guid Uid { get; set; }
-
-    [Required]
-    public Guid UserUid { get; set; }
 }

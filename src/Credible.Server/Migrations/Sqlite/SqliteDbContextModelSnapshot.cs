@@ -69,13 +69,16 @@ namespace Credible.Server.Migrations.Sqlite
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("IdentityType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("IdentityUid")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Scopes")
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("Token")
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid>("UserUid")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Uid");

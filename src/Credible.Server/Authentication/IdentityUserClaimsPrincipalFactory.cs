@@ -1,8 +1,12 @@
 using System.Security.Claims;
 using Credible.Server.DataAccess.Entities;
 using Credible.Shared;
+using Credible.Shared.Models.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using OpenIddict.Abstractions;
+
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Credible.Server.Authentication;
 
@@ -27,7 +31,8 @@ public class IdentityUserClaimsPrincipalFactory : UserClaimsPrincipalFactory<Use
             {
                 identity.RemoveClaim(existing);
             }
-            identity.AddClaim(new Claim(SharedGlobals.ClaimTypes.Uid, user.Uid.ToString("D")));
+            identity.AddClaim(SharedGlobals.ClaimTypes.Uid, user.Uid.ToString("D"), Destinations.AccessToken, Destinations.IdentityToken);
+            identity.AddClaim(SharedGlobals.ClaimTypes.IdentityType, IdentityType.User.ToString("D"), Destinations.AccessToken, Destinations.IdentityToken);
         }
 
         return principal;
