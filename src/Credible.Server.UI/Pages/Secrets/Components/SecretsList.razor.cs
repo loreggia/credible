@@ -32,13 +32,11 @@ public partial class SecretsList
     private async Task CreateAsync()
     {
         await ShowEditDialogAsync("Create secret", null);
-        await _table.ReloadServerData();
     }
 
     private async Task EditAsync(Secret secret)
     {
         await ShowEditDialogAsync("Edit secret", secret.Uid);
-        await _table.ReloadServerData();
     }
 
     private async Task<TableData<Secret>> GetDataAsync(TableState tableState)

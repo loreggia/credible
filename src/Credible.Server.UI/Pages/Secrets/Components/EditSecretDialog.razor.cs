@@ -20,7 +20,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     private IJSObjectReference? _fileDownloadModule;
     private bool _isLoading;
     private bool _isValid;
-    private Secret _secret = null!;
+    private Secret? _secret;
     private bool _valueInputDots = true;
 
     [Parameter, Required]
@@ -56,7 +56,7 @@ public partial class EditSecretDialog : IAsyncDisposable
         _fileDownloadModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/FileDownload.js");
     }
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task OnInitializedAsync()
     {
         await LoadDataAsync();
         _baseAddress = HttpClient.BaseAddress?.ToString().TrimEnd('/');
@@ -71,6 +71,11 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     private void DeleteFile(SecretFile file)
     {
+        if (_secret == null)
+        {
+            return;
+        }
+
         _secret.Files.Remove(file);
         if (file.Uid != null)
         {
@@ -142,6 +147,11 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     private async Task Submit()
     {
+        if (_secret == null)
+        {
+            return;
+        }
+
         try
         {
             _isLoading = true;
@@ -189,6 +199,11 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     private void UploadFiles(InputFileChangeEventArgs e)
     {
+        if (_secret == null)
+        {
+            return;
+        }
+
         var files = e.GetMultipleFiles()
             .Select(f => new SecretFile(f));
         _secret.Files.AddRange(files);

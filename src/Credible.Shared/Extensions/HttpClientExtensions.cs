@@ -15,7 +15,8 @@ public static class HttpClientExtensions
 
     public static async Task<string?> GetOneTimeTokenAsync(this HttpClient client, CancellationToken cancellationToken = default)
     {
-        using var response = await client.PostAsync("connect/ott", null, cancellationToken);
+        var baseAddressRoot = client.BaseAddress?.GetLeftPart(UriPartial.Authority);
+        using var response = await client.PostAsync($"{baseAddressRoot}/connect/ott", null, cancellationToken);
         return await response.Content.ReadFromJsonAsync<string>(cancellationToken: cancellationToken);
     }
 

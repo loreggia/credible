@@ -17,7 +17,7 @@ public class SecretsController : ApiController
     }
 
     [HttpPost]
-    public async Task<CreateSecretResponse> CreateAsync([FromBody] CreateSecretRequest request, CancellationToken cancellationToken)
+    public async Task<CreateSecretResponse> CreateAsync([FromMultipartJson] CreateSecretRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }
