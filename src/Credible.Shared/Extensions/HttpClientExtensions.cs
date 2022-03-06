@@ -13,6 +13,12 @@ public static class HttpClientExtensions
         return await HttpClientJsonExtensions.GetFromJsonAsync<T>(client, url, cancellationToken);
     }
 
+    public static async Task<string?> GetOneTimeTokenAsync(this HttpClient client, CancellationToken cancellationToken = default)
+    {
+        using var response = await client.PostAsync("connect/ott", null, cancellationToken);
+        return await response.Content.ReadFromJsonAsync<string>(cancellationToken: cancellationToken);
+    }
+
     public static string ToQueryString(this object? parameters)
     {
         if (parameters == null)

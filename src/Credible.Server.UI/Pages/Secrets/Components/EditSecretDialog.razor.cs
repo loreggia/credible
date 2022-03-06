@@ -3,18 +3,21 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
+using Credible.Shared.Extensions;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 using MudBlazor;
 using SecretFile = Credible.Server.UI.Pages.Secrets.Models.SecretFile;
 
 namespace Credible.Server.UI.Pages.Secrets.Components;
 
-public partial class EditSecretDialog
+public partial class EditSecretDialog : IAsyncDisposable
 {
     private readonly List<Guid> _deletedFiles = new();
     private string? _baseAddress;
+    private IJSObjectReference? _fileDownloadModule;
     private bool _isLoading;
     private bool _isValid;
     private Secret _secret = null!;
@@ -26,6 +29,9 @@ public partial class EditSecretDialog
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
 
+    [Inject]
+    public IJSRuntime JsRuntime { get; set; } = null!;
+
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; } = null!;
 
@@ -34,6 +40,21 @@ public partial class EditSecretDialog
 
     [Inject]
     public ISnackbar Snackbar { get; set; } = null!;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_fileDownloadModule != null)
+        {
+            await _fileDownloadModule.DisposeAsync();
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        _fileDownloadModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/FileDownload.js");
+    }
 
     protected override async Task OnParametersSetAsync()
     {
@@ -57,11 +78,25 @@ public partial class EditSecretDialog
         }
     }
 
-    private string GetDownloadLink(SecretFile file)
+    private async Task DownloadFile(SecretFile file)
     {
-        return file.Uid != null
-            ? $"{_baseAddress}/Secrets/File/{file.Uid}"
-            : string.Empty;
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            var ott = await HttpClient.GetOneTimeTokenAsync();
+            var fileUrl = $"{_baseAddress}/Secrets/File/{file.Uid}?ott={ott}";
+            await _fileDownloadModule!.InvokeVoidAsync("triggerFileDownload", fileUrl, file.Name);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.HandleException(ex);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     private async Task LoadDataAsync()
