@@ -1,29 +1,40 @@
-# Example for running the server together with a PostgreSQL database
+# Example for running the server together with a PostgreSQL database behind an nginx-proxy container
 version: '3.4'
 
 services:
   credible:
     image: loreggia/credible:latest
-    build:
-      context: ../
-      dockerfile: ./src/Credible.Server/Dockerfile
     environment:
-      - ASPNETCORE_HTTPS_PORT=9443
-      - ASPNETCORE_Kestrel__Certificates__Default__Path=/root/.aspnet/https/Credible.Server.pfx
-      - ASPNETCORE_Kestrel__Certificates__Default__Password=71bd8a76-5619-40fd-bc0f-e6f0abbf1987
-      - Credible__Authentication__Authority=https://localhost:9443
+      # credible configuration:
+      - ASPNETCORE_URLS=http://+:80
+      - Credible__Authentication__Authority=https://${HOSTNAME}
       - Credible__Database__Provider=PostgreSql
       - Credible__Database__ConnectionString=Host=database;Database=credible;Username=credible;Password=changeme;
-    ports:
-      - "9080:80"
-      - "9443:443"
-    volumes:
-      - "./https:/root/.aspnet/https:ro"
+      - Credible__Email__FromAddress=credible@${HOSTNAME}
+      - Credible__Email__Provider=Smtp
+      - Credible__Email__Smtp__Host=${HOSTNAME}
+      # nginx-proxy configuration:
+      - ENABLE_IPV6=true
+      - VIRTUAL_HOST=${HOSTNAME}
+      - VIRTUAL_PORT=80
+      - LETSENCRYPT_HOST=${HOSTNAME}
+      #- LETSENCRYPT_EMAIL=info@${HOSTNAME}
+    depends_on:
+      - database
+    networks:
+      - default
+      - web
     restart: always
 
   database:
-    image: postgres
-    restart: always
+    image: postgres:latest
     environment:
       - POSTGRES_USER=credible
       - POSTGRES_PASSWORD=changeme
+    networks:
+      - default
+    restart: always
+
+networks:
+  web:
+    external: true
