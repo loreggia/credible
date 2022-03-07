@@ -72,7 +72,22 @@ public static class Program
         dbContext.Database.Migrate();
 
         // Configure the HTTP request pipeline.
+
+        app.Use(async (ctx, next) =>
+        {
+            var logger = ctx.RequestServices.GetRequiredService<ILogger<Credible>>();
+            logger.LogInformation("Initial headers: {@headers}", ctx.Request.Headers);
+            await next();
+        });
+
         app.UseForwardedHeaders();
+
+        app.Use(async (ctx, next) =>
+        {
+            var logger = ctx.RequestServices.GetRequiredService<ILogger<Credible>>();
+            logger.LogInformation("Forwarded headers: {@headers}", ctx.Request.Headers);
+            await next();
+        });
 
         if (app.Environment.IsDevelopment())
         {
@@ -80,7 +95,7 @@ public static class Program
         }
         else
         {
-            app.UseExceptionHandler("/Error");
+            //app.UseExceptionHandler("/Error");
             // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
             app.UseHsts();
         }
@@ -153,5 +168,9 @@ public static class Program
         services.AddScoped<IOneTimeTokenService, OneTimeTokenService>();
 
         return builder;
+    }
+
+    private class Credible
+    {
     }
 }
