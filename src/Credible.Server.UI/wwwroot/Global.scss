@@ -17,3 +17,16 @@
 .text-security {
     font-family: text-security-disc;
 }
+
+.loader {
+    position: absolute;
+    width: 100vw;
+    height: 100vh;
+    color: white;
+    background-color: #32333dff;
+    font-family: sans-serif;
+    font-size: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
