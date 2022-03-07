@@ -37,7 +37,8 @@ public abstract class DbContextTest : IAsyncLifetime
         var csBuilder = new SqliteConnectionStringBuilder
         {
             DataSource = Guid.NewGuid().ToString(),
-            Mode = SqliteOpenMode.Memory
+            Mode = SqliteOpenMode.Memory,
+            Cache = SqliteCacheMode.Private
         };
         _connection = new SqliteConnection(csBuilder.ConnectionString);
         await _connection.OpenAsync();
