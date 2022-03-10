@@ -1,0 +1,11 @@
+﻿<MudDialog>
+    <DialogContent>
+        <MudForm @bind-IsValid="@_isValid">
+
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@Cancel">Cancel</MudButton>
+        <MudButton Color="@Color.Primary" Disabled="@(!_isValid || _isLoading)" OnClick="@SubmitAsync">Save</MudButton>
+    </DialogActions>
+</MudDialog>

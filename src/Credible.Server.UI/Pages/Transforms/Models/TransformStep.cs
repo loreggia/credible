@@ -1,0 +1,15 @@
+namespace Credible.Server.UI.Pages.Transforms.Models;
+
+public class TransformStep
+{
+    public TransformStep(Guid uid, string type, string? name)
+    {
+        Uid = uid;
+        Type = type;
+        Name = name;
+    }
+
+    public string? Name { get; set; }
+    public string Type { get; set; }
+    public Guid Uid { get; set; }
+}

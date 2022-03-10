@@ -24,10 +24,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Pages\Transforms\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Include="libman.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
