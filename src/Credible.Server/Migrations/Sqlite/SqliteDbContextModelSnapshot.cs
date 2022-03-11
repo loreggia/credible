@@ -253,6 +253,78 @@ namespace Credible.Server.Migrations.Sqlite
                     b.ToTable("SecretFile", (string)null);
                 });
 
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("Modified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Modifier")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Transforms", (string)null);
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformStepEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("Modified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Modifier")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("TransformId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TransformId");
+
+                    b.ToTable("TransformSteps", (string)null);
+                });
+
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -735,6 +807,17 @@ namespace Credible.Server.Migrations.Sqlite
                     b.Navigation("Secret");
                 });
 
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformStepEntity", b =>
+                {
+                    b.HasOne("Credible.Server.DataAccess.Entities.TransformEntity", "Transform")
+                        .WithMany("Steps")
+                        .HasForeignKey("TransformId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Transform");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
                 {
                     b.HasOne("Credible.Server.DataAccess.Entities.RoleEntity", null)
@@ -837,6 +920,11 @@ namespace Credible.Server.Migrations.Sqlite
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
                 {
                     b.Navigation("Files");
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>
+                {
+                    b.Navigation("Steps");
                 });
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>

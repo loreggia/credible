@@ -267,6 +267,82 @@ namespace Credible.Server.Migrations.SqlServer
                     b.ToTable("SecretFile", (string)null);
                 });
 
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"), 1L, 1);
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Creator")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("Modified")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Modifier")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Transforms", (string)null);
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformStepEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"), 1L, 1);
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Creator")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("Modified")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Modifier")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("TransformId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TransformId");
+
+                    b.ToTable("TransformSteps", (string)null);
+                });
+
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -761,6 +837,17 @@ namespace Credible.Server.Migrations.SqlServer
                     b.Navigation("Secret");
                 });
 
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformStepEntity", b =>
+                {
+                    b.HasOne("Credible.Server.DataAccess.Entities.TransformEntity", "Transform")
+                        .WithMany("Steps")
+                        .HasForeignKey("TransformId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Transform");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
                 {
                     b.HasOne("Credible.Server.DataAccess.Entities.RoleEntity", null)
@@ -863,6 +950,11 @@ namespace Credible.Server.Migrations.SqlServer
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
                 {
                     b.Navigation("Files");
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>
+                {
+                    b.Navigation("Steps");
                 });
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>
