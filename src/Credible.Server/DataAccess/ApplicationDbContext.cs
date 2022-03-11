@@ -26,6 +26,10 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     public DbSet<SecretEntity> Secrets { get; set; } = null!;
 
+    public DbSet<TransformEntity> Transforms { get; set; } = null!;
+
+    public DbSet<TransformStepEntity> TransformSteps { get; set; } = null!;
+
     public DbSet<UserGroupEntity> UserGroups { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -79,6 +83,21 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
             t.HasOne(f => f.Secret)
                 .WithMany(s => s.Files)
+                .OnDelete(DeleteBehavior.Cascade)
+                .IsRequired();
+        });
+
+        builder.Entity<TransformEntity>(t =>
+        {
+            t.ToTable("Transforms");
+        });
+
+        builder.Entity<TransformStepEntity>(t =>
+        {
+            t.ToTable("TransformSteps");
+
+            t.HasOne(s => s.Transform)
+                .WithMany(t => t.Steps)
                 .OnDelete(DeleteBehavior.Cascade)
                 .IsRequired();
         });
