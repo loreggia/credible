@@ -1,8 +1,12 @@
 ﻿<MudDialog>
     <DialogContent>
         <MudForm @bind-IsValid="@_isValid">
-
+            @if (_transform != null)
+            {
+                <MudTextField T="string" Label="Name" @bind-Value="@_transform.Name" Required Immediate />
+            }
         </MudForm>
+        <Loader IsLoading="@_isLoading" />
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="@Cancel">Cancel</MudButton>
