@@ -93,6 +93,8 @@ public partial class Clients
         }
 
         Snackbar.HandleResponse(response);
+        response.Dispose();
+
         await GetData();
     }
 

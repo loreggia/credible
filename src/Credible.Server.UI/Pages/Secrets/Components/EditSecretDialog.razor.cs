@@ -183,9 +183,13 @@ public partial class EditSecretDialog : IAsyncDisposable
             }
 
             Snackbar.HandleResponse(response);
-            response.Dispose();
 
-            MudDialog.Close();
+            if (response.IsSuccessStatusCode)
+            {
+                MudDialog.Close();
+            }
+
+            response.Dispose();
         }
         catch (Exception ex)
         {
