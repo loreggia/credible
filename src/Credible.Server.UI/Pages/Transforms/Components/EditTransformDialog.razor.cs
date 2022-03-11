@@ -81,11 +81,11 @@ public partial class EditTransformDialog
             return;
         }
 
+        _isLoading = true;
+        StateHasChanged();
+
         try
         {
-            _isLoading = true;
-            StateHasChanged();
-
             HttpResponseMessage response;
 
             if (_transform.Uid == null)
@@ -101,7 +101,12 @@ public partial class EditTransformDialog
 
             Snackbar.HandleResponse(response);
 
-            MudDialog.Close();
+            if (response.IsSuccessStatusCode)
+            {
+                MudDialog.Close();
+            }
+
+            response.Dispose();
         }
         catch (Exception ex)
         {

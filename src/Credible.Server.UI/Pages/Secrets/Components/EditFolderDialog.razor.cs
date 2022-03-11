@@ -74,7 +74,12 @@ public partial class EditFolderDialog
 
             Snackbar.HandleResponse(response);
 
-            MudDialog.Close();
+            if (response.IsSuccessStatusCode)
+            {
+                MudDialog.Close();
+            }
+
+            response.Dispose();
         }
         catch (Exception ex)
         {
