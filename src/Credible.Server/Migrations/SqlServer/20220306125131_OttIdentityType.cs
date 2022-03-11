@@ -1,36 +1,35 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Credible.Server.Migrations.SqlServer
+namespace Credible.Server.Migrations.SqlServer;
+
+public partial class OttIdentityType : Migration
 {
-    public partial class OttIdentityType : Migration
+    protected override void Down(MigrationBuilder migrationBuilder)
     {
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.RenameColumn(
-                name: "UserUid",
-                table: "OneTimeToken",
-                newName: "IdentityUid");
+        migrationBuilder.DropColumn(
+            name: "IdentityType",
+            table: "OneTimeToken");
 
-            migrationBuilder.AddColumn<int>(
-                name: "IdentityType",
-                table: "OneTimeToken",
-                type: "int",
-                nullable: false,
-                defaultValue: 0);
-        }
+        migrationBuilder.RenameColumn(
+            name: "IdentityUid",
+            table: "OneTimeToken",
+            newName: "UserUid");
+    }
 
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropColumn(
-                name: "IdentityType",
-                table: "OneTimeToken");
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.RenameColumn(
+            name: "UserUid",
+            table: "OneTimeToken",
+            newName: "IdentityUid");
 
-            migrationBuilder.RenameColumn(
-                name: "IdentityUid",
-                table: "OneTimeToken",
-                newName: "UserUid");
-        }
+        migrationBuilder.AddColumn<int>(
+            name: "IdentityType",
+            table: "OneTimeToken",
+            type: "int",
+            nullable: false,
+            defaultValue: 0);
     }
 }

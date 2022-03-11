@@ -1,8 +1,11 @@
-﻿<PageHeader Title="Transforms" />
+﻿@page "/transforms"
+
+<PageHeader Title="Transforms" />
 
 <MudTable T="Transform"
           @ref="@_table"
           ServerData="@GetDataAsync"
+          Loading="@_isLoading"
           Dense
           Hover>
     <ToolBarContent>

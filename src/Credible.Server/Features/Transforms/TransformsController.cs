@@ -14,9 +14,38 @@ public class TransformsController : ApiController
         _mediator = mediator;
     }
 
-    [HttpGet("")]
-    public async Task<ListResponse<TransformListItem>> Get([FromQuery] ListRequest<TransformListItem> request, CancellationToken cancellationToken)
+    [HttpPost("")]
+    public async Task<CreateTransformResponse> CreateAsync([FromBody] CreateTransformRequest request, CancellationToken cancellationToken)
     {
+        return await _mediator.Send(request, cancellationToken);
+    }
+
+    [HttpDelete("{uid:guid}")]
+    public async Task DeleteAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
+    {
+        await _mediator.Send(new DeleteTransformRequest(uid), cancellationToken);
+    }
+
+    [HttpGet("{uid:guid}")]
+    public async Task<GetTransformResponse> GetAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
+    {
+        return await _mediator.Send(new GetTransformRequest(uid), cancellationToken);
+    }
+
+    [HttpGet("")]
+    public async Task<ListResponse<TransformListItem>> GetListAsync([FromQuery] ListRequest<TransformListItem> request, CancellationToken cancellationToken)
+    {
+        return await _mediator.Send(request, cancellationToken);
+    }
+
+    [HttpPut("{uid:guid}")]
+    public async Task<UpdateTransformResponse> UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateTransformRequest request, CancellationToken cancellationToken)
+    {
+        if (uid != request.Uid)
+        {
+            throw ApiException.BadRequest();
+        }
+
         return await _mediator.Send(request, cancellationToken);
     }
 }

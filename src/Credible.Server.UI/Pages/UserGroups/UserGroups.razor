@@ -5,6 +5,7 @@
 <MudTable T="UserGroup"
           @ref="@_table"
           ServerData="@GetDataAsync"
+          Loading="@_isLoading"
           Dense
           Hover>
     <ToolBarContent>
@@ -55,3 +56,5 @@
         <MudTablePager />
     </PagerContent>
 </MudTable>
+
+<Loader IsLoading="@_isLoading" />
