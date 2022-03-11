@@ -14,6 +14,7 @@ namespace Credible.Server.UI.Pages.UserGroups;
 public partial class UserGroups
 {
     private readonly List<User> _users = new();
+    private bool _isLoading;
     private string? _searchValue;
     private MudTable<UserGroup> _table = null!;
 
@@ -46,9 +47,23 @@ public partial class UserGroups
             return;
         }
 
-        var response = await HttpClient.DeleteAsync($"UserGroups/{group.Uid}");
-        Snackbar.HandleResponse(response);
-        await _table.ReloadServerData();
+        try
+        {
+            _isLoading = true;
+
+            using var response = await HttpClient.DeleteAsync($"UserGroups/{group.Uid}");
+            Snackbar.HandleResponse(response);
+
+            await _table.ReloadServerData();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.HandleException(ex);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     private async Task EditAsync(UserGroup group)

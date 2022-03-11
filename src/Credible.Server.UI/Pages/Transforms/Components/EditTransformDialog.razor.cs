@@ -1,6 +1,11 @@
+using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
+using Credible.Server.UI.Pages.Transforms.Models;
+using Credible.Shared.Models.Transforms;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+
+using TransformStep = Credible.Server.UI.Pages.Transforms.Models.TransformStep;
 
 namespace Credible.Server.UI.Pages.Transforms.Components;
 
@@ -9,6 +14,7 @@ public partial class EditTransformDialog
     private bool _isLoading;
 
     private bool _isValid;
+    private Transform? _transform;
 
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
@@ -19,21 +25,79 @@ public partial class EditTransformDialog
     [Inject]
     public ISnackbar Snackbar { get; set; } = null!;
 
-    protected override void OnInitialized()
+    [Parameter, EditorRequired]
+    public Guid? TransformUid { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
-        base.OnInitialized();
+        await LoadDataAsync();
     }
 
     private void Cancel() => MudDialog.Cancel();
 
-    private async Task SubmitAsync()
+    private async Task LoadDataAsync()
     {
+        if (TransformUid == null)
+        {
+            _transform = new Transform();
+            return;
+        }
+
         try
         {
             _isLoading = true;
             StateHasChanged();
 
-            HttpResponseMessage response = null;
+            var response = await HttpClient.GetFromJsonAsync<GetTransformResponse>($"Transforms/{TransformUid}");
+            if (response != null)
+            {
+                _transform = new Transform(
+                    response.Uid,
+                    response.Name,
+                    response.Steps.Select(x => new TransformStep(x.Uid, x.Type, x.Name))
+                );
+            }
+            else
+            {
+                Snackbar.Add("Failed to load transform.", Severity.Error);
+                MudDialog.Cancel();
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.HandleException(ex);
+            MudDialog.Cancel();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_transform == null)
+        {
+            return;
+        }
+
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            HttpResponseMessage response;
+
+            if (_transform.Uid == null)
+            {
+                var request = new CreateTransformRequest(_transform.Name!);
+                response = await HttpClient.PostAsJsonAsync("Transforms", request);
+            }
+            else
+            {
+                var request = new UpdateTransformRequest(_transform.Uid.Value, _transform.Name!);
+                response = await HttpClient.PutAsJsonAsync($"Transforms/{_transform.Uid}", request);
+            }
 
             Snackbar.HandleResponse(response);
 
