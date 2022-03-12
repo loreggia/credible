@@ -108,7 +108,7 @@ public partial class Clients
 
         if (confirmation == true)
         {
-            var response = await HttpClient.DeleteAsync($"Clients/{client.Id}");
+            using var response = await HttpClient.DeleteAsync($"Clients/{client.Id}");
             Snackbar.HandleResponse(response);
             await GetData();
         }
@@ -137,7 +137,7 @@ public partial class Clients
             return;
         }
 
-        var response = await HttpClient.PutAsync($"Clients/{client.Id}/ResetSecret", null);
+        using var response = await HttpClient.PutAsync($"Clients/{client.Id}/ResetSecret", null);
         if (response.IsSuccessStatusCode)
         {
             var result = await response.Content.ReadFromJsonAsync<ResetClientSecretResponse>();
@@ -174,7 +174,7 @@ public partial class Clients
     {
         var parameters = new DialogParameters
         {
-            {nameof(SecretDialog.Client), client},
+            {nameof(SecretDialog.ClientId), client.Id},
             {nameof(SecretDialog.Secret), secret}
         };
         var dialog = DialogService.Show<SecretDialog>("Client Application Secret", parameters);
