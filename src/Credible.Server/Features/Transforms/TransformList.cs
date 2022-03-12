@@ -26,6 +26,7 @@ public static class TransformList
             var totalCount = await query.LongCountAsync(cancellationToken);
 
             var items = await query
+                .OrderBy(t => t.Name)
                 .Paged(request)
                 .Select(t => new TransformListItem(t.Uid, t.Name))
                 .ToListAsync(cancellationToken);
