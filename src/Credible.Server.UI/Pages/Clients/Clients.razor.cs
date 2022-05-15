@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Clients.Components;
 using Credible.Server.UI.Pages.Clients.Models;
+using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 using Microsoft.AspNetCore.Components;
@@ -12,10 +13,7 @@ namespace Credible.Server.UI.Pages.Clients;
 
 public partial class Clients
 {
-    private readonly Dictionary<string, object?> _editCache = new();
-    private readonly List<Client> _items = new();
     private string? _searchValue;
-    private Client? _selectedItem;
     private MudTable<Client> _table = null!;
 
     [Inject]
@@ -27,75 +25,41 @@ public partial class Clients
     [Inject]
     public ISnackbar Snackbar { get; set; } = null!;
 
-    protected override async Task OnInitializedAsync()
+    private async Task<TableData<Client>> GetDataAsync(TableState state)
     {
-        await GetData();
-    }
+        var result = new TableData<Client>();
 
-    private async Task GetData()
-    {
         try
         {
-            var clients = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>("Clients");
+            var request = new ClientListRequest { Filter = _searchValue, PageIndex = state.Page, PageSize = state.PageSize };
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>("Clients", request);
 
-            if (clients != null)
+            if (response != null)
             {
-                _items.Clear();
-                _items.AddRange(clients.Items.Select(i => new Client
+                result.TotalItems = (int)response.TotalCount;
+                result.Items = response.Items.Select(i => new Client
                 {
                     Name = i.Name,
                     Id = i.Id
-                }));
+                });
             }
         }
         catch (AccessTokenNotAvailableException exception)
         {
             exception.Redirect();
         }
+
+        return result;
     }
 
     private async Task OnAdd()
     {
         var client = new Client();
-        _items.Insert(0, client);
-        // TODO workaround for Mudblazor bug: https://github.com/MudBlazor/MudBlazor/issues/3279
-        StateHasChanged();
-        _table.SetSelectedItem(client);
-        await Task.Delay(100);
-        StateHasChanged();
-        _table.SetEditingItem(client);
-    }
-
-    private async Task OnCommitEdit()
-    {
-        if (_selectedItem == null)
+        var result = await ShowEditDialogAsync(client, "Create Client");
+        if (result != null)
         {
-            return;
+            await ShowSecretDialogAsync(client, result.Secret);
         }
-
-        HttpResponseMessage response;
-
-        if (string.IsNullOrEmpty(_selectedItem.Id))
-        {
-            var request = new CreateClientRequest(_selectedItem.Name!);
-            response = await HttpClient.PostAsJsonAsync("Clients", request);
-
-            if (response.IsSuccessStatusCode)
-            {
-                var createResponse = await response.Content.ReadFromJsonAsync<CreateClientResponse>();
-                await ShowSecretDialogAsync(_selectedItem, createResponse?.Secret ?? "Failed to fetch secret.");
-            }
-        }
-        else
-        {
-            var request = new UpdateClientRequest(_selectedItem.Id!, _selectedItem.Name!);
-            response = await HttpClient.PutAsJsonAsync($"Clients/{_selectedItem.Id}", request);
-        }
-
-        Snackbar.HandleResponse(response);
-        response.Dispose();
-
-        await GetData();
     }
 
     private async Task OnDelete(Client client)
@@ -110,15 +74,13 @@ public partial class Clients
         {
             using var response = await HttpClient.DeleteAsync($"Clients/{client.Id}");
             Snackbar.HandleResponse(response);
-            await GetData();
+            await _table.ReloadServerData();
         }
     }
 
-    private bool OnFilter(Client item)
+    private async Task OnEdit(Client client)
     {
-        return string.IsNullOrEmpty(_searchValue) ||
-               item.Name?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true ||
-               item.Id?.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase) == true;
+        await ShowEditDialogAsync(client, "Edit Client");
     }
 
     private async Task OnResetSecret(Client client)
@@ -149,25 +111,21 @@ public partial class Clients
         }
     }
 
-    private void OnRowEditCancel(object obj)
+    private async Task SearchValueChangedAsync(string value)
     {
-        if (obj is Client client)
-        {
-            if (string.IsNullOrEmpty(client.Id))
-            {
-                _items.Remove(client);
-            }
-            else
-            {
-                obj.SetPropertyValues(_editCache);
-            }
-            StateHasChanged();
-        }
+        _searchValue = value;
+        await _table.ReloadServerData();
     }
 
-    private void OnRowEditPreview(object obj)
+    private async Task<CreateClientResponse?> ShowEditDialogAsync(Client client, string title)
     {
-        obj.GetPropertyValues(_editCache);
+        var parameters = new DialogParameters
+        {
+            { nameof(EditClientDialog.Client), client },
+        };
+        var dialogResult = await DialogService.Show<EditClientDialog>(title, parameters).GetReturnValueAsync<CreateClientResponse?>();
+        await _table.ReloadServerData();
+        return dialogResult;
     }
 
     private async Task ShowSecretDialogAsync(Client client, string secret)

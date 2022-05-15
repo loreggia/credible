@@ -1,0 +1,12 @@
+﻿<MudDialog>
+    <DialogContent>
+        <MudForm @bind-IsValid="@_isValid">
+            <MudTextField T="string" Label="Name" @bind-Value="@Client.Name" Required Immediate />
+        </MudForm>
+        <Loader IsLoading="@_isLoading" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@Cancel">Cancel</MudButton>
+        <MudButton Color="@Color.Primary" Disabled="@(!_isValid || _isLoading)" OnClick="@SubmitAsync">Save</MudButton>
+    </DialogActions>
+</MudDialog>

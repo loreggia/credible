@@ -40,7 +40,7 @@ public class ClientsController : ApiController
         return await _mediator.Send(new ResetClientSecretRequest(id), cancellationToken);
     }
 
-    [HttpPut("{clientId}")]
+    [HttpPut("{id}")]
     public async Task UpdateAsync([FromRoute] string id, [FromBody] UpdateClientRequest request, CancellationToken cancellationToken)
     {
         if (id != request.Id)

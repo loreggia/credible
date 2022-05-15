@@ -4,22 +4,15 @@
 
 <MudTable T="Client"
           @ref="@_table"
-          Items="@_items"
-          Filter="@OnFilter"
-          ReadOnly="false"
+          ServerData="@GetDataAsync"
           Dense
-          Hover
-          CanCancelEdit
-          RowEditPreview="@OnRowEditPreview"
-          RowEditCancel="@OnRowEditCancel"
-          OnCommitEditClick="@OnCommitEdit"
-          CommitEditTooltip="Save changes"
-          @bind-SelectedItem="@_selectedItem">
+          Hover>
     <ToolBarContent>
-        <MudIconButton Icon="@Icons.Filled.Add" OnClick="@OnAdd"/>
+        <MudIconButton Icon="@Icons.Filled.Add" OnClick="@OnAdd" />
         <MudSpacer />
         <MudTextField T="string"
-                      @bind-Value="@_searchValue"
+                      Value="@_searchValue"
+                      ValueChanged="@SearchValueChangedAsync"
                       Placeholder="Search"
                       Adornment="@Adornment.Start"
                       AdornmentIcon="@Icons.Material.Filled.Search"
@@ -31,7 +24,7 @@
     <ColGroup>
         <col />
         <col />
-        <col style="width: 1%;" span="2" />
+        <col style="width: 1%;" />
     </ColGroup>
     <HeaderContent>
         <MudTh>Name</MudTh>
@@ -43,22 +36,18 @@
         <MudTd DataLabel="ClientId">@context.Id</MudTd>
         <MudTd>
             <div class="d-flex">
+                <MudTooltip Text="Edit">
+                    <MudIconButton Icon="@Icons.Filled.Edit" OnClick="@(() => OnEdit(context))" />
+                </MudTooltip>
                 <MudTooltip Text="Reset Secret">
-                    <MudIconButton Icon="@Icons.Filled.ReplayCircleFilled" OnClick="@(() => OnResetSecret(context))"/>
+                    <MudIconButton Icon="@Icons.Filled.ReplayCircleFilled" OnClick="@(() => OnResetSecret(context))" />
                 </MudTooltip>
                 <MudTooltip Text="Delete">
-                    <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => OnDelete(context))"/>
+                    <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => OnDelete(context))" />
                 </MudTooltip>
             </div>
         </MudTd>
     </RowTemplate>
-    <RowEditingTemplate>
-        <MudTd DataLabel="Name">
-            <MudTextField @bind-Value="@context.Name" Label="Name" Required Immediate />
-        </MudTd>
-        <MudTd DataLabel="ClientId">@context.Id</MudTd>
-        <MudTd></MudTd>
-    </RowEditingTemplate>
     <NoRecordsContent>
         <MudText>No matching records found</MudText>
     </NoRecordsContent>
