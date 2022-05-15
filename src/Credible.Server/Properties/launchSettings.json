@@ -3,8 +3,8 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://localhost:14595",
-      "sslPort": 44320
+      "applicationUrl": "http://localhost:4000",
+      "sslPort": 5000
     }
   },
   "profiles": {
@@ -13,7 +13,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "applicationUrl": "https://localhost:5063",
+      "applicationUrl": "https://localhost:5000",
       "dotnetRunMessages": true,
       "hotReloadProfile": "aspnetcore"
     },
@@ -24,7 +24,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "inspectUri": "{wsProtocol}://{url.hostname}:{url.port}/_framework/debug/ws-proxy?browser={browserInspectUri}",
-      "applicationUrl": "https://localhost:5063",
+      "applicationUrl": "https://localhost:5000",
       "dotnetRunMessages": true,
       "hotReloadProfile": "aspnetcore"
     },
@@ -35,7 +35,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "applicationUrl": "https://localhost:5063",
+      "applicationUrl": "https://localhost:5000",
       "dotnetRunMessages": true,
       "hotReloadProfile": "aspnetcore"
     },
