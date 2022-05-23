@@ -55,9 +55,4 @@
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Infrastructure\Behaviors\" />
-    <Folder Include="Jobs\" />
-  </ItemGroup>
-
-</Project>
+/Project>
