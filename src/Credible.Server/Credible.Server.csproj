@@ -55,4 +55,4 @@
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
   </ItemGroup>
 
-/Project>
+</Project>
