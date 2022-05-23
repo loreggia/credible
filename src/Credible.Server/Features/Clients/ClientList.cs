@@ -27,7 +27,7 @@ public static class ClientList
             {
                 return source
                     .Cast<OpenIddictEntityFrameworkCoreApplication>()
-                    .Filtered(request, filter => app => EF.Functions.Like(app.DisplayName!, $"%{filter}%"));
+                    .Filtered(request, filter => app => app.DisplayName!.ToLower().Contains(filter));
             }
 
             var count = await _applicationManager.CountAsync(Filter, cancellationToken);

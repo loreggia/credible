@@ -7,11 +7,12 @@ namespace Credible.Server.DataAccess;
 
 public static class QueryableExtensions
 {
-    public static IQueryable<T> Filtered<T>(this IQueryable<T> source, IListRequest request, Func<string, Expression<Func<T, bool>>> filter)
+    public static IQueryable<T> Filtered<T>(this IQueryable<T> source, IListRequest request, Func<string, Expression<Func<T, bool>>> filter, bool toLower = true)
     {
         if (!string.IsNullOrEmpty(request.Filter))
         {
-            return source.Where(filter(request.Filter));
+            var filterValue = toLower ? request.Filter.ToLower() : request.Filter;
+            return source.Where(filter(filterValue));
         }
 
         return source;

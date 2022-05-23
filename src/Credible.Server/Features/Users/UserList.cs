@@ -20,7 +20,7 @@ public static class UserList
         public async Task<ListResponse<UserListItem>> Handle(UserListRequest request, CancellationToken cancellationToken)
         {
             var query = _dbContext.Users
-                .Filtered(request, filter => g => EF.Functions.Like(g.Email, $"%{filter}%"));
+                .Filtered(request, filter => g => g.Email.ToLower().Contains(filter));
 
             var totalCount = await query.LongCountAsync(cancellationToken);
 

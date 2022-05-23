@@ -26,7 +26,7 @@ public static class FolderList
         {
             var data = await _dbContext
                 .Folders
-                .Filtered(request, filter => f => EF.Functions.Like(f.Name, $"%{filter}%"))
+                .Filtered(request, filter => f => f.Name.ToLower().Contains(filter))
                 .Select(f => new { f.Uid, f.Name, f.Icon, ParentUid = (Guid?)f.Parent!.Uid })
                 .OrderBy(f => f.Name)
                 .ToListAsync(cancellationToken);

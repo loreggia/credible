@@ -21,7 +21,7 @@ public static class TransformList
         {
             var query = _dbContext
                 .Transforms
-                .Filtered(request, filter => t => EF.Functions.Like(t.Name, $"%{filter}%"));
+                .Filtered(request, filter => t => t.Name.ToLower().Contains(filter));
 
             var totalCount = await query.LongCountAsync(cancellationToken);
 

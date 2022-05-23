@@ -42,7 +42,7 @@ public static class GetSecretValue
 
             await _permissionService.RequireFolderPermissionAsync(folder.Uid, PermissionLevel.Read, cancellationToken);
 
-            var secret = await _dbContext.Secrets.FirstOrDefaultAsync(s => s.FolderId == folder.Id && EF.Functions.Like(s.Name, secretName), cancellationToken)
+            var secret = await _dbContext.Secrets.FirstOrDefaultAsync(s => s.FolderId == folder.Id && s.Name.ToLower().Contains(secretName), cancellationToken)
                 ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
 
             return new GetSecretValueResponse(secret.Uid, secret.Name, secret.Value);
