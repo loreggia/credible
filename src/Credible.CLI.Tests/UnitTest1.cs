@@ -1,5 +1,3 @@
-using Xunit;
-
 namespace Credible.CLI.Tests;
 
 public class UnitTest1

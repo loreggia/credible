@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Configuration;
-
 namespace Credible.Tests.Common.Logging;
 
 public class LoggingConfigurationSource : IConfigurationSource

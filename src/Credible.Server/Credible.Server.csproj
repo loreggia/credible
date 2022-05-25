@@ -45,7 +45,7 @@
     <PackageReference Include="Quartz.Extensions.Hosting" Version="3.4.0" />
     <PackageReference Include="SendGrid" Version="9.28.0" />
     <PackageReference Include="Serilog.AspNetCore" Version="5.0.0" />
-    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.0.7" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.1.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.3.1" />
     <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="6.3.1" />
   </ItemGroup>
@@ -53,6 +53,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Credible.Server.UI\Credible.Server.UI.csproj" />
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
+    <ProjectReference Include="..\Credible.Transforms\Credible.Transforms.csproj" />
   </ItemGroup>
 
 </Project>

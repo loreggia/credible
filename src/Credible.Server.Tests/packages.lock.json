@@ -1609,33 +1609,32 @@
       },
       "SQLitePCLRaw.bundle_e_sqlcipher": {
         "type": "Transitive",
-        "resolved": "2.0.7",
-        "contentHash": "czfakxBNmWEwZxPKG75WXwr6vaGNwLKx7YVYQ8auSttC7WKY3A4pu4yjq593BwksDPtfGdmh2LZQMlBa2tx9rw==",
+        "resolved": "2.1.0",
+        "contentHash": "M3ek0fWrmreOk3VDon7dGOyWHfStg8KoD6ArRfFuPi5TG8xXPX0tupseNk+2LqeO9BDUGEUoRwI1S9xXv5iDow==",
         "dependencies": {
-          "SQLitePCLRaw.core": "2.0.7",
-          "SQLitePCLRaw.lib.e_sqlcipher": "2.0.7",
-          "SQLitePCLRaw.provider.e_sqlcipher": "2.0.7"
+          "SQLitePCLRaw.lib.e_sqlcipher": "2.1.0",
+          "SQLitePCLRaw.provider.e_sqlcipher": "2.1.0"
         }
       },
       "SQLitePCLRaw.core": {
         "type": "Transitive",
-        "resolved": "2.0.7",
-        "contentHash": "2z+PXZqmwC8K+/4imlqAXBaDYlbkMfNvmDhuTIuJHPsbT9mG1HJcOsRa/Mx7DUiwgIXSj8yXbkjZ6jKHeE6PJQ==",
+        "resolved": "2.1.0",
+        "contentHash": "6khRuPd6ScBUQzV9bti+OtwqwFsMMgJzibhvbgiAIFVQhrowFOCM/Zq0xm00+nVEgEfPwWEOLhYvxs/5j+zAcg==",
         "dependencies": {
           "System.Memory": "4.5.3"
         }
       },
       "SQLitePCLRaw.lib.e_sqlcipher": {
         "type": "Transitive",
-        "resolved": "2.0.7",
-        "contentHash": "Zhr/A1muzkLd280t7nxLCuZBl8l+Ndfz19a0SeUsLaZjisDErCwOByepFchj2SwLfz4+gTXpRlU5Gle0EovQKQ=="
+        "resolved": "2.1.0",
+        "contentHash": "jmx+40mUHt7lbX1aYu0s4Hx7pmAcPXhh7CppNULZsi75cYkcA9R2dMROK2cqwuNA7amKML8dRp5u6ZjXsomyNA=="
       },
       "SQLitePCLRaw.provider.e_sqlcipher": {
         "type": "Transitive",
-        "resolved": "2.0.7",
-        "contentHash": "VS/QckQMr8f0Jwl9WaK0lCEv5nXDHgvQaoKu23NxzBoBoVUSdRo/AhG+sWOjHh2Ibi1Xg3g7/W/3eX/dpEkoBA==",
+        "resolved": "2.1.0",
+        "contentHash": "3xknQ1v1WG9a4aGGF+/SJENoNga0t5u7AjG/PuBLjGzDg7KKWGvArYVrIT6BBMS0DphLt9Qc2etaWuf2aIxi8Q==",
         "dependencies": {
-          "SQLitePCLRaw.core": "2.0.7"
+          "SQLitePCLRaw.core": "2.1.0"
         }
       },
       "starkbank-ecdsa": {
@@ -2806,6 +2805,7 @@
         "dependencies": {
           "Credible.Server.UI": "1.0.0",
           "Credible.Shared": "1.0.0",
+          "Credible.Transforms": "1.0.0",
           "FluentValidation.DependencyInjectionExtensions": "11.0.1",
           "MediatR": "10.0.1",
           "MediatR.Extensions.Microsoft.DependencyInjection": "10.0.1",
@@ -2825,7 +2825,7 @@
           "OpenIddict.EntityFrameworkCore": "3.1.1",
           "OpenIddict.Quartz": "3.1.1",
           "Quartz.Extensions.Hosting": "3.4.0",
-          "SQLitePCLRaw.bundle_e_sqlcipher": "2.0.7",
+          "SQLitePCLRaw.bundle_e_sqlcipher": "2.1.0",
           "SendGrid": "9.28.0",
           "Serilog.AspNetCore": "5.0.0",
           "Swashbuckle.AspNetCore": "6.3.1",
@@ -2862,6 +2862,9 @@
           "NSubstitute": "4.3.0",
           "xunit": "2.4.1"
         }
+      },
+      "credible.transforms": {
+        "type": "Project"
       }
     }
   }

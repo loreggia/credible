@@ -1,4 +1,3 @@
-using MediatR;
 using Microsoft.AspNetCore.Http;
 
 namespace Credible.Shared.Models.Secrets;

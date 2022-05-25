@@ -1,7 +1,6 @@
 using System.Net;
 using Credible.Shared.Extensions;
 using Credible.Tests.Common;
-using Xunit;
 
 namespace Credible.Shared.Tests.Extensions;
 

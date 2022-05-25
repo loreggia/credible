@@ -1,3 +1,5 @@
+global using MediatR;
+
 namespace Credible.Shared;
 
 public static class SharedGlobals

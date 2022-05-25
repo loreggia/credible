@@ -431,6 +431,9 @@
           "MediatR.Contracts": "1.0.1",
           "Microsoft.AspNetCore.Http.Features": "5.0.17"
         }
+      },
+      "credible.transforms": {
+        "type": "Project"
       }
     }
   }
