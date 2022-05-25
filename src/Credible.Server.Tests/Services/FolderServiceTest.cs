@@ -4,8 +4,6 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Services;
 
@@ -21,12 +19,16 @@ public class FolderServiceTest : DbContextTest
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        var folder1 = new FolderEntity { Name = "folder1" };
+        var name1 = Guid.NewGuid().ToString();
+        var name2 = Guid.NewGuid().ToString();
+        var name3 = Guid.NewGuid().ToString();
+
+        var folder1 = new FolderEntity { Name = name1 };
         await dbContext.Folders.AddAsync(folder1);
-        var folder2 = new FolderEntity { Name = "folder2" };
+        var folder2 = new FolderEntity { Name = name2 };
         await dbContext.Folders.AddAsync(folder2);
 
-        var folder3 = new FolderEntity { Name = "folder3", Parent = folder2 };
+        var folder3 = new FolderEntity { Name = name3, Parent = folder2 };
         await dbContext.Folders.AddAsync(folder3);
 
         await dbContext.SaveChangesAsync();
@@ -37,14 +39,14 @@ public class FolderServiceTest : DbContextTest
 
         Assert.NotNull(result);
         var children = result!.Children.ToArray();
-        Assert.Equal(2, children.Length);
-        Assert.Contains(children, x => x.Name == "folder1");
-        Assert.Contains(children, x => x.Name == "folder2");
-        Assert.DoesNotContain(children, x => x.Name == "folder3");
-        Assert.Contains(children[1].Children, x => x.Name == "folder3");
+        Assert.NotEmpty(children);
+        Assert.Contains(children, x => x.Name == name1);
+        Assert.Contains(children, x => x.Name == name2);
+        Assert.DoesNotContain(children, x => x.Name == name3);
+        Assert.Contains(children[1].Children, x => x.Name == name3);
     }
 
-    [Fact(Skip = "Causes random build failures")]
+    [Fact]
     public async Task RefreshCacheParallel()
     {
         // create a large dataset
@@ -68,10 +70,10 @@ public class FolderServiceTest : DbContextTest
         await dbContext.SaveChangesAsync();
 
         var service = ServiceProvider.GetRequiredService<FolderService>();
-        var task1 = service.RefreshCacheAsync();
-        var task2 = service.RefreshCacheAsync();
+        var refreshTasks = Enumerable.Range(0, 5).Select(_ => service.RefreshCacheAsync());
+        var getFolderTreeTasks = Enumerable.Range(0, 5).Select(_ => service.GetFolderTreeAsync());
 
-        await Task.WhenAll(task1, task2);
+        await Task.WhenAll(refreshTasks.Zip(getFolderTreeTasks).SelectMany(x => new[] { x.First, x.Second }));
     }
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)

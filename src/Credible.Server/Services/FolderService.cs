@@ -25,6 +25,8 @@ public class FolderService : IFolderService
 
     public async Task<Folder?> GetFolderTreeAsync(Guid parentUid = default, CancellationToken cancellationToken = default)
     {
+        _logger.LogDebug("Get folder tree");
+
         if (FolderCache.TryGetValue(parentUid, out var folder))
         {
             return folder;
