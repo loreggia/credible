@@ -6,6 +6,7 @@ public static class TransformsGlobals
 {
     public static class HandlerNames
     {
-        public const string Json = "json";
+        public const string Json = "JSON";
+        public const string Text = "Text";
     }
 }

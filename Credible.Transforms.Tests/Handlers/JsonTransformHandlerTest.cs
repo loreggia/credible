@@ -4,6 +4,24 @@ namespace Credible.Transforms.Tests.Handlers;
 
 public class JsonTransformHandlerTest
 {
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public async Task EmptyPath_ReturnsInput(string expression)
+    {
+        var handler = new JsonTransformHandler();
+
+        var input = "{\"Property\":123}";
+
+        var result = await handler.ExecuteAsync(input, new JsonTransformOptions
+        {
+            Path = expression,
+            Value = "NewValue"
+        });
+
+        Assert.Equal(input, result);
+    }
+
     [Fact]
     public async Task NoOptions_ReturnsInput()
     {

@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
             .Configure(options =>
             {
                 options.Definitions.Add(new TransformHandlerDefinition(HandlerNames.Json, typeof(JsonTransformHandler)));
+                options.Definitions.Add(new TransformHandlerDefinition(HandlerNames.Text, typeof(TextTransformHandler)));
                 configureOptions?.Invoke(options);
             })
             .ValidateDataAnnotations()

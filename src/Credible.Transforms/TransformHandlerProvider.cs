@@ -17,6 +17,8 @@ public class TransformHandlerProvider : ITransformHandlerProvider
         _definitions = options.Value.Definitions.ToDictionary(d => d.Name, StringComparer.InvariantCultureIgnoreCase);
     }
 
+    public IReadOnlyCollection<TransformHandlerDefinition> Definitions => _definitions.Values;
+
     public ITransformHandler? Create(string name)
     {
         if (!_definitions.TryGetValue(name, out var definition))

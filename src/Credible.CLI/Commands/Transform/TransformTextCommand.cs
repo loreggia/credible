@@ -13,7 +13,7 @@ public class TransformTextCommand : Command
 
         public TransformTextCommandHandler(ILogger<TransformTextCommandHandler> logger)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _logger = logger;
         }
 
         public string File { get; set; } = null!;

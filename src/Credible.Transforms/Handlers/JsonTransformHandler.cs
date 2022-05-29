@@ -5,11 +5,11 @@ namespace Credible.Transforms.Handlers;
 
 public class JsonTransformHandler : TransformHandler<JsonTransformOptions>
 {
-    public override async Task<string> ExecuteAsync(string input, JsonTransformOptions? options)
+    public override Task<string> ExecuteAsync(string input, JsonTransformOptions? options)
     {
         if (string.IsNullOrEmpty(options?.Path))
         {
-            return input;
+            return Task.FromResult(input);
         }
 
         var document = JObject.Parse(input);
@@ -60,7 +60,9 @@ public class JsonTransformHandler : TransformHandler<JsonTransformOptions>
             tokenValue.Value = newValue;
         }
 
-        return document.ToString(options.Indented ? Formatting.Indented : Formatting.None);
+        var result = document.ToString(options.Indented ? Formatting.Indented : Formatting.None);
+
+        return Task.FromResult(result);
     }
 }
 
