@@ -11,7 +11,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property\":123}";
+        const string input = "{\"Property\":123}";
 
         var result = await handler.ExecuteAsync(input, new JsonTransformOptions
         {
@@ -37,7 +37,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property1\":false,\"Property2\":null}";
+        const string input = "{\"Property1\":false,\"Property2\":null}";
         var options = new JsonTransformOptions
         {
             Path = "Property2",
@@ -55,7 +55,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property\":{}}";
+        const string input = "{\"Property\":{}}";
         var options = new JsonTransformOptions
         {
             Path = "Property",
@@ -73,7 +73,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property1\":false,\"Property2\":123}";
+        const string input = "{\"Property1\":false,\"Property2\":123}";
         var options = new JsonTransformOptions
         {
             Path = "Property1",
@@ -91,7 +91,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property\":{}}";
+        const string input = "{\"Property\":{}}";
         var options = new JsonTransformOptions
         {
             Path = "Property",
@@ -109,7 +109,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property1\":\"Value\",\"Property2\":123}";
+        const string input = "{\"Property1\":\"Value\",\"Property2\":123}";
         var options = new JsonTransformOptions
         {
             Path = "Property2",
@@ -127,7 +127,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property\":{}}";
+        const string input = "{\"Property\":{}}";
         var options = new JsonTransformOptions
         {
             Path = "Property",
@@ -145,7 +145,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property1\":false,\"Property2\":null}";
+        const string input = "{\"Property1\":false,\"Property2\":null}";
         var options = new JsonTransformOptions
         {
             Path = "Property1",
@@ -163,7 +163,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property\":{}}";
+        const string input = "{\"Property\":{}}";
         var options = new JsonTransformOptions
         {
             Path = "Property",
@@ -181,7 +181,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property1\":\"Value\",\"Property2\":\"Value 2\"}";
+        const string input = "{\"Property1\":\"Value\",\"Property2\":\"Value 2\"}";
         var options = new JsonTransformOptions
         {
             Path = "Property2",
@@ -199,7 +199,7 @@ public class JsonTransformHandlerTest
     {
         var handler = new JsonTransformHandler();
 
-        var input = "{\"Property1\":\"Value\",\"Property2\":\"Value 2\"}";
+        const string input = "{\"Property1\":\"Value\",\"Property2\":\"Value 2\"}";
         var options = new JsonTransformOptions
         {
             Path = "Property1",

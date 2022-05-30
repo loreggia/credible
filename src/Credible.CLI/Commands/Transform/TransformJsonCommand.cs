@@ -27,6 +27,8 @@ public class TransformJsonCommand : Command
                 return Task.FromResult(Globals.ExitCodes.FileNotFound);
             }
 
+            var content = System.IO.File.ReadAllTextAsync(File, context.GetCancellationToken());
+
             return Task.FromResult(Globals.ExitCodes.Success);
         }
     }

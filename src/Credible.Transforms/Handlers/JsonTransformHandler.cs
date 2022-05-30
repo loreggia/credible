@@ -5,7 +5,7 @@ namespace Credible.Transforms.Handlers;
 
 public class JsonTransformHandler : TransformHandler<JsonTransformOptions>
 {
-    public override Task<string> ExecuteAsync(string input, JsonTransformOptions? options)
+    public override Task<string> ExecuteAsync(string input, JsonTransformOptions? options, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(options?.Path))
         {
@@ -24,31 +24,15 @@ public class JsonTransformHandler : TransformHandler<JsonTransformOptions>
 
         if (options.Value != null)
         {
-            switch (options.Type)
+            newValue = options.Type switch
             {
-                case JsonValueType.String:
-                    newValue = options.Value;
-                    break;
-
-                case JsonValueType.Number:
-                    newValue = double.Parse(options.Value);
-                    break;
-
-                case JsonValueType.Boolean:
-                    newValue = bool.Parse(options.Value);
-                    break;
-
-                case JsonValueType.Array:
-                    newValue = JArray.Parse(options.Value);
-                    break;
-
-                case JsonValueType.Object:
-                    newValue = JObject.Parse(options.Value);
-                    break;
-
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
+                JsonValueType.String => options.Value,
+                JsonValueType.Number => double.Parse(options.Value),
+                JsonValueType.Boolean => bool.Parse(options.Value),
+                JsonValueType.Array => JArray.Parse(options.Value),
+                JsonValueType.Object => JObject.Parse(options.Value),
+                _ => throw new ArgumentOutOfRangeException(nameof(options), "Invalid type.")
+            };
         }
 
         if (token.Parent is JProperty property)

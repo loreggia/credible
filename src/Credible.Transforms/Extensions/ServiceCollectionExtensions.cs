@@ -7,7 +7,7 @@ namespace Credible.Transforms.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddTransforms(this IServiceCollection services, Action<TransformOptions>? configureOptions)
+    public static IServiceCollection AddTransforms(this IServiceCollection services, Action<TransformOptions>? configureOptions = null)
     {
         services.AddOptions<TransformOptions>()
             .Configure(options =>

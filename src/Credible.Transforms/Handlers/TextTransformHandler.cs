@@ -4,7 +4,7 @@ namespace Credible.Transforms.Handlers;
 
 public class TextTransformHandler : TransformHandler<TextTransformOptions>
 {
-    public override Task<string> ExecuteAsync(string input, TextTransformOptions? options)
+    public override Task<string> ExecuteAsync(string input, TextTransformOptions? options, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(options?.Expression))
         {

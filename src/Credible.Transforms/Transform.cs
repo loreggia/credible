@@ -2,14 +2,15 @@ namespace Credible.Transforms;
 
 public class Transform
 {
-    public Transform(Guid uid)
+    public Transform(Guid uid, string? name, params TransformStep[] steps)
     {
-        Steps = new List<TransformStep>();
         Uid = uid;
+        Name = name;
+        Steps = new List<TransformStep>(steps);
     }
 
     public string? Input { get; set; }
     public string? Name { get; set; }
-    public List<TransformStep> Steps { get; set; }
-    public Guid Uid { get; set; }
+    public List<TransformStep> Steps { get; }
+    public Guid Uid { get; }
 }

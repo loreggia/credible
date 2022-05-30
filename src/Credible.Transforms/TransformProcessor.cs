@@ -14,7 +14,7 @@ public class TransformProcessor : ITransformProcessor
         _stopwatch = new Stopwatch();
     }
 
-    public async Task<string> ExecuteAsync(Transform transform, string input)
+    public async Task<string> ExecuteAsync(Transform transform, string input, CancellationToken cancellationToken = default)
     {
         using var scope = _logger.BeginScope("Executing transform '{name}' ({uid})", transform.Name, transform.Uid);
 
@@ -22,6 +22,8 @@ public class TransformProcessor : ITransformProcessor
 
         foreach (var step in transform.Steps)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (step.Handler == null)
             {
                 _logger.LogDebug("Step '{name}' ({uid}) has no handler set, skipping.", step.Name, step.Uid);
@@ -30,7 +32,7 @@ public class TransformProcessor : ITransformProcessor
 
             _logger.LogDebug("Executing step '{name}' ({uid}) with handler {type}.", step.Name, step.Uid, step.Handler.GetType().AssemblyQualifiedName);
             _stopwatch.Restart();
-            content = await step.Handler.ExecuteAsync(content, step.Options);
+            content = await step.Handler.ExecuteAsync(content, step.Options, cancellationToken);
             _stopwatch.Stop();
             _logger.LogDebug("Step finished: '{name}' ({uid}) in {duration}.", step.Name, step.Uid, _stopwatch.Elapsed);
         }

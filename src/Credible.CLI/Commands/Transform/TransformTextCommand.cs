@@ -9,25 +9,30 @@ public class TransformTextCommand : Command
 
     public class TransformTextCommandHandler : ICommandHandler<TransformTextCommand>
     {
+        private readonly IHttpClientProvider _httpClientProvider;
         private readonly ILogger _logger;
 
-        public TransformTextCommandHandler(ILogger<TransformTextCommandHandler> logger)
+        public TransformTextCommandHandler(IHttpClientProvider httpClientProvider, ILogger<TransformTextCommandHandler> logger)
         {
+            _httpClientProvider = httpClientProvider;
             _logger = logger;
         }
 
         public string File { get; set; } = null!;
         public string? OutFile { get; set; }
+        public string Transform { get; set; } = null!;
 
-        public Task<int> InvokeAsync(InvocationContext context)
+        public async Task<int> InvokeAsync(InvocationContext context)
         {
             if (!System.IO.File.Exists(File))
             {
                 _logger.LogError("The file {file} does not exist.", File);
-                return Task.FromResult(Globals.ExitCodes.FileNotFound);
+                return Globals.ExitCodes.FileNotFound;
             }
 
-            return Task.FromResult(Globals.ExitCodes.Success);
+            var client = await _httpClientProvider.Client.Value;
+
+            return Globals.ExitCodes.Success;
         }
     }
 }

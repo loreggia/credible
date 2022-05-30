@@ -32,6 +32,7 @@ public static class Globals
         public const int ConnectionFailed = 10;
         public const int FileNotFound = 20;
         public const int Success = 0;
+        public const int TransformNotFound = 21;
         public const int UnknownError = 1;
     }
 
