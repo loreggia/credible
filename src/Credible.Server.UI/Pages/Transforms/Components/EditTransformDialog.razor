@@ -4,8 +4,38 @@
             @if (_transform != null)
             {
                 <MudTextField T="string" Label="Name" @bind-Value="@_transform.Name" Required Immediate />
+                <MudIconButton Icon="@Icons.Outlined.Add" />
             }
         </MudForm>
+
+        @if (_transform != null)
+        {
+            <ul ondragover="event.preventDefault();" ondragstart="event.dataTransfer.setData('', event.target.id);" tabindex="-1">
+                @foreach (var step in _transform.Steps.OrderBy(s => s.Order))
+                {
+                    <li @key="step" class="relative mud-width-full mud-height-full" @ondragstart="() => _draggingStep = step" @ondragend="() => _draggingStep = null" draggable="true">
+                        <div>
+                            <div>@(step.Name)</div>
+                            <div>@(step.Type)</div>
+                        </div>
+
+                        @if (_draggingStep != null||true)
+                        {
+                            <div class="droptarget top @CssClass.Create("active", step.IsDragOverTop)"
+                                @ondrop="() => HandleDrop(step, true)"
+                                @ondragenter="@(() => { step.IsDragOverTop = true; })"
+                                @ondragleave="@(() => { step.IsDragOverTop = false; })">
+                            </div>
+                            <div class="droptarget bottom @CssClass.Create("active", step.IsDragOverBottom)"
+                                @ondrop="() => HandleDrop(step, false)"
+                                @ondragenter="@(() => { step.IsDragOverBottom = true; })"
+                                @ondragleave="@(() => { step.IsDragOverBottom = false; })">
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+        }
         <Loader IsLoading="@_isLoading" />
     </DialogContent>
     <DialogActions>

@@ -11,6 +11,7 @@ namespace Credible.Server.UI.Pages.Transforms.Components;
 
 public partial class EditTransformDialog
 {
+    private TransformStep? _draggingStep;
     private bool _isLoading;
 
     private bool _isValid;
@@ -35,11 +36,41 @@ public partial class EditTransformDialog
 
     private void Cancel() => MudDialog.Cancel();
 
+    private void HandleDrop(TransformStep targetStep, bool before)
+    {
+        if (_transform == null || _draggingStep == null)
+        {
+            return;
+        }
+
+        Console.WriteLine($"Drop: {_draggingStep.Name} on {targetStep.Name}");
+
+        var targetOrder = before ? targetStep.Order : targetStep.Order + 1;
+        _transform.Steps.Where(x => x.Order >= targetOrder).ToList().ForEach(x => x.Order++);
+        _draggingStep.Order = targetOrder;
+
+        var steps = _transform.Steps.OrderBy(x => x.Order).ToList();
+        for (var i = 0; i < steps.Count; i++)
+        {
+            steps[i].Order = i;
+            steps[i].IsDragOverTop = false;
+            steps[i].IsDragOverBottom = false;
+        }
+    }
+
     private async Task LoadDataAsync()
     {
         if (TransformUid == null)
         {
-            _transform = new Transform();
+            _transform = new Transform
+            {
+                Steps =
+                {
+                    new TransformStep(Guid.Empty, "Type 1", "Step 1"),
+                    new TransformStep(Guid.Empty, "Type 2", "Step 2"),
+                    new TransformStep(Guid.Empty, "Type 3", "Step 3"),
+                }
+            };
             return;
         }
 
@@ -54,7 +85,7 @@ public partial class EditTransformDialog
                 _transform = new Transform(
                     response.Uid,
                     response.Name,
-                    response.Steps.Select(x => new TransformStep(x.Uid, x.Type, x.Name))
+                    response.Steps.Select(s => new TransformStep(s.Uid, s.Type, s.Name))
                 );
             }
             else

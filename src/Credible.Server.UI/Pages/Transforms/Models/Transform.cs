@@ -14,6 +14,10 @@ public class Transform
         if (steps != null)
         {
             Steps.AddRange(steps);
+            for (var i = 0; i < Steps.Count; i++)
+            {
+                Steps[i].Order = i;
+            }
         }
     }
 
