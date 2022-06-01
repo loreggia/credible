@@ -36,6 +36,18 @@ public partial class EditTransformDialog
 
     private void Cancel() => MudDialog.Cancel();
 
+    private void HandleDragEnd()
+    {
+        Console.WriteLine($"DragEnd: {_draggingStep?.Name}");
+        _draggingStep = null;
+    }
+
+    private void HandleDragStart(TransformStep step)
+    {
+        Console.WriteLine($"DragStart: {step.Name}");
+        _draggingStep = step;
+    }
+
     private void HandleDrop(TransformStep targetStep, bool before)
     {
         if (_transform == null || _draggingStep == null)

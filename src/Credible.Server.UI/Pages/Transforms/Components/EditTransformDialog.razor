@@ -10,23 +10,25 @@
 
         @if (_transform != null)
         {
-            <ul ondragover="event.preventDefault();" ondragstart="event.dataTransfer.setData('', event.target.id);" tabindex="-1">
+            <ul ondragover="event.preventDefault();" ondragstart="event.dataTransfer.setData('', event.target.id);event.dataTransfer.effectAllowed = 'move';" tabindex="-1">
                 @foreach (var step in _transform.Steps.OrderBy(s => s.Order))
                 {
-                    <li @key="step" class="relative mud-width-full mud-height-full" @ondragstart="() => _draggingStep = step" @ondragend="() => _draggingStep = null" draggable="true">
-                        <div>
+                    <li @key="step" class="relative mud-width-full">
+                        <div class="d-flex align-center">
+                            <div class="d-flex" style="cursor: move" @ondragstart="() => HandleDragStart(step)" @ondragend="HandleDragEnd" draggable="true">
+                                <MudIcon Icon="@Icons.Outlined.DragHandle" />
+                            </div>
                             <div>@(step.Name)</div>
-                            <div>@(step.Type)</div>
                         </div>
 
-                        @if (_draggingStep != null||true)
+                        @if (_draggingStep != null && _draggingStep != step)
                         {
-                            <div class="droptarget top @CssClass.Create("active", step.IsDragOverTop)"
+                            <div class="absolute droptarget top @CssClass.Create("hover", step.IsDragOverTop)"
                                 @ondrop="() => HandleDrop(step, true)"
                                 @ondragenter="@(() => { step.IsDragOverTop = true; })"
                                 @ondragleave="@(() => { step.IsDragOverTop = false; })">
                             </div>
-                            <div class="droptarget bottom @CssClass.Create("active", step.IsDragOverBottom)"
+                            <div class="absolute droptarget bottom @CssClass.Create("hover", step.IsDragOverBottom)"
                                 @ondrop="() => HandleDrop(step, false)"
                                 @ondragenter="@(() => { step.IsDragOverBottom = true; })"
                                 @ondragleave="@(() => { step.IsDragOverBottom = false; })">
