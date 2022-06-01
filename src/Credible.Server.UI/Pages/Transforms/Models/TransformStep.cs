@@ -9,8 +9,6 @@ public class TransformStep
         Name = name;
     }
 
-    public bool IsDragOverBottom { get; set; }
-    public bool IsDragOverTop { get; set; }
     public string? Name { get; set; }
     public int Order { get; set; }
     public string Type { get; set; }

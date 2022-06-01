@@ -36,26 +36,12 @@ public partial class EditTransformDialog
 
     private void Cancel() => MudDialog.Cancel();
 
-    private void HandleDragEnd()
-    {
-        Console.WriteLine($"DragEnd: {_draggingStep?.Name}");
-        _draggingStep = null;
-    }
-
-    private void HandleDragStart(TransformStep step)
-    {
-        Console.WriteLine($"DragStart: {step.Name}");
-        _draggingStep = step;
-    }
-
     private void HandleDrop(TransformStep targetStep, bool before)
     {
         if (_transform == null || _draggingStep == null)
         {
             return;
         }
-
-        Console.WriteLine($"Drop: {_draggingStep.Name} on {targetStep.Name}");
 
         var targetOrder = before ? targetStep.Order : targetStep.Order + 1;
         _transform.Steps.Where(x => x.Order >= targetOrder).ToList().ForEach(x => x.Order++);
@@ -65,8 +51,6 @@ public partial class EditTransformDialog
         for (var i = 0; i < steps.Count; i++)
         {
             steps[i].Order = i;
-            steps[i].IsDragOverTop = false;
-            steps[i].IsDragOverBottom = false;
         }
     }
 

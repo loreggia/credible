@@ -15,7 +15,7 @@
                 {
                     <li @key="step" class="relative mud-width-full">
                         <div class="d-flex align-center">
-                            <div class="d-flex" style="cursor: move" @ondragstart="() => HandleDragStart(step)" @ondragend="HandleDragEnd" draggable="true">
+                            <div class="d-flex" style="cursor: move" @ondragstart="() => _draggingStep = step" @ondragend="() => _draggingStep = null" draggable="true">
                                 <MudIcon Icon="@Icons.Outlined.DragHandle" />
                             </div>
                             <div>@(step.Name)</div>
@@ -23,15 +23,15 @@
 
                         @if (_draggingStep != null && _draggingStep != step)
                         {
-                            <div class="absolute droptarget top @CssClass.Create("hover", step.IsDragOverTop)"
-                                @ondrop="() => HandleDrop(step, true)"
-                                @ondragenter="@(() => { step.IsDragOverTop = true; })"
-                                @ondragleave="@(() => { step.IsDragOverTop = false; })">
+                            <div class="absolute droptarget top"
+                                 @ondrop="() => HandleDrop(step, true)"
+                                 ondragenter="event.target.classList.add('hover');"
+                                 ondragleave="event.target.classList.remove('hover');">
                             </div>
-                            <div class="absolute droptarget bottom @CssClass.Create("hover", step.IsDragOverBottom)"
-                                @ondrop="() => HandleDrop(step, false)"
-                                @ondragenter="@(() => { step.IsDragOverBottom = true; })"
-                                @ondragleave="@(() => { step.IsDragOverBottom = false; })">
+                            <div class="absolute droptarget bottom"
+                                 @ondrop="() => HandleDrop(step, false)"
+                                 ondragenter="event.target.classList.add('hover');"
+                                 ondragleave="event.target.classList.remove('hover');">
                             </div>
                         }
                     </li>
