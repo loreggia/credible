@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "name": "credible.server.ui",
+  "private": true,
+  "scripts": {
+    "scss": "msbuild -t:BeforeBuild",
+    "watch": "npm-watch"
+  },
+  "devDependencies": {
+    "npm-watch": "0.11.0",
+    "text-security": "3.2.1"
+  },
+  "watch": {
+    "scss": {
+      "patterns": [ "." ],
+      "extensions": "scss"
+    }
+  }
+}
