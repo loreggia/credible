@@ -10,8 +10,8 @@ namespace Credible.Server.Services;
 
 public class FolderService : IFolderService
 {
-    private static readonly SemaphoreSlim CacheLock = new(1, 1);
-    private static readonly Dictionary<Guid, Folder> FolderCache = new();
+    private static readonly SemaphoreSlim _cacheLock = new(1, 1);
+    private static readonly Dictionary<Guid, Folder> _folderCache = new();
     private readonly IOpenIddictApplicationManager _clientApplicationManager;
     private readonly ApplicationDbContext _dbContext;
     private readonly ILogger<FolderService> _logger;
@@ -27,41 +27,41 @@ public class FolderService : IFolderService
     {
         _logger.LogDebug("Get folder tree");
 
-        if (FolderCache.TryGetValue(parentUid, out var folder))
+        if (_folderCache.TryGetValue(parentUid, out var folder))
         {
             return folder;
         }
 
-        await CacheLock.WaitAsync(cancellationToken);
+        await _cacheLock.WaitAsync(cancellationToken);
 
         try
         {
-            if (FolderCache.TryGetValue(parentUid, out folder))
+            if (_folderCache.TryGetValue(parentUid, out folder))
             {
                 return folder;
             }
 
             await LoadCacheAsync();
 
-            return FolderCache.TryGetValue(parentUid, out folder) ? folder : null;
+            return _folderCache.TryGetValue(parentUid, out folder) ? folder : null;
         }
         finally
         {
-            CacheLock.Release();
+            _cacheLock.Release();
         }
     }
 
     public async Task RefreshCacheAsync()
     {
         _logger.LogInformation("Refreshing folder cache");
-        await CacheLock.WaitAsync();
+        await _cacheLock.WaitAsync();
         try
         {
             await LoadCacheAsync();
         }
         finally
         {
-            CacheLock.Release();
+            _cacheLock.Release();
         }
         _logger.LogInformation("Refreshed folder cache");
     }
@@ -142,9 +142,9 @@ public class FolderService : IFolderService
             }
         }
 
-        FolderCache.Clear();
+        _folderCache.Clear();
         var rootFolder = new Folder(0, Guid.Empty, "<Root>", null);
-        FolderCache.Add(rootFolder.Uid, rootFolder);
+        _folderCache.Add(rootFolder.Uid, rootFolder);
 
         // link hierarchy
         foreach (var folder in folders.Values)
@@ -155,7 +155,7 @@ public class FolderService : IFolderService
 
             folder.SetParent(parent);
 
-            FolderCache.Add(folder.Uid, folder);
+            _folderCache.Add(folder.Uid, folder);
         }
 
         _logger.LogInformation("Loaded folder cache");

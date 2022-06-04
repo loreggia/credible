@@ -4,40 +4,43 @@
             @if (_transform != null)
             {
                 <MudTextField T="string" Label="Name" @bind-Value="@_transform.Name" Required Immediate />
-                <MudIconButton Icon="@Icons.Outlined.Add" />
             }
         </MudForm>
 
-        @if (_transform != null)
-        {
-            <ul ondragover="event.preventDefault();" ondragstart="event.dataTransfer.setData('', event.target.id);event.dataTransfer.effectAllowed = 'move';" tabindex="-1">
-                @foreach (var step in _transform.Steps.OrderBy(s => s.Order))
+        <MudPaper Outlined Class="mt-2">
+            <MudExpansionPanel Text="Steps" DisableGutters IsExpanded>
+                @if (_transform != null)
                 {
-                    <li @key="step" class="relative mud-width-full">
-                        <div class="d-flex align-center">
-                            <div class="d-flex" style="cursor: move" @ondragstart="() => _draggingStep = step" @ondragend="() => _draggingStep = null" draggable="true">
-                                <MudIcon Icon="@Icons.Outlined.DragHandle" />
-                            </div>
-                            <div>@(step.Name)</div>
-                        </div>
-
-                        @if (_draggingStep != null && _draggingStep != step)
+                    <ul ondragover="event.preventDefault();" ondragstart="event.dataTransfer.setData('', event.target.id);event.dataTransfer.effectAllowed = 'move';" tabindex="-1" class="px-6">
+                        @foreach (var step in _transform.Steps.OrderBy(s => s.Order))
                         {
-                            <div class="absolute droptarget top"
-                                 @ondrop="() => HandleDrop(step, true)"
-                                 ondragenter="event.target.classList.add('hover');"
-                                 ondragleave="event.target.classList.remove('hover');">
-                            </div>
-                            <div class="absolute droptarget bottom"
-                                 @ondrop="() => HandleDrop(step, false)"
-                                 ondragenter="event.target.classList.add('hover');"
-                                 ondragleave="event.target.classList.remove('hover');">
-                            </div>
+                            <li @key="step" class="relative mud-width-full">
+                                <div class="d-flex align-center">
+                                    <div class="d-flex" style="cursor: move" @ondragstart="() => _draggingStep = step" @ondragend="() => _draggingStep = null" draggable="true">
+                                        <MudIcon Icon="@Icons.Outlined.DragHandle" />
+                                    </div>
+                                    <div>@(step.Name)</div>
+                                </div>
+
+                                @if (_draggingStep != null && _draggingStep != step)
+                                {
+                                    <div class="droptarget top"
+                                         @ondrop="() => HandleDrop(step, true)"
+                                         ondragenter="event.target.classList.add('hover');"
+                                         ondragleave="event.target.classList.remove('hover');">
+                                    </div>
+                                    <div class="droptarget bottom"
+                                         @ondrop="() => HandleDrop(step, false)"
+                                         ondragenter="event.target.classList.add('hover');"
+                                         ondragleave="event.target.classList.remove('hover');">
+                                    </div>
+                                }
+                            </li>
                         }
-                    </li>
+                    </ul>
                 }
-            </ul>
-        }
+            </MudExpansionPanel>
+        </MudPaper>
         <Loader IsLoading="@_isLoading" />
     </DialogContent>
     <DialogActions>

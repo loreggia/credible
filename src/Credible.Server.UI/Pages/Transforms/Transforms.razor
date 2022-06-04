@@ -34,7 +34,9 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">@context.Name</MudTd>
-        <MudTd DataLabel="Uid">@context.Uid</MudTd>
+        <MudTd DataLabel="Uid">
+            <CopyToClipboard Text="@context.Uid?.ToString("D")" DisableUnderline DisableTopMargin />
+        </MudTd>
         <MudTd>
             <div class="d-flex">
                 <MudTooltip Text="Edit">

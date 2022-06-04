@@ -6,19 +6,14 @@ public sealed class CssClass
 {
     private readonly StringBuilder _stringBuilder;
 
-    private CssClass()
+    private CssClass(params string?[] classes)
     {
-        _stringBuilder = new StringBuilder();
+        _stringBuilder = new StringBuilder(string.Join(' ', classes.Where(c => c is not null)));
     }
 
-    private CssClass(string value)
+    public static CssClass Create(params string?[] classes)
     {
-        _stringBuilder = new StringBuilder(value);
-    }
-
-    public static CssClass Create(string value)
-    {
-        return new CssClass(value);
+        return new CssClass(classes);
     }
 
     public static CssClass Create(string value, bool condition)
@@ -36,8 +31,23 @@ public sealed class CssClass
         return cssClass.ToString();
     }
 
-    public CssClass Add(string value)
+    public CssClass Add(params string?[] classes)
     {
+        foreach (var cls in classes)
+        {
+            Add(cls);
+        }
+
+        return this;
+    }
+
+    public CssClass Add(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return this;
+        }
+
         _stringBuilder
             .Append(' ')
             .Append(value);

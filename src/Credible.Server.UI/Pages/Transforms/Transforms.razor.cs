@@ -106,7 +106,11 @@ public partial class Transforms
         {
             { nameof(EditTransformDialog.TransformUid), uid }
         };
-        await DialogService.Show<EditTransformDialog>(title, parameters).Result;
+        await DialogService.Show<EditTransformDialog>(title, parameters, new DialogOptions()
+        {
+            FullWidth = true,
+            MaxWidth = MaxWidth.Large
+        }).Result;
         await _table.ReloadServerData();
     }
 }
