@@ -17,7 +17,7 @@ namespace Credible.Server.Migrations.Sqlite
 #pragma warning disable 612, 618
             modelBuilder
                 .UseCollation("NOCASE")
-                .HasAnnotation("ProductVersion", "6.0.2");
+                .HasAnnotation("ProductVersion", "6.0.5");
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.FolderEntity", b =>
                 {
@@ -306,6 +306,9 @@ namespace Credible.Server.Migrations.Sqlite
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Options")
                         .HasColumnType("TEXT");
 
                     b.Property<long>("TransformId")
@@ -761,7 +764,7 @@ namespace Credible.Server.Migrations.Sqlite
                     b.HasOne("Credible.Server.DataAccess.Entities.FolderEntity", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.ClientCascade);
 
                     b.Navigation("Parent");
                 });

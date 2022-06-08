@@ -326,6 +326,9 @@ namespace Credible.Server.Migrations.SqlServer
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Options")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("TransformId")
                         .HasColumnType("bigint");
 
