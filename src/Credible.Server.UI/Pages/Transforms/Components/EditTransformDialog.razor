@@ -14,13 +14,22 @@
                     <ul ondragover="event.preventDefault();" ondragstart="event.dataTransfer.setData('', event.target.id);event.dataTransfer.effectAllowed = 'move';" tabindex="-1" class="px-6">
                         @foreach (var step in _transform.Steps.OrderBy(s => s.Order))
                         {
-                            <li @key="step" class="relative mud-width-full">
-                                <div class="d-flex align-center">
+                            <li @key="step" class="step">
+                                <div class="title">
                                     <div class="d-flex" style="cursor: move" @ondragstart="() => _draggingStep = step" @ondragend="() => _draggingStep = null" draggable="true">
                                         <MudIcon Icon="@Icons.Outlined.DragHandle" />
                                     </div>
                                     <div>@(step.Name)</div>
                                 </div>
+
+                                <div class="settings">
+                                    <MudForm>
+                                        <MudTextField T="string" Label="Name" />
+                                        <MudSelect T="string" Label="Type" />
+                                    </MudForm>
+                                </div>
+
+                                <MudDivider />
 
                                 @if (_draggingStep != null && _draggingStep != step)
                                 {
