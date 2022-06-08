@@ -32,6 +32,12 @@ public class TransformsController : ApiController
         return await _mediator.Send(new GetTransformRequest(uid), cancellationToken);
     }
 
+    [HttpGet("Handlers")]
+    public async Task<TransformHandlerListResponse> GetHandlersAsync(CancellationToken cancellationToken)
+    {
+        return await _mediator.Send(new TransformHandlerListRequest(), cancellationToken);
+    }
+
     [HttpGet("")]
     public async Task<ListResponse<TransformListItem>> GetListAsync([FromQuery] TransformListRequest request, CancellationToken cancellationToken)
     {

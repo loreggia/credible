@@ -4,6 +4,7 @@ using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Swagger;
 using Credible.Server.Services;
+using Credible.Transforms.Extensions;
 using MediatR;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
@@ -137,6 +138,8 @@ public static class Program
         services.AddCredibleDatabase(configuration);
 
         services.AddCredibleIdentity(configuration);
+
+        services.AddTransforms();
 
         services.AddSingleton<UnhandledExceptionMiddleware>();
 
