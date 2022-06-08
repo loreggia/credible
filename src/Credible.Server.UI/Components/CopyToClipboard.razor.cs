@@ -23,6 +23,9 @@ public partial class CopyToClipboard : IAsyncDisposable
     public string? Label { get; set; }
 
     [Parameter]
+    public string? Style { get; set; }
+
+    [Parameter]
     public string? Text { get; set; }
 
     public async ValueTask DisposeAsync()
