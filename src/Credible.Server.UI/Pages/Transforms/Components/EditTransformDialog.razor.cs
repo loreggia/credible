@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Transforms.Models;
+using Credible.Shared.Extensions;
 using Credible.Shared.Models.Transforms;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
@@ -12,6 +13,7 @@ namespace Credible.Server.UI.Pages.Transforms.Components;
 public partial class EditTransformDialog
 {
     private TransformStep? _draggingStep;
+    private List<TransformHandlerListItem>? _handlers;
     private bool _isLoading;
 
     private bool _isValid;
@@ -36,6 +38,14 @@ public partial class EditTransformDialog
 
     private void Cancel() => MudDialog.Cancel();
 
+    private void HandleAddStep()
+    {
+        if (_transform != null)
+        {
+            _transform.Steps.Add(new TransformStep());
+        }
+    }
+
     private void HandleDrop(TransformStep targetStep, bool before)
     {
         if (_transform == null || _draggingStep == null)
@@ -56,39 +66,12 @@ public partial class EditTransformDialog
 
     private async Task LoadDataAsync()
     {
-        if (TransformUid == null)
-        {
-            _transform = new Transform
-            {
-                Steps =
-                {
-                    new TransformStep(Guid.Empty, "Type 1", "Step 1"),
-                    new TransformStep(Guid.Empty, "Type 2", "Step 2"),
-                    new TransformStep(Guid.Empty, "Type 3", "Step 3"),
-                }
-            };
-            return;
-        }
-
         try
         {
             _isLoading = true;
             StateHasChanged();
-
-            var response = await HttpClient.GetFromJsonAsync<GetTransformResponse>($"Transforms/{TransformUid}");
-            if (response != null)
-            {
-                _transform = new Transform(
-                    response.Uid,
-                    response.Name,
-                    response.Steps.Select(s => new TransformStep(s.Uid, s.Type, s.Name))
-                );
-            }
-            else
-            {
-                Snackbar.Add("Failed to load transform.", Severity.Error);
-                MudDialog.Cancel();
-            }
+            await LoadHandlersAsync();
+            await LoadTransformAsync();
         }
         catch (Exception ex)
         {
@@ -98,6 +81,44 @@ public partial class EditTransformDialog
         finally
         {
             _isLoading = false;
+        }
+    }
+
+    private async Task LoadHandlersAsync()
+    {
+        var response = await HttpClient.GetFromJsonAsync<TransformHandlerListResponse>("Transforms/Handlers");
+        if (response?.Items != null)
+        {
+            _handlers = response.Items.ToList();
+        }
+        else
+        {
+            Snackbar.Add("Failed to load transform types.", Severity.Error);
+            MudDialog.Cancel();
+        }
+    }
+
+    private async Task LoadTransformAsync()
+    {
+        if (TransformUid == null)
+        {
+            _transform = new Transform();
+            return;
+        }
+
+        var response = await HttpClient.GetFromJsonAsync<GetTransformResponse>($"Transforms/{TransformUid}");
+        if (response != null)
+        {
+            _transform = new Transform(
+                response.Uid,
+                response.Name,
+                response.Steps.Select(s => new TransformStep(s.Uid, s.Type, s.Name, s.Options))
+            );
+        }
+        else
+        {
+            Snackbar.Add("Failed to load transform.", Severity.Error);
+            MudDialog.Cancel();
         }
     }
 
@@ -117,12 +138,14 @@ public partial class EditTransformDialog
 
             if (_transform.Uid == null)
             {
-                var request = new CreateTransformRequest(_transform.Name!);
+                var steps = _transform.Steps.Select(s => new CreateTransformRequest.TransformStep(s.Name!, s.Type!, s.Options.ToDictionary(x => x.Key, x => x.Value)));
+                var request = new CreateTransformRequest(_transform.Name!, steps);
                 response = await HttpClient.PostAsJsonAsync("Transforms", request);
             }
             else
             {
-                var request = new UpdateTransformRequest(_transform.Uid.Value, _transform.Name!);
+                var steps = _transform.Steps.Select(s => new UpdateTransformRequest.TransformStep(s.Uid, s.Name!, s.Type!, s.Options.ToDictionary(x => x.Key, x => x.Value)));
+                var request = new UpdateTransformRequest(_transform.Uid.Value, _transform.Name!, steps);
                 response = await HttpClient.PutAsJsonAsync($"Transforms/{_transform.Uid}", request);
             }
 

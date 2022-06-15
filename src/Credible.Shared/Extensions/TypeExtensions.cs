@@ -16,4 +16,11 @@ public static class TypeExtensions
 
         return null;
     }
+
+    public static Type ToNonNullableType(this Type type)
+    {
+        return type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Nullable<>)
+            ? type.GenericTypeArguments[0]
+            : type;
+    }
 }

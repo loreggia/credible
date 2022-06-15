@@ -31,13 +31,14 @@ public static class GetTransform
                     {
                         s.Uid,
                         s.Type,
-                        s.Name
+                        s.Name,
+                        s.Options
                     })
                 })
                 .SingleOrDefaultAsync(cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            return new GetTransformResponse(data.Uid, data.Name, data.Steps.Select(s => new TransformStep(s.Uid, s.Type, s.Name)));
+            return new GetTransformResponse(data.Uid, data.Name, data.Steps.Select(step => new GetTransformResponse.TransformStep(step.Uid, step.Type, step.Name, Shared.DeserializeOptions(step.Options))));
         }
     }
 

@@ -1,4 +1,5 @@
-﻿<MudDialog>
+﻿@using Credible.Shared.Models.Transforms
+<MudDialog>
     <DialogContent>
         <MudForm @bind-IsValid="@_isValid">
             @if (_transform != null)
@@ -8,46 +9,94 @@
         </MudForm>
 
         <MudPaper Outlined Class="mt-2">
-            <MudExpansionPanel Text="Steps" DisableGutters IsExpanded>
-                @if (_transform != null)
-                {
-                    <ul ondragover="event.preventDefault();" ondragstart="event.dataTransfer.setData('', event.target.id);event.dataTransfer.effectAllowed = 'move';" tabindex="-1" class="px-6">
-                        @foreach (var step in _transform.Steps.OrderBy(s => s.Order))
-                        {
-                            <li @key="step" class="step">
-                                <div class="title">
-                                    <div class="d-flex" style="cursor: move" @ondragstart="() => _draggingStep = step" @ondragend="() => _draggingStep = null" draggable="true">
-                                        <MudIcon Icon="@Icons.Outlined.DragHandle" />
+            <MudExpansionPanel DisableGutters IsExpanded Class="steps">
+                <TitleContent>
+                    <div class="steps-title">
+                        <span>Steps</span>
+                        <MudTooltip Text="Add Step">
+                            <MudIconButton Icon="@Icons.Outlined.Add" Size="@Size.Small" OnClick="@HandleAddStep" />
+                        </MudTooltip>
+                    </div>
+                </TitleContent>
+                <ChildContent>
+                    @if (_transform != null && _handlers != null)
+                    {
+                        <ul ondragover="event.preventDefault();" ondragstart="event.dataTransfer.setData('', event.target.id);event.dataTransfer.effectAllowed = 'move';" tabindex="-1" class="px-6">
+                            @foreach (var step in _transform.Steps.OrderBy(s => s.Order))
+                            {
+                                <li @key="step" class="step">
+                                    <div class="step-title">
+                                        <div class="d-flex" style="cursor: move" @ondragstart="() => _draggingStep = step" @ondragend="() => _draggingStep = null" draggable="true">
+                                            <MudIcon Icon="@Icons.Outlined.DragHandle" />
+                                        </div>
+                                        <div>@(step.Name)</div>
                                     </div>
-                                    <div>@(step.Name)</div>
-                                </div>
 
-                                <div class="settings">
-                                    <MudForm>
-                                        <MudTextField T="string" Label="Name" />
-                                        <MudSelect T="string" Label="Type" />
-                                    </MudForm>
-                                </div>
-
-                                <MudDivider />
-
-                                @if (_draggingStep != null && _draggingStep != step)
-                                {
-                                    <div class="droptarget top"
-                                         @ondrop="() => HandleDrop(step, true)"
-                                         ondragenter="event.target.classList.add('hover');"
-                                         ondragleave="event.target.classList.remove('hover');">
+                                    <div class="step-settings">
+                                        <MudForm>
+                                            <MudTextField T="string" Label="Name" @bind-Value="@step.Name" />
+                                            <MudSelect T="string" Label="Type" @bind-Value="@step.Type">
+                                                @foreach (var handlerType in _handlers)
+                                                {
+                                                    <MudSelectItem Value="@handlerType.Name">
+                                                        @handlerType.Name
+                                                    </MudSelectItem>
+                                                }
+                                            </MudSelect>
+                                            @if (_handlers.Find(x => x.Name == step.Type) is TransformHandlerListItem handler && handler.Options != null)
+                                            {
+                                                foreach (var option in handler.Options)
+                                                {
+                                                    switch (option.Type)
+                                                    {
+                                                        case OptionType.String:
+                                                            <MudTextField T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]" />
+                                                            break;
+                                                        case OptionType.Number:
+                                                            <MudNumericField T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]" />
+                                                            break;
+                                                        case OptionType.Boolean:
+                                                            <MudSwitch T="string" Label="@option.Name" @bind-Checked="@step.Options[option.Name]" Converter="@(new SwitchConverter())" />
+                                                            break;
+                                                        case OptionType.Enum:
+                                                            if (option.EnumValues != null)
+                                                            {
+                                                                <MudSelect T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]">
+                                                                    @foreach (var enumValue in option.EnumValues)
+                                                                    {
+                                                                        <MudSelectItem Value="@enumValue.Value">
+                                                                            @enumValue.Name
+                                                                        </MudSelectItem>
+                                                                    }
+                                                                </MudSelect>
+                                                            }
+                                                            break;
+                                                    }
+                                                }
+                                            }
+                                        </MudForm>
                                     </div>
-                                    <div class="droptarget bottom"
-                                         @ondrop="() => HandleDrop(step, false)"
-                                         ondragenter="event.target.classList.add('hover');"
-                                         ondragleave="event.target.classList.remove('hover');">
-                                    </div>
-                                }
-                            </li>
-                        }
-                    </ul>
-                }
+
+                                    <MudDivider />
+
+                                    @if (_draggingStep != null && _draggingStep != step)
+                                    {
+                                        <div class="droptarget top"
+                                 @ondrop="() => HandleDrop(step, true)"
+                                 ondragenter="event.target.classList.add('hover');"
+                                 ondragleave="event.target.classList.remove('hover');">
+                                        </div>
+                                        <div class="droptarget bottom"
+                                 @ondrop="() => HandleDrop(step, false)"
+                                 ondragenter="event.target.classList.add('hover');"
+                                 ondragleave="event.target.classList.remove('hover');">
+                                        </div>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                </ChildContent>
             </MudExpansionPanel>
         </MudPaper>
         <Loader IsLoading="@_isLoading" />

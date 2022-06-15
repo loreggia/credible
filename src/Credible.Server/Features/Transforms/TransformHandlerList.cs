@@ -1,15 +1,17 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
+using Credible.Transforms.Configuration;
 using MediatR;
 
 namespace Credible.Server.Features.Transforms;
 
 public static class TransformHandlerList
 {
-    private static readonly ConcurrentDictionary<Type, IEnumerable<TransformHandlerOption>> _optionsCache = new();
+    private static readonly ConcurrentDictionary<TransformHandlerDefinition, IEnumerable<TransformHandlerOption>?> _optionsCache = new();
 
     public sealed class Handler : IRequestHandler<TransformHandlerListRequest, TransformHandlerListResponse>
     {
@@ -28,42 +30,34 @@ public static class TransformHandlerList
 
             foreach (var definition in _provider.Definitions)
             {
-                var type = definition.Type.Value;
-
-                if (type == null)
+                if (definition.Type.Value == null)
                 {
                     _logger.LogError("Transform handler type '{type}' could not be loaded.", definition.TypeName);
                     continue;
                 }
 
-                var options = _optionsCache.GetOrAdd(type, t => GetOptions(t));
+                var options = _optionsCache.GetOrAdd(definition, d => GetOptions(d));
                 items.Add(new TransformHandlerListItem(definition.Name, options));
             }
 
             return Task.FromResult(new TransformHandlerListResponse(items));
         }
 
-        private IEnumerable<TransformHandlerOption> GetOptions(Type type)
+        private IEnumerable<TransformHandlerOption>? GetOptions(TransformHandlerDefinition definition)
         {
-            var options = new List<TransformHandlerOption>();
-            var genericHandlerInterface = typeof(ITransformHandler<>);
+            var optionsType = definition.OptionsType.Value;
 
-            var handlerInterface = Array.Find(type.GetInterfaces(), i => i.GetGenericTypeDefinition() == genericHandlerInterface);
-
-            if (handlerInterface == null)
+            if (optionsType == null)
             {
-                return options;
+                return null;
             }
 
-            var optionsType = handlerInterface.GetGenericArguments()[0];
-
+            var options = new List<TransformHandlerOption>();
             var properties = optionsType.GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
             foreach (var property in properties)
             {
-                var propType = property.PropertyType.IsGenericType && property.PropertyType.GetGenericTypeDefinition() == typeof(Nullable<>)
-                    ? property.PropertyType.GenericTypeArguments[0]
-                    : property.PropertyType;
+                var propType = property.PropertyType.ToNonNullableType();
                 OptionType? optionType = null;
                 IEnumerable<OptionEnumValue>? enumValues = null;
 
