@@ -2,6 +2,6 @@
   <PropertyGroup>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <DefaultItemExcludes>$(DefaultItemExcludes);logs/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);logs/**;packages.lock.json</DefaultItemExcludes>
   </PropertyGroup>
 </Project>
