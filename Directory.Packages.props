@@ -5,7 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="coverlet.collector" Version="3.1.2" />
-    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="11.0.3" />
+    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="11.1.0" />
     <PackageVersion Include="IdentityModel" Version="6.0.0" />
     <PackageVersion Include="LibSassBuilder" Version="2.0.1" />
     <PackageVersion Include="MediatR" Version="10.0.1" />
