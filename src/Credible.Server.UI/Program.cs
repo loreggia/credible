@@ -42,6 +42,6 @@ services.AddOidcAuthentication(options =>
 });
 
 services.AddMudServices();
-services.AddSingleton(new IconProvider(Icons.Filled));
+services.AddSingleton(new IconProvider(typeof(Icons.Filled)));
 
 await builder.Build().RunAsync();

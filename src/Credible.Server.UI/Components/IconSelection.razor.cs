@@ -1,5 +1,4 @@
 using Credible.Shared.Extensions;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
 using Microsoft.JSInterop;
 
@@ -16,9 +15,6 @@ public partial class IconSelection
     private IJSObjectReference? _jsModule;
     private string? _searchValue;
     private Virtualize<ListItem> _virtualize = null!;
-
-    [Parameter]
-    public object IconsSource { get; set; } = null!;
 
     [Parameter]
     public string? SelectedIcon { get; set; }
