@@ -14,7 +14,7 @@
                     <div class="steps-title">
                         <span>Steps</span>
                         <MudTooltip Text="Add Step">
-                            <MudIconButton Icon="@Icons.Outlined.Add" Size="@Size.Small" OnClick="@HandleAddStep" />
+                            <MudIconButton Icon="@Icons.Material.Outlined.Add" Size="@Size.Small" OnClick="@HandleAddStep" />
                         </MudTooltip>
                     </div>
                 </TitleContent>
@@ -27,7 +27,7 @@
                                 <li @key="step" class="step">
                                     <div class="step-title">
                                         <div class="d-flex" style="cursor: move" @ondragstart="() => _draggingStep = step" @ondragend="() => _draggingStep = null" draggable="true">
-                                            <MudIcon Icon="@Icons.Outlined.DragHandle" />
+                                            <MudIcon Icon="@Icons.Material.Outlined.DragHandle" />
                                         </div>
                                         <div>@(step.Name)</div>
                                     </div>
@@ -43,7 +43,7 @@
                                                     </MudSelectItem>
                                                 }
                                             </MudSelect>
-                                            @if (_handlers.Find(x => x.Name == step.Type) is TransformHandlerListItem handler && handler.Options != null)
+                                            @if (_handlers.Find(x => x.Name == step.Type) is { Options: not null } handler)
                                             {
                                                 foreach (var option in handler.Options)
                                                 {

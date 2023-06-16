@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
@@ -34,7 +35,8 @@ public static class ServiceCollectionExtensions
 
         var dbOptions = configuration
             .GetRequiredSection(DbOptions.Section)
-            .Get<DbOptions>();
+            .Get<DbOptions>()
+            ?? throw new OptionsValidationException(DbOptions.Section, typeof(DbOptions), new[] { "Missing section." });
 
         switch (dbOptions.Provider)
         {
@@ -67,7 +69,8 @@ public static class ServiceCollectionExtensions
 
         var emailOptions = configuration
             .GetRequiredSection(EmailOptions.Section)
-            .Get<EmailOptions>();
+            .Get<EmailOptions>()
+            ?? throw new OptionsValidationException(EmailOptions.Section, typeof(EmailOptions), new[] { "Missing section." });
 
         switch (emailOptions.Provider)
         {
@@ -171,7 +174,8 @@ public static class ServiceCollectionExtensions
 
         var authOptions = configuration
             .GetRequiredSection(AuthenticationOptions.Section)
-            .Get<AuthenticationOptions>();
+            .Get<AuthenticationOptions>()
+            ?? throw new OptionsValidationException(AuthenticationOptions.Section, typeof(AuthenticationOptions), new[] { "Missing section." });
         var authBuilder = services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
 
         if (authOptions.AzureAd.IsEnabled)

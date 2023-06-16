@@ -17,15 +17,13 @@ public static class DeleteTransform
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(DeleteTransformRequest request, CancellationToken cancellationToken)
+        public async Task Handle(DeleteTransformRequest request, CancellationToken cancellationToken)
         {
             var entity = await _dbContext.Transforms.FindByUidAsync(request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
             _dbContext.Transforms.Remove(entity);
             await _dbContext.SaveChangesAsync(CancellationToken.None);
-
-            return Unit.Value;
         }
     }
 

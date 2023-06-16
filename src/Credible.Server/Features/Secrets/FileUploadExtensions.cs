@@ -6,7 +6,7 @@ namespace Credible.Server.Features.Secrets;
 
 public static class FileUploadExtensions
 {
-    public static async Task HandleSecretFileUpload<TResponse>(this IFileUploadRequest<TResponse> request, ApplicationDbContext dbContext, SecretEntity secret, CancellationToken cancellationToken)
+    public static async Task HandleSecretFileUpload(this IFileUploadRequest request, ApplicationDbContext dbContext, SecretEntity secret, CancellationToken cancellationToken)
     {
         if (request.Files?.Count > 0)
         {

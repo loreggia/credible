@@ -31,8 +31,15 @@ public class IdentityUserClaimsPrincipalFactory : UserClaimsPrincipalFactory<Use
             {
                 identity.RemoveClaim(existing);
             }
-            identity.AddClaim(SharedGlobals.ClaimTypes.Uid, user.Uid.ToString("D"), Destinations.AccessToken, Destinations.IdentityToken);
-            identity.AddClaim(SharedGlobals.ClaimTypes.IdentityType, IdentityType.User.ToString("D"), Destinations.AccessToken, Destinations.IdentityToken);
+            identity.AddClaim(SharedGlobals.ClaimTypes.Uid, user.Uid.ToString("D"));
+            identity.AddClaim(SharedGlobals.ClaimTypes.IdentityType, IdentityType.User.ToString("D"));
+
+            identity.SetDestinations(claim => claim.Type switch
+            {
+                SharedGlobals.ClaimTypes.Uid or SharedGlobals.ClaimTypes.IdentityType
+                    => new[] { Destinations.AccessToken, Destinations.IdentityToken },
+                _ => new[] { Destinations.AccessToken }
+            });
         }
 
         return principal;

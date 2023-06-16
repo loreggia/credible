@@ -20,14 +20,14 @@ public static class UserList
         public async Task<ListResponse<UserListItem>> Handle(UserListRequest request, CancellationToken cancellationToken)
         {
             var query = _dbContext.Users
-                .Filtered(request, filter => g => g.Email.ToLower().Contains(filter));
+                .Filtered(request, filter => g => g.Email!.ToLower().Contains(filter));
 
             var totalCount = await query.LongCountAsync(cancellationToken);
 
             var paged = await query
                 .OrderBy(u => u.Email)
                 .Paged(request)
-                .Select(u => new UserListItem(u.Uid, u.Email))
+                .Select(u => new UserListItem(u.Uid, u.Email!))
                 .ToListAsync(cancellationToken);
 
             return new ListResponse<UserListItem>(totalCount, paged);

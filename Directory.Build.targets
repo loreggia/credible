@@ -1,7 +1,5 @@
 <Project>
     <PropertyGroup>
-        <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-        <RestoreLockedMode Condition="'$(Configuration)' != 'Debug'">true</RestoreLockedMode>
         <BuildDependsOn>
             NpmInstall;
             $(BuildDependsOn)

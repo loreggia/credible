@@ -1,12 +1,9 @@
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
-using Credible.Server.UI.Utilities;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Folders;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
-using MudBlazor;
 
 namespace Credible.Server.UI.Pages.Secrets.Components;
 
@@ -134,7 +131,7 @@ public partial class FolderTreeView
         var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
         var result = await dialog.Result;
 
-        if (!result.Cancelled)
+        if (!result.Canceled)
         {
             await GetDataAsync();
         }

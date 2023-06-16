@@ -5,7 +5,6 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Swagger;
 using Credible.Server.Services;
 using Credible.Transforms.Extensions;
-using MediatR;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -102,12 +101,9 @@ public static class Program
         app.UseAuthentication();
         app.UseAuthorization();
 
-        app.UseEndpoints(options =>
-        {
-            options.MapRazorPages();
-            options.MapControllers();
-            options.MapFallbackToFile("index.html");
-        });
+        app.MapRazorPages();
+        app.MapControllers();
+        app.MapFallbackToFile("index.html");
 
         return app;
     }
@@ -145,7 +141,7 @@ public static class Program
 
         services.AddSwaggerDefault(configuration, new[] { serverAssembly });
 
-        services.AddMediatR(serverAssembly);
+        services.AddMediatR(options => options.RegisterServicesFromAssembly(serverAssembly));
         services.AddRequestValidation(serverAssembly);
 
         services.AddHttpContextAccessor();

@@ -17,15 +17,13 @@ public static class DeleteUser
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(DeleteUserRequest request, CancellationToken cancellationToken)
+        public async Task Handle(DeleteUserRequest request, CancellationToken cancellationToken)
         {
             var entity = await _dbContext.Users.FindByUidAsync(request.Uid, cancellationToken)
                          ?? throw ApiException.NotFound();
 
             _dbContext.Users.Remove(entity);
             await _dbContext.SaveChangesAsync(cancellationToken);
-
-            return Unit.Value;
         }
     }
 

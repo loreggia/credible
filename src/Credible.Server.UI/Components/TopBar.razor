@@ -1,12 +1,11 @@
 ﻿@inject NavigationManager Navigation
-@inject SignOutSessionStateManager SignOutManager
 
 <AuthorizeView>
     <Authorized>
         <AppBarButton Href="/authentication/profile">
             Hello, @(context.User.Identity!.Name)
         </AppBarButton>
-        <AppBarButton OnClick="@BeginSignOut">
+        <AppBarButton OnClick="@SignOut">
             Sign out
         </AppBarButton>
     </Authorized>
@@ -18,9 +17,8 @@
 
 @code
 {
-    private async Task BeginSignOut()
+    private void SignOut()
     {
-        await SignOutManager.SetSignOutState();
-        Navigation.NavigateTo("authentication/logout");
+        Navigation.NavigateToLogout("authentication/logout");
     }
 }
