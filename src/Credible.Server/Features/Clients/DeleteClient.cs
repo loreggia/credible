@@ -17,14 +17,12 @@ public static class DeleteClient
             _applicationManager = applicationManager;
         }
 
-        public async Task<Unit> Handle(DeleteClientRequest request, CancellationToken cancellationToken)
+        public async Task Handle(DeleteClientRequest request, CancellationToken cancellationToken)
         {
             var app = await _applicationManager.FindByClientIdAsync(request.Id, cancellationToken)
                 ?? throw ApiException.NotFound();
 
             await _applicationManager.DeleteAsync(app, cancellationToken);
-
-            return Unit.Value;
         }
     }
 

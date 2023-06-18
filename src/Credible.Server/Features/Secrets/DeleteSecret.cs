@@ -22,7 +22,7 @@ public static class DeleteSecret
             _permissionService = permissionService;
         }
 
-        public async Task<Unit> Handle(DeleteSecretRequest request, CancellationToken cancellationToken)
+        public async Task Handle(DeleteSecretRequest request, CancellationToken cancellationToken)
         {
             var secret = await _dbContext
                              .Secrets
@@ -34,8 +34,6 @@ public static class DeleteSecret
 
             _dbContext.Secrets.Remove(secret);
             await _dbContext.SaveChangesAsync(CancellationToken.None);
-
-            return Unit.Value;
         }
     }
 

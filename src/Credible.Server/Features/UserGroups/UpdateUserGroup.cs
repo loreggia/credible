@@ -18,7 +18,7 @@ public static class UpdateUserGroup
             _dbContext = dbContext;
         }
 
-        public async Task<Unit> Handle(UpdateUserGroupRequest request, CancellationToken cancellationToken)
+        public async Task Handle(UpdateUserGroupRequest request, CancellationToken cancellationToken)
         {
             var entity = await _dbContext
                 .UserGroups
@@ -39,8 +39,6 @@ public static class UpdateUserGroup
             }
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);
-
-            return Unit.Value;
         }
     }
 

@@ -3,9 +3,7 @@ using Credible.Server.UI.Extensions;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Permissions;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
-using MudBlazor;
 
 namespace Credible.Server.UI.Components;
 
@@ -69,10 +67,10 @@ public partial class PermissionSelection
     {
         return permission.Type switch
         {
-            PermissionType.Client => Icons.Filled.Apps,
-            PermissionType.User => Icons.Filled.Person,
-            PermissionType.UserGroup => Icons.Filled.Group,
-            _ => Icons.Filled.QuestionMark
+            PermissionType.Client => Icons.Material.Filled.Apps,
+            PermissionType.User => Icons.Material.Filled.Person,
+            PermissionType.UserGroup => Icons.Material.Filled.Group,
+            _ => Icons.Material.Filled.QuestionMark
         };
     }
 

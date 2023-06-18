@@ -5,9 +5,7 @@ using Credible.Server.UI.Pages.Users.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Users;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
-using MudBlazor;
 
 namespace Credible.Server.UI.Pages.Users;
 
@@ -144,7 +142,7 @@ public partial class Users
         var dialog = DialogService.Show<EditUserDialog>(title, parameters);
         var result = await dialog.Result;
 
-        if (!result.Cancelled)
+        if (!result.Canceled)
         {
             await _table.ReloadServerData();
         }

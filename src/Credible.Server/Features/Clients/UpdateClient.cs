@@ -17,7 +17,7 @@ public static class UpdateClient
             _applicationManager = applicationManager;
         }
 
-        public async Task<Unit> Handle(UpdateClientRequest request, CancellationToken cancellationToken)
+        public async Task Handle(UpdateClientRequest request, CancellationToken cancellationToken)
         {
             var application = await _applicationManager.FindByClientIdAsync(request.Id, cancellationToken);
 
@@ -30,8 +30,6 @@ public static class UpdateClient
             await _applicationManager.PopulateAsync(descriptor, application, cancellationToken);
             descriptor.DisplayName = request.Name;
             await _applicationManager.UpdateAsync(application, descriptor, cancellationToken);
-
-            return Unit.Value;
         }
     }
 

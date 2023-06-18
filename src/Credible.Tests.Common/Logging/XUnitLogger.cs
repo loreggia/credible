@@ -9,7 +9,7 @@ namespace Credible.Tests.Common.Logging;
 /// <typeparam name="T"></typeparam>
 public sealed class XUnitLogger<T> : XUnitLogger, ILogger<T>
 {
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public XUnitLogger(ITestOutputHelper testOutputHelper, LoggerExternalScopeProvider scopeProvider)
         : base(testOutputHelper, scopeProvider, typeof(T).FullName ?? typeof(T).ToString())
     {
@@ -47,13 +47,13 @@ public class XUnitLogger : ILogger
     /// <param name="testOutputHelper">The test output helper instance.</param>
     public static ILogger<T> CreateLogger<T>(ITestOutputHelper testOutputHelper) => new XUnitLogger<T>(testOutputHelper, new LoggerExternalScopeProvider());
 
-    /// <inheritdoc />
-    public IDisposable BeginScope<TState>(TState state) => _scopeProvider.Push(state);
+    /// <inheritdoc/>
+    public IDisposable BeginScope<TState>(TState state) where TState : notnull => _scopeProvider.Push(state);
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public bool IsEnabled(LogLevel logLevel) => logLevel != LogLevel.None;
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
     {
         var sb = new StringBuilder();

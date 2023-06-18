@@ -31,7 +31,7 @@ public class IdentityEmailService : IIdentityEmailService
             values: new { area = "Identity", userId = userId, code = code, returnUrl = "/" },
             protocol: "https");
 
-        await _emailSender.SendEmailAsync(user.Email, "Confirm your email",
+        await _emailSender.SendEmailAsync(user.Email!, "Confirm your email",
             $"Please confirm your Credible account by <a href='{HtmlEncoder.Default.Encode(callbackUrl!)}'>clicking here</a>.");
     }
 }

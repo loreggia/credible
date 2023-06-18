@@ -7,7 +7,7 @@
                              Label="New permission"
                              SearchFunc="@LoadObjectsAsync"
                              @bind-Value="@_newPermission"
-                             CloseIcon="@Icons.Filled.Search"
+                             CloseIcon="@Icons.Material.Filled.Search"
                              ToStringFunc="@(x => x.Name)"
                              DebounceInterval="500"
                              Immediate
@@ -16,7 +16,7 @@
                              Variant="@Variant.Filled">
                 <ItemTemplate Context="item">
                     <div class="d-flex align-center">
-                        <MudIcon Icon="@(item.Type == PermissionType.User ? Icons.Filled.Person : Icons.Filled.Group)" Class="mr-2" />
+                        <MudIcon Icon="@(item.Type == PermissionType.User ? Icons.Material.Filled.Person : Icons.Material.Filled.Group)" Class="mr-2" />
                         <MudText Inline>@item.Name</MudText>
                     </div>
                 </ItemTemplate>
@@ -58,7 +58,7 @@
                                         <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Write">Write</MudRadio>
                                         <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Deny">Deny</MudRadio>
                                     </MudRadioGroup>
-                                    <MudIconButton Icon="@Icons.Filled.Delete" OnClick="@(() => OnDeletePermissionAsync(permission))"/>
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" OnClick="@(() => OnDeletePermissionAsync(permission))" />
                                 </div>
                             </MudListItem>
                         }
