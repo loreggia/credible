@@ -4,14 +4,12 @@ using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.DataAccess.ProviderContexts;
-using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Infrastructure.Email;
 using Credible.Server.Jobs;
 using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Extensions;
 using FluentValidation;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
@@ -251,7 +249,6 @@ public static class ServiceCollectionExtensions
             }
         }
 
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         return services;
     }
 

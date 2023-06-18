@@ -2,6 +2,7 @@ using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
+using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Infrastructure.Swagger;
 using Credible.Server.Services;
 using Credible.Transforms.Extensions;
@@ -141,7 +142,11 @@ public static class Program
 
         services.AddSwaggerDefault(configuration, new[] { serverAssembly });
 
-        services.AddMediatR(options => options.RegisterServicesFromAssembly(serverAssembly));
+        services.AddMediatR(options =>
+        {
+            options.RegisterServicesFromAssembly(serverAssembly);
+            options.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
         services.AddRequestValidation(serverAssembly);
 
         services.AddHttpContextAccessor();
