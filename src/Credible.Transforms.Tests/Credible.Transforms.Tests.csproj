@@ -18,8 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\src\Credible.Tests.Common\Credible.Tests.Common.csproj" />
-    <ProjectReference Include="..\src\Credible.Transforms\Credible.Transforms.csproj" />
+    <ProjectReference Include="..\Credible.Tests.Common\Credible.Tests.Common.csproj" />
+    <ProjectReference Include="..\Credible.Transforms\Credible.Transforms.csproj" />
   </ItemGroup>
 
 </Project>
