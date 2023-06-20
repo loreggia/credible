@@ -34,7 +34,6 @@ public class FolderServiceTest : DbContextTest
         await dbContext.SaveChangesAsync();
 
         var service = ServiceProvider.GetRequiredService<FolderService>();
-        await service.RefreshCacheAsync();
         var result = await service.GetFolderTreeAsync();
 
         Assert.NotNull(result);
