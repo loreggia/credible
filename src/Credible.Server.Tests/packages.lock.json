@@ -1299,15 +1299,6 @@
           "Microsoft.Extensions.Options": "7.0.0"
         }
       },
-      "Microsoft.Extensions.PlatformAbstractions": {
-        "type": "Transitive",
-        "resolved": "1.1.0",
-        "contentHash": "H6ZsQzxYw/6k2DfEQRXdC+vQ6obd6Uba3uGJrnJ2vG4PRXjQZ7seB13JdCfE72abp8E6Fk3gGgDzfJiLZi5ZpQ==",
-        "dependencies": {
-          "NETStandard.Library": "1.6.1",
-          "System.Reflection.TypeExtensions": "4.3.0"
-        }
-      },
       "Microsoft.Extensions.Primitives": {
         "type": "Transitive",
         "resolved": "7.0.0",
@@ -3210,7 +3201,6 @@
           "Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer": "[5.1.0, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[7.0.7, )",
           "Microsoft.EntityFrameworkCore.Sqlite.Core": "[7.0.7, )",
-          "Microsoft.Extensions.PlatformAbstractions": "[1.1.0, )",
           "Microsoft.VisualStudio.Azure.Containers.Tools.Targets": "[1.18.1, )",
           "Microsoft.VisualStudio.Web.CodeGeneration.Design": "[7.0.7, )",
           "Microsoft.Web.LibraryManager.Build": "[2.1.175, )",
