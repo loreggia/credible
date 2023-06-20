@@ -22,7 +22,7 @@ public static class UpdateSecret
             _permissionService = permissionService;
         }
 
-        public async Task<Unit> Handle(UpdateSecretRequest request, CancellationToken cancellationToken)
+        public async Task Handle(UpdateSecretRequest request, CancellationToken cancellationToken)
         {
             var query = await _dbContext
                              .Secrets
@@ -60,8 +60,6 @@ public static class UpdateSecret
             await request.HandleSecretFileUpload(_dbContext, secret, cancellationToken);
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);
-
-            return Unit.Value;
         }
     }
 }

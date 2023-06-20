@@ -1,6 +1,3 @@
-using Microsoft.Extensions.Logging;
-using Xunit.Abstractions;
-
 namespace Credible.Tests.Common.Logging;
 
 /// <summary>

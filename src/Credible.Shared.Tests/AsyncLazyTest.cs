@@ -1,5 +1,3 @@
-using Xunit;
-
 namespace Credible.Shared.Tests;
 
 public class AsyncLazyTest

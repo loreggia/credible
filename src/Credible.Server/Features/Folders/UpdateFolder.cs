@@ -25,7 +25,7 @@ public static class UpdateFolder
             _permissionService = permissionService;
         }
 
-        public async Task<Unit> Handle(UpdateFolderRequest request, CancellationToken cancellationToken)
+        public async Task Handle(UpdateFolderRequest request, CancellationToken cancellationToken)
         {
             await _permissionService.RequireFolderPermissionAsync(request.Uid, PermissionLevel.Write, cancellationToken);
 
@@ -46,8 +46,6 @@ public static class UpdateFolder
             await _dbContext.SaveChangesAsync(CancellationToken.None);
 
             await _folderService.RefreshCacheAsync();
-
-            return Unit.Value;
         }
     }
 

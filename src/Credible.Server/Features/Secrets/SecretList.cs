@@ -32,7 +32,7 @@ public static class SecretList
             var query = _dbContext
                 .Secrets
                 .Where(s => s.FolderId == folder.Id)
-                .Filtered(request, filter => s => EF.Functions.Like(s.Name, $"%{filter}%"));
+                .Filtered(request, filter => s => s.Name.ToLower().Contains(filter));
 
             var totalCount = await query.CountAsync(cancellationToken);
 

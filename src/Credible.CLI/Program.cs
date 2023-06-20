@@ -5,6 +5,7 @@ using System.CommandLine.Parsing;
 using System.Diagnostics;
 using Credible.CLI.Commands;
 using Credible.CLI.Configuration;
+using Credible.Transforms.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
@@ -137,6 +138,8 @@ public class Program
 
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<IHttpClientProvider, HttpClientProvider>();
+
+        services.AddTransforms();
     }
 
     private static void RootCommandHandler()

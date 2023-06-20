@@ -1,9 +1,9 @@
 {
   "version": "1.0",
-  "defaultProvider": "unpkg",
+  "defaultProvider": "filesystem",
   "libraries": [
     {
-      "library": "text-security@3.2.1",
+      "library": "node_modules/text-security",
       "destination": "wwwroot/lib/text-security/"
     }
   ]

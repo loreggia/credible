@@ -17,7 +17,7 @@ namespace Credible.Server.Migrations.PostgreSql
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.2")
+                .HasAnnotation("ProductVersion", "6.0.5")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -264,6 +264,85 @@ namespace Credible.Server.Migrations.PostgreSql
                     b.HasIndex("SecretId");
 
                     b.ToTable("SecretFile", (string)null);
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Creator")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Modified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Modifier")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Transforms", (string)null);
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformStepEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Creator")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Modified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Modifier")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Options")
+                        .HasColumnType("text");
+
+                    b.Property<long>("TransformId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TransformId");
+
+                    b.ToTable("TransformSteps", (string)null);
                 });
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>
@@ -710,7 +789,7 @@ namespace Credible.Server.Migrations.PostgreSql
                     b.HasOne("Credible.Server.DataAccess.Entities.FolderEntity", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.ClientCascade);
 
                     b.Navigation("Parent");
                 });
@@ -754,6 +833,17 @@ namespace Credible.Server.Migrations.PostgreSql
                         .IsRequired();
 
                     b.Navigation("Secret");
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformStepEntity", b =>
+                {
+                    b.HasOne("Credible.Server.DataAccess.Entities.TransformEntity", "Transform")
+                        .WithMany("Steps")
+                        .HasForeignKey("TransformId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Transform");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
@@ -858,6 +948,11 @@ namespace Credible.Server.Migrations.PostgreSql
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
                 {
                     b.Navigation("Files");
+                });
+
+            modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>
+                {
+                    b.Navigation("Steps");
                 });
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.UserEntity", b =>

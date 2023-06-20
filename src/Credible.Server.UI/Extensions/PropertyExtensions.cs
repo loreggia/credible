@@ -5,7 +5,7 @@ namespace Credible.Server.UI.Extensions;
 
 public static class PropertyExtensions
 {
-    private static readonly ConcurrentDictionary<Type, PropertyDescriptorCollection> PropertyCache = new();
+    private static readonly ConcurrentDictionary<Type, PropertyDescriptorCollection> _propertyCache = new();
 
     public static void GetPropertyValues(this object? obj, IDictionary<string, object?> values)
     {
@@ -16,7 +16,7 @@ public static class PropertyExtensions
             return;
         }
 
-        var properties = PropertyCache.GetOrAdd(obj.GetType(), TypeDescriptor.GetProperties);
+        var properties = _propertyCache.GetOrAdd(obj.GetType(), TypeDescriptor.GetProperties);
         foreach (PropertyDescriptor property in properties)
         {
             values.Add(property.Name, property.GetValue(obj));
@@ -30,7 +30,7 @@ public static class PropertyExtensions
             return;
         }
 
-        var properties = PropertyCache.GetOrAdd(obj.GetType(), TypeDescriptor.GetProperties);
+        var properties = _propertyCache.GetOrAdd(obj.GetType(), TypeDescriptor.GetProperties);
         foreach (PropertyDescriptor property in properties)
         {
             property.SetValue(obj, values[property.Name]);

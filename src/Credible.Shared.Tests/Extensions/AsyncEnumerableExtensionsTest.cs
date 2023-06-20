@@ -1,5 +1,4 @@
 using Credible.Shared.Extensions;
-using Xunit;
 
 namespace Credible.Shared.Tests.Extensions;
 

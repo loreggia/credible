@@ -4,18 +4,17 @@ using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.DataAccess.ProviderContexts;
-using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Infrastructure.Email;
 using Credible.Server.Jobs;
 using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Extensions;
 using FluentValidation;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
@@ -34,7 +33,8 @@ public static class ServiceCollectionExtensions
 
         var dbOptions = configuration
             .GetRequiredSection(DbOptions.Section)
-            .Get<DbOptions>();
+            .Get<DbOptions>()
+            ?? throw new OptionsValidationException(DbOptions.Section, typeof(DbOptions), new[] { "Missing section." });
 
         switch (dbOptions.Provider)
         {
@@ -67,7 +67,8 @@ public static class ServiceCollectionExtensions
 
         var emailOptions = configuration
             .GetRequiredSection(EmailOptions.Section)
-            .Get<EmailOptions>();
+            .Get<EmailOptions>()
+            ?? throw new OptionsValidationException(EmailOptions.Section, typeof(EmailOptions), new[] { "Missing section." });
 
         switch (emailOptions.Provider)
         {
@@ -171,7 +172,8 @@ public static class ServiceCollectionExtensions
 
         var authOptions = configuration
             .GetRequiredSection(AuthenticationOptions.Section)
-            .Get<AuthenticationOptions>();
+            .Get<AuthenticationOptions>()
+            ?? throw new OptionsValidationException(AuthenticationOptions.Section, typeof(AuthenticationOptions), new[] { "Missing section." });
         var authBuilder = services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
 
         if (authOptions.AzureAd.IsEnabled)
@@ -210,7 +212,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserClaimsPrincipalFactory<UserEntity>, IdentityUserClaimsPrincipalFactory>();
         services.AddScoped<ClientApplicationPrincipalFactory>();
 
-        services.AddTransient<IStartupFilter, RolesStartupFilter>();
+        services.AddHostedService<RolesStartupService>();
 
         return services;
     }
@@ -247,7 +249,6 @@ public static class ServiceCollectionExtensions
             }
         }
 
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         return services;
     }
 
@@ -258,7 +259,11 @@ public static class ServiceCollectionExtensions
         options.Password.RequireLowercase = true;
         options.Password.RequireUppercase = false;
 
+#if DEBUG
+        options.SignIn.RequireConfirmedAccount = false;
+#else
         options.SignIn.RequireConfirmedAccount = true;
+#endif
 
         options.User.RequireUniqueEmail = true;
 

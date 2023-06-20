@@ -1,42 +1,12 @@
-﻿@implements IAsyncDisposable
-@inject IJSRuntime JSRuntime
+﻿@inject IJSRuntime JSRuntime
 
-<MudField Label="@Label" Adornment="@Adornment.End" AdornmentIcon="@Icons.Filled.ContentCopy" OnAdornmentClick="OnCopy">
-    @Text
-</MudField>
-
-
-@code
-{
-    private IJSObjectReference? _jsModule;
- 
-    [Parameter]
-    public string? Label { get; set; }
-    
-    [Parameter]
-    public string? Text { get; set; }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/CopyToClipboard.js");
-    }
-
-    private async Task OnCopy()
-    {
-        if (!string.IsNullOrEmpty(Text))
-        {
-            await _jsModule!.InvokeVoidAsync("copyToClipboard", Text);
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (_jsModule != null)
-        {
-            await _jsModule.DisposeAsync();
-        }
-
-        GC.SuppressFinalize(this);
-    }
-
-}
+<div class="@CssClass.Create("wrapper", Class).Add("no-top-margin", DisableTopMargin)" style="@Style">
+    <MudField Label="@Label"
+              Adornment="@Adornment.End"
+              AdornmentIcon="@Icons.Material.Filled.ContentCopy"
+              OnAdornmentClick="@OnCopy"
+              DisableUnderLine="@DisableUnderline"
+              FullWidth="@FullWidth">
+        @Text
+    </MudField>
+</div>

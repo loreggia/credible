@@ -16,6 +16,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Build", "Build", "{5F1E777B
 		.editorconfig = .editorconfig
 		CodeMaid.config = CodeMaid.config
 		Directory.Build.props = Directory.Build.props
+		Directory.Build.targets = Directory.Build.targets
+		nuget.config = nuget.config
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}"
@@ -57,6 +59,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Shared.Tests", "sr
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.CLI.Tests", "src\Credible.CLI.Tests\Credible.CLI.Tests.csproj", "{3D688E0E-3A62-48E1-AA37-200FE110FCFF}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Transforms", "src\Credible.Transforms\Credible.Transforms.csproj", "{9ED78A46-B937-4C39-8E6B-9E583A7ABD3D}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Transforms.Tests", "src\Credible.Transforms.Tests\Credible.Transforms.Tests.csproj", "{00E32883-16A6-4896-9B8A-15589BC92559}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -95,6 +101,14 @@ Global
 		{3D688E0E-3A62-48E1-AA37-200FE110FCFF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3D688E0E-3A62-48E1-AA37-200FE110FCFF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3D688E0E-3A62-48E1-AA37-200FE110FCFF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9ED78A46-B937-4C39-8E6B-9E583A7ABD3D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9ED78A46-B937-4C39-8E6B-9E583A7ABD3D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9ED78A46-B937-4C39-8E6B-9E583A7ABD3D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9ED78A46-B937-4C39-8E6B-9E583A7ABD3D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{00E32883-16A6-4896-9B8A-15589BC92559}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{00E32883-16A6-4896-9B8A-15589BC92559}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{00E32883-16A6-4896-9B8A-15589BC92559}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{00E32883-16A6-4896-9B8A-15589BC92559}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -104,6 +118,7 @@ Global
 		{F609E594-D689-4F7D-88DC-389D5BA00713} = {9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}
 		{53A2D61D-3D7D-416E-BBF2-65215BB3C963} = {9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}
 		{3D688E0E-3A62-48E1-AA37-200FE110FCFF} = {9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}
+		{00E32883-16A6-4896-9B8A-15589BC92559} = {9ED4FC2B-8C98-4056-BBBE-6F63FCA0ADA8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {747163B0-489A-46AD-B213-70A554794E8E}

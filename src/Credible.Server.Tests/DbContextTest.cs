@@ -5,21 +5,19 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests;
 
 public abstract class DbContextTest : IAsyncLifetime
 {
-    protected readonly ITestOutputHelper TestOutputHelper;
+    protected readonly ITestOutputHelper _testOutputHelper;
     private SqliteConnection _connection = null!;
     private IServiceScope _scope = null!;
     private ServiceProvider _serviceProvider = null!;
 
     protected DbContextTest(ITestOutputHelper testOutputHelper)
     {
-        TestOutputHelper = testOutputHelper;
+        _testOutputHelper = testOutputHelper;
     }
 
     protected ApplicationDbContext DbContext => ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -70,7 +68,7 @@ public abstract class DbContextTest : IAsyncLifetime
         {
             options.ClearProviders();
             options.AddConfiguration(config.GetSection("Logging"));
-            options.AddXUnit(TestOutputHelper);
+            options.AddXUnit(_testOutputHelper);
         });
         services.AddDbContext<ApplicationDbContext>(options =>
         {

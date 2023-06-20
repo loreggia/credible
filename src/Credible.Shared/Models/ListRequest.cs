@@ -1,5 +1,3 @@
-using MediatR;
-
 namespace Credible.Shared.Models;
 
 public abstract record ListRequest<T> : IRequest<ListResponse<T>>, IListRequest

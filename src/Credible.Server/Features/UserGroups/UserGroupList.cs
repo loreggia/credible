@@ -21,7 +21,7 @@ public static class UserGroupList
         {
             var query = _dbContext
                 .UserGroups
-                .Filtered(request, filter => g => EF.Functions.Like(g.Name, $"%{filter}%"));
+                .Filtered(request, filter => g => g.Name.ToLower().Contains(filter));
 
             var totalCount = await query.LongCountAsync(cancellationToken);
 

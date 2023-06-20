@@ -1,0 +1,56 @@
+﻿@using Credible.Shared.Models.Transforms
+
+<div class="step">
+    <div class="title">
+        <div class="icon">
+            <MudIcon Icon="@Icons.Material.Outlined.DragHandle" />
+        </div>
+        <div class="">
+            <MudTextField T="string" Label="Name" @bind-Value="@Step.Name" Variant="@Variant.Filled" />
+            <MudSelect T="string" Label="Type" @bind-Value="@Step.Type" Variant="@Variant.Filled">
+                @foreach (var handlerType in Handlers)
+                {
+                    <MudSelectItem Value="@handlerType.Name">
+                        @handlerType.Name
+                    </MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+    </div>
+
+    <div class="settings">
+        <MudForm>
+            @if (Handlers.Find(x => x.Name == Step.Type) is TransformHandlerListItem handler && handler.Options != null)
+            {
+                foreach (var option in handler.Options)
+                {
+                    switch (option.Type)
+                    {
+                        case OptionType.String:
+                            <MudTextField T="string" Label="@option.Name" @bind-Value="@Step.Options[option.Name]" Variant="@Variant.Outlined" />
+                            break;
+                        case OptionType.Number:
+                            <MudNumericField T="string" Label="@option.Name" @bind-Value="@Step.Options[option.Name]" Variant="@Variant.Outlined" />
+                            break;
+                        case OptionType.Boolean:
+                            <MudSwitch T="string" Label="@option.Name" @bind-Checked="@Step.Options[option.Name]" Converter="@(new SwitchConverter())" />
+                            break;
+                        case OptionType.Enum:
+                            if (option.EnumValues != null)
+                            {
+                                <MudSelect T="string" Label="@option.Name" @bind-Value="@Step.Options[option.Name]" Variant="@Variant.Outlined">
+                                    @foreach (var enumValue in option.EnumValues)
+                                    {
+                                        <MudSelectItem Value="@enumValue.Value">
+                                            @enumValue.Name
+                                        </MudSelectItem>
+                                    }
+                                </MudSelect>
+                            }
+                            break;
+                    }
+                }
+            }
+        </MudForm>
+    </div>
+</div>

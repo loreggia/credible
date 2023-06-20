@@ -4,64 +4,76 @@ using Credible.Server.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models.Permissions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using OpenIddict.Abstractions;
 
 namespace Credible.Server.Services;
 
 public class FolderService : IFolderService
 {
-    private static readonly SemaphoreSlim CacheLock = new(1, 1);
-    private static readonly Dictionary<Guid, Folder> FolderCache = new();
+    private const string CachePrefix = "Folder_";
+    private static readonly SemaphoreSlim _cacheLock = new(1, 1);
+    private readonly IMemoryCache _cache;
     private readonly IOpenIddictApplicationManager _clientApplicationManager;
     private readonly ApplicationDbContext _dbContext;
     private readonly ILogger<FolderService> _logger;
 
-    public FolderService(ApplicationDbContext dbContext, IOpenIddictApplicationManager clientApplicationManager, ILogger<FolderService> logger)
+    public FolderService(ApplicationDbContext dbContext, IOpenIddictApplicationManager clientApplicationManager, IMemoryCache cache, ILogger<FolderService> logger)
     {
         _dbContext = dbContext;
         _clientApplicationManager = clientApplicationManager;
+        _cache = cache;
         _logger = logger;
     }
 
     public async Task<Folder?> GetFolderTreeAsync(Guid parentUid = default, CancellationToken cancellationToken = default)
     {
-        if (FolderCache.TryGetValue(parentUid, out var folder))
+        _logger.LogDebug("Get folder tree");
+
+        var key = GetCacheKey(parentUid);
+
+        if (_cache.TryGetValue(key, out Folder? folder))
         {
             return folder;
         }
 
-        await CacheLock.WaitAsync(cancellationToken);
+        await _cacheLock.WaitAsync(cancellationToken);
 
         try
         {
-            if (FolderCache.TryGetValue(parentUid, out folder))
+            if (_cache.TryGetValue(key, out folder))
             {
                 return folder;
             }
 
             await LoadCacheAsync();
 
-            return FolderCache.TryGetValue(parentUid, out folder) ? folder : null;
+            return _cache.TryGetValue(key, out folder) ? folder : null;
         }
         finally
         {
-            CacheLock.Release();
+            _cacheLock.Release();
         }
     }
 
     public async Task RefreshCacheAsync()
     {
         _logger.LogInformation("Refreshing folder cache");
-        await CacheLock.WaitAsync();
+        await _cacheLock.WaitAsync();
         try
         {
             await LoadCacheAsync();
         }
         finally
         {
-            CacheLock.Release();
+            _cacheLock.Release();
         }
         _logger.LogInformation("Refreshed folder cache");
+    }
+
+    private static string GetCacheKey(Guid folderUid)
+    {
+        return CachePrefix + folderUid.ToString("N");
     }
 
     private async Task<string> GetPermissionNameAsync(PermissionEntity permission)
@@ -140,9 +152,8 @@ public class FolderService : IFolderService
             }
         }
 
-        FolderCache.Clear();
         var rootFolder = new Folder(0, Guid.Empty, "<Root>", null);
-        FolderCache.Add(rootFolder.Uid, rootFolder);
+        _cache.Set(GetCacheKey(rootFolder.Uid), rootFolder);
 
         // link hierarchy
         foreach (var folder in folders.Values)
@@ -153,7 +164,7 @@ public class FolderService : IFolderService
 
             folder.SetParent(parent);
 
-            FolderCache.Add(folder.Uid, folder);
+            _cache.Set(GetCacheKey(folder.Uid), folder);
         }
 
         _logger.LogInformation("Loaded folder cache");

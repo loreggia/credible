@@ -56,7 +56,12 @@ public partial class EditUserGroupDialog
 
             Snackbar.HandleResponse(response);
 
-            MudDialog.Close();
+            if (response.IsSuccessStatusCode)
+            {
+                MudDialog.Close();
+            }
+
+            response.Dispose();
         }
         catch (Exception ex)
         {

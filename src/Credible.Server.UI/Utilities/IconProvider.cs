@@ -4,33 +4,32 @@ namespace Credible.Server.UI.Utilities;
 
 public class IconProvider
 {
+    private readonly Dictionary<string, FieldInfo> _iconFields;
     private readonly string[] _iconNames;
-    private readonly Dictionary<string, PropertyInfo> _iconProperties;
-    private readonly object _iconSource;
+    private readonly Type _iconsType;
 
-    public IconProvider(object iconSource)
+    public IconProvider(Type iconsType)
     {
-        _iconSource = iconSource;
-        var properties = iconSource
-            .GetType()
-            .GetProperties()
+        _iconsType = iconsType;
+        var fields = iconsType
+            .GetFields(BindingFlags.Static | BindingFlags.Public)
             .OrderBy(p => p.Name)
             .ToArray();
-        _iconNames = properties.Select(NameSelector).ToArray();
-        _iconProperties = properties.ToDictionary(NameSelector);
+        _iconNames = fields.Select(NameSelector).ToArray();
+        _iconFields = fields.ToDictionary(NameSelector);
     }
 
     public IReadOnlyList<string> IconNames => _iconNames;
 
     public string? GetIcon(string? name)
     {
-        return name != null && _iconProperties.TryGetValue(name, out var property)
-            ? property.GetValue(_iconSource) as string
+        return name != null && _iconFields.TryGetValue(name, out var field)
+            ? field.GetValue(null) as string
             : null;
     }
 
-    private static string NameSelector(PropertyInfo property)
+    private static string NameSelector(FieldInfo field)
     {
-        return property.Name.Replace('_', 'i');
+        return field.Name.Replace('_', 'i');
     }
 }

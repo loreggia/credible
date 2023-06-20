@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
@@ -11,12 +12,22 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 
 public partial class SecretsList
 {
+    private bool _isLoading;
     private Guid? _prevFolderId;
     private string? _searchValue;
     private MudTable<Secret> _table = null!;
 
+    [Inject]
+    public IDialogService DialogService { get; set; } = null!;
+
     [Parameter]
     public Guid? FolderUid { get; set; }
+
+    [Inject]
+    public HttpClient HttpClient { get; set; } = null!;
+
+    [Inject]
+    public ISnackbar Snackbar { get; set; } = null!;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -32,6 +43,36 @@ public partial class SecretsList
     private async Task CreateAsync()
     {
         await ShowEditDialogAsync("Create secret", null);
+    }
+
+    private async Task DeleteAsync(Secret secret)
+    {
+        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+            $"Are you sure you want to delete the secret '{secret.Name}'?", cancelText: "Cancel");
+
+        if (confirmation != true)
+        {
+            return;
+        }
+
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            using var response = await HttpClient.DeleteAsync($"Secrets/{secret.Uid}");
+            Snackbar.HandleResponse(response);
+
+            await _table.ReloadServerData();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.HandleException(ex);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     private async Task EditAsync(Secret secret)
@@ -59,7 +100,7 @@ public partial class SecretsList
                 PageSize = tableState.PageSize,
                 Filter = _searchValue
             };
-            var response = await _httpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request);
 
             if (response?.Items != null)
             {
@@ -93,7 +134,7 @@ public partial class SecretsList
             { nameof(EditSecretDialog.SecretUid), secretUid },
             { nameof(EditSecretDialog.FolderUid), FolderUid.Value }
         };
-        await _dialogService.Show<EditSecretDialog>(title, parameters).Result;
+        await DialogService.Show<EditSecretDialog>(title, parameters).Result;
         await _table.ReloadServerData();
     }
 }

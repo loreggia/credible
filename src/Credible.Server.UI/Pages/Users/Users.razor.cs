@@ -5,15 +5,14 @@ using Credible.Server.UI.Pages.Users.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Users;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
-using MudBlazor;
 
 namespace Credible.Server.UI.Pages.Users;
 
 public partial class Users
 {
     private readonly List<UserGroup> _userGroups = new();
+    private bool _isLoading;
     private string? _searchValue;
     private MudTable<User> _table = null!;
 
@@ -46,9 +45,24 @@ public partial class Users
             return;
         }
 
-        var response = await HttpClient.DeleteAsync($"Users/{user.Uid}");
-        Snackbar.HandleResponse(response);
-        await _table.ReloadServerData();
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            using var response = await HttpClient.DeleteAsync($"Users/{user.Uid}");
+            Snackbar.HandleResponse(response);
+
+            await _table.ReloadServerData();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.HandleException(ex);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     private async Task EditAsync(User user)
@@ -128,7 +142,7 @@ public partial class Users
         var dialog = DialogService.Show<EditUserDialog>(title, parameters);
         var result = await dialog.Result;
 
-        if (!result.Cancelled)
+        if (!result.Canceled)
         {
             await _table.ReloadServerData();
         }

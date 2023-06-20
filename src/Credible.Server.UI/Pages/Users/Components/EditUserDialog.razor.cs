@@ -37,11 +37,11 @@ public partial class EditUserDialog
 
     private async Task Submit()
     {
+        _isLoading = true;
+        StateHasChanged();
+
         try
         {
-            _isLoading = true;
-            StateHasChanged();
-
             HttpResponseMessage response;
             if (User.Uid == null)
             {
@@ -56,7 +56,12 @@ public partial class EditUserDialog
 
             Snackbar.HandleResponse(response);
 
-            MudDialog.Close();
+            if (response.IsSuccessStatusCode)
+            {
+                MudDialog.Close();
+            }
+
+            response.Dispose();
         }
         catch (Exception ex)
         {

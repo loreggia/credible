@@ -44,6 +44,13 @@ public class AuthenticationService : IAuthenticationService
             throw new CliException(Globals.ExitCodes.AuthenticationFailed);
         }
 
+        if (string.IsNullOrEmpty(tokenResponse.AccessToken))
+        {
+            _logger.LogError("Received empty access token response.");
+            _logger.LogDebug("Token response: {@response}", tokenResponse);
+            throw new CliException(Globals.ExitCodes.AuthenticationFailed);
+        }
+
         return tokenResponse.AccessToken;
     }
 }

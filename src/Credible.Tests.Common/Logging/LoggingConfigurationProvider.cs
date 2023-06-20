@@ -1,6 +1,3 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
-
 namespace Credible.Tests.Common.Logging;
 
 public class LoggingConfigurationProvider : ConfigurationProvider, ILoggingConfigurationProvider

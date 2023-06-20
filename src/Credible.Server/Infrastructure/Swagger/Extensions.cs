@@ -4,7 +4,6 @@ using Credible.Server.Authentication;
 using Credible.Shared;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.Extensions.Options;
-using Microsoft.Extensions.PlatformAbstractions;
 using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using Swashbuckle.AspNetCore.SwaggerUI;
@@ -40,13 +39,13 @@ public static class Extensions
                 // note: the specified format code will format the version as "'v'major[.minor][-status]"
                 options.GroupNameFormat = "'v'VVV";
 
-                // note: this option is only necessary when versioning by url segment. the SubstitutionFormat
-                // can also be used to control the format of the API version in route templates
+                // note: this option is only necessary when versioning by url segment. the SubstitutionFormat can also be used to control the format
+                // of the API version in route templates
                 options.SubstituteApiVersionInUrl = true;
             });
         services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
 
-        var basePath = PlatformServices.Default.Application.ApplicationBasePath;
+        var basePath = AppContext.BaseDirectory;
 
         services.AddSwaggerGen(options =>
         {

@@ -1,10 +1,6 @@
-using Credible.Server.UI;
-using Credible.Server.UI.Utilities;
-using Credible.Shared;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using MudBlazor;
 using MudBlazor.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -32,16 +28,15 @@ services.AddOidcAuthentication(options =>
     options.ProviderOptions.DefaultScopes.Add(SharedGlobals.Scopes.Roles);
 
     // From: https://github.com/openiddict/openiddict-samples/blob/dev/samples/Balosar/Balosar.Client/Program.cs
-    // Note: response_mode=fragment is the best option for a SPA. Unfortunately, the Blazor WASM
-    // authentication stack is impacted by a bug that prevents it from correctly extracting
-    // authorization error responses (e.g error=access_denied responses) from the URL fragment.
-    // For more information about this bug, visit https://github.com/dotnet/aspnetcore/issues/28344.
+    // Note: response_mode=fragment is the best option for a SPA. Unfortunately, the Blazor WASM authentication stack is impacted by a bug that
+    // prevents it from correctly extracting authorization error responses (e.g error=access_denied responses) from the URL fragment. For more
+    // information about this bug, visit https://github.com/dotnet/aspnetcore/issues/28344.
     options.ProviderOptions.ResponseMode = "query";
     options.AuthenticationPaths.RemoteRegisterPath = $"{builder.HostEnvironment.BaseAddress}/Identity/Account/Register";
     options.UserOptions.RoleClaim = "role";
 });
 
 services.AddMudServices();
-services.AddSingleton(new IconProvider(Icons.Filled));
+services.AddSingleton(new IconProvider(typeof(Icons.Material.Filled)));
 
 await builder.Build().RunAsync();

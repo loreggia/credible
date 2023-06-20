@@ -20,7 +20,7 @@ public static class DeleteFolder
             _permissionService = permissionService;
         }
 
-        public async Task<Unit> Handle(DeleteFolderRequest request, CancellationToken cancellationToken)
+        public async Task Handle(DeleteFolderRequest request, CancellationToken cancellationToken)
         {
             var folder = await _dbContext.Folders.FindByUidAsync(request.Uid, cancellationToken)
                          ?? throw ApiException.NotFound();
@@ -29,8 +29,6 @@ public static class DeleteFolder
 
             _dbContext.Folders.Remove(folder);
             await _dbContext.SaveChangesAsync(CancellationToken.None);
-
-            return Unit.Value;
         }
     }
 }
