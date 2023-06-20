@@ -2,6 +2,11 @@
 
   <ItemGroup>
     <Content Remove="libman.json" />
+    <None Include="libman.json" />
+    <Content Remove="package.json" />
+    <None Include="package.json" />
+    <Content Remove="package-lock.json" />
+    <None Include="package-lock.json" />
   </ItemGroup>
 
   <ItemGroup>
@@ -17,12 +22,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="libman.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
 
 </Project>
