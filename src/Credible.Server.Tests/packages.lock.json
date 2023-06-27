@@ -1388,7 +1388,7 @@
       "Microsoft.NET.Build.Containers": {
         "type": "Transitive",
         "resolved": "7.0.304",
-        "contentHash": "EK41tfcKMGatU6e1u+9igDq+hUrKLthhFn6dEF2QA7S8t2LKI/2e7rGcndEbplOY9eDqVLEF1XzqncrMuyW7RQ=="
+        "contentHash": "kwoGFhLv/RCRWJKCCPYlTOcqushQgLMxtp6J/B0/fKBo0rluX27rYwE7XSDh+IMjM+Ju5SeFv445EiyZAjR9Hg=="
       },
       "Microsoft.NET.StringTools": {
         "type": "Transitive",
