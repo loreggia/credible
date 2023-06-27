@@ -99,6 +99,12 @@
           "Microsoft.EntityFrameworkCore.Relational": "7.0.7"
         }
       },
+      "Microsoft.NET.Build.Containers": {
+        "type": "Direct",
+        "requested": "[7.0.304, )",
+        "resolved": "7.0.304",
+        "contentHash": "kwoGFhLv/RCRWJKCCPYlTOcqushQgLMxtp6J/B0/fKBo0rluX27rYwE7XSDh+IMjM+Ju5SeFv445EiyZAjR9Hg=="
+      },
       "Microsoft.VisualStudio.Azure.Containers.Tools.Targets": {
         "type": "Direct",
         "requested": "[1.18.1, )",
