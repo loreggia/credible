@@ -9,7 +9,7 @@
     <NoWarn>$(NoWarn);1591</NoWarn>
     <ContainerImageName>loreggia/credible</ContainerImageName>
     <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:7.0-alpine</ContainerBaseImage>
-    <!--<ContainerImageTags>$(Version)</ContainerImageTags>-->
+    <ContainerImageTags Condition="'$(ContainerImageTags)' == ''">latest</ContainerImageTags>
   </PropertyGroup>
 
   <ItemGroup>
