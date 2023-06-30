@@ -37,6 +37,6 @@ public class TransformProcessor : ITransformProcessor
             _logger.LogDebug("Step finished: '{name}' ({uid}) in {duration}.", step.Name, step.Uid, _stopwatch.Elapsed);
         }
 
-        return input;
+        return content;
     }
 }

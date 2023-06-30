@@ -26,6 +26,12 @@ public class TransformsController : ApiController
         await _mediator.Send(new DeleteTransformRequest(uid), cancellationToken);
     }
 
+    [HttpPost("Execute")]
+    public async Task<ExecuteTransformResponse> ExecuteAsync(ExecuteTransformRequest request, CancellationToken cancellationToken)
+    {
+        return await _mediator.Send(request, cancellationToken);
+    }
+
     [HttpGet("{uid:guid}")]
     public async Task<GetTransformResponse> GetAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
     {

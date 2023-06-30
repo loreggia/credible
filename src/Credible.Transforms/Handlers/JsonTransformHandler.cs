@@ -15,33 +15,36 @@ public class JsonTransformHandler : TransformHandler<JsonTransformOptions>
         var document = JObject.Parse(input);
         var token = document.SelectToken(options.Path);
 
-        if (token == null)
+        if (token == null && !options.IgnoreInvalidPath)
         {
-            throw new InvalidOperationException("");
+            throw new InvalidOperationException($"Invalid path '{options.Path}'.");
         }
 
-        var newValue = JToken.Parse("null");
-
-        if (options.Value != null)
+        if (token != null)
         {
-            newValue = options.Type switch
+            var newValue = JToken.Parse("null");
+
+            if (options.Value != null)
             {
-                JsonValueType.String => options.Value,
-                JsonValueType.Number => double.Parse(options.Value),
-                JsonValueType.Boolean => bool.Parse(options.Value),
-                JsonValueType.Array => JArray.Parse(options.Value),
-                JsonValueType.Object => JObject.Parse(options.Value),
-                _ => throw new ArgumentOutOfRangeException(nameof(options), "Invalid type.")
-            };
-        }
+                newValue = options.Type switch
+                {
+                    JsonValueType.String => options.Value,
+                    JsonValueType.Number => double.Parse(options.Value),
+                    JsonValueType.Boolean => bool.Parse(options.Value),
+                    JsonValueType.Array => JArray.Parse(options.Value),
+                    JsonValueType.Object => JObject.Parse(options.Value),
+                    _ => throw new ArgumentOutOfRangeException(nameof(options), "Invalid type.")
+                };
+            }
 
-        if (token.Parent is JProperty property)
-        {
-            property.Value = newValue;
-        }
-        else if (token is JValue tokenValue)
-        {
-            tokenValue.Value = newValue;
+            if (token.Parent is JProperty property)
+            {
+                property.Value = newValue;
+            }
+            else if (token is JValue tokenValue)
+            {
+                tokenValue.Value = newValue;
+            }
         }
 
         var result = document.ToString(options.Indented ? Formatting.Indented : Formatting.None);
@@ -57,6 +60,7 @@ public class JsonTransformOptions
         Indented = true;
     }
 
+    public bool IgnoreInvalidPath { get; set; }
     public bool Indented { get; set; }
     public string? Path { get; set; }
     public JsonValueType Type { get; set; }

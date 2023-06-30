@@ -36,7 +36,7 @@ public static class TransformHandlerList
                     continue;
                 }
 
-                var options = _optionsCache.GetOrAdd(definition, d => GetOptions(d));
+                var options = _optionsCache.GetOrAdd(definition, GetOptions);
                 items.Add(new TransformHandlerListItem(definition.Name, options));
             }
 

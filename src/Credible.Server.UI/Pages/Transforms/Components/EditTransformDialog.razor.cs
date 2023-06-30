@@ -3,8 +3,6 @@ using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Transforms.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models.Transforms;
-using Microsoft.AspNetCore.Components;
-using MudBlazor;
 
 using TransformStep = Credible.Server.UI.Pages.Transforms.Models.TransformStep;
 
@@ -16,7 +14,10 @@ public partial class EditTransformDialog
     private List<TransformHandlerListItem>? _handlers;
     private bool _isLoading;
 
-    private bool _isValid;
+    private bool _isValid = true;
+    private string? _previewError;
+    private string? _previewInput;
+    private string? _previewOutput;
     private Transform? _transform;
 
     [Inject]
@@ -42,7 +43,8 @@ public partial class EditTransformDialog
     {
         if (_transform != null)
         {
-            _transform.Steps.Add(new TransformStep());
+            var order = _transform.Steps.Count;
+            _transform.Steps.Add(new TransformStep { Name = $"Step {order + 1}", Order = order });
         }
     }
 
@@ -61,6 +63,14 @@ public partial class EditTransformDialog
         for (var i = 0; i < steps.Count; i++)
         {
             steps[i].Order = i;
+        }
+    }
+
+    private void HandleRemoveStep(TransformStep step)
+    {
+        if (_transform != null)
+        {
+            _transform.Steps.Remove(step);
         }
     }
 
@@ -165,6 +175,39 @@ public partial class EditTransformDialog
         finally
         {
             _isLoading = false;
+        }
+    }
+
+    private async Task UpdatePreviewAsync()
+    {
+        if (_transform == null)
+        {
+            return;
+        }
+
+        try
+        {
+            var steps = _transform
+                .Steps
+                .Where(s => !string.IsNullOrEmpty(s.Type))
+                .Select(s => new ExecuteTransformRequest.TransformStep(s.Uid, s.Name, s.Type!, s.Options.ToDictionary(x => x.Key, x => x.Value)));
+            var request = new ExecuteTransformRequest(_previewInput ?? "", _transform.Uid, _transform.Name, steps);
+            var httpResponse = await HttpClient.PostAsJsonAsync("Transforms/Execute", request);
+            var response = await httpResponse.Content.ReadFromJsonAsync<ExecuteTransformResponse>();
+            if (response?.Success == true)
+            {
+                _previewOutput = response.Output;
+                _previewError = null;
+            }
+            else
+            {
+                _previewError = response?.Output;
+                _previewOutput = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.HandleException(ex);
         }
     }
 }

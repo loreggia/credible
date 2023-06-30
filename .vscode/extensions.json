@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csdevkit",
+    "esbenp.prettier-vscode",
+    "ms-vscode.powershell",
+    "github.vscode-github-actions"
+  ]
+}
