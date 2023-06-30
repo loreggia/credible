@@ -2,7 +2,7 @@ namespace Credible.Transforms;
 
 public class TransformStep
 {
-    public TransformStep(Guid uid, string? name)
+    public TransformStep(Guid? uid, string? name)
     {
         Uid = uid;
         Name = name;
@@ -11,5 +11,5 @@ public class TransformStep
     public ITransformHandler? Handler { get; set; }
     public string? Name { get; set; }
     public object? Options { get; set; }
-    public Guid Uid { get; }
+    public Guid? Uid { get; }
 }

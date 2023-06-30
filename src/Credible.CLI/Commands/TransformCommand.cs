@@ -25,13 +25,13 @@ public class TransformCommand : Command
     {
         private readonly IHttpClientProvider _httpClientProvider;
         private readonly ILogger<TransformCommandHandler> _logger;
-        private readonly ITransformHandlerProvider _transformHandlerProvider;
+        private readonly ITransformFactory _transformFactory;
         private readonly ITransformProcessor _transformProcessor;
 
-        public TransformCommandHandler(IHttpClientProvider httpClientProvider, ITransformHandlerProvider transformHandlerProvider, ITransformProcessor transformProcessor, ILogger<TransformCommandHandler> logger)
+        public TransformCommandHandler(IHttpClientProvider httpClientProvider, ITransformFactory transformFactory, ITransformProcessor transformProcessor, ILogger<TransformCommandHandler> logger)
         {
             _httpClientProvider = httpClientProvider;
-            _transformHandlerProvider = transformHandlerProvider;
+            _transformFactory = transformFactory;
             _transformProcessor = transformProcessor;
             _logger = logger;
         }
@@ -64,14 +64,13 @@ public class TransformCommand : Command
                     return Globals.ExitCodes.TransformNotFound;
                 }
 
-                var steps = response
-                    .Steps
-                    .Select(s => new Transforms.TransformStep(s.Uid, s.Name)
-                    {
-                        Handler = _transformHandlerProvider.Create(s.Type),
-                    })
-                    .ToArray();
-                var transform = new Transforms.Transform(response.Uid, response.Name, steps);
+                var transform = _transformFactory.Create(
+                    response.Uid,
+                    response.Name,
+                    response
+                        .Steps
+                        .Select(s => new TransformStepDefinition(s.Uid, s.Name, s.Type, s.Options))
+                    );
 
                 var output = await _transformProcessor.ExecuteAsync(transform, input, cancellationToken);
 

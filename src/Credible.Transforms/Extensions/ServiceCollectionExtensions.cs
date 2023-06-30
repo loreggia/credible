@@ -19,7 +19,14 @@ public static class ServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.TryAddScoped<ITransformHandlerProvider, TransformHandlerProvider>();
+        // TODO dynamic registrations
+        services.AddSingleton<JsonTransformHandler>();
+        services.AddSingleton<TextTransformHandler>();
+
+        services.TryAddSingleton<ITransformHandlerProvider, TransformHandlerProvider>();
+        services.TryAddSingleton<ITransformProcessor, TransformProcessor>();
+        services.TryAddSingleton<ITransformFactory, TransformFactory>();
+        services.TryAddSingleton<ITransformOptionsProvider, TransformOptionsProvider>();
 
         return services;
     }
