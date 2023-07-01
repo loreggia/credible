@@ -1,7 +1,7 @@
+using System.Net;
 using System.Text;
 using Credible.CLI.Commands.Transform;
 using Credible.Shared.Models.Transforms;
-using Credible.Transforms;
 
 namespace Credible.CLI.Commands;
 
@@ -25,14 +25,10 @@ public class TransformCommand : Command
     {
         private readonly IHttpClientProvider _httpClientProvider;
         private readonly ILogger<TransformCommandHandler> _logger;
-        private readonly ITransformFactory _transformFactory;
-        private readonly ITransformProcessor _transformProcessor;
 
-        public TransformCommandHandler(IHttpClientProvider httpClientProvider, ITransformFactory transformFactory, ITransformProcessor transformProcessor, ILogger<TransformCommandHandler> logger)
+        public TransformCommandHandler(IHttpClientProvider httpClientProvider, ILogger<TransformCommandHandler> logger)
         {
             _httpClientProvider = httpClientProvider;
-            _transformFactory = transformFactory;
-            _transformProcessor = transformProcessor;
             _logger = logger;
         }
 
@@ -56,25 +52,28 @@ public class TransformCommand : Command
 
                 var client = await _httpClientProvider.Client.Value;
 
-                var response = await client.GetFromJsonAsync<GetTransformResponse>($"/api/v1.0/Transforms/{Transform}", cancellationToken);
+                var request = new ExecuteTransformRequest(Transform, input);
+                var httpResponse = await client.PostAsJsonAsync($"/api/v1.0/Transforms/{Transform}/Execute", request, cancellationToken);
+
+                if (!httpResponse.IsSuccessStatusCode)
+                {
+                    _logger.LogError("The transform {transform} could not be executed: {statusCode} - {error}.", Transform, httpResponse.StatusCode, httpResponse.ReasonPhrase);
+                    if (httpResponse.StatusCode == HttpStatusCode.NotFound)
+                    {
+                        return Globals.ExitCodes.TransformNotFound;
+                    }
+                    return Globals.ExitCodes.TransformFailed;
+                }
+
+                var response = await httpResponse.Content.ReadFromJsonAsync<ExecuteTransformResponse>(cancellationToken: cancellationToken);
 
                 if (response == null)
                 {
-                    _logger.LogError("The transform {uid} could not be found.", Transform);
+                    _logger.LogError("The transform {transform} could not be found.", Transform);
                     return Globals.ExitCodes.TransformNotFound;
                 }
 
-                var transform = _transformFactory.Create(
-                    response.Uid,
-                    response.Name,
-                    response
-                        .Steps
-                        .Select(s => new TransformStepDefinition(s.Uid, s.Name, s.Type, s.Options))
-                    );
-
-                var output = await _transformProcessor.ExecuteAsync(transform, input, cancellationToken);
-
-                await System.IO.File.WriteAllTextAsync(OutFile ?? File, output, Encoding.UTF8, cancellationToken);
+                await System.IO.File.WriteAllTextAsync(OutFile ?? File, response.Output, Encoding.UTF8, cancellationToken);
 
                 return Globals.ExitCodes.Success;
             }

@@ -1,7 +1,6 @@
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Transforms.Models;
-using Credible.Shared.Extensions;
 using Credible.Shared.Models.Transforms;
 
 using TransformStep = Credible.Server.UI.Pages.Transforms.Models.TransformStep;
@@ -190,8 +189,8 @@ public partial class EditTransformDialog
             var steps = _transform
                 .Steps
                 .Where(s => !string.IsNullOrEmpty(s.Type))
-                .Select(s => new ExecuteTransformRequest.TransformStep(s.Uid, s.Name, s.Type!, s.Options.ToDictionary(x => x.Key, x => x.Value)));
-            var request = new ExecuteTransformRequest(_previewInput ?? "", _transform.Uid, _transform.Name, steps);
+                .Select(s => new ExecuteTransformPreviewRequest.TransformPreviewStep(s.Type!, s.Options.ToDictionary(x => x.Key, x => x.Value)));
+            var request = new ExecuteTransformPreviewRequest(_previewInput ?? "", steps);
             var httpResponse = await HttpClient.PostAsJsonAsync("Transforms/Execute", request);
             var response = await httpResponse.Content.ReadFromJsonAsync<ExecuteTransformResponse>();
             if (response?.Success == true)

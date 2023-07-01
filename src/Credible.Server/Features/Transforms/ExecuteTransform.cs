@@ -1,6 +1,10 @@
+using Credible.Server.DataAccess;
+using Credible.Server.DataAccess.Entities;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Transforms;
 
@@ -8,12 +12,14 @@ public static class ExecuteTransform
 {
     internal sealed class Handler : IRequestHandler<ExecuteTransformRequest, ExecuteTransformResponse>
     {
+        private readonly ApplicationDbContext _dbContext;
         private readonly ITransformFactory _factory;
         private readonly ILogger<Handler> _logger;
         private readonly ITransformProcessor _processor;
 
-        public Handler(ITransformFactory factory, ITransformProcessor processor, ILogger<Handler> logger)
+        public Handler(ApplicationDbContext dbContext, ITransformFactory factory, ITransformProcessor processor, ILogger<Handler> logger)
         {
+            _dbContext = dbContext;
             _factory = factory;
             _processor = processor;
             _logger = logger;
@@ -21,12 +27,39 @@ public static class ExecuteTransform
 
         public async Task<ExecuteTransformResponse> Handle(ExecuteTransformRequest request, CancellationToken cancellationToken)
         {
+            var uid = Guid.TryParse(request.UidOrName, out var parsed) ? parsed : (Guid?)null;
+
+            TransformEntity? entity;
+
+            if (uid == null)
+            {
+                entity = await _dbContext
+                    .Transforms
+                    .Include(t => t.Steps)
+                    .FirstOrDefaultAsync(t => t.Name == request.UidOrName, cancellationToken);
+            }
+            else
+            {
+                entity = await _dbContext
+                    .Transforms
+                    .Include(t => t.Steps)
+                    .FirstOrDefaultAsync(t => t.Uid == uid, cancellationToken);
+            }
+
+            if (entity == null)
+            {
+                throw ApiException.NotFound();
+            }
+
             var transform = _factory.Create(
-                request.Uid,
-                request.Name,
-                request
-                    .Steps
-                    .Select(s => new TransformStepDefinition(s.Uid, s.Name, s.Type, s.Options))
+                entity.Uid,
+                entity.Name,
+                entity.Steps
+                    .Select(s =>
+                    {
+                        var options = Shared.DeserializeOptions(s.Options);
+                        return new TransformStepDefinition(null, null, s.Type, options);
+                    })
                 );
 
             try
