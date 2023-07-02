@@ -259,11 +259,7 @@ public static class ServiceCollectionExtensions
         options.Password.RequireLowercase = true;
         options.Password.RequireUppercase = false;
 
-#if DEBUG
-        options.SignIn.RequireConfirmedAccount = false;
-#else
         options.SignIn.RequireConfirmedAccount = true;
-#endif
 
         options.User.RequireUniqueEmail = true;
 

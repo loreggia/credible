@@ -99,10 +99,32 @@ namespace Credible.Server.Areas.Identity.Pages.Account
                 ProviderDisplayName = info.ProviderDisplayName;
                 if (info.Principal.HasClaim(c => c.Type == ClaimTypes.Email))
                 {
-                    Input = new InputModel
+                    var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+
+                    var user = new UserEntity();
+
+                    var createResult = await CreateUserAsync(user, email, info);
+
+                    if (createResult.Errors.Any(e => e.Code == "DuplicateEmail"))
                     {
-                        Email = info.Principal.FindFirstValue(ClaimTypes.Email)
-                    };
+                        return RedirectToPage("./RegisterConfirmation", new { Email = email });
+                    }
+
+                    if (createResult.Succeeded)
+                    {
+                        return await SendConfirmationAndRedirectAsync(user, info, email, returnUrl);
+                    }
+                    else
+                    {
+                        foreach (var error in createResult.Errors)
+                        {
+                            ModelState.AddModelError(string.Empty, error.Description);
+                        }
+                    }
+                }
+                else
+                {
+                    Input = new InputModel();
                 }
                 return Page();
             }
@@ -119,6 +141,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
         public async Task<IActionResult> OnPostConfirmationAsync(string returnUrl = null)
         {
             returnUrl = returnUrl ?? Url.Content("~/");
+
             // Get the information about the user from the external login provider
             var info = await _signInManager.GetExternalLoginInfoAsync();
             if (info == null)
@@ -129,44 +152,20 @@ namespace Credible.Server.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-                var user = CreateUser();
+                var user = new UserEntity();
 
-                await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
-                await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+                var result = await CreateUserAsync(user, Input.Email, info);
 
-                var result = await _userManager.CreateAsync(user);
                 if (result.Succeeded)
                 {
-                    result = await _userManager.AddLoginAsync(user, info);
-                    if (result.Succeeded)
-                    {
-                        _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
-
-                        var userId = await _userManager.GetUserIdAsync(user);
-                        var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                        var callbackUrl = Url.Page(
-                            "/Account/ConfirmEmail",
-                            pageHandler: null,
-                            values: new { area = "Identity", userId = userId, code = code },
-                            protocol: Request.Scheme);
-
-                        await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-                            $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl ?? "")}'>clicking here</a>.");
-
-                        // If account confirmation is required, we need to show the link if we don't have a real email sender
-                        if (_userManager.Options.SignIn.RequireConfirmedAccount)
-                        {
-                            return RedirectToPage("./RegisterConfirmation", new { Email = Input.Email });
-                        }
-
-                        await _signInManager.SignInAsync(user, isPersistent: false, info.LoginProvider);
-                        return LocalRedirect(returnUrl);
-                    }
+                    return await SendConfirmationAndRedirectAsync(user, info, Input.Email, returnUrl);
                 }
-                foreach (var error in result.Errors)
+                else
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    foreach (var error in result.Errors)
+                    {
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
                 }
             }
 
@@ -175,18 +174,18 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             return Page();
         }
 
-        private UserEntity CreateUser()
+        private async Task<IdentityResult> CreateUserAsync(UserEntity user, string email, ExternalLoginInfo info)
         {
-            try
+            await _userStore.SetUserNameAsync(user, email, CancellationToken.None);
+            await _emailStore.SetEmailAsync(user, email, CancellationToken.None);
+
+            var result = await _userManager.CreateAsync(user);
+            if (result.Succeeded)
             {
-                return Activator.CreateInstance<UserEntity>();
+                result = await _userManager.AddLoginAsync(user, info);
             }
-            catch
-            {
-                throw new InvalidOperationException($"Can't create an instance of '{nameof(UserEntity)}'. " +
-                    $"Ensure that '{nameof(UserEntity)}' is not an abstract class and has a parameterless constructor, or alternatively " +
-                    $"override the external login page in /Areas/Identity/Pages/Account/ExternalLogin.cshtml");
-            }
+
+            return result;
         }
 
         private IUserEmailStore<UserEntity> GetEmailStore()
@@ -196,6 +195,32 @@ namespace Credible.Server.Areas.Identity.Pages.Account
                 throw new NotSupportedException("The default UI requires a user store with email support.");
             }
             return (IUserEmailStore<UserEntity>)_userStore;
+        }
+
+        private async Task<IActionResult> SendConfirmationAndRedirectAsync(UserEntity user, ExternalLoginInfo info, string email, string returnUrl)
+        {
+            _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
+
+            var userId = await _userManager.GetUserIdAsync(user);
+            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+            var callbackUrl = Url.Page(
+                "/Account/ConfirmEmail",
+                pageHandler: null,
+                values: new { area = "Identity", userId = userId, code = code },
+                protocol: Request.Scheme);
+
+            await _emailSender.SendEmailAsync(email, "Confirm your email",
+                $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl ?? "")}'>clicking here</a>.");
+
+            // If account confirmation is required, we need to show the link if we don't have a real email sender
+            if (_userManager.Options.SignIn.RequireConfirmedAccount)
+            {
+                return RedirectToPage("./RegisterConfirmation", new { Email = email });
+            }
+
+            await _signInManager.SignInAsync(user, isPersistent: false, info.LoginProvider);
+            return LocalRedirect(returnUrl);
         }
 
         /// <summary>
