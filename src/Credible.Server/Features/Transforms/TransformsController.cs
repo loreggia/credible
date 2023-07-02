@@ -26,8 +26,14 @@ public class TransformsController : ApiController
         await _mediator.Send(new DeleteTransformRequest(uid), cancellationToken);
     }
 
-    [HttpPost("Execute")]
-    public async Task<ExecuteTransformResponse> ExecuteAsync(ExecuteTransformRequest request, CancellationToken cancellationToken)
+    [HttpPost("ExecutePreview")]
+    public async Task<ExecuteTransformPreviewResponse> ExecuteAsync([FromBody] ExecuteTransformPreviewRequest request, CancellationToken cancellationToken)
+    {
+        return await _mediator.Send(request, cancellationToken);
+    }
+
+    [HttpPost("{uidOrName}/Execute")]
+    public async Task<ExecuteTransformResponse> ExecuteAsync([FromRoute] string uidOrName, [FromBody] ExecuteTransformRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }

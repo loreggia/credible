@@ -20,7 +20,7 @@ public class TransformOptionsProvider : ITransformOptionsProvider
 
         if (definition == null)
         {
-            return null;
+            throw new NotSupportedException($"Invalid transform handler type '{transformType}'.");
         }
 
         var optionsType = definition.OptionsType.Value;

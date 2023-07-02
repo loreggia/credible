@@ -27,7 +27,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
-    <ProjectReference Include="..\Credible.Transforms\Credible.Transforms.csproj" />
   </ItemGroup>
 
 </Project>
