@@ -10,6 +10,9 @@
     public RenderFragment? ChildContent { get; set; }
 
     [Parameter]
+    public bool ForceLoad { get; set; }
+
+    [Parameter]
     public string? Href { get; set; }
 
     [Parameter]
@@ -21,7 +24,7 @@
        
         if (Href != null)
         {
-            Navigation.NavigateTo(Href);
+            Navigation.NavigateTo(Href, ForceLoad);
         }
     }
 }

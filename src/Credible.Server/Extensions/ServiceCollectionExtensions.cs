@@ -16,7 +16,6 @@ using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
-using OpenIddict.Validation.AspNetCore;
 using Quartz;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -95,13 +94,7 @@ public static class ServiceCollectionExtensions
         // add asp.net identity
         services.AddDefaultIdentity<UserEntity>(options => options.ConfigureDefaults())
             .AddRoles<RoleEntity>()
-            .AddEntityFrameworkStores<ApplicationDbContext>()
-            .AddDefaultTokenProviders();
-
-        services.AddAuthentication(options =>
-        {
-            options.AddScheme<OneTimeTokenAuthenticationHandler>(OneTimeTokenAuthenticationHandler.DefaultScheme, null);
-        });
+            .AddEntityFrameworkStores<ApplicationDbContext>();
 
         // add Quartz
         services.AddQuartz(options =>
@@ -174,7 +167,10 @@ public static class ServiceCollectionExtensions
             .GetRequiredSection(AuthenticationOptions.Section)
             .Get<AuthenticationOptions>()
             ?? throw new OptionsValidationException(AuthenticationOptions.Section, typeof(AuthenticationOptions), new[] { "Missing section." });
-        var authBuilder = services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
+
+        // OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
+        var authBuilder = services.AddAuthentication()
+            .AddScheme<OneTimeTokenAuthenticationOptions, OneTimeTokenAuthenticationHandler>(OneTimeTokenAuthenticationHandler.DefaultScheme, null);
 
         if (authOptions.AzureAd.IsEnabled)
         {
