@@ -1,0 +1,18 @@
+﻿@inherits MudComponentBase
+@typeparam T
+
+<ol @attributes="UserAttributes" class="@Classname" style="@Stylename">
+    <CascadingValue Value="@TreeRoot" IsFixed="true">
+        @if (ItemTemplate != null && Items != null)
+        {
+            @foreach (var item in Items)
+            {
+                @ItemTemplate(item)
+            }
+        }
+        else if (ChildContent != null)
+        {
+            @ChildContent
+        }
+    </CascadingValue>
+</ol>
