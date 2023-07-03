@@ -1,4 +1,8 @@
-﻿.navbar {
+﻿body {
+    background-color: #32333dff;
+}
+
+.navbar {
     .nav-link {
         color: inherit !important;
     }
@@ -61,7 +65,7 @@ h1:focus, h1:focus-visible {
 
 .loading-progress circle {
     fill: none;
-    stroke: #e0e0e0;
+    stroke: #565656;
     stroke-width: 0.6rem;
     transform-origin: 50% 50%;
     transform: rotate(-90deg);
