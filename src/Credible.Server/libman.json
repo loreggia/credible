@@ -7,10 +7,6 @@
       "destination": "wwwroot/lib/bootstrap/"
     },
     {
-      "library": "node_modules/bootstrap/dist/css",
-      "destination": "wwwroot/lib/bootstrap/"
-    },
-    {
       "library": "node_modules/jquery/dist",
       "destination": "wwwroot/lib/jquery/"
     },
