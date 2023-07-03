@@ -22,8 +22,7 @@
         </li>
         <li>
             <p>Scan the QR Code or enter this key <kbd>@Model.SharedKey</kbd> into your two factor authenticator app. Spaces and casing do not matter.</p>
-            <div class="alert alert-info">Learn how to <a href="https://go.microsoft.com/fwlink/?Linkid=852423">enable QR code generation</a>.</div>
-            <div id="qrCode"></div>
+            <p id="qrCode" style="background-color: white; color: black; max-width: 200px;">Loading...</p>
             <div id="qrCodeData" data-url="@Model.AuthenticatorUri"></div>
         </li>
         <li>
@@ -50,4 +49,11 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    
+    <environment include="Development">
+        <script type="module" src="~/js/qr.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <script type="module" src="~/js/qr.min.js"></script>
+    </environment>
 }

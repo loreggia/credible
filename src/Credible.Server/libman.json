@@ -21,6 +21,10 @@
     {
       "library": "node_modules/jquery-validation-unobtrusive/dist",
       "destination": "wwwroot/lib/jquery-validation-unobtrusive/"
+    },
+    {
+      "library": "node_modules/@paulmillr/qr/index.js",
+      "destination": "wwwroot/lib/qr/"
     }
   ]
 }
