@@ -178,10 +178,11 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
 
         private string GenerateQrCodeUri(string email, string unformattedKey)
         {
+            var siteName = $"Credible ({Request.Host.Host})";
             return string.Format(
                 CultureInfo.InvariantCulture,
                 AuthenticatorUriFormat,
-                _urlEncoder.Encode("Credible"),
+                _urlEncoder.Encode(siteName),
                 _urlEncoder.Encode(email),
                 unformattedKey);
         }
