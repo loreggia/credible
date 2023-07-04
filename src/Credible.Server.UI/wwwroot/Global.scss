@@ -62,3 +62,42 @@ h1:focus, h1:focus-visible {
 .word-break-all {
     word-break: break-all;
 }
+
+.mud-treeview-item {
+    position: relative;
+}
+
+.mud-treeview-item-droptarget {
+    position: absolute;
+    width: 100%;
+    height: 30%;
+    left: 0;
+    border-color: var(--mud-palette-primary);
+    border-style: solid;
+    border-width: 0;
+}
+
+.mud-treeview-droptarget-bottom {
+    bottom: 0;
+
+    &.mud-treeview-item-droptarget-hover {
+        border-bottom-width: 2px;
+    }
+}
+
+.mud-treeview-droptarget-center {
+    top: 30%;
+    bottom: 30%;
+
+    &.mud-treeview-item-droptarget-hover {
+        border-width: 2px;
+    }
+}
+
+.mud-treeview-droptarget-top {
+    top: 0;
+
+    &.mud-treeview-item-droptarget-hover {
+        border-top-width: 2px;
+    }
+}

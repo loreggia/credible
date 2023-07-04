@@ -1,7 +1,7 @@
 ﻿@inherits MudComponentBase
 @typeparam T
 
-<li @attributes="UserAttributes" class="@Classname" style="@Style">
+<li @attributes="UserAttributes" class="@Classname" style="@Style" draggable="true" @ondragstart="OnDragStart" @ondragend="OnDragEnd">
     <div class="@ContentClassname" @onclick="OnItemClicked" @onclick:stopPropagation="true" @ondblclick="OnItemDoubleClicked" @ondblclick:stopPropagation="true">
         @if (Content != null)
         {
@@ -47,6 +47,25 @@
                     </div>
                 }
             }
+        }
+        
+        @if (TreeRoot?.DraggingItem != null)
+        {
+            <div class="@DropTargetTopClassname"
+                 @ondrop="OnDropTop"
+                 ondragenter="event.target.classList.add('@DropTargetHoverClassname');"
+                 ondragleave="event.target.classList.remove('@DropTargetHoverClassname');">
+            </div>
+            <div class="@DropTargetCenterClassname"
+                 @ondrop="OnDropCenter"
+                 ondragenter="event.target.classList.add('@DropTargetHoverClassname');"
+                 ondragleave="event.target.classList.remove('@DropTargetHoverClassname');">
+            </div>
+            <div class="@DropTargetBottomClassname"
+                 @ondrop="OnDropBottom"
+                 ondragenter="event.target.classList.add('@DropTargetHoverClassname');"
+                 ondragleave="event.target.classList.remove('@DropTargetHoverClassname');">
+            </div>
         }
     </div>
     @if (HasChild)

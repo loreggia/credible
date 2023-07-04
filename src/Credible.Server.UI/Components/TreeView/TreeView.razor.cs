@@ -6,6 +6,7 @@ namespace Credible.Server.UI.Components.TreeView;
 public partial class TreeView<T> : MudComponentBase
 {
     private List<TreeViewItem<T>> _childItems = new();
+    private TreeViewItem<T>? _draggingItem;
     private TreeViewItem<T>? _selectedValue;
     private HashSet<TreeViewItem<T>>? _selectedValues;
 
@@ -88,6 +89,15 @@ public partial class TreeView<T> : MudComponentBase
     public bool Disabled { get; set; }
 
     /// <summary>
+    /// Gets the currently dragged item during a drag &amp; drop operation.
+    /// </summary>
+    public TreeViewItem<T>? DraggingItem => _draggingItem;
+
+    [Parameter]
+    [Category((CategoryTypes.TreeView.Behavior))]
+    public EventCallback<TreeViewItem<T>> DraggingItemChanged { get; set; }
+
+    /// <summary>
     /// If true, clicking anywhere on the item will expand it, if it has childs.
     /// </summary>
     [Parameter]
@@ -168,19 +178,19 @@ public partial class TreeView<T> : MudComponentBase
     internal bool IsSelectable { get; private set; }
 
     protected string Classname => new CssBuilder("mud-treeview")
-        .AddClass("mud-treeview-dense", Dense)
-        .AddClass("mud-treeview-hover", Hover)
-        .AddClass($"mud-treeview-selected-{Color.ToDescriptionString()}")
-        .AddClass($"mud-treeview-checked-{CheckBoxColor.ToDescriptionString()}")
-        .AddClass(Class)
-        .Build();
+            .AddClass("mud-treeview-dense", Dense)
+            .AddClass("mud-treeview-hover", Hover)
+            .AddClass($"mud-treeview-selected-{Color.ToDescriptionString()}")
+            .AddClass($"mud-treeview-checked-{CheckBoxColor.ToDescriptionString()}")
+            .AddClass(Class)
+            .Build();
 
     protected string Stylename => new StyleBuilder()
-        .AddStyle($"width", Width, !string.IsNullOrWhiteSpace(Width))
-        .AddStyle($"height", Height, !string.IsNullOrWhiteSpace(Height))
-        .AddStyle($"max-height", MaxHeight, !string.IsNullOrWhiteSpace(MaxHeight))
-        .AddStyle(Style)
-        .Build();
+            .AddStyle($"width", Width, !string.IsNullOrWhiteSpace(Width))
+            .AddStyle($"height", Height, !string.IsNullOrWhiteSpace(Height))
+            .AddStyle($"max-height", MaxHeight, !string.IsNullOrWhiteSpace(MaxHeight))
+            .AddStyle(Style)
+            .Build();
 
     [CascadingParameter]
     private TreeView<T>? TreeRoot { get; set; }
@@ -191,6 +201,22 @@ public partial class TreeView<T> : MudComponentBase
     }
 
     internal void AddChild(TreeViewItem<T> item) => _childItems.Add(item);
+
+    internal async Task DropAsync(TreeViewItem<T> item, DropTarget dropTarget)
+    {
+        var draggingItem = DraggingItem;
+        await SetDraggingItem(null);
+    }
+
+    /// <summary>
+    /// Sets the currently dragged item.
+    /// </summary>
+    internal async Task SetDraggingItem(TreeViewItem<T>? item)
+    {
+        _draggingItem = item;
+        await DraggingItemChanged.InvokeAsync(item);
+        StateHasChanged();
+    }
 
     internal async Task UpdateSelected(TreeViewItem<T> item, bool requestedValue)
     {

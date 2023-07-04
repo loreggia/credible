@@ -293,6 +293,21 @@ namespace Credible.Server.UI.Components.TreeView
             .AddClass($"mud-treeview-item-selected", _isSelected)
             .Build();
 
+        protected string DropTargetBottomClassname => new CssBuilder("mud-treeview-item-droptarget")
+            .AddClass("mud-treeview-droptarget-bottom")
+            .Build();
+
+        protected string DropTargetCenterClassname => new CssBuilder("mud-treeview-item-droptarget")
+            .AddClass("mud-treeview-droptarget-center")
+            .Build();
+
+        protected string DropTargetHoverClassname => new CssBuilder("mud-treeview-item-droptarget-hover")
+            .Build();
+
+        protected string DropTargetTopClassname => new CssBuilder("mud-treeview-item-droptarget")
+            .AddClass("mud-treeview-droptarget-top")
+            .Build();
+
         protected bool IsChecked
         {
             get => Selected;
@@ -480,5 +495,38 @@ namespace Credible.Server.UI.Components.TreeView
         }
 
         private void AddChild(TreeViewItem<T> item) => _childItems.Add(item);
+
+        private async Task OnDragEnd()
+        {
+            Console.WriteLine($"OnDragEnd {TreeRoot}");
+            if (TreeRoot != null)
+            {
+                await TreeRoot.SetDraggingItem(null);
+            }
+        }
+
+        private async Task OnDragStart()
+        {
+            Console.WriteLine($"OnDragStart {TreeRoot}");
+            if (TreeRoot != null)
+            {
+                await TreeRoot.SetDraggingItem(this);
+            }
+        }
+
+        private void OnDropBottom()
+        {
+            TreeRoot?.DropAsync(this, DropTarget.After);
+        }
+
+        private void OnDropCenter()
+        {
+            Console.WriteLine($"OnDrop {TreeRoot}");
+        }
+
+        private void OnDropTop()
+        {
+            Console.WriteLine($"OnDrop {TreeRoot}");
+        }
     }
 }
