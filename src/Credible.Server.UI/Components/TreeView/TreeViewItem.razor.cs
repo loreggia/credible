@@ -175,7 +175,7 @@ namespace Credible.Server.UI.Components.TreeView
 
         [Parameter]
         [Category(CategoryTypes.TreeView.Data)]
-        public HashSet<T>? Items { get; set; }
+        public List<T>? Items { get; set; }
 
         public bool Loading { get; set; }
 
@@ -496,37 +496,35 @@ namespace Credible.Server.UI.Components.TreeView
 
         private void AddChild(TreeViewItem<T> item) => _childItems.Add(item);
 
-        private async Task OnDragEnd()
+        private void OnDragEnd()
         {
-            Console.WriteLine($"OnDragEnd {TreeRoot}");
             if (TreeRoot != null)
             {
-                await TreeRoot.SetDraggingItem(null);
+                TreeRoot.SetDraggingItem(null);
             }
         }
 
-        private async Task OnDragStart()
+        private void OnDragStart(DragEventArgs e)
         {
-            Console.WriteLine($"OnDragStart {TreeRoot}");
             if (TreeRoot != null)
             {
-                await TreeRoot.SetDraggingItem(this);
+                TreeRoot.SetDraggingItem(this);
             }
         }
 
         private void OnDropBottom()
         {
-            TreeRoot?.DropAsync(this, DropTarget.After);
+            TreeRoot?.OnDrop(this, DropTarget.After);
         }
 
         private void OnDropCenter()
         {
-            Console.WriteLine($"OnDrop {TreeRoot}");
+            TreeRoot?.OnDrop(this, DropTarget.Child);
         }
 
         private void OnDropTop()
         {
-            Console.WriteLine($"OnDrop {TreeRoot}");
+            TreeRoot?.OnDrop(this, DropTarget.Before);
         }
     }
 }

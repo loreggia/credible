@@ -93,10 +93,6 @@ public partial class TreeView<T> : MudComponentBase
     /// </summary>
     public TreeViewItem<T>? DraggingItem => _draggingItem;
 
-    [Parameter]
-    [Category((CategoryTypes.TreeView.Behavior))]
-    public EventCallback<TreeViewItem<T>> DraggingItemChanged { get; set; }
-
     /// <summary>
     /// If true, clicking anywhere on the item will expand it, if it has childs.
     /// </summary>
@@ -126,9 +122,16 @@ public partial class TreeView<T> : MudComponentBase
     [Category(CategoryTypes.TreeView.Appearance)]
     public bool Hover { get; set; }
 
+    /// <summary>
+    /// Called after a drag &amp; drop operation.
+    /// </summary>
+    [Parameter]
+    [Category(CategoryTypes.TreeView.Behavior)]
+    public EventCallback<DropEventArgs<T>> ItemDropped { get; set; }
+
     [Parameter]
     [Category(CategoryTypes.TreeView.Data)]
-    public HashSet<T>? Items { get; set; }
+    public List<T>? Items { get; set; }
 
     /// <summary>
     /// ItemTemplate for rendering children.
@@ -166,7 +169,7 @@ public partial class TreeView<T> : MudComponentBase
 
     [Parameter]
     [Category(CategoryTypes.TreeView.Data)]
-    public Func<T?, Task<HashSet<T>>>? ServerData { get; set; }
+    public Func<T?, Task<List<T>>>? ServerData { get; set; }
 
     /// <summary>
     /// Setting a width the treeview. You can set this to any CSS value that the attribute 'height' accepts, i.e. 500px.
@@ -202,19 +205,28 @@ public partial class TreeView<T> : MudComponentBase
 
     internal void AddChild(TreeViewItem<T> item) => _childItems.Add(item);
 
-    internal async Task DropAsync(TreeViewItem<T> item, DropTarget dropTarget)
+    internal async Task OnDrop(TreeViewItem<T> item, DropTarget dropTarget)
     {
         var draggingItem = DraggingItem;
-        await SetDraggingItem(null);
+
+        if (draggingItem == null || draggingItem.Value == null || item.Value == null)
+        {
+            return;
+        }
+
+        SetDraggingItem(null);
+
+        var args = new DropEventArgs<T>(draggingItem.Value, item.Value, dropTarget);
+        await ItemDropped.InvokeAsync(args);
     }
 
     /// <summary>
     /// Sets the currently dragged item.
     /// </summary>
-    internal async Task SetDraggingItem(TreeViewItem<T>? item)
+    internal void SetDraggingItem(TreeViewItem<T>? item)
     {
         _draggingItem = item;
-        await DraggingItemChanged.InvokeAsync(item);
+        // force rerender to render drop targets on items
         StateHasChanged();
     }
 

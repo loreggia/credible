@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Credible.Server.UI.Components.TreeView;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Models;
@@ -9,7 +10,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 
 public partial class FolderTreeView
 {
-    private readonly HashSet<Folder> _items = new();
+    private readonly List<Folder> _items = new();
     private bool _isLoading;
 
     [Inject]
@@ -103,6 +104,7 @@ public partial class FolderTreeView
                 {
                     foreach (var child in _items.Where(c => c.ParentUid == folder.Uid))
                     {
+                        child.Parent = folder;
                         folder.Children.Add(child);
                     }
                 }
@@ -120,6 +122,57 @@ public partial class FolderTreeView
         {
             _isLoading = false;
         }
+    }
+
+    private Task OnItemDroppedAsync(DropEventArgs<Folder> args)
+    {
+        List<Folder>? targetList;
+        var targetIndex = 0;
+
+        switch (args.Target)
+        {
+            case DropTarget.Before:
+                targetList = args.TargetItem.Parent?.Children ?? _items;
+                targetIndex = targetList.IndexOf(args.TargetItem) - 1;
+                break;
+
+            case DropTarget.After:
+                targetList = args.TargetItem.Parent?.Children ?? _items;
+                targetIndex = targetList.IndexOf(args.TargetItem) - 1;
+                break;
+
+            case DropTarget.Child:
+                targetList = args.TargetItem.Children;
+                break;
+
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+
+        if (targetIndex < 0)
+        {
+            targetIndex = 0;
+        }
+        else if (targetIndex >= _items.Count)
+        {
+            targetIndex = _items.Count - 1;
+        }
+
+        if (args.DroppedItem.Parent != null)
+        {
+            args.DroppedItem.Parent.Children.Remove(args.DroppedItem);
+        }
+        else
+        {
+            args.DroppedItem.Parent?.Children.Remove(args.DroppedItem);
+        }
+
+        targetList.Insert(targetIndex, args.DroppedItem);
+
+        StateHasChanged();
+
+        // todo save
+        return Task.CompletedTask;
     }
 
     private async Task ShowEditDialogAsync(string title, Folder folder)

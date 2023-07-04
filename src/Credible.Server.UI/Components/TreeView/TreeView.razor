@@ -4,8 +4,7 @@
 <ol @attributes="UserAttributes"
     class="@Classname"
     style="@Stylename"
-    @ondragover:preventDefault="true"
-    ondragstart="console.log(event.target.id); event.dataTransfer.setData('', event.target.id); event.dataTransfer.effectAllowed = 'move';">
+    ondragover="event.preventDefault()">
     <CascadingValue Value="@TreeRoot" IsFixed="true">
         @if (ItemTemplate != null && Items != null)
         {
