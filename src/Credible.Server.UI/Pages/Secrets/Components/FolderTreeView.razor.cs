@@ -124,55 +124,58 @@ public partial class FolderTreeView
         }
     }
 
-    private Task OnItemDroppedAsync(DropEventArgs<Folder> args)
+    private void OnItemDropped(DropEventArgs<Folder> args)
     {
-        List<Folder>? targetList;
-        var targetIndex = 0;
-
-        switch (args.Target)
+        try
         {
-            case DropTarget.Before:
-                targetList = args.TargetItem.Parent?.Children ?? _items;
-                targetIndex = targetList.IndexOf(args.TargetItem) - 1;
-                break;
+            // remove from old parent
+            if (args.DroppedItem.Parent != null)
+            {
+                args.DroppedItem.Parent.Children.Remove(args.DroppedItem);
+            }
+            else
+            {
+                _items.Remove(args.DroppedItem);
+            }
 
-            case DropTarget.After:
-                targetList = args.TargetItem.Parent?.Children ?? _items;
-                targetIndex = targetList.IndexOf(args.TargetItem) - 1;
-                break;
+            // set target parent
+            args.DroppedItem.Parent = args.Target switch
+            {
+                DropTarget.Child => args.TargetItem,
+                _ => args.TargetItem.Parent
+            };
+            args.DroppedItem.ParentUid = args.DroppedItem.Parent?.Uid;
 
-            case DropTarget.Child:
-                targetList = args.TargetItem.Children;
-                break;
+            // insert into target list
+            var targetList = args.Target switch
+            {
+                DropTarget.Child => args.TargetItem.Children,
+                _ => args.TargetItem.Parent?.Children
+            } ?? _items;
 
-            default:
-                throw new ArgumentOutOfRangeException();
+            var targetIndex = args.Target switch
+            {
+                DropTarget.Before => targetList.IndexOf(args.TargetItem) - 1,
+                DropTarget.After => targetList.IndexOf(args.TargetItem) + 1,
+                _ => 0
+            };
+
+            if (targetIndex < 0)
+            {
+                targetIndex = 0;
+            }
+            else if (targetIndex >= targetList.Count)
+            {
+                targetIndex = targetList.Count;
+            }
+
+            targetList.Insert(targetIndex, args.DroppedItem);
         }
-
-        if (targetIndex < 0)
+        catch (Exception ex)
         {
-            targetIndex = 0;
+            Console.WriteLine(ex);
         }
-        else if (targetIndex >= _items.Count)
-        {
-            targetIndex = _items.Count - 1;
-        }
-
-        if (args.DroppedItem.Parent != null)
-        {
-            args.DroppedItem.Parent.Children.Remove(args.DroppedItem);
-        }
-        else
-        {
-            args.DroppedItem.Parent?.Children.Remove(args.DroppedItem);
-        }
-
-        targetList.Insert(targetIndex, args.DroppedItem);
-
-        StateHasChanged();
-
         // todo save
-        return Task.CompletedTask;
     }
 
     private async Task ShowEditDialogAsync(string title, Folder folder)

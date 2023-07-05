@@ -1,31 +1,37 @@
 using System.Globalization;
+using System.Timers;
 using System.Windows.Input;
 using Microsoft.AspNetCore.Components.Web;
 using MudBlazor.Interfaces;
 using MudBlazor.Utilities;
+using Timer = System.Timers.Timer;
 
 #pragma warning disable BL0007
 
 namespace Credible.Server.UI.Components.TreeView
 {
-    public partial class TreeViewItem<T> : MudComponentBase
+    public partial class TreeViewItem<T> : MudComponentBase, IDisposable
     {
         private readonly List<TreeViewItem<T>> _childItems = new();
         private readonly Converter<T> _converter = new DefaultConverter<T>();
+        private readonly Timer _dragExpandTimer;
         private bool _canExpand = true;
         private bool _disabled;
         private bool _isChecked, _isSelected, _isServerLoaded;
         private string? _text;
+
+        public TreeViewItem()
+        {
+            _dragExpandTimer = new Timer(500);
+            _dragExpandTimer.Elapsed += OnDragExpandTimerElapsed;
+        }
 
         [Parameter]
         [Category(CategoryTypes.TreeView.Selecting)]
         public bool Activated
         {
             get => _isSelected;
-            set
-            {
-                _ = TreeRoot?.UpdateSelected(this, value);
-            }
+            set { _ = TreeRoot?.UpdateSelected(this, value); }
         }
 
         /// <summary>
@@ -301,9 +307,6 @@ namespace Credible.Server.UI.Components.TreeView
             .AddClass("mud-treeview-droptarget-center")
             .Build();
 
-        protected string DropTargetHoverClassname => new CssBuilder("mud-treeview-item-droptarget-hover")
-            .Build();
-
         protected string DropTargetTopClassname => new CssBuilder("mud-treeview-item-droptarget")
             .AddClass("mud-treeview-droptarget-top")
             .Build();
@@ -311,10 +314,7 @@ namespace Credible.Server.UI.Components.TreeView
         protected bool IsChecked
         {
             get => Selected;
-            set
-            {
-                _ = SelectItem(value, this);
-            }
+            set { _ = SelectItem(value, this); }
         }
 
         private bool HasChild => ChildContent != null ||
@@ -326,6 +326,11 @@ namespace Credible.Server.UI.Components.TreeView
 
         [CascadingParameter]
         private TreeView<T>? TreeRoot { get; set; }
+
+        public void Dispose()
+        {
+            _dragExpandTimer.Dispose();
+        }
 
         /// <summary>
         /// Clear the tree items, and try to reload from server.
@@ -502,6 +507,22 @@ namespace Credible.Server.UI.Components.TreeView
             {
                 TreeRoot.SetDraggingItem(null);
             }
+        }
+
+        private void OnDragEnterCenter()
+        {
+            _dragExpandTimer.Start();
+        }
+
+        private void OnDragExpandTimerElapsed(object? sender, ElapsedEventArgs e)
+        {
+            Expanded = true;
+            StateHasChanged();
+        }
+
+        private void OnDragLeaveCenter()
+        {
+            _dragExpandTimer.Stop();
         }
 
         private void OnDragStart(DragEventArgs e)

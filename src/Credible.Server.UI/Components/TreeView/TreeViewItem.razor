@@ -65,21 +65,22 @@
         {
             <div class="@DropTargetTopClassname"
                  @ondrop="OnDropTop"
-                 ondragenter="event.target.classList.add('@DropTargetHoverClassname');"
+                 ondragenter="event.target.classList.add('hover');"
                  ondragover="event.dataTransfer.dropEffect = 'move';"
-                 ondragleave="event.target.classList.remove('@DropTargetHoverClassname');">
+                 ondragleave="event.target.classList.remove('hover');">
             </div>
             <div class="@DropTargetCenterClassname"
                  @ondrop="OnDropCenter"
-                 ondragenter="event.target.classList.add('@DropTargetHoverClassname');"
+                 ondragenter="event.target.classList.add('hover');"
                  ondragover="event.dataTransfer.dropEffect = 'link';"
-                 ondragleave="event.target.classList.remove('@DropTargetHoverClassname');">
+                 ondragleave="event.target.classList.remove('hover');">
+                <div class="inner" @ondragenter="OnDragEnterCenter" @ondragleave="OnDragLeaveCenter"></div>
             </div>
             <div class="@DropTargetBottomClassname"
                  @ondrop="OnDropBottom"
-                 ondragenter="event.target.classList.add('@DropTargetHoverClassname');"
+                 ondragenter="event.target.classList.add('hover');"
                  ondragover="event.dataTransfer.dropEffect = 'move';"
-                 ondragleave="event.target.classList.remove('@DropTargetHoverClassname');">
+                 ondragleave="event.target.classList.remove('hover');">
             </div>
         }
     </div>
