@@ -1,32 +1,23 @@
 {
-  "iisSettings": {
-    "windowsAuthentication": false,
-    "anonymousAuthentication": true,
-    "iisExpress": {
-      "applicationUrl": "http://localhost:4000",
-      "sslPort": 5000
-    }
-  },
   "profiles": {
     "Credible.Server": {
       "commandName": "Project",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
+      "inspectUri": "{wsProtocol}://{url.hostname}:{url.port}/_framework/debug/ws-proxy?browser={browserInspectUri}",
       "applicationUrl": "https://localhost:5000",
-      "dotnetRunMessages": true,
-      "hotReloadProfile": "aspnetcore"
+      "dotnetRunMessages": true
     },
     "Credible.Server UI": {
       "commandName": "Project",
-      "launchBrowser": true,
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
+      "launchBrowser": true,
       "inspectUri": "{wsProtocol}://{url.hostname}:{url.port}/_framework/debug/ws-proxy?browser={browserInspectUri}",
-      "applicationUrl": "https://localhost:5000",
-      "dotnetRunMessages": true,
-      "hotReloadProfile": "aspnetcore"
+      "applicationUrl": "https://localhost:5000;http://localhost:5001",
+      "dotnetRunMessages": true
     },
     "Credible.Server Swagger": {
       "commandName": "Project",
@@ -36,8 +27,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "applicationUrl": "https://localhost:5000",
-      "dotnetRunMessages": true,
-      "hotReloadProfile": "aspnetcore"
+      "dotnetRunMessages": true
     },
     "Docker": {
       "commandName": "Docker",
