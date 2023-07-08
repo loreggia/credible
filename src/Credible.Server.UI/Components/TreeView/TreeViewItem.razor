@@ -7,11 +7,11 @@
     ondragstart="event.dataTransfer.effectAllowed = 'linkMove'; event.dataTransfer.setDragImage(new Image(1, 1), 0, 0);">
 
     <div class="@ContentClassname"
+         draggable="true"
          @onclick="OnItemClicked"
          @onclick:stopPropagation="true"
          @ondblclick="OnItemDoubleClicked"
          @ondblclick:stopPropagation="true"
-         draggable="true"
          @ondragstart="OnDragStart"
          @ondragend="OnDragEnd">
 
@@ -21,7 +21,15 @@
         }
         else
         {
-            <MudTreeViewItemToggleButton Loading="Loading" Expanded="Expanded" ExpandedChanged="OnItemExpanded" Visible="@HasChild" ExpandedIcon="@ExpandedIcon" ExpandedIconColor="@ExpandedIconColor" LoadingIcon="@LoadingIcon" LoadingIconColor="LoadingIconColor"></MudTreeViewItemToggleButton>
+            <MudTreeViewItemToggleButton 
+                Loading="Loading" 
+                Expanded="Expanded" 
+                ExpandedChanged="OnItemExpanded" 
+                Visible="@HasChild" 
+                ExpandedIcon="@ExpandedIcon" 
+                ExpandedIconColor="@ExpandedIconColor" 
+                LoadingIcon="@LoadingIcon" 
+                LoadingIconColor="LoadingIconColor" />
 
             @if (TreeRoot != null && TreeRoot.MultiSelection)
             {
@@ -31,7 +39,7 @@
             @if (!string.IsNullOrEmpty(Icon))
             {
                 <div class="mud-treeview-item-icon">
-                    <MudIcon Icon="@Icon" Color="@IconColor"/>
+                    <MudIcon Icon="@Icon" Color="@IconColor" />
                 </div>
             }
 
@@ -55,7 +63,7 @@
                 @if (!string.IsNullOrEmpty(EndIcon))
                 {
                     <div class="mud-treeview-item-icon">
-                        <MudIcon Icon="@EndIcon" Color="@EndIconColor"/>
+                        <MudIcon Icon="@EndIcon" Color="@EndIconColor" />
                     </div>
                 }
             }
@@ -63,25 +71,11 @@
 
         @if (TreeRoot?.DraggingItem != null && TreeRoot?.DraggingItem != this)
         {
-            <div class="@DropTargetTopClassname"
-                 @ondrop="OnDropTop"
-                 ondragenter="event.target.classList.add('hover');"
-                 ondragover="event.dataTransfer.dropEffect = 'move';"
-                 ondragleave="event.target.classList.remove('hover');">
-            </div>
-            <div class="@DropTargetCenterClassname"
-                 @ondrop="OnDropCenter"
-                 ondragenter="event.target.classList.add('hover');"
-                 ondragover="event.dataTransfer.dropEffect = 'link';"
-                 ondragleave="event.target.classList.remove('hover');">
+            <DropTarget Relation="DropTargetRelation.Before" Dropped="OnDrop" />
+            <DropTarget Relation="DropTargetRelation.Child" Dropped="OnDrop">
                 <div class="inner" @ondragenter="OnDragEnterCenter" @ondragleave="OnDragLeaveCenter"></div>
-            </div>
-            <div class="@DropTargetBottomClassname"
-                 @ondrop="OnDropBottom"
-                 ondragenter="event.target.classList.add('hover');"
-                 ondragover="event.dataTransfer.dropEffect = 'move';"
-                 ondragleave="event.target.classList.remove('hover');">
-            </div>
+            </DropTarget>
+            <DropTarget Relation="DropTargetRelation.After" Dropped="OnDrop" />
         }
     </div>
     @if (HasChild)

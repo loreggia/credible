@@ -189,9 +189,9 @@ public partial class TreeView<T> : MudComponentBase
             .Build();
 
     protected string Stylename => new StyleBuilder()
-            .AddStyle($"width", Width, !string.IsNullOrWhiteSpace(Width))
-            .AddStyle($"height", Height, !string.IsNullOrWhiteSpace(Height))
-            .AddStyle($"max-height", MaxHeight, !string.IsNullOrWhiteSpace(MaxHeight))
+            .AddStyle("width", Width, !string.IsNullOrWhiteSpace(Width))
+            .AddStyle("height", Height, !string.IsNullOrWhiteSpace(Height))
+            .AddStyle("max-height", MaxHeight, !string.IsNullOrWhiteSpace(MaxHeight))
             .AddStyle(Style)
             .Build();
 
@@ -205,7 +205,7 @@ public partial class TreeView<T> : MudComponentBase
 
     internal void AddChild(TreeViewItem<T> item) => _childItems.Add(item);
 
-    internal async Task OnDrop(TreeViewItem<T> item, DropTarget dropTarget)
+    internal async Task OnDrop(TreeViewItem<T> item, DropTargetRelation dropTarget)
     {
         var draggingItem = DraggingItem;
 

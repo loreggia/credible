@@ -141,7 +141,7 @@ public partial class FolderTreeView
             // set target parent
             args.DroppedItem.Parent = args.Target switch
             {
-                DropTarget.Child => args.TargetItem,
+                DropTargetRelation.Child => args.TargetItem,
                 _ => args.TargetItem.Parent
             };
             args.DroppedItem.ParentUid = args.DroppedItem.Parent?.Uid;
@@ -149,14 +149,14 @@ public partial class FolderTreeView
             // insert into target list
             var targetList = args.Target switch
             {
-                DropTarget.Child => args.TargetItem.Children,
+                DropTargetRelation.Child => args.TargetItem.Children,
                 _ => args.TargetItem.Parent?.Children
             } ?? _items;
 
             var targetIndex = args.Target switch
             {
-                DropTarget.Before => targetList.IndexOf(args.TargetItem) - 1,
-                DropTarget.After => targetList.IndexOf(args.TargetItem) + 1,
+                DropTargetRelation.Before => targetList.IndexOf(args.TargetItem) - 1,
+                DropTargetRelation.After => targetList.IndexOf(args.TargetItem) + 1,
                 _ => 0
             };
 

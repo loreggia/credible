@@ -296,19 +296,7 @@ namespace Credible.Server.UI.Components.TreeView
 
         protected string ContentClassname => new CssBuilder("mud-treeview-item-content")
             .AddClass("cursor-pointer", TreeRoot?.IsSelectable == true || TreeRoot?.ExpandOnClick == true && HasChild)
-            .AddClass($"mud-treeview-item-selected", _isSelected)
-            .Build();
-
-        protected string DropTargetBottomClassname => new CssBuilder("mud-treeview-item-droptarget")
-            .AddClass("mud-treeview-droptarget-bottom")
-            .Build();
-
-        protected string DropTargetCenterClassname => new CssBuilder("mud-treeview-item-droptarget")
-            .AddClass("mud-treeview-droptarget-center")
-            .Build();
-
-        protected string DropTargetTopClassname => new CssBuilder("mud-treeview-item-droptarget")
-            .AddClass("mud-treeview-droptarget-top")
+            .AddClass("mud-treeview-item-selected", _isSelected)
             .Build();
 
         protected bool IsChecked
@@ -517,7 +505,7 @@ namespace Credible.Server.UI.Components.TreeView
         private void OnDragExpandTimerElapsed(object? sender, ElapsedEventArgs e)
         {
             Expanded = true;
-            StateHasChanged();
+            ExpandedChanged.InvokeAsync(true);
         }
 
         private void OnDragLeaveCenter()
@@ -533,19 +521,9 @@ namespace Credible.Server.UI.Components.TreeView
             }
         }
 
-        private void OnDropBottom()
+        private void OnDrop(DropTargetRelation relation)
         {
-            TreeRoot?.OnDrop(this, DropTarget.After);
-        }
-
-        private void OnDropCenter()
-        {
-            TreeRoot?.OnDrop(this, DropTarget.Child);
-        }
-
-        private void OnDropTop()
-        {
-            TreeRoot?.OnDrop(this, DropTarget.Before);
+            TreeRoot?.OnDrop(this, relation);
         }
     }
 }
