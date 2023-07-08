@@ -7,8 +7,6 @@ using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Folders;
 
@@ -17,6 +15,37 @@ public class CreateFolderTest : FeatureTest
     public CreateFolderTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
     {
+    }
+
+    [Fact]
+    public async Task CreateFolder_CheckSortOrder()
+    {
+        UseAdminUser();
+
+        var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var parent = new FolderEntity { Name = "Parent" };
+        await dbContext.Folders.AddAsync(parent);
+        await dbContext.SaveChangesAsync();
+
+        var request = new CreateFolderRequest("Name 1", parent.Uid, null);
+        var response = await SendAsync(request);
+
+        Assert.NotNull(response);
+        Assert.Equal("Name 1", response.Name);
+        Assert.NotEqual(Guid.Empty, response.Uid);
+        Assert.Equal(parent.Uid, response.ParentUid);
+        Assert.Null(response.Icon);
+        Assert.Equal(0, response.SortOrder);
+
+        request = new CreateFolderRequest("Name 2", parent.Uid, null);
+        response = await SendAsync(request);
+
+        Assert.NotNull(response);
+        Assert.Equal("Name 2", response.Name);
+        Assert.NotEqual(Guid.Empty, response.Uid);
+        Assert.Equal(parent.Uid, response.ParentUid);
+        Assert.Null(response.Icon);
+        Assert.Equal(1, response.SortOrder);
     }
 
     [Fact]

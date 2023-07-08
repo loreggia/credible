@@ -48,12 +48,20 @@ public static class CreateFolder
                 }
             }
 
+            var sortOrder = parent != null
+                ? (await _dbContext
+                    .Folders
+                    .Where(f => f.ParentId == parent.Id)
+                    .MaxAsync(f => (int?)f.SortOrder, cancellationToken) ?? -1) + 1
+                : 0;
+
             var folder = new FolderEntity
             {
                 Uid = Guid.NewGuid(),
                 Name = request.Name,
                 Parent = parent,
-                Icon = request.Icon
+                Icon = request.Icon,
+                SortOrder = sortOrder
             };
             await _dbContext.Folders.AddAsync(folder, cancellationToken);
 
@@ -73,7 +81,7 @@ public static class CreateFolder
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);
 
-            return new CreateFolderResponse(folder.Uid, folder.Name, parent?.Uid, folder.Icon);
+            return new CreateFolderResponse(folder.Uid, folder.Name, parent?.Uid, folder.Icon, folder.SortOrder);
         }
     }
 

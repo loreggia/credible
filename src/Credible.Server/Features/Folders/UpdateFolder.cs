@@ -32,18 +32,37 @@ public static class UpdateFolder
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            FolderEntity? parent = null;
+            FolderEntity? newParent = null;
             if (request.ParentUid != null)
             {
-                parent = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.ParentUid.Value, cancellationToken)
+                newParent = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.ParentUid.Value, cancellationToken)
                     ?? throw ApiException.BadRequest();
             }
 
+            var oldParentId = folder.ParentId;
+            var newParentId = newParent?.Id;
+
             folder.Name = request.Name;
-            folder.Parent = parent;
+            folder.Parent = newParent;
+            folder.ParentId = newParentId;
             folder.Icon = request.Icon;
+            folder.SortOrder = request.SortOrder;
+
+            var siblings = await _dbContext
+                .Folders
+                .Where(f => f.ParentId == newParentId)
+                .ToListAsync(cancellationToken);
+            for (var i = folder.SortOrder; i < siblings.Count; i++)
+            {
+                siblings[i].SortOrder = i + 1;
+            }
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+            if (newParentId != oldParentId)
+            {
+                await _dbContext.UpdateFolderSortOrder(oldParentId, cancellationToken);
+            }
 
             await _folderService.RefreshCacheAsync();
         }

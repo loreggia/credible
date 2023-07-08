@@ -27,7 +27,7 @@ public static class FolderList
             var data = await _dbContext
                 .Folders
                 .Filtered(request, filter => f => f.Name.ToLower().Contains(filter))
-                .Select(f => new { f.Uid, f.Name, f.Icon, ParentUid = (Guid?)f.Parent!.Uid })
+                .Select(f => new { f.Uid, f.Name, f.Icon, ParentUid = (Guid?)f.Parent!.Uid, f.SortOrder })
                 .OrderBy(f => f.Name)
                 .ToListAsync(cancellationToken);
 
@@ -42,7 +42,7 @@ public static class FolderList
 
             var items = permitted
                 .Paged(request)
-                .Select(x => new FolderListItem(x.Uid, x.Name, x.ParentUid, x.Icon))
+                .Select(x => new FolderListItem(x.Uid, x.Name, x.ParentUid, x.Icon, x.SortOrder))
                 .ToArray();
 
             return new ListResponse<FolderListItem>(totalItems, items);

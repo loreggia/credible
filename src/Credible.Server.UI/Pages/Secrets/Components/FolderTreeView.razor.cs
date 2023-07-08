@@ -96,7 +96,8 @@ public partial class FolderTreeView
                         Name = folder.Name,
                         ParentUid = folder.ParentUid,
                         IconName = folder.Icon,
-                        Icon = IconProvider.GetIcon(folder.Icon)
+                        Icon = IconProvider.GetIcon(folder.Icon),
+                        SortOrder = folder.SortOrder
                     });
                 }
 

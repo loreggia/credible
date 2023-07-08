@@ -14,5 +14,6 @@ public class Folder
     public Folder? Parent { get; set; }
     public Guid? ParentUid { get; set; }
     public IEnumerable<Permission>? Permissions { get; set; }
+    public int SortOrder { get; set; }
     public Guid? Uid { get; set; }
 }
