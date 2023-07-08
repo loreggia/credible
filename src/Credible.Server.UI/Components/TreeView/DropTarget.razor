@@ -1,0 +1,57 @@
+﻿@using MudBlazor.Utilities
+@inherits MudComponentBase
+
+<div class="@Classname"
+     @ondrop="OnDrop"
+     @ondragenter="OnDragEnter"
+     @ondragover="OnDragOver"
+     @ondragleave="OnDragLeave">
+    @ChildContent
+</div>
+
+@code {
+    private int _hoverCount;
+
+    [Parameter]
+    public EventCallback<DropTargetRelation> Dropped { get; set; }
+
+    [Parameter]
+    public DropTargetRelation Relation { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    public string Classname => new CssBuilder("mud-treeview-item-droptarget")
+        .AddClass(Class)
+        .AddClass("top", Relation == DropTargetRelation.Before)
+        .AddClass("center", Relation == DropTargetRelation.Child)
+        .AddClass("bottom", Relation == DropTargetRelation.After)
+        .AddClass("hover", _hoverCount > 0)
+        .Build();
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _hoverCount = 0;
+    }
+
+    private async Task OnDrop(DragEventArgs e)
+    {
+        await Dropped.InvokeAsync(Relation);
+    }
+
+    private void OnDragEnter(DragEventArgs e)
+    {
+        _hoverCount++;
+    }
+
+    private void OnDragOver(DragEventArgs e)
+    {
+        e.DataTransfer.DropEffect = "move";
+    }
+
+    private void OnDragLeave(DragEventArgs obj)
+    {
+        _hoverCount--;
+    }
+}

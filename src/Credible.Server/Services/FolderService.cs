@@ -119,6 +119,7 @@ public class FolderService : IFolderService
         var query = _dbContext
             .Folders
             .Include(f => f.Permissions)
+            .OrderBy(f => f.SortOrder)
             .AsNoTracking();
         var data = await query.ToListAsync();
 

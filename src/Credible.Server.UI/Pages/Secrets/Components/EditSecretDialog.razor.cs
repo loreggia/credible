@@ -5,10 +5,8 @@ using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models.Secrets;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
-using MudBlazor;
 using SecretFile = Credible.Server.UI.Pages.Secrets.Models.SecretFile;
 
 namespace Credible.Server.UI.Pages.Secrets.Components;
@@ -53,7 +51,7 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _fileDownloadModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/FileDownload.js");
+        _fileDownloadModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/FileDownload.min.js");
     }
 
     protected override async Task OnInitializedAsync()

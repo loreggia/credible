@@ -1,0 +1,20 @@
+[
+  {
+    "outputFileName": "wwwroot/lib/qr/index.min.js",
+    "inputFiles": [
+      "wwwroot/lib/qr/index.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/qr.min.js",
+    "inputFiles": [
+      "wwwroot/js/qr.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/site.min.js",
+    "inputFiles": [
+      "wwwroot/js/site.js"
+    ]
+  }
+]

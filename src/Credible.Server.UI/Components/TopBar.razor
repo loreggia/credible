@@ -2,7 +2,7 @@
 
 <AuthorizeView>
     <Authorized>
-        <AppBarButton Href="/authentication/profile">
+        <AppBarButton Href="/Identity/Account/Manage" ForceLoad>
             Hello, @(context.User.Identity!.Name)
         </AppBarButton>
         <AppBarButton OnClick="@SignOut">

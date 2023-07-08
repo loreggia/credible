@@ -33,7 +33,7 @@ public partial class IconSelection
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/IconSelection.js");
+        _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/IconSelection.min.js");
     }
 
     protected override void OnInitialized()

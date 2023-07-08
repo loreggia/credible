@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
 namespace Credible.Server.UI.Components;
@@ -40,7 +39,7 @@ public partial class CopyToClipboard : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/CopyToClipboard.js");
+        _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/CopyToClipboard.min.js");
     }
 
     private async Task OnCopy()

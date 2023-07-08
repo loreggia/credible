@@ -4,8 +4,6 @@ using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
-using Microsoft.AspNetCore.Components;
-using MudBlazor;
 
 namespace Credible.Server.UI.Pages.Secrets.Components;
 
@@ -44,7 +42,7 @@ public partial class EditFolderDialog
             }
             else
             {
-                var request = new UpdateFolderRequest(Folder.Uid.Value, Folder.Name!, Folder.ParentUid, Folder.IconName);
+                var request = new UpdateFolderRequest(Folder.Uid.Value, Folder.Name!, Folder.ParentUid, Folder.IconName, Folder.SortOrder);
                 response = await HttpClient.PutAsJsonAsync($"Folders/{Folder.Uid}", request);
             }
 

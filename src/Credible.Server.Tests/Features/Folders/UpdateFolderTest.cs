@@ -4,8 +4,6 @@ using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Folders;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Folders;
 
@@ -23,7 +21,7 @@ public class UpdateFolderTest : FeatureTest
         var parent2 = await SendAsync(new CreateFolderRequest("Parent 2", null, null));
         var folder = await SendAsync(new CreateFolderRequest("Folder", parent1.Uid, null));
 
-        await SendAsync(new UpdateFolderRequest(folder.Uid, "Test", parent2.Uid, null));
+        await SendAsync(new UpdateFolderRequest(folder.Uid, "Test", parent2.Uid, null, 0));
 
         var entity = await DbContext
             .Folders
@@ -37,17 +35,59 @@ public class UpdateFolderTest : FeatureTest
     }
 
     [Fact]
+    public async Task ChangeParent_CheckSortOrder()
+    {
+        var parent1 = await SendAsync(new CreateFolderRequest("Parent 1", null, null));
+        var child1 = await SendAsync(new CreateFolderRequest("Child 1", parent1.Uid, null));
+        var child2 = await SendAsync(new CreateFolderRequest("Child 2", parent1.Uid, null));
+        var parent2 = await SendAsync(new CreateFolderRequest("Parent 2", null, null));
+        var child3 = await SendAsync(new CreateFolderRequest("Child 3", parent2.Uid, null));
+
+        await SendAsync(new UpdateFolderRequest(child1.Uid, "Test", parent2.Uid, null, 0));
+
+        var entity1 = await DbContext
+            .Folders
+            .Include(f => f.Parent)
+            .FindByUidAsync(child1.Uid);
+
+        Assert.NotNull(entity1);
+        Assert.Equal(parent2.Uid, entity1.Parent?.Uid);
+        Assert.Equal("Test", entity1.Name);
+        Assert.Equal(0, entity1.SortOrder);
+
+        var entity2 = await DbContext
+            .Folders
+            .Include(f => f.Parent)
+            .FindByUidAsync(child2.Uid);
+
+        Assert.NotNull(entity2);
+        Assert.Equal(parent1.Uid, entity2.Parent?.Uid);
+        Assert.Equal("Child 2", entity2.Name);
+        Assert.Equal(0, entity2.SortOrder);
+
+        var entity3 = await DbContext
+            .Folders
+            .Include(f => f.Parent)
+            .FindByUidAsync(child3.Uid);
+
+        Assert.NotNull(entity3);
+        Assert.Equal(parent2.Uid, entity3.Parent?.Uid);
+        Assert.Equal("Child 3", entity3.Name);
+        Assert.Equal(1, entity3.SortOrder);
+    }
+
+    [Fact]
     public async Task InvalidParent()
     {
         var folder = await SendAsync(new CreateFolderRequest("Test", null, null));
 
-        await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, "Test", Guid.NewGuid(), null)));
+        await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, "Test", Guid.NewGuid(), null, 0)));
     }
 
     [Fact]
     public async Task NotExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateFolderRequest(Guid.NewGuid(), "Test", Guid.NewGuid(), null)));
+        await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateFolderRequest(Guid.NewGuid(), "Test", Guid.NewGuid(), null, 0)));
     }
 
     [Fact]
@@ -55,7 +95,7 @@ public class UpdateFolderTest : FeatureTest
     {
         var folder = await SendAsync(new CreateFolderRequest("Test", null, null));
 
-        var request = new UpdateFolderRequest(folder.Uid, "New Name", null, "Icon");
+        var request = new UpdateFolderRequest(folder.Uid, "New Name", null, "Icon", 0);
         await SendAsync(request);
 
         var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
@@ -71,7 +111,7 @@ public class UpdateFolderTest : FeatureTest
 
         UseNormalUser(Guid.NewGuid());
 
-        var request = new UpdateFolderRequest(folder.Uid, "Test 2", null, "Icon");
+        var request = new UpdateFolderRequest(folder.Uid, "Test 2", null, "Icon", 0);
         var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
 
         Assert.Equal(HttpStatusCode.Forbidden, ex.StatusCode);
@@ -87,8 +127,8 @@ public class UpdateFolderTest : FeatureTest
     {
         var folder = await SendAsync(new CreateFolderRequest("Test", null, null));
 
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, "", null, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, null!, null, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, "Test", Guid.Empty, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, "", null, null, 0)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, null!, null, null, 0)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, "Test", Guid.Empty, null, 0)));
     }
 }

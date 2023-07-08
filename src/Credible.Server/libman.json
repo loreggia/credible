@@ -7,10 +7,6 @@
       "destination": "wwwroot/lib/bootstrap/"
     },
     {
-      "library": "node_modules/bootstrap/dist/css",
-      "destination": "wwwroot/lib/bootstrap/"
-    },
-    {
       "library": "node_modules/jquery/dist",
       "destination": "wwwroot/lib/jquery/"
     },
@@ -25,6 +21,10 @@
     {
       "library": "node_modules/jquery-validation-unobtrusive/dist",
       "destination": "wwwroot/lib/jquery-validation-unobtrusive/"
+    },
+    {
+      "library": "node_modules/@paulmillr/qr/index.js",
+      "destination": "wwwroot/lib/qr/"
     }
   ]
 }

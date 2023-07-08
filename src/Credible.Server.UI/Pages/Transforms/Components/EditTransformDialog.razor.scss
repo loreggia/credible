@@ -25,7 +25,7 @@
         border-width: 0;
 
         &.top {
-            top: -2px;
+            top: 0;
 
             &.hover {
                 border-top-width: 2px;
@@ -33,7 +33,7 @@
         }
 
         &.bottom {
-            bottom: -2px;
+            bottom: 0;
 
             &.hover {
                 border-bottom-width: 2px;

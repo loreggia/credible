@@ -29,6 +29,8 @@ public static class DeleteFolder
 
             _dbContext.Folders.Remove(folder);
             await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+            await _dbContext.UpdateFolderSortOrder(folder.ParentId, CancellationToken.None);
         }
     }
 }

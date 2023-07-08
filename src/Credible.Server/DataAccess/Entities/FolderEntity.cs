@@ -16,4 +16,6 @@ public class FolderEntity : Entity
     public List<PermissionEntity> Permissions { get; set; } = new List<PermissionEntity>();
 
     public List<SecretEntity> Secrets { get; set; } = new List<SecretEntity>();
+
+    public int SortOrder { get; set; }
 }

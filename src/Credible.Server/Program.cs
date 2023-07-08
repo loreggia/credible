@@ -52,14 +52,12 @@ public static class Program
                 Log.Error("Invalid configuration: {error}", failure);
             }
         }
+        catch (HostAbortedException)
+        {
+            return 0;
+        }
         catch (Exception ex)
         {
-            // https://stackoverflow.com/questions/70247187/microsoft-extensions-hosting-hostfactoryresolverhostinglistenerstopthehostexce
-            if (ex.GetType().Name.EndsWith("StopTheHostException"))
-            {
-                return 0;
-            }
-
             Log.Error(ex, "Unhandled exception");
         }
 

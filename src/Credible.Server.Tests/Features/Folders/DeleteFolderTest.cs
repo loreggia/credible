@@ -4,8 +4,6 @@ using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Folders;
 
@@ -14,6 +12,21 @@ public class DeleteFolderTest : FeatureTest
     public DeleteFolderTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
     {
+    }
+
+    [Fact]
+    public async Task DeleteFolder_CheckSortOrder()
+    {
+        var folder1 = await SendAsync(new CreateFolderRequest("Folder 1", null, null));
+        var folder2 = await SendAsync(new CreateFolderRequest("Folder 2", null, null));
+        var folder3 = await SendAsync(new CreateFolderRequest("Folder 3", null, null));
+
+        await SendAsync(new DeleteFolderRequest(folder1.Uid));
+
+        var folder2Order = await DbContext.Folders.Where(f => f.Uid == folder2.Uid).Select(f => f.SortOrder).FirstOrDefaultAsync();
+        Assert.Equal(0, folder2Order);
+        var folder3Order = await DbContext.Folders.Where(f => f.Uid == folder3.Uid).Select(f => f.SortOrder).FirstOrDefaultAsync();
+        Assert.Equal(1, folder3Order);
     }
 
     [Fact]
