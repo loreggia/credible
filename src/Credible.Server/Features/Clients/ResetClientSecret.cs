@@ -1,4 +1,5 @@
 using Credible.Server.Infrastructure;
+using Credible.Shared;
 using Credible.Shared.Models.Clients;
 using FluentValidation;
 using MediatR;
@@ -26,7 +27,7 @@ public static class ResetClientSecret
                 throw ApiException.NotFound();
             }
 
-            var secret = Guid.NewGuid().ToString("D");
+            var secret = RandomStringGenerator.GetString(32);
             await _applicationManager.UpdateAsync(application, secret, cancellationToken);
 
             return new ResetClientSecretResponse(secret);
