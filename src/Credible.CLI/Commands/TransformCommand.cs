@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text;
-using Credible.CLI.Commands.Transform;
 using Credible.Shared.Models.Transforms;
 
 namespace Credible.CLI.Commands;
@@ -12,13 +11,10 @@ public class TransformCommand : Command
     {
         AddAlias(Globals.Commands.TransformAlias);
 
-        AddCommand(new TransformTextCommand());
-        AddCommand(new TransformJsonCommand());
-        AddCommand(new TransformEnvCommand());
-
-        AddGlobalOption(new Option<string>("--transform", "The UID of the transform to execute").IsRequired().WithAlias("-t"));
+        AddGlobalOption(new Option<string>("--transform", "The UID or name of the transform to execute").IsRequired().WithAlias("-t"));
         AddGlobalOption(new Option<string>("--file", "The file to transform").IsRequired().WithAlias("-f"));
         AddGlobalOption(new Option<string?>("--out-file", "If specified, will save the output to this file instead of transforming the file in place").WithAlias("-o"));
+        AddGlobalOption(new Option<bool>("--keep-variables", "If set, will not replace variables/secrets").WithAlias("-v"));
     }
 
     public class TransformCommandHandler : ICommandHandler<TransformCommand>
@@ -33,6 +29,7 @@ public class TransformCommand : Command
         }
 
         public string File { get; set; } = null!;
+        public bool KeepVariables { get; set; }
         public string? OutFile { get; set; }
         public string Transform { get; set; } = null!;
 
@@ -46,6 +43,8 @@ public class TransformCommand : Command
 
             try
             {
+                _logger.LogInformation("Executing transform {transform}: '{file}' -> '{outFile}'.", Transform, File, OutFile);
+
                 var cancellationToken = context.GetCancellationToken();
 
                 var input = await System.IO.File.ReadAllTextAsync(File, cancellationToken);
@@ -57,23 +56,27 @@ public class TransformCommand : Command
 
                 if (!httpResponse.IsSuccessStatusCode)
                 {
-                    _logger.LogError("The transform {transform} could not be executed: {statusCode} - {error}.", Transform, httpResponse.StatusCode, httpResponse.ReasonPhrase);
                     if (httpResponse.StatusCode == HttpStatusCode.NotFound)
                     {
+                        _logger.LogError("The transform {transform} could not be found.", Transform);
                         return Globals.ExitCodes.TransformNotFound;
                     }
+
+                    _logger.LogError("The transform {transform} could not be executed: {response}.", Transform, httpResponse.ToString());
                     return Globals.ExitCodes.TransformFailed;
                 }
 
                 var response = await httpResponse.Content.ReadFromJsonAsync<ExecuteTransformResponse>(cancellationToken: cancellationToken);
 
-                if (response == null)
+                if (response == null || !response.Success)
                 {
-                    _logger.LogError("The transform {transform} could not be found.", Transform);
-                    return Globals.ExitCodes.TransformNotFound;
+                    _logger.LogError("The transform {transform} could not be executed: {error}", Transform, response?.Output ?? "Empty response");
+                    return Globals.ExitCodes.TransformFailed;
                 }
 
                 await System.IO.File.WriteAllTextAsync(OutFile ?? File, response.Output, Encoding.UTF8, cancellationToken);
+
+                _logger.LogInformation("Done.");
 
                 return Globals.ExitCodes.Success;
             }

@@ -1,8 +1,15 @@
 {
   "profiles": {
-    "Credible.CLI": {
+    "SetEnvVar": {
       "commandName": "Project",
       "commandLineArgs": "s var -var x -s testfolder/testsecret",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    },
+    "Transform": {
+      "commandName": "Project",
+      "commandLineArgs": "t -t Test -f \"C:\\Temp\\credible-transform-input.txt\" -o \"C:\\Temp\\credible-transform-output.txt\"",
       "environmentVariables": {
         "DOTNET_ENVIRONMENT": "Development"
       }
