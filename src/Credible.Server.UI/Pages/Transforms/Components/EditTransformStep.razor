@@ -20,7 +20,8 @@
 
     <div class="settings">
         <MudForm>
-            @if (Handlers.Find(x => x.Name == Step.Type) is TransformHandlerListItem handler && handler.Options != null)
+            <ValidateFormOnLoad />
+            @if (Handlers.Find(x => x.Name == Step.Type) is { Options: not null } handler)
             {
                 foreach (var option in handler.Options)
                 {

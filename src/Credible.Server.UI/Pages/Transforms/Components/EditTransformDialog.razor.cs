@@ -12,7 +12,6 @@ public partial class EditTransformDialog
     private TransformStep? _draggingStep;
     private List<TransformHandlerListItem>? _handlers;
     private bool _isLoading;
-
     private bool _isValid = true;
     private string? _previewError;
     private string? _previewInput;

@@ -3,6 +3,7 @@
         <Loader IsLoading="@_isLoading" />
 
         <MudForm @bind-IsValid="@_isValid">
+            <ValidateFormOnLoad />
             @if (_transform != null)
             {
                 <MudTextField T="string" Label="Name" @bind-Value="@_transform.Name" Required Immediate />
@@ -47,6 +48,7 @@
 
                                     <div class="step-settings">
                                         <MudForm>
+                                            <ValidateFormOnLoad />
                                             <MudTextField T="string" Label="Name" @bind-Value="@step.Name" />
                                             <MudSelect T="string" Label="Type" @bind-Value="@step.Type">
                                                 @foreach (var handlerType in _handlers)
