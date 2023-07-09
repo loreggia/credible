@@ -2,11 +2,11 @@ using System.Security.Cryptography;
 
 namespace Credible.Shared.Extensions;
 
-public static class ArrayExtensions
+public static class ListExtensions
 {
-    public static void Shuffle<T>(this T[] array)
+    public static void Shuffle<T>(this IList<T> array)
     {
-        var n = array.Length;
+        var n = array.Count;
 
         while (n > 1)
         {
