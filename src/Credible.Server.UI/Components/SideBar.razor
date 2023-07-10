@@ -1,12 +1,12 @@
 ﻿<MudNavMenu>
-    <MudNavLink Href="" Match="NavLinkMatch.All">Home</MudNavLink>
-    <MudNavLink Href="/secrets">Secrets</MudNavLink>
-    <MudNavLink Href="/transforms">Transforms</MudNavLink>
-    <MudNavGroup Title="Security" Expanded="true">
-        <MudNavLink Href="/clients">Clients</MudNavLink>
+    <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
+    <MudNavLink Href="/secrets" Icon="@Icons.Material.Filled.Key">Secrets</MudNavLink>
+    <MudNavLink Href="/transforms" Icon="@Icons.Material.Filled.Transform">Transforms</MudNavLink>
+    <MudNavGroup Title="Security" Icon="@Icons.Material.Filled.Security">
+        <MudNavLink Href="/clients" Icon="@Icons.Material.Filled.PrivateConnectivity">Clients</MudNavLink>
         <AuthorizeView Roles="@SharedGlobals.Roles.Admin">
-            <MudNavLink Href="/users">Users</MudNavLink>
-            <MudNavLink Href="/usergroups">User Groups</MudNavLink>
+            <MudNavLink Href="/users" Icon="@Icons.Material.Filled.Person">Users</MudNavLink>
+            <MudNavLink Href="/usergroups" Icon="@Icons.Material.Filled.Group">User Groups</MudNavLink>
         </AuthorizeView>
     </MudNavGroup>
 </MudNavMenu>

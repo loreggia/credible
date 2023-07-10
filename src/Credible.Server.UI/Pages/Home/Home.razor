@@ -4,14 +4,14 @@
 
 <MudGrid>
     <MudItem xs="12">
-        <MudGrid Justify="Justify.Center">
-            <CardLink Href="/secrets">Secrets</CardLink>
-            <CardLink Href="/transforms">Transforms</CardLink>
+        <MudList Clickable>
+            <MudListItem Href="/secrets" Icon="@Icons.Material.Filled.ArrowRightAlt">Secrets</MudListItem>
+            <MudListItem Href="/transforms" Icon="@Icons.Material.Filled.ArrowRightAlt">Transforms</MudListItem>
             <AuthorizeView Roles="@SharedGlobals.Roles.Admin">
-                <CardLink Href="/users">Users</CardLink>
-                <CardLink Href="/usergroups">User Groups</CardLink>
-                <CardLink Href="/clients">Clients</CardLink>
+                <MudListItem Href="/clients" Icon="@Icons.Material.Filled.ArrowRightAlt">Clients</MudListItem>
+                <MudListItem Href="/users" Icon="@Icons.Material.Filled.ArrowRightAlt">Users</MudListItem>
+                <MudListItem Href="/usergroups" Icon="@Icons.Material.Filled.ArrowRightAlt">User Groups</MudListItem>
             </AuthorizeView>
-        </MudGrid>
+        </MudList>
     </MudItem>
 </MudGrid>
