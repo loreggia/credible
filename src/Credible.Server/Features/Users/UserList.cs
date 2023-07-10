@@ -1,4 +1,5 @@
 using Credible.Server.DataAccess;
+using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Users;
 using MediatR;
@@ -27,7 +28,7 @@ public static class UserList
             var paged = await query
                 .OrderBy(u => u.Email)
                 .Paged(request)
-                .Select(u => new UserListItem(u.Uid, u.Email!))
+                .Select(u => new UserListItem(u.Uid, u.Email!, u.Roles.Any(r => r.Name == SharedGlobals.Roles.Admin)))
                 .ToListAsync(cancellationToken);
 
             return new ListResponse<UserListItem>(totalCount, paged);

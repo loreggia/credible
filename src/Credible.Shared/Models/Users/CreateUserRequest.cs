@@ -1,3 +1,3 @@
 namespace Credible.Shared.Models.Users;
 
-public record CreateUserRequest(string Email, IEnumerable<Guid>? Groups) : IRequest<CreateUserResponse>;
+public record CreateUserRequest(string Email, bool IsAdmin, IEnumerable<Guid>? Groups) : IRequest<CreateUserResponse>;

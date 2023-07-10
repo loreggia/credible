@@ -3,8 +3,6 @@ using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.UserGroups;
 
@@ -33,7 +31,7 @@ public class CreateUserGroupTest : FeatureTest
     [Fact]
     public async Task CreateUserGroup_WithUser()
     {
-        var user = await SendAsync(new CreateUserRequest("test@user", null));
+        var user = await SendAsync(new CreateUserRequest("test@user", false, null));
         var request = new CreateUserGroupRequest("asdf", new[] { user.Uid });
 
         var response = await SendAsync(request);
@@ -49,7 +47,7 @@ public class CreateUserGroupTest : FeatureTest
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest(null!, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest(null!, false, null)));
     }
 }

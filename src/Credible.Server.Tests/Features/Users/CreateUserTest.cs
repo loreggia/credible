@@ -3,8 +3,6 @@ using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Users;
 
@@ -18,7 +16,7 @@ public class CreateUserTest : FeatureTest
     [Fact]
     public async Task CreateUser()
     {
-        var request = new CreateUserRequest("test@localhost", null);
+        var request = new CreateUserRequest("test@localhost", false, null);
 
         var response = await SendAsync(request);
 
@@ -37,7 +35,7 @@ public class CreateUserTest : FeatureTest
     public async Task CreateUser_WithGroup()
     {
         var userGroup = await SendAsync(new CreateUserGroupRequest("Testgroup", null));
-        var request = new CreateUserRequest("asdf@localhost", new[] { userGroup.Uid });
+        var request = new CreateUserRequest("asdf@localhost", false, new[] { userGroup.Uid });
 
         var response = await SendAsync(request);
 
@@ -54,10 +52,10 @@ public class CreateUserTest : FeatureTest
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest(null!, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("email", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("email@", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("@email", null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest(null!, false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("email", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("email@", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("@email", false, null)));
     }
 }

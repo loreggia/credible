@@ -8,8 +8,6 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Users;
 
@@ -26,19 +24,19 @@ public class UpdateUserTest : FeatureTest
     [Fact]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "test@email", null)));
+        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "test@email", false, null)));
         Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
     }
 
     [Fact]
     public async Task UpdateUser()
     {
-        var user = await SendAsync(new CreateUserRequest("user@localhost", null));
+        var user = await SendAsync(new CreateUserRequest("user@localhost", false, null));
         var userGroup = await SendAsync(new CreateUserGroupRequest("Usergroup", null));
 
         _emailSender.EmailRecipients.Clear();
 
-        var request = new UpdateUserRequest(user.Uid, "new@email", new[] { userGroup.Uid });
+        var request = new UpdateUserRequest(user.Uid, "new@email", false, new[] { userGroup.Uid });
         await SendAsync(request);
 
         var entity = await DbContext.Users.Include(u => u.Groups).FindByUidAsync(user.Uid);
@@ -52,10 +50,10 @@ public class UpdateUserTest : FeatureTest
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.Empty, "test@email", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "email", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "@email", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "email@", null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.Empty, "test@email", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "email", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "@email", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "email@", false, null)));
     }
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)

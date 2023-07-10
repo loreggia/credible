@@ -1,7 +1,5 @@
 using Credible.Shared.Models.Users;
 using FluentValidation;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Users;
 
@@ -15,10 +13,10 @@ public class UserListTest : FeatureTest
     [Fact]
     public async Task GetList_Filtered()
     {
-        var user3 = await SendAsync(new CreateUserRequest("user3@localhost", null));
-        var user2 = await SendAsync(new CreateUserRequest("user2@localhost", null));
-        var user1 = await SendAsync(new CreateUserRequest("user1@localhost", null));
-        var user4 = await SendAsync(new CreateUserRequest("test@localhost", null));
+        var user3 = await SendAsync(new CreateUserRequest("user3@localhost", false, null));
+        var user2 = await SendAsync(new CreateUserRequest("user2@localhost", false, null));
+        var user1 = await SendAsync(new CreateUserRequest("user1@localhost", false, null));
+        var user4 = await SendAsync(new CreateUserRequest("test@localhost", false, null));
 
         var request = new UserListRequest { Filter = "user" };
         var response = await SendAsync(request);
@@ -35,10 +33,10 @@ public class UserListTest : FeatureTest
     [Fact]
     public async Task GetList_Paged()
     {
-        await SendAsync(new CreateUserRequest("test@localhost", null));
-        var user3 = await SendAsync(new CreateUserRequest("user3@localhost", null));
-        await SendAsync(new CreateUserRequest("user1@localhost", null));
-        var user2 = await SendAsync(new CreateUserRequest("user2@localhost", null));
+        await SendAsync(new CreateUserRequest("test@localhost", false, null));
+        var user3 = await SendAsync(new CreateUserRequest("user3@localhost", false, null));
+        await SendAsync(new CreateUserRequest("user1@localhost", false, null));
+        var user2 = await SendAsync(new CreateUserRequest("user2@localhost", false, null));
 
         var request = new UserListRequest { PageSize = 2, PageIndex = 1 };
         var response = await SendAsync(request);
@@ -47,8 +45,8 @@ public class UserListTest : FeatureTest
         Assert.Equal(4, response.TotalCount);
         Assert.Equal(new[]
         {
-            new UserListItem(user2.Uid, user2.Email),
-            new UserListItem(user3.Uid, user3.Email)
+            new UserListItem(user2.Uid, user2.Email, false),
+            new UserListItem(user3.Uid, user3.Email, false)
         }, response.Items);
     }
 

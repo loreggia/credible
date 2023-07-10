@@ -9,6 +9,7 @@
                     <MudSelectItem T="Guid" Value="@userGroup.Uid">@userGroup.Name</MudSelectItem>
                 }
             </MudSelect>
+            <MudSwitch Label="Administrator" T="bool" @bind-Checked="@User.IsAdmin" />
         </MudForm>
         <Loader IsLoading="@_isLoading" />
     </DialogContent>

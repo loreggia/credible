@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Shared;
 using Credible.Shared.Models.Users;
 using FluentValidation;
 using MediatR;
@@ -49,7 +50,14 @@ public static class CreateUser
                 await _dbContext.SaveChangesAsync(CancellationToken.None);
             }
 
-            return new CreateUserResponse(user.Uid, user.Email, password);
+            var isAdmin = request.IsAdmin;
+            if (isAdmin)
+            {
+                var addToRoleResult = await _userManager.AddToRoleAsync(user, SharedGlobals.Roles.Admin);
+                isAdmin = addToRoleResult.Succeeded;
+            }
+
+            return new CreateUserResponse(user.Uid, user.Email, password, isAdmin);
         }
     }
 

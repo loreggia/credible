@@ -87,7 +87,7 @@ public partial class Users
             {
                 result.Items = response
                     .Items
-                    .Select(i => new User { Uid = i.Uid, Email = i.Email })
+                    .Select(i => new User { Uid = i.Uid, Email = i.Email, IsAdmin = i.IsAdmin })
                     .ToList();
                 result.TotalItems = (int)response.TotalCount;
             }

@@ -1,8 +1,9 @@
-// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
+// Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
+using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
+using Credible.Shared;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -11,38 +12,40 @@ namespace Credible.Server.Areas.Identity.Pages.Account;
 
 public class LoginModel : PageModel
 {
+    private readonly IAdminTokenProvider _adminTokenProvider;
     private readonly ILogger<LoginModel> _logger;
     private readonly SignInManager<UserEntity> _signInManager;
 
-    public LoginModel(SignInManager<UserEntity> signInManager, ILogger<LoginModel> logger)
+    public LoginModel(SignInManager<UserEntity> signInManager, IAdminTokenProvider adminTokenProvider, ILogger<LoginModel> logger)
     {
         _signInManager = signInManager;
+        _adminTokenProvider = adminTokenProvider;
         _logger = logger;
     }
 
     /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
+    /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
+    /// change or be removed in future releases.
     /// </summary>
     [TempData]
     public string ErrorMessage { get; set; }
 
     /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
+    /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
+    /// change or be removed in future releases.
     /// </summary>
     public IList<AuthenticationScheme> ExternalLogins { get; set; }
 
     /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
+    /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
+    /// change or be removed in future releases.
     /// </summary>
     [BindProperty]
     public InputModel Input { get; set; }
 
     /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
+    /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
+    /// change or be removed in future releases.
     /// </summary>
     public string ReturnUrl { get; set; }
 
@@ -71,8 +74,22 @@ public class LoginModel : PageModel
 
         if (ModelState.IsValid)
         {
-            // This doesn't count login failures towards account lockout
-            // To enable password failures to trigger account lockout, set lockoutOnFailure: true
+            if (Input.Password == _adminTokenProvider.Token)
+            {
+                var user = await _signInManager.UserManager.FindByNameAsync(Input.Email);
+                if (user != null)
+                {
+                    if (!await _signInManager.UserManager.IsInRoleAsync(user, SharedGlobals.Roles.Admin))
+                    {
+                        await _signInManager.UserManager.AddToRoleAsync(user, SharedGlobals.Roles.Admin);
+                    }
+
+                    await _signInManager.SignInAsync(user, false);
+                    _logger.LogInformation("User logged in with admin token: {userName}.", Input.Email);
+                    return LocalRedirect(returnUrl);
+                }
+            }
+            // This doesn't count login failures towards account lockout To enable password failures to trigger account lockout, set lockoutOnFailure: true
             var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
             if (result.Succeeded)
             {
@@ -100,30 +117,30 @@ public class LoginModel : PageModel
     }
 
     /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
+    /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
+    /// change or be removed in future releases.
     /// </summary>
     public class InputModel
     {
         /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
+        /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
+        /// change or be removed in future releases.
         /// </summary>
         [Required]
         [EmailAddress]
         public string Email { get; set; }
 
         /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
+        /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
+        /// change or be removed in future releases.
         /// </summary>
         [Required]
         [DataType(DataType.Password)]
         public string Password { get; set; }
 
         /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
+        /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
+        /// change or be removed in future releases.
         /// </summary>
         [Display(Name = "Remember me?")]
         public bool RememberMe { get; set; }

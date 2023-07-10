@@ -2,8 +2,6 @@ using System.Net;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Users;
 using FluentValidation;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Users;
 
@@ -24,7 +22,7 @@ public class ResetUserPasswordTest : FeatureTest
     [Fact]
     public async Task ResetPassword()
     {
-        var user = await SendAsync(new CreateUserRequest("password@test", null));
+        var user = await SendAsync(new CreateUserRequest("password@test", false, null));
 
         var request = new ResetUserPasswordRequest(user.Uid);
         var response = await SendAsync(request);
