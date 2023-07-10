@@ -1,5 +1,6 @@
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -97,7 +98,7 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             t.ToTable("TransformSteps");
 
             t.HasOne(s => s.Transform)
-                .WithMany(t => t.Steps)
+                .WithMany(tr => tr.Steps)
                 .OnDelete(DeleteBehavior.Cascade)
                 .IsRequired();
         });
@@ -109,6 +110,13 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             t.HasMany(g => g.Users)
                 .WithMany(u => u.Groups)
                 .UsingEntity(e => e.ToTable("User_UserGroup"));
+        });
+
+        builder.Entity<UserEntity>(t =>
+        {
+            t.HasMany(u => u.Roles)
+                .WithMany(r => r.Users)
+                .UsingEntity<IdentityUserRole<long>>();
         });
     }
 
