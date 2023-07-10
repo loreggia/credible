@@ -3,8 +3,6 @@ using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Users.Models;
 using Credible.Shared.Models.Users;
-using Microsoft.AspNetCore.Components;
-using MudBlazor;
 
 namespace Credible.Server.UI.Pages.Users.Components;
 
@@ -45,12 +43,12 @@ public partial class EditUserDialog
             HttpResponseMessage response;
             if (User.Uid == null)
             {
-                var createRequest = new CreateUserRequest(User.Email!, User.UserGroups);
+                var createRequest = new CreateUserRequest(User.Email!, User.IsAdmin, User.UserGroups);
                 response = await HttpClient.PostAsJsonAsync("Users", createRequest);
             }
             else
             {
-                var updateRequest = new UpdateUserRequest(User.Uid.Value, User.Email!, User.UserGroups);
+                var updateRequest = new UpdateUserRequest(User.Uid.Value, User.Email!, User.IsAdmin, User.UserGroups);
                 response = await HttpClient.PutAsJsonAsync($"Users/{User.Uid}", updateRequest);
             }
 

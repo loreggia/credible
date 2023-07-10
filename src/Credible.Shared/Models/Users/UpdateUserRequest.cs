@@ -1,3 +1,3 @@
 namespace Credible.Shared.Models.Users;
 
-public record UpdateUserRequest(Guid Uid, string Email, IEnumerable<Guid>? Groups) : IRequest;
+public record UpdateUserRequest(Guid Uid, string Email, bool IsAdmin, IEnumerable<Guid>? Groups) : IRequest;

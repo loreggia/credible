@@ -1,6 +1,7 @@
 ﻿<MudDialog>
     <DialogContent>
         <MudForm @bind-IsValid="@_isValid">
+            <ValidateFormOnLoad />
             <MudTextField T="string" Label="Name" @bind-Value="@Client.Name" Required Immediate />
         </MudForm>
         <Loader IsLoading="@_isLoading" />

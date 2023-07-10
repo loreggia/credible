@@ -3,8 +3,6 @@ using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using FluentValidation;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.UserGroups;
 
@@ -18,7 +16,7 @@ public class UserGroupDetailTest : FeatureTest
     [Fact]
     public async Task GetUserGroupDetail()
     {
-        var user = await SendAsync(new CreateUserRequest("user@detail", null));
+        var user = await SendAsync(new CreateUserRequest("user@detail", false, null));
         var group = await SendAsync(new CreateUserGroupRequest("group", new[] { user.Uid }));
 
         var request = new UserGroupDetailRequest(group.Uid);

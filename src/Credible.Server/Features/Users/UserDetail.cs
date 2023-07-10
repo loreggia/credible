@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Shared;
 using Credible.Shared.Models.Users;
 using FluentValidation;
 using MediatR;
@@ -26,12 +27,13 @@ public static class UserDetail
                 {
                     u.Uid,
                     u.Email,
-                    Groups = u.Groups.Select(g => g.Uid)
+                    Groups = u.Groups.Select(g => g.Uid),
+                    IsAdmin = u.Roles.Any(r => r.Name == SharedGlobals.Roles.Admin),
                 })
                 .FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            return new UserDetailResponse(user.Uid, user.Email!, user.Groups);
+            return new UserDetailResponse(user.Uid, user.Email!, user.IsAdmin, user.Groups);
         }
     }
 

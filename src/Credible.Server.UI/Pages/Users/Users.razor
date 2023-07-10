@@ -30,11 +30,13 @@
     <HeaderContent>
         <MudTh>E-Mail</MudTh>
         <MudTh>ID</MudTh>
+        <MudTh>Admin</MudTh>
         <MudTh></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">@context.Email</MudTd>
         <MudTd DataLabel="Uid">@context.Uid</MudTd>
+        <MudTd DataLabel="Administrator">@context.IsAdmin</MudTd>
         <MudTd>
             <div class="d-flex">
                 <MudTooltip Text="Edit">

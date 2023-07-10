@@ -2,6 +2,7 @@ using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
+using Credible.Shared;
 using Credible.Shared.Models.Users;
 using FluentValidation;
 using MediatR;
@@ -38,16 +39,16 @@ public static class UpdateUser
                 user.Email = request.Email;
                 user.UserName = request.Email;
                 user.EmailConfirmed = false;
+
+                var result = await _userManager.UpdateAsync(user);
+
+                if (!result.Succeeded)
+                {
+                    throw ApiException.Error("Failed to update the user.", result.Errors.Select(e => e.Description).ToArray());
+                }
+
+                await _emailService.SendEmailVerificationMessage(user);
             }
-
-            var result = await _userManager.UpdateAsync(user);
-
-            if (!result.Succeeded)
-            {
-                throw ApiException.Error("Failed to update the user.", result.Errors.Select(e => e.Description).ToArray());
-            }
-
-            await _emailService.SendEmailVerificationMessage(user);
 
             if (request.Groups != null)
             {
@@ -59,6 +60,16 @@ public static class UpdateUser
                 user.Groups.Clear();
                 user.Groups.AddRange(groups);
                 await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+
+            var isAdmin = await _userManager.IsInRoleAsync(user, SharedGlobals.Roles.Admin);
+            if (request.IsAdmin && !isAdmin)
+            {
+                await _userManager.AddToRoleAsync(user, SharedGlobals.Roles.Admin);
+            }
+            else if (!request.IsAdmin && isAdmin)
+            {
+                await _userManager.RemoveFromRoleAsync(user, SharedGlobals.Roles.Admin);
             }
         }
     }

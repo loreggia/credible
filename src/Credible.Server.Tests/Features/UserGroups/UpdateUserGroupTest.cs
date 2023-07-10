@@ -5,8 +5,6 @@ using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.UserGroups;
 
@@ -28,7 +26,7 @@ public class UpdateUserGroupTest : FeatureTest
     public async Task UpdateUserGroup()
     {
         var userGroup = await SendAsync(new CreateUserGroupRequest("Usergroup", null));
-        var user = await SendAsync(new CreateUserRequest("user@localhost", null));
+        var user = await SendAsync(new CreateUserRequest("user@localhost", false, null));
 
         var request = new UpdateUserGroupRequest(userGroup.Uid, "Newname", new[] { user.Uid });
         await SendAsync(request);
@@ -42,8 +40,8 @@ public class UpdateUserGroupTest : FeatureTest
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.Empty, "test", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), null!, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.Empty, "test", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), null!, false, null)));
     }
 }

@@ -4,8 +4,6 @@ using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using FluentValidation;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.UserGroups;
 
@@ -19,7 +17,7 @@ public class DeleteUserGroupTest : FeatureTest
     [Fact]
     public async Task DeleteUserGroup_DeletesData()
     {
-        var user = await SendAsync(new CreateUserRequest("user@domain", null));
+        var user = await SendAsync(new CreateUserRequest("user@domain", false, null));
         var userGroup = await SendAsync(new CreateUserGroupRequest("Group", new[] { user.Uid }));
 
         var entity = await DbContext.UserGroups.FindByUidAsync(userGroup.Uid);

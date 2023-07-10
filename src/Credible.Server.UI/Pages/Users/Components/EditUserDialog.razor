@@ -1,6 +1,7 @@
 ﻿<MudDialog ClassContent="relative">
     <DialogContent>
         <MudForm @bind-IsValid="@_isValid">
+            <ValidateFormOnLoad />
             <MudTextField Label="E-Mail" T="string" @bind-Value="@User.Email" Required Immediate />
             <MudSelect Label="User Groups" T="Guid" @bind-SelectedValues="@User.UserGroups" MultiSelection MultiSelectionTextFunc="@GetUserGroupSelectionText" TransformOrigin="@Origin.BottomCenter">
                 @foreach (var userGroup in UserGroups)
@@ -8,6 +9,7 @@
                     <MudSelectItem T="Guid" Value="@userGroup.Uid">@userGroup.Name</MudSelectItem>
                 }
             </MudSelect>
+            <MudSwitch Label="Administrator" T="bool" @bind-Checked="@User.IsAdmin" />
         </MudForm>
         <Loader IsLoading="@_isLoading" />
     </DialogContent>

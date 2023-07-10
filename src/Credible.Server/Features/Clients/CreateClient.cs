@@ -1,3 +1,4 @@
+using Credible.Shared;
 using Credible.Shared.Models.Clients;
 using FluentValidation;
 using MediatR;
@@ -22,7 +23,7 @@ public static class CreateClient
             var desc = new OpenIddictApplicationDescriptor
             {
                 ClientId = Guid.NewGuid().ToString("D"),
-                ClientSecret = Guid.NewGuid().ToString("D"),
+                ClientSecret = RandomStringGenerator.GetString(32),
                 DisplayName = request.Name,
                 Type = ClientTypes.Confidential,
                 Permissions =

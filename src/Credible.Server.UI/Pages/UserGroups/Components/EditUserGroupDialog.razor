@@ -1,6 +1,7 @@
 ﻿<MudDialog ClassContent="relative">
     <DialogContent>
         <MudForm @bind-IsValid="@_isValid">
+            <ValidateFormOnLoad />
             <MudTextField T="string" @bind-Value="@UserGroup.Name" Label="Name" Required Immediate />
             <MudSelect Label="Users" T="Guid" @bind-SelectedValues="@UserGroup.Users" MultiSelection MultiSelectionTextFunc="@GetUserSelectionText" TransformOrigin="@Origin.BottomCenter">
                 @foreach (var user in Users)

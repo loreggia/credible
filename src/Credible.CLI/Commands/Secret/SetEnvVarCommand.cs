@@ -52,7 +52,8 @@ public sealed class SetEnvVarCommand : Command
 
                 if (result != null)
                 {
-                    Environment.SetEnvironmentVariable(Variable, result.Value, EnvironmentVariableTarget.Process);
+                    Environment.SetEnvironmentVariable(Variable, result.Value, target);
+                    _logger.LogInformation("Done.");
                 }
                 else
                 {
