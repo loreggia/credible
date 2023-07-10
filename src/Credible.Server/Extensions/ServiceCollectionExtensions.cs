@@ -208,6 +208,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserClaimsPrincipalFactory<UserEntity>, IdentityUserClaimsPrincipalFactory>();
         services.AddScoped<ClientApplicationPrincipalFactory>();
 
+        services.AddSingleton<IAdminTokenProvider, AdminTokenProvider>();
+
+        services.AddHostedService<LogAdminTokenStartupService>();
         services.AddHostedService<RolesStartupService>();
 
         return services;
