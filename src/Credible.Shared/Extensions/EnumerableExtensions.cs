@@ -19,6 +19,19 @@ public static class EnumerableExtensions
         return source;
     }
 
+    public static async Task<List<TResult>> SelectAsync<TSource, TResult>(this IEnumerable<TSource> source, Func<TSource, Task<TResult>> selector)
+    {
+        var result = new List<TResult>();
+
+        foreach (var item in source)
+        {
+            var resultItem = await selector(item);
+            result.Add(resultItem);
+        }
+
+        return result;
+    }
+
     public static bool TryFindIndex<T>(this IEnumerable<T> source, Func<T, bool> predicate, out int index)
     {
         index = 0;

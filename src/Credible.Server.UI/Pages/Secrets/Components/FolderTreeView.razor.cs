@@ -4,6 +4,7 @@ using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
 namespace Credible.Server.UI.Pages.Secrets.Components;
@@ -97,7 +98,8 @@ public partial class FolderTreeView
                         ParentUid = folder.ParentUid,
                         IconName = folder.Icon,
                         Icon = IconProvider.GetIcon(folder.Icon),
-                        SortOrder = folder.SortOrder
+                        SortOrder = folder.SortOrder,
+                        AllowEdit = folder.Permission == PermissionLevel.Write
                     });
                 }
 
@@ -129,6 +131,13 @@ public partial class FolderTreeView
     {
         try
         {
+            if (!args.DroppedItem.AllowEdit ||
+                args is { Target: DropTargetRelation.Child, TargetItem.AllowEdit: false })
+            {
+                Snackbar.Add("Insufficient permissions.", Severity.Error);
+                return;
+            }
+
             // remove from old parent
             if (args.DroppedItem.Parent != null)
             {

@@ -3,7 +3,7 @@
         <Loader IsLoading="@_isLoading" />
 
         <MudForm @bind-IsValid="@_isValid">
-            <ValidateFormOnLoad />
+            <ValidateFormOnLoad Disabled="@(_transform?.Uid == null)" />
             @if (_transform != null)
             {
                 <MudTextField T="string" Label="Name" @bind-Value="@_transform.Name" Required Immediate />
@@ -48,59 +48,61 @@
 
                                     <div class="step-settings">
                                         <MudForm>
-                                            <ValidateFormOnLoad />
-                                            <MudTextField T="string" Label="Name" @bind-Value="@step.Name" />
-                                            <MudSelect T="string" Label="Type" @bind-Value="@step.Type">
-                                                @foreach (var handlerType in _handlers)
-                                                {
-                                                    <MudSelectItem Value="@handlerType.Name">
-                                                        @handlerType.Name
-                                                    </MudSelectItem>
-                                                }
-                                            </MudSelect>
-                                            @if (_handlers.Find(x => x.Name == step.Type) is { Options: not null } handler)
-                                            {
-                                                foreach (var option in handler.Options)
-                                                {
-                                                    switch (option.Type)
+                                            <ValidateFormOnLoad Disabled="@(step.Uid == null)" />
+                                            <MudStack Spacing="2">
+                                                <MudTextField T="string" Label="Name" @bind-Value="@step.Name" />
+                                                <MudSelect T="string" Label="Type" @bind-Value="@step.Type">
+                                                    @foreach (var handlerType in _handlers)
                                                     {
-                                                        case OptionType.String:
-                                                            <MudTextField T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]" />
-                                                            break;
-                                                        case OptionType.Number:
-                                                            <MudNumericField T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]" />
-                                                            break;
-                                                        case OptionType.Boolean:
-                                                            <MudSwitch T="string" Label="@option.Name" @bind-Checked="@step.Options[option.Name]" Converter="@(new SwitchConverter())" Color="Color.Primary" />
-                                                            break;
-                                                        case OptionType.Enum:
-                                                            if (option.EnumValues != null)
-                                                            {
-                                                                <MudSelect T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]">
-                                                                    @foreach (var enumValue in option.EnumValues)
-                                                                    {
-                                                                        <MudSelectItem Value="@enumValue.Value">
-                                                                            @enumValue.Name
-                                                                        </MudSelectItem>
-                                                                    }
-                                                                </MudSelect>
-                                                            }
-                                                            break;
+                                                        <MudSelectItem Value="@handlerType.Name">
+                                                            @handlerType.Name
+                                                        </MudSelectItem>
+                                                    }
+                                                </MudSelect>
+                                                @if (_handlers.Find(x => x.Name == step.Type) is { Options: not null } handler)
+                                                {
+                                                    foreach (var option in handler.Options)
+                                                    {
+                                                        switch (option.Type)
+                                                        {
+                                                            case OptionType.String:
+                                                                <MudTextField T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]" />
+                                                                break;
+                                                            case OptionType.Number:
+                                                                <MudNumericField T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]" />
+                                                                break;
+                                                            case OptionType.Boolean:
+                                                                <MudSwitch T="string" Label="@option.Name" @bind-Checked="@step.Options[option.Name]" Converter="@(new SwitchConverter())" Color="Color.Primary" />
+                                                                break;
+                                                            case OptionType.Enum:
+                                                                if (option.EnumValues != null)
+                                                                {
+                                                                    <MudSelect T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]">
+                                                                        @foreach (var enumValue in option.EnumValues)
+                                                                        {
+                                                                            <MudSelectItem Value="@enumValue.Value">
+                                                                                @enumValue.Name
+                                                                            </MudSelectItem>
+                                                                        }
+                                                                    </MudSelect>
+                                                                }
+                                                                break;
+                                                        }
                                                     }
                                                 }
-                                            }
+                                            </MudStack>
                                         </MudForm>
                                     </div>
 
                                     @if (_draggingStep != null && _draggingStep != step)
                                     {
                                         <div class="droptarget top"
-                                        @ondrop="() => HandleDrop(step, true)"
+                                             @ondrop="() => HandleDrop(step, true)"
                                              ondragenter="event.target.classList.add('hover');"
                                              ondragleave="event.target.classList.remove('hover');">
                                         </div>
                                         <div class="droptarget bottom"
-                                        @ondrop="() => HandleDrop(step, false)"
+                                             @ondrop="() => HandleDrop(step, false)"
                                              ondragenter="event.target.classList.add('hover');"
                                              ondragleave="event.target.classList.remove('hover');">
                                         </div>
