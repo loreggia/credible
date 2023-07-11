@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using Quartz;
@@ -35,18 +36,29 @@ public static class ServiceCollectionExtensions
             .Get<DbOptions>()
             ?? throw new OptionsValidationException(DbOptions.Section, typeof(DbOptions), new[] { "Missing section." });
 
+        services.AddScoped<AuditInterceptor>();
+        services.AddScoped<EntityInterceptor>();
+
+        void ConfigureOptions(IServiceProvider serviceProvider, DbContextOptionsBuilder options)
+        {
+            options.AddInterceptors(
+                serviceProvider.GetRequiredService<AuditInterceptor>(),
+                serviceProvider.GetRequiredService<EntityInterceptor>()
+            );
+        }
+
         switch (dbOptions.Provider)
         {
             case DbProviderType.Sqlite:
-                services.AddDbContext<ApplicationDbContext, SqliteDbContext>();
+                services.AddDbContext<ApplicationDbContext, SqliteDbContext>(ConfigureOptions);
                 break;
 
             case DbProviderType.SqlServer:
-                services.AddDbContext<ApplicationDbContext, SqlServerDbContext>();
+                services.AddDbContext<ApplicationDbContext, SqlServerDbContext>(ConfigureOptions);
                 break;
 
             case DbProviderType.PostgreSql:
-                services.AddDbContext<ApplicationDbContext, PostgreSqlDbContext>();
+                services.AddDbContext<ApplicationDbContext, PostgreSqlDbContext>(ConfigureOptions);
                 break;
 
             default:
