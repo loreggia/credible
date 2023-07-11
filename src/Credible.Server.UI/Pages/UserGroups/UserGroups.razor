@@ -9,8 +9,10 @@
           Dense
           Hover>
     <ToolBarContent>
-        <MudIconButton Icon="@Icons.Material.Filled.Add" OnClick="@CreateAsync" />
-        <MudSpacer />
+        <MudTooltip Text="Create User Group">
+            <MudIconButton Icon="@Icons.Material.Filled.Add" OnClick="@CreateAsync"/>
+        </MudTooltip>
+        <MudSpacer/>
         <MudTextField T="string"
                       Value="@_searchValue"
                       ValueChanged="@SearchValueChangedAsync"
@@ -20,7 +22,7 @@
                       IconSize="@Size.Medium"
                       Class="mt-0"
                       Immediate
-                      DebounceInterval="500" />
+                      DebounceInterval="500"/>
     </ToolBarContent>
     <ColGroup>
         <col />
