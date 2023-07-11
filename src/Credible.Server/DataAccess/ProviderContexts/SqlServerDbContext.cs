@@ -1,4 +1,3 @@
-using Credible.Server.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -8,8 +7,8 @@ public class SqlServerDbContext : ApplicationDbContext
 {
     private readonly IOptions<DbOptions> _dbOptions;
 
-    public SqlServerDbContext(DbContextOptions<SqlServerDbContext> options, IClaimsPrincipalAccessor claimsPrincipalAccessor, IOptions<DbOptions> dbOptions)
-        : base(options, claimsPrincipalAccessor)
+    public SqlServerDbContext(DbContextOptions<SqlServerDbContext> options, IOptions<DbOptions> dbOptions)
+        : base(options)
     {
         _dbOptions = dbOptions;
     }
