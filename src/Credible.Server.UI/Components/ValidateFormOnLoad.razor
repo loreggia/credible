@@ -1,4 +1,7 @@
 ﻿@code {
+    [Parameter]
+    public bool Disabled { get; set; }
+
     [CascadingParameter]
     private MudForm ParentMudForm { get; set; } = null!;
 
@@ -6,7 +9,7 @@
     {
         await base.OnAfterRenderAsync(firstRender);
 
-        if (firstRender)
+        if (firstRender && !Disabled)
         {
             await ParentMudForm.Validate();
         }

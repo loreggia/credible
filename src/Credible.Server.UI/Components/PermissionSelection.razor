@@ -3,7 +3,6 @@
 <MudPaper Outlined Class="mt-2">
     <MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="@Label" DisableGutters>
         <MudForm @bind-IsValid="@_newPermissionValid" Class="px-6">
-            <ValidateFormOnLoad />
             <MudAutocomplete T="ObjectListItem"
                              Label="New permission"
                              SearchFunc="@LoadObjectsAsync"
@@ -33,7 +32,6 @@
         </MudForm>
         <MudDivider Class="my-4" />
         <MudForm Class="px-6 relative">
-            <ValidateFormOnLoad />
             <MudTextField T="string"
                           Value="@_searchValue"
                           ValueChanged="@OnSearchValueChanged"
@@ -60,7 +58,9 @@
                                         <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Write">Write</MudRadio>
                                         <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Deny">Deny</MudRadio>
                                     </MudRadioGroup>
+                                    <MudTooltip Text="Remove">
                                         <MudIconButton Icon="@Icons.Material.Filled.Delete" OnClick="@(() => OnDeletePermissionAsync(permission))" />
+                                    </MudTooltip>
                                 </div>
                             </MudListItem>
                         }

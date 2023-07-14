@@ -31,21 +31,23 @@ public static class FolderList
                 .OrderBy(f => f.Name)
                 .ToListAsync(cancellationToken);
 
-            var permitted = (await data
-                .WhereAsync(
-                    async item => await _permissionService.GetFolderPermissionAsync(item.Uid, cancellationToken) != PermissionLevel.Deny,
-                    cancellationToken)
-                )
+            var items = await data.SelectAsync(async x =>
+            {
+                var permission = await _permissionService.GetFolderPermissionAsync(x.Uid, cancellationToken);
+                return permission != PermissionLevel.Deny
+                    ? new FolderListItem(x.Uid, x.Name, x.ParentUid, x.Icon, x.SortOrder, permission)
+                    : null;
+            });
+            var permitted = items
+                .Where(x => x != null)
                 .ToList();
 
             var totalItems = permitted.Count;
 
-            var items = permitted
-                .Paged(request)
-                .Select(x => new FolderListItem(x.Uid, x.Name, x.ParentUid, x.Icon, x.SortOrder))
-                .ToArray();
+            var paged = permitted
+                .Paged(request);
 
-            return new ListResponse<FolderListItem>(totalItems, items);
+            return new ListResponse<FolderListItem>(totalItems, paged!);
         }
     }
 }

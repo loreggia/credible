@@ -2,13 +2,15 @@
     <DialogContent>
         <MudForm @bind-IsValid="@_isValid">
             <ValidateFormOnLoad />
-            <MudTextField T="string" @bind-Value="@UserGroup.Name" Label="Name" Required Immediate />
-            <MudSelect Label="Users" T="Guid" @bind-SelectedValues="@UserGroup.Users" MultiSelection MultiSelectionTextFunc="@GetUserSelectionText" TransformOrigin="@Origin.BottomCenter">
-                @foreach (var user in Users)
-                {
-                    <MudSelectItem T="Guid" Value="@user.Uid">@user.Email</MudSelectItem>
-                }
-            </MudSelect>
+            <MudStack Spacing="4">
+                <MudTextField T="string" @bind-Value="@UserGroup.Name" Label="Name" Required Immediate />
+                <MudSelect Label="Users" T="Guid" @bind-SelectedValues="@UserGroup.Users" MultiSelection MultiSelectionTextFunc="@GetUserSelectionText" TransformOrigin="@Origin.BottomCenter">
+                    @foreach (var user in Users)
+                    {
+                        <MudSelectItem T="Guid" Value="@user.Uid">@user.Email</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudStack>
         </MudForm>
         <Loader IsLoading="@_isLoading" />
     </DialogContent>
