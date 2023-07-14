@@ -25,14 +25,14 @@ public class AuditInterceptor : SaveChangesInterceptor
         }
 
         var userId = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid();
+        var entries = dbContext
+            .ChangeTracker
+            .Entries()
+            .Where(e => e.Entity is not AuditEntity && e.State is not (EntityState.Detached or EntityState.Unchanged))
+            .ToList();
 
-        foreach (var entry in dbContext.ChangeTracker.Entries())
+        foreach (var entry in entries)
         {
-            if (entry.Entity is AuditEntity || entry.State is EntityState.Detached or EntityState.Unchanged)
-            {
-                continue;
-            }
-
             var tableName = entry.Metadata.GetTableName();
             var type = entry.State switch
             {
@@ -82,8 +82,8 @@ public class AuditInterceptor : SaveChangesInterceptor
                 Date = DateTimeOffset.UtcNow,
                 UserId = userId?.ToString() ?? "Unknown",
                 Table = tableName,
-                PrimaryKey = JsonSerializer.Serialize(keyValues),
-                AffectedColumns = JsonSerializer.Serialize(affectedColumns),
+                PrimaryKey = keyValues.Count > 0 ? JsonSerializer.Serialize(keyValues) : null,
+                AffectedColumns = affectedColumns.Count > 0 ? JsonSerializer.Serialize(affectedColumns) : null,
                 OldValues = oldValues.Count > 0 ? JsonSerializer.Serialize(oldValues) : null,
                 NewValues = newValues.Count > 0 ? JsonSerializer.Serialize(newValues) : null,
             };
