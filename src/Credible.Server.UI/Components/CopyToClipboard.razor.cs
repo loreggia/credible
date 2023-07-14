@@ -18,6 +18,9 @@ public partial class CopyToClipboard : IAsyncDisposable
     [Parameter]
     public bool FullWidth { get; set; }
 
+    [Inject]
+    public IJSRuntime JSRuntime { get; set; } = null!;
+
     [Parameter]
     public string? Label { get; set; }
 
