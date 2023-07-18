@@ -17,9 +17,9 @@ public class SecretsController : ApiController
     }
 
     [HttpPost]
-    public async Task<CreateSecretResponse> CreateAsync([FromMultipartJson] CreateSecretRequest request, CancellationToken cancellationToken)
+    public async Task<CreateSecretResponse> CreateAsync([FromMultipartJson] CreateSecretRequest request, [FromForm] IFormFileCollection files, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(request, cancellationToken);
+        return await _mediator.Send(request with { Files = files }, cancellationToken);
     }
 
     [HttpDelete("{uid:guid}")]
@@ -58,13 +58,13 @@ public class SecretsController : ApiController
     }
 
     [HttpPut("{uid:guid}")]
-    public async Task UpdateAsync([FromRoute] Guid uid, [FromMultipartJson] UpdateSecretRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync([FromRoute] Guid uid, [FromMultipartJson] UpdateSecretRequest request, [FromForm] IFormFileCollection files, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {
             throw ApiException.BadRequest();
         }
 
-        await _mediator.Send(request, cancellationToken);
+        await _mediator.Send(request with { Files = files }, cancellationToken);
     }
 }
