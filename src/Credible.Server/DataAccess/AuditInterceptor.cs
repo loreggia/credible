@@ -17,13 +17,30 @@ public class AuditInterceptor : SaveChangesInterceptor
         _claimsPrincipalAccessor = claimsPrincipalAccessor;
     }
 
-    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
-        if (eventData.Context is not { } dbContext)
+        if (eventData.Context != null)
         {
-            return result;
+            var entities = CreateAuditEntities(eventData.Context);
+            eventData.Context.AddRange(entities);
         }
 
+        return base.SavingChanges(eventData, result);
+    }
+
+    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    {
+        if (eventData.Context != null)
+        {
+            var entities = CreateAuditEntities(eventData.Context);
+            await eventData.Context.AddRangeAsync(entities, cancellationToken);
+        }
+
+        return await base.SavingChangesAsync(eventData, result, cancellationToken);
+    }
+
+    private IEnumerable<AuditEntity> CreateAuditEntities(DbContext dbContext)
+    {
         var userId = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid();
         var entries = dbContext
             .ChangeTracker
@@ -55,10 +72,8 @@ public class AuditInterceptor : SaveChangesInterceptor
                     continue;
                 }
 
-                if (property.OriginalValue != property.CurrentValue)
+                if (!Equals(property.OriginalValue, property.CurrentValue))
                 {
-                    affectedColumns.Add(propertyName);
-
                     if (type == AuditType.Create)
                     {
                         newValues[propertyName] = property.CurrentValue;
@@ -69,6 +84,7 @@ public class AuditInterceptor : SaveChangesInterceptor
                     }
                     else if (type == AuditType.Update)
                     {
+                        affectedColumns.Add(propertyName);
                         oldValues[propertyName] = property.OriginalValue;
                         newValues[propertyName] = property.CurrentValue;
                     }
@@ -87,9 +103,7 @@ public class AuditInterceptor : SaveChangesInterceptor
                 OldValues = oldValues.Count > 0 ? JsonSerializer.Serialize(oldValues) : null,
                 NewValues = newValues.Count > 0 ? JsonSerializer.Serialize(newValues) : null,
             };
-            await dbContext.AddAsync(auditEntity, cancellationToken);
+            yield return auditEntity;
         }
-
-        return result;
     }
 }

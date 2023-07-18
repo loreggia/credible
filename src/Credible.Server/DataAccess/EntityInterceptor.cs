@@ -15,14 +15,29 @@ public class EntityInterceptor : SaveChangesInterceptor
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
-        if (eventData.Context == null)
+        if (eventData.Context != null)
         {
-            return result;
+            UpdateEntities(eventData.Context);
         }
 
+        return base.SavingChanges(eventData, result);
+    }
+
+    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    {
+        if (eventData.Context != null)
+        {
+            UpdateEntities(eventData.Context);
+        }
+
+        return base.SavingChangesAsync(eventData, result, cancellationToken);
+    }
+
+    private void UpdateEntities(DbContext dbContext)
+    {
         var user = _claimsPrincipalAccessor.ClaimsPrincipal.Identity?.Name ?? "Unknown user";
 
-        foreach (var entry in eventData.Context.ChangeTracker.Entries())
+        foreach (var entry in dbContext.ChangeTracker.Entries())
         {
             if (entry.Entity is IEntity entity)
             {
@@ -37,7 +52,5 @@ public class EntityInterceptor : SaveChangesInterceptor
                 }
             }
         }
-
-        return result;
     }
 }

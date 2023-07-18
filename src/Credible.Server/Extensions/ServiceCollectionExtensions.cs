@@ -42,8 +42,8 @@ public static class ServiceCollectionExtensions
         void ConfigureOptions(IServiceProvider serviceProvider, DbContextOptionsBuilder options)
         {
             options.AddInterceptors(
-                serviceProvider.GetRequiredService<AuditInterceptor>(),
-                serviceProvider.GetRequiredService<EntityInterceptor>()
+                serviceProvider.GetRequiredService<EntityInterceptor>(),
+                serviceProvider.GetRequiredService<AuditInterceptor>()
             );
         }
 
