@@ -5,9 +5,7 @@ using Credible.Server.UI.Pages.Clients.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
-using MudBlazor;
 
 namespace Credible.Server.UI.Pages.Clients;
 

@@ -10,12 +10,12 @@ public class TestUrlHelper : IUrlHelper
 {
     public ActionContext ActionContext => new(new DefaultHttpContext(), new RouteData(), new ActionDescriptor());
 
-    public string? Action(UrlActionContext actionContext)
+    public string Action(UrlActionContext actionContext)
     {
         return string.Empty;
     }
 
-    public string? Content(string? contentPath)
+    public string Content(string? contentPath)
     {
         return string.Empty;
     }
@@ -25,12 +25,12 @@ public class TestUrlHelper : IUrlHelper
         return true;
     }
 
-    public string? Link(string? routeName, object? values)
+    public string Link(string? routeName, object? values)
     {
         return string.Empty;
     }
 
-    public string? RouteUrl(UrlRouteContext routeContext)
+    public string RouteUrl(UrlRouteContext routeContext)
     {
         return string.Empty;
     }

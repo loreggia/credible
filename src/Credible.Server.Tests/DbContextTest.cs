@@ -3,7 +3,6 @@ using Credible.Tests.Common.Logging;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Credible.Server.Tests;
@@ -70,10 +69,12 @@ public abstract class DbContextTest : IAsyncLifetime
             options.AddConfiguration(config.GetSection("Logging"));
             options.AddXUnit(_testOutputHelper);
         });
-        services.AddDbContext<ApplicationDbContext>(options =>
+        services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
             options.UseSqlite(_connection);
+            options.AddInterceptors(sp.GetRequiredService<EntityInterceptor>());
         });
+        services.AddSingleton<EntityInterceptor>();
         services.AddTestClaimsPrincipalAccessor();
     }
 }

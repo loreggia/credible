@@ -5,7 +5,6 @@ using Credible.Server.Extensions;
 using Credible.Server.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Credible.Server.Tests;
 

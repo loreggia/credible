@@ -1,9 +1,5 @@
 using Credible.Shared.Models.Clients;
-using FluentValidation;
-using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Clients;
 

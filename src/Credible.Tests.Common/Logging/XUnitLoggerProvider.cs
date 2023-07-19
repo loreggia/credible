@@ -17,13 +17,13 @@ public sealed class XUnitLoggerProvider : ILoggerProvider
         _testOutputHelper = testOutputHelper;
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public ILogger CreateLogger(string categoryName)
     {
         return new XUnitLogger(_testOutputHelper, _scopeProvider, categoryName);
     }
 
-    /// <inheritdoc />
+    /// <inheritdoc/>
     public void Dispose()
     {
     }

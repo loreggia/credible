@@ -6,11 +6,9 @@ public class IconProvider
 {
     private readonly Dictionary<string, FieldInfo> _iconFields;
     private readonly string[] _iconNames;
-    private readonly Type _iconsType;
 
     public IconProvider(Type iconsType)
     {
-        _iconsType = iconsType;
         var fields = iconsType
             .GetFields(BindingFlags.Static | BindingFlags.Public)
             .OrderBy(p => p.Name)

@@ -1,7 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
-using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.Users;
@@ -26,7 +25,7 @@ public class CreateUserTest : FeatureTest
 
         var entity = await DbContext.Users.FindByUidAsync(response.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("test@localhost", entity!.Email);
+        Assert.Equal("test@localhost", entity.Email);
         Assert.Equal(entity.Email, entity.UserName);
         Assert.NotNull(entity.PasswordHash);
     }
@@ -43,7 +42,7 @@ public class CreateUserTest : FeatureTest
 
         var entity = await DbContext.Users.Include(u => u.Groups).FindByUidAsync(response.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("asdf@localhost", entity!.Email);
+        Assert.Equal("asdf@localhost", entity.Email);
         Assert.Equal(entity.Email, entity.UserName);
         Assert.NotNull(entity.PasswordHash);
         Assert.Contains(entity.Groups, g => g.Uid == userGroup.Uid);

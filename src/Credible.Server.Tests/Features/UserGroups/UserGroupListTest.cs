@@ -1,8 +1,5 @@
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
-using FluentValidation;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.UserGroups;
 

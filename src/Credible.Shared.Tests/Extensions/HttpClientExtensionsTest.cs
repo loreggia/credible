@@ -1,6 +1,5 @@
 using System.Net;
 using Credible.Shared.Extensions;
-using Credible.Tests.Common;
 
 namespace Credible.Shared.Tests.Extensions;
 

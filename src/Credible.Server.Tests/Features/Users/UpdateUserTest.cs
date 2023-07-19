@@ -1,13 +1,9 @@
-using System.Net;
 using Credible.Server.DataAccess;
-using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
-using FluentValidation;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Credible.Server.Tests.Features.Users;
 
@@ -41,7 +37,7 @@ public class UpdateUserTest : FeatureTest
 
         var entity = await DbContext.Users.Include(u => u.Groups).FindByUidAsync(user.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("new@email", entity!.Email);
+        Assert.Equal("new@email", entity.Email);
         Assert.Equal("new@email", entity.UserName);
         Assert.Contains(entity.Groups, x => x.Uid == userGroup.Uid);
         Assert.Contains("new@email", _emailSender.EmailRecipients);

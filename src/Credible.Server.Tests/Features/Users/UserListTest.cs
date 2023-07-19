@@ -1,5 +1,4 @@
 using Credible.Shared.Models.Users;
-using FluentValidation;
 
 namespace Credible.Server.Tests.Features.Users;
 

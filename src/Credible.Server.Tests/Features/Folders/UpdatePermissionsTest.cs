@@ -1,8 +1,5 @@
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
-using FluentValidation;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Folders;
 
