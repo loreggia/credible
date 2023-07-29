@@ -42,7 +42,7 @@ public partial class Audit
             if (response != null)
             {
                 result.TotalItems = (int)response.TotalCount;
-                result.Items = response.Items.Select(x => new AuditModel(x));
+                result.Items = response.Items.Select(x => new AuditModel(x)).ToList();
             }
         }
         catch (AccessTokenNotAvailableException exception)

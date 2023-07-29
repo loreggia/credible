@@ -60,8 +60,7 @@
             <MudTd DataLabel="Table">@context.Item.Table</MudTd>
         </RowTemplate>
         <ChildRowContent>
-            @*TODO expanding doesn't seem to work with server data*@
-            @if (true)
+            @if (context.ShowDetails)
             {
                 <MudTr>
                     <td colspan="5">
