@@ -1,6 +1,4 @@
 using Credible.Shared.Models.Folders;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Folders;
 

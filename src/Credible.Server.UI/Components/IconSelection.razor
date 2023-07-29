@@ -2,10 +2,6 @@
 @using Credible.Server.UI.Extensions
 @using Credible.Server.UI.Utilities
 
-@inject IconProvider IconProvider
-@inject IJSRuntime JSRuntime
-@implements IAsyncDisposable
-
 <MudPaper Outlined Class="mt-2">
     <MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="@($"Icon {SelectedIcon?.TrimStart('i')}")" DisableGutters>
         <MudTextField T="string"

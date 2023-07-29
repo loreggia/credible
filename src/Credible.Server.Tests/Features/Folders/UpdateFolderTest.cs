@@ -1,8 +1,5 @@
-using System.Net;
 using Credible.Server.DataAccess;
-using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Folders;
-using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.Folders;
@@ -30,7 +27,7 @@ public class UpdateFolderTest : FeatureTest
             .FirstOrDefaultAsync();
 
         Assert.NotNull(entity);
-        Assert.Equal(parent2.Uid, entity!.ParentUid);
+        Assert.Equal(parent2.Uid, entity.ParentUid);
         Assert.Equal("Test", entity.Name);
     }
 
@@ -100,7 +97,7 @@ public class UpdateFolderTest : FeatureTest
 
         var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("New Name", entity!.Name);
+        Assert.Equal("New Name", entity.Name);
         Assert.Equal("Icon", entity.Icon);
     }
 
@@ -118,7 +115,7 @@ public class UpdateFolderTest : FeatureTest
 
         var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("Test", entity!.Name);
+        Assert.Equal("Test", entity.Name);
         Assert.Null(entity.Icon);
     }
 

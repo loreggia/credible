@@ -3,7 +3,6 @@ using Credible.Server.DataAccess.Entities;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Credible.Server.Tests.Services;
 
@@ -37,7 +36,7 @@ public class FolderServiceTest : DbContextTest
         var result = await service.GetFolderTreeAsync();
 
         Assert.NotNull(result);
-        var children = result!.Children.ToArray();
+        var children = result.Children.ToArray();
         Assert.NotEmpty(children);
         Assert.Contains(children, x => x.Name == name1);
         Assert.Contains(children, x => x.Name == name2);

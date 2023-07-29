@@ -1,6 +1,5 @@
 using Credible.Server.Models;
 using Credible.Shared.Models.Permissions;
-using Xunit;
 
 namespace Credible.Server.Tests.Models;
 
@@ -10,7 +9,7 @@ public class FolderTest
     public void EnsureProperties()
     {
         var uid = Guid.NewGuid();
-        var folder = new Folder(1, uid, "name", 2);
+        var folder = new Folder(1, uid, "name", 2, 0);
 
         Assert.NotNull(folder.Children);
         Assert.NotNull(folder.Permissions);
@@ -24,8 +23,8 @@ public class FolderTest
     [Fact]
     public void SetParent()
     {
-        var parent = new Folder(1, Guid.NewGuid(), "parent", null);
-        var child = new Folder(2, Guid.NewGuid(), "child", null);
+        var parent = new Folder(1, Guid.NewGuid(), "parent", null, 0);
+        var child = new Folder(2, Guid.NewGuid(), "child", null, 0);
 
         child.SetParent(parent);
 
@@ -49,8 +48,8 @@ public class FolderTest
     [Fact]
     public void UserGroupPermissions()
     {
-        var parent = new Folder(1, Guid.NewGuid(), "parent", null);
-        var child = new Folder(2, Guid.NewGuid(), "child", null);
+        var parent = new Folder(1, Guid.NewGuid(), "parent", null, 0);
+        var child = new Folder(2, Guid.NewGuid(), "child", null, 0);
         child.SetParent(parent);
 
         var userGroupUid = Guid.NewGuid();
@@ -75,9 +74,9 @@ public class FolderTest
     [Fact]
     public void UserPermissions()
     {
-        var parent = new Folder(1, Guid.NewGuid(), "parent", null);
-        var child1 = new Folder(2, Guid.NewGuid(), "child-1", null);
-        var child2 = new Folder(3, Guid.NewGuid(), "child-2", null);
+        var parent = new Folder(1, Guid.NewGuid(), "parent", null, 0);
+        var child1 = new Folder(2, Guid.NewGuid(), "child-1", null, 0);
+        var child2 = new Folder(3, Guid.NewGuid(), "child-2", null, 0);
 
         child1.SetParent(parent);
         child2.SetParent(child1);

@@ -4,9 +4,6 @@ using Credible.Server.DataAccess.Entities;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Services;
 

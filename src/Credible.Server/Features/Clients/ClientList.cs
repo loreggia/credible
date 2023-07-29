@@ -3,7 +3,6 @@ using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
 using OpenIddict.Core;
 using OpenIddict.EntityFrameworkCore.Models;

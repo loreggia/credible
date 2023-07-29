@@ -1,12 +1,7 @@
-using System.Net;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
-using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Permissions;
 using MediatR;
-using Microsoft.Extensions.DependencyInjection;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Folders;
 

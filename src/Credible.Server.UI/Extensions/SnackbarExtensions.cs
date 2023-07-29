@@ -1,5 +1,3 @@
-using MudBlazor;
-
 namespace Credible.Server.UI.Extensions;
 
 public static class SnackbarExtensions

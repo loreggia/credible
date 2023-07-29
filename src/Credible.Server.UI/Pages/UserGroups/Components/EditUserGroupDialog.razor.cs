@@ -3,8 +3,6 @@ using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.UserGroups.Models;
 using Credible.Shared.Models.UserGroups;
-using Microsoft.AspNetCore.Components;
-using MudBlazor;
 
 namespace Credible.Server.UI.Pages.UserGroups.Components;
 

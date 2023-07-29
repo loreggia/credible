@@ -21,11 +21,11 @@ public static class ClaimsPrincipalExtensions
     public static Guid? GetUid(this ClaimsPrincipal principal)
     {
         var uid = principal.FindFirstValue(SharedGlobals.ClaimTypes.Uid);
-        if (uid != null)
-        {
-            return Guid.Parse(uid);
-        }
+        return uid != null ? Guid.Parse(uid) : null;
+    }
 
-        throw ApiException.Unauthorized();
+    public static Guid RequireUid(this ClaimsPrincipal principal)
+    {
+        return principal.GetUid() ?? throw ApiException.Unauthorized();
     }
 }

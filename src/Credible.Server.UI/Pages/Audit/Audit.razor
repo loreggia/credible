@@ -1,0 +1,100 @@
+﻿@page "/audit"
+@using Credible.Server.UI.Pages.Audit.Models
+
+<PageHeader Title="Audit" />
+
+<div>
+    <MudTable @ref="@_table"
+              T="AuditModel"
+              Class="audit-table"
+              RowClass="audit-table-row"
+              ServerData="@GetDataAsync"
+                Dense
+                Bordered
+                Hover>
+        <ToolBarContent>
+            <MudTooltip Text="Expand all">
+                <MudIconButton Icon="@Icons.Material.Filled.ExpandMore" OnClick="@ExpandAll" />
+            </MudTooltip>
+            <MudTooltip Text="Collapse all">
+                <MudIconButton Icon="@Icons.Material.Filled.ExpandLess" OnClick="@CollapseAll" />
+            </MudTooltip>
+            <MudSpacer />
+            <MudTextField T="string"
+                          Value="@_searchValue"
+                          ValueChanged="@SearchValueChangedAsync"
+                          Placeholder="Search"
+                          Adornment="@Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          IconSize="@Size.Medium"
+                          Class="mt-0"
+                                    Immediate
+                          DebounceInterval="500" />
+        </ToolBarContent>
+        <ColGroup>
+            <col />
+            <col />
+            <col />
+            <col />
+            <col />
+        </ColGroup>
+        <HeaderContent>
+            <MudTh></MudTh>
+            <MudTh>Date</MudTh>
+            <MudTh>Type</MudTh>
+            <MudTh>User ID</MudTh>
+            <MudTh>Table</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>
+                <MudTooltip Text="Show details">
+                    <MudToggleIconButton Toggled="@context.ShowDetails"
+                                         Icon="@Icons.Material.Filled.ExpandMore"
+                                         ToggledIcon="@Icons.Material.Filled.ExpandLess"
+                                         ToggledChanged="@(value => ShowDetails(context, value))" />
+                </MudTooltip>
+            </MudTd>
+            <MudTd DataLabel="Date">@context.Item.Date.ToString("yyyy-MM-dd HH:mm:ss.fff")</MudTd>
+            <MudTd DataLabel="Type">@context.Item.Type</MudTd>
+            <MudTd DataLabel="UserId">@context.Item.UserId</MudTd>
+            <MudTd DataLabel="Table">@context.Item.Table</MudTd>
+        </RowTemplate>
+        <ChildRowContent>
+            @if (context.ShowDetails)
+            {
+                <MudTr>
+                    <td colspan="5">
+                        <MudStack Spacing="1" Style="padding: 1.5rem">
+                            @if (!string.IsNullOrEmpty(context.Item.PrimaryKey))
+                            {
+                                <CopyToClipboard Label="PrimaryKey" Text="@context.Item.PrimaryKey" FullWidth />
+                            }
+                            @if (!string.IsNullOrEmpty(context.Item.AffectedColumns) && context.Item.AffectedColumns != "[]")
+                            {
+                                <CopyToClipboard Label="AffectedColumns" Text="@context.Item.AffectedColumns" FullWidth />
+                            }
+                            @if (!string.IsNullOrEmpty(context.Item.OldValues))
+                            {
+                                <CopyToClipboard Label="OldValues" Text="@context.Item.OldValues" FullWidth />
+                            }
+                            @if (!string.IsNullOrEmpty(context.Item.NewValues))
+                            {
+                                <CopyToClipboard Label="NewValues" Text="@context.Item.NewValues" FullWidth />
+                            }
+                        </MudStack>
+                        <MudDivider Style="margin-top: 1rem" />
+                    </td>
+                </MudTr>
+            }
+        </ChildRowContent>
+        <NoRecordsContent>
+            <MudText>No matching records found</MudText>
+        </NoRecordsContent>
+        <LoadingContent>
+            <MudText>Loading...</MudText>
+        </LoadingContent>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+</div>
