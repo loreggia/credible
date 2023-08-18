@@ -111,7 +111,6 @@ public static class ServiceCollectionExtensions
         // add Quartz
         services.AddQuartz(options =>
         {
-            options.UseMicrosoftDependencyInjectionJobFactory();
             options.UseSimpleTypeLoader();
             options.UseInMemoryStore();
 
