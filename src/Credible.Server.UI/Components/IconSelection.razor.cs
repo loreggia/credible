@@ -4,7 +4,7 @@ using Microsoft.JSInterop;
 
 namespace Credible.Server.UI.Components;
 
-public partial class IconSelection
+public partial class IconSelection : IAsyncDisposable
 {
     private const int ItemHeight = 32;
 
@@ -15,6 +15,12 @@ public partial class IconSelection
     private IJSObjectReference? _jsModule;
     private string? _searchValue;
     private Virtualize<ListItem> _virtualize = null!;
+
+    [Inject]
+    public IconProvider IconProvider { get; set; } = null!;
+
+    [Inject]
+    public IJSRuntime JsRuntime { get; set; } = null!;
 
     [Parameter]
     public string? SelectedIcon { get; set; }
@@ -33,7 +39,7 @@ public partial class IconSelection
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/IconSelection.min.js");
+        _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/IconSelection.min.js");
     }
 
     protected override void OnInitialized()

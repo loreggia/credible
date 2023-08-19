@@ -1,7 +1,4 @@
 using Credible.Shared.Models.Clients;
-using FluentValidation;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Clients;
 

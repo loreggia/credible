@@ -8,8 +8,10 @@ namespace Credible.Server.Infrastructure.Swagger;
 /// <summary>
 /// Represents the Swagger/Swashbuckle operation filter used to document the implicit API version parameter.
 /// </summary>
-/// <remarks>This <see cref="IOperationFilter"/> is only required due to bugs in the <see cref="SwaggerGenerator"/>.
-/// Once they are fixed and published, this class can be removed.</remarks>
+/// <remarks>
+/// This <see cref="IOperationFilter"/> is only required due to bugs in the <see cref="SwaggerGenerator"/>. Once they are fixed and published, this
+/// class can be removed.
+/// </remarks>
 public class SwaggerDefaultValues : IOperationFilter
 {
     /// <summary>
@@ -52,7 +54,7 @@ public class SwaggerDefaultValues : IOperationFilter
 
             if (parameter.Description == null)
             {
-                // ReSharper disable once ConstantConditionalAccessQualifier
+                // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
                 parameter.Description = description.ModelMetadata?.Description;
             }
 

@@ -1,6 +1,4 @@
-using System.Net;
 using Credible.Server.DataAccess;
-using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using Microsoft.EntityFrameworkCore;

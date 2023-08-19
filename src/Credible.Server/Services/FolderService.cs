@@ -129,7 +129,7 @@ public class FolderService : IFolderService
         {
             if (!folders.TryGetValue(folderEntity.Id, out var folder))
             {
-                folder = new Folder(folderEntity.Id, folderEntity.Uid, folderEntity.Name, folderEntity.ParentId);
+                folder = new Folder(folderEntity.Id, folderEntity.Uid, folderEntity.Name, folderEntity.ParentId, folderEntity.SortOrder);
                 folders.Add(folderEntity.Id, folder);
             }
 
@@ -153,7 +153,7 @@ public class FolderService : IFolderService
             }
         }
 
-        var rootFolder = new Folder(0, Guid.Empty, "<Root>", null);
+        var rootFolder = new Folder(0, Guid.Empty, "<Root>", null, 0);
         _cache.Set(GetCacheKey(rootFolder.Uid), rootFolder);
 
         // link hierarchy

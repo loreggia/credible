@@ -1,7 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
-using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.UserGroups;
@@ -25,7 +24,7 @@ public class CreateUserGroupTest : FeatureTest
 
         var entity = await DbContext.UserGroups.FindByUidAsync(response.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("test", entity!.Name);
+        Assert.Equal("test", entity.Name);
     }
 
     [Fact]
@@ -40,7 +39,7 @@ public class CreateUserGroupTest : FeatureTest
 
         var entity = await DbContext.UserGroups.Include(u => u.Users).FindByUidAsync(response.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("asdf", entity!.Name);
+        Assert.Equal("asdf", entity.Name);
         Assert.Contains(entity.Users, u => u.Uid == user.Uid);
     }
 

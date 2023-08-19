@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Credible.Shared;
 
@@ -84,7 +83,7 @@ public class DefaultValueDictionary<TKey, TValue> : IDictionary<TKey, TValue?>
         return _dictionary.Remove(item.Key);
     }
 
-    public bool TryGetValue(TKey key, [MaybeNullWhen(false)] out TValue? value)
+    public bool TryGetValue(TKey key, out TValue? value)
     {
         return _dictionary.TryGetValue(key, out value);
     }

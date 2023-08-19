@@ -4,7 +4,6 @@ using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Services;
 using MediatR;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Credible.Server.Tests.Features;
 

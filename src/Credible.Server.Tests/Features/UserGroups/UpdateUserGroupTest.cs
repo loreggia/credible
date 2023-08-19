@@ -1,9 +1,6 @@
-using System.Net;
 using Credible.Server.DataAccess;
-using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
-using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.UserGroups;
@@ -33,7 +30,7 @@ public class UpdateUserGroupTest : FeatureTest
 
         var entity = await DbContext.UserGroups.Include(g => g.Users).FindByUidAsync(userGroup.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("Newname", entity!.Name);
+        Assert.Equal("Newname", entity.Name);
         Assert.Contains(entity.Users, x => x.Uid == user.Uid);
     }
 

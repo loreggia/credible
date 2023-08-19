@@ -8,12 +8,13 @@ public class Folder
     private readonly HashSet<Folder> _children = new();
     private readonly Dictionary<Guid, FolderPermission> _permissions = new();
 
-    public Folder(long id, Guid uid, string name, long? parentId)
+    public Folder(long id, Guid uid, string name, long? parentId, int sortOrder)
     {
         Id = id;
         Uid = uid;
         Name = name;
         ParentId = parentId;
+        SortOrder = sortOrder;
     }
 
     public IReadOnlyCollection<Folder> Children => _children;
@@ -22,6 +23,7 @@ public class Folder
     public Folder? Parent { get; private set; }
     public long? ParentId { get; private set; }
     public IReadOnlyCollection<FolderPermission> Permissions => _permissions.Values;
+    public int SortOrder { get; set; }
     public Guid Uid { get; }
 
     public void AddChild(Folder folder)
@@ -79,10 +81,7 @@ public class Folder
         Parent = parent;
         ParentId = parent?.Id;
 
-        if (parent != null && !parent._children.Contains(this))
-        {
-            parent._children.Add(this);
-        }
+        parent?._children.Add(this);
     }
 
     private static PermissionLevel GetHigherLevel(PermissionLevel first, PermissionLevel second)

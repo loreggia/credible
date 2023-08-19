@@ -1,11 +1,6 @@
-using System.Net;
 using Credible.Server.DataAccess;
-using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
-using FluentValidation;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Credible.Server.Tests.Features.Secrets;
 

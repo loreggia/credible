@@ -1,0 +1,9 @@
+::deep .audit-table {
+    max-height: 80vh;
+
+    &-row {
+        td {
+            white-space: nowrap;
+        }
+    }
+}

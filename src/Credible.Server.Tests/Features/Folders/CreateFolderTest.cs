@@ -1,12 +1,8 @@
-using System.Net;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
-using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
-using FluentValidation;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Credible.Server.Tests.Features.Folders;
 
@@ -87,7 +83,7 @@ public class CreateFolderTest : FeatureTest
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var folder = await dbContext.Folders.FindByUidAsync(response.Uid);
         Assert.NotNull(folder);
-        Assert.Equal("Name", folder!.Name);
+        Assert.Equal("Name", folder.Name);
         Assert.Equal("Icon", folder.Icon);
         Assert.Equal(response.Uid, folder.Uid);
         Assert.Null(folder.ParentId);
@@ -115,7 +111,7 @@ public class CreateFolderTest : FeatureTest
 
         var folder = await dbContext.Folders.FindByUidAsync(response.Uid);
         Assert.NotNull(folder);
-        Assert.Equal("Name", folder!.Name);
+        Assert.Equal("Name", folder.Name);
         Assert.Equal(response.Uid, folder.Uid);
         Assert.Equal(parent.Id, folder.ParentId);
         Assert.Null(folder.Icon);

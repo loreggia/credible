@@ -1,4 +1,3 @@
-using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -8,14 +7,12 @@ namespace Credible.Server.DataAccess;
 
 public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, long>
 {
-    private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
-
-    public ApplicationDbContext(DbContextOptions options, IClaimsPrincipalAccessor claimsPrincipalAccessor)
+    public ApplicationDbContext(DbContextOptions options)
         : base(options)
     {
-        _claimsPrincipalAccessor = claimsPrincipalAccessor;
-        SavingChanges += OnSavingChanges;
     }
+
+    public DbSet<AuditEntity> Audit { get; set; } = null!;
 
     public DbSet<FolderEntity> Folders { get; set; } = null!;
 
@@ -42,6 +39,12 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.Entity<AuditEntity>(t =>
+        {
+            t.ToTable("Audit");
+            t.HasKey(x => x.Id);
+        });
 
         builder.Entity<FolderEntity>(t =>
         {
@@ -118,26 +121,5 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
                 .WithMany(r => r.Users)
                 .UsingEntity<IdentityUserRole<long>>();
         });
-    }
-
-    private void OnSavingChanges(object? sender, SavingChangesEventArgs e)
-    {
-        var user = _claimsPrincipalAccessor.ClaimsPrincipal.Identity?.Name ?? "Unknown user";
-
-        foreach (var entry in ChangeTracker.Entries())
-        {
-            if (entry.Entity is IEntity entity)
-            {
-                if (entry.State == EntityState.Added)
-                {
-                    entity.Creator = user;
-                    entity.Modifier = user;
-                }
-                else if (entry.State == EntityState.Modified)
-                {
-                    entity.Modifier = user;
-                }
-            }
-        }
     }
 }
