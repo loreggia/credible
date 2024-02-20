@@ -7,7 +7,7 @@ public class JsonTransformHandlerTest
     [Theory]
     [InlineData(null)]
     [InlineData("")]
-    public async Task EmptyPath_ReturnsInput(string expression)
+    public async Task EmptyPath_ReturnsInput(string? expression)
     {
         var handler = new JsonTransformHandler();
 

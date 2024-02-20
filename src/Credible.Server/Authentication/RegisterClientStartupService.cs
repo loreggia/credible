@@ -54,7 +54,7 @@ public class RegisterClientStartupService : IHostedService
                 Permissions.Prefixes.Scope + SharedGlobals.Scopes.Admin,
                 Permissions.Prefixes.Scope + SharedGlobals.Scopes.Api
             },
-            Type = ClientTypes.Public,
+            ClientType = ClientTypes.Public,
             ConsentType = ConsentTypes.Implicit
         };
 

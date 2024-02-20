@@ -25,7 +25,7 @@ public static class CreateClient
                 ClientId = Guid.NewGuid().ToString("D"),
                 ClientSecret = RandomStringGenerator.GetString(32),
                 DisplayName = request.Name,
-                Type = ClientTypes.Confidential,
+                ClientType = ClientTypes.Confidential,
                 Permissions =
                 {
                     OpenIddictConstants.Permissions.Endpoints.Token,

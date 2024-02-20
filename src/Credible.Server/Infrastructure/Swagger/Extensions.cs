@@ -1,8 +1,9 @@
 using System.Configuration;
 using System.Reflection;
+using Asp.Versioning;
+using Asp.Versioning.ApiExplorer;
 using Credible.Server.Authentication;
 using Credible.Shared;
-using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
@@ -25,15 +26,14 @@ public static class Extensions
             .Get<AuthenticationOptions>()
             ?? throw new ConfigurationErrorsException($"Missing {nameof(AuthenticationOptions)} at {AuthenticationOptions.Section}.");
 
-        services.AddApiVersioning(c =>
-        {
-            c.ReportApiVersions = true;
-            c.AssumeDefaultVersionWhenUnspecified = true;
-            c.DefaultApiVersion = new ApiVersion(1, 0);
-        });
-
-        services.AddVersionedApiExplorer(
-            options =>
+        services
+            .AddApiVersioning(c =>
+            {
+                c.ReportApiVersions = true;
+                c.AssumeDefaultVersionWhenUnspecified = true;
+                c.DefaultApiVersion = new ApiVersion(1, 0);
+            })
+            .AddApiExplorer(options =>
             {
                 // add the versioned api explorer, which also adds IApiVersionDescriptionProvider service
                 // note: the specified format code will format the version as "'v'major[.minor][-status]"
