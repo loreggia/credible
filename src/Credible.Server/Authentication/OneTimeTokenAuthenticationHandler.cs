@@ -23,11 +23,10 @@ public class OneTimeTokenAuthenticationHandler : AuthenticationHandler<OneTimeTo
         IOptionsMonitor<OneTimeTokenAuthenticationOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder,
-        ISystemClock clock,
         IOneTimeTokenService tokenService,
         SignInManager<UserEntity> signInManager,
         ClientApplicationPrincipalFactory clientApplicationPrincipalFactory)
-        : base(options, logger, encoder, clock)
+        : base(options, logger, encoder)
     {
         _tokenService = tokenService;
         _signInManager = signInManager;
