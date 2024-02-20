@@ -14,7 +14,7 @@ public class TextTransformHandlerTest
     [InlineData(null, TextTransformMode.RegEx, true)]
     [InlineData("", TextTransformMode.RegEx, false)]
     [InlineData("", TextTransformMode.RegEx, true)]
-    public async Task EmptyExpression_ReturnsInput(string expression, TextTransformMode mode, bool ignoreCase)
+    public async Task EmptyExpression_ReturnsInput(string? expression, TextTransformMode mode, bool ignoreCase)
     {
         var handler = new TextTransformHandler();
 
