@@ -18,7 +18,7 @@ jobs:
         dotnet-version: 8.x
 
     - name: Docker build
-      run: dotnet publish ./src/Credible.Server/Credible.Server.csproj -c Release -p:PublishProfile=DefaultContainer -p:ContainerImageTags=${{ github.event.release.tag_name }}
+      run: dotnet publish ./src/Credible.Server/Credible.Server.csproj -c Release -p:PublishProfile=DefaultContainer -p:ContainerImageTag=${{ github.event.release.tag_name }}
 
     - name: Docker login
       uses: docker/login-action@v2
