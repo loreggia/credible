@@ -40,8 +40,11 @@ public class SmtpOptions
 {
     public SmtpOptions()
     {
-        Port = 25;
+        Port = 587;
+        EnableSsl = true;
     }
+
+    public bool EnableSsl { get; set; }
 
     [Required]
     public string Host { get; set; } = null!;

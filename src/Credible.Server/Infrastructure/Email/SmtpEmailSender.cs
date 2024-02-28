@@ -32,7 +32,10 @@ public class SmtpEmailSender : IEmailSender
             IsBodyHtml = true
         };
 
-        var client = new SmtpClient(options.Smtp.Host, options.Smtp.Port);
+        var client = new SmtpClient(options.Smtp.Host, options.Smtp.Port)
+        {
+            EnableSsl = options.Smtp.EnableSsl
+        };
 
         if (!string.IsNullOrEmpty(options.Smtp.Username))
         {
