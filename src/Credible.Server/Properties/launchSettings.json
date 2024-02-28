@@ -32,8 +32,18 @@
     "Docker": {
       "commandName": "Docker",
       "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Credible__Database__Provider": "Sqlite",
+        "Credible__Database__ConnectionString": "Data Source=/home/app/ApplicationDbContext.db",
+        "Credible__Email__FromAddress": "debug@credible",
+        "Credible__Authentication__Authority": "https://localhost:5000",
+        "Credible__Authentication__UiRedirectUrls": "https://oauth.pstmn.io/v1/callback"
+      },
       "publishAllPorts": true,
-      "useSSL": true
+      "useSSL": true,
+      "httpPort": 5001,
+      "sslPort": 5000
     }
   }
 }

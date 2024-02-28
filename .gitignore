@@ -357,7 +357,7 @@ MigrationBackup/
 # Frontend libraries
 **/wwwroot/lib/
 
-# Generated styles
-Global.css
-Global.min.css
-*.razor.css
+# Generated code
+**/wwwroot/css/
+**/wwwroot/js/
+*.razor.css*

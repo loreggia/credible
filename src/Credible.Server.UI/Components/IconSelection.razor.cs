@@ -39,7 +39,7 @@ public partial class IconSelection : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/IconSelection.min.js");
+        _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/components/IconSelection.js");
     }
 
     protected override void OnInitialized()

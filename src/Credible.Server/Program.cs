@@ -93,6 +93,7 @@ public static class Program
         app.UseSwaggerDefault();
 
         app.UseBlazorFrameworkFiles();
+        app.UseWebOptimizer();
         app.UseStaticFiles();
 
         app.UseRouting();
@@ -127,6 +128,16 @@ public static class Program
 
         services.AddControllersWithViews(x => x.ModelBinderProviders.Insert(0, new MultipartJsonModelBinderProvider()));
         services.AddRazorPages();
+
+        services.AddWebOptimizer(pipeline =>
+        {
+            pipeline
+                .AddCssBundle("/css/site.css", "css/site.css")
+                .MinifyCss();
+            pipeline
+                .AddJavaScriptBundle("/js/site.js", "js/site.js")
+                .MinifyJavaScript();
+        });
 
         services.Configure<ForwardedHeadersOptions>(x => x.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 

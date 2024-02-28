@@ -42,7 +42,7 @@ public partial class CopyToClipboard : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/components/CopyToClipboard.min.js");
+        _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/components/CopyToClipboard.js");
     }
 
     private async Task OnCopy()

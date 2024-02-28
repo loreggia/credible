@@ -77,17 +77,30 @@ public class LoginModel : PageModel
             if (Input.Password == _adminTokenProvider.Token)
             {
                 var user = await _signInManager.UserManager.FindByNameAsync(Input.Email);
-                if (user != null)
+                if (user == null)
                 {
-                    if (!await _signInManager.UserManager.IsInRoleAsync(user, SharedGlobals.Roles.Admin))
+                    user = new UserEntity
                     {
-                        await _signInManager.UserManager.AddToRoleAsync(user, SharedGlobals.Roles.Admin);
-                    }
-
-                    await _signInManager.SignInAsync(user, false);
-                    _logger.LogInformation("User logged in with admin token: {userName}.", Input.Email);
-                    return LocalRedirect(returnUrl);
+                        Email = Input.Email,
+                        UserName = Input.Email,
+                        EmailConfirmed = true,
+                        LockoutEnabled = false
+                    };
+                    var userPassword = RandomStringGenerator.GetString(16);
+                    await _signInManager.UserManager.CreateAsync(user, userPassword);
+                    _logger.LogInformation("New admin user created with password: {userPassword}", userPassword);
                 }
+
+                await _signInManager.UserManager.SetLockoutEnabledAsync(user, false);
+
+                if (!await _signInManager.UserManager.IsInRoleAsync(user, SharedGlobals.Roles.Admin))
+                {
+                    await _signInManager.UserManager.AddToRoleAsync(user, SharedGlobals.Roles.Admin);
+                }
+
+                await _signInManager.SignInAsync(user, false);
+                _logger.LogInformation("User logged in with admin token: {userName}.", Input.Email);
+                return LocalRedirect(returnUrl);
             }
             // This doesn't count login failures towards account lockout To enable password failures to trigger account lockout, set lockoutOnFailure: true
             var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
