@@ -51,7 +51,7 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _fileDownloadModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./scripts/FileDownload.min.js");
+        _fileDownloadModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/FileDownload.js");
     }
 
     protected override async Task OnInitializedAsync()

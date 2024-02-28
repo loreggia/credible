@@ -1,19 +1,18 @@
 {
   "version": "1.0.0",
-  "name": "credible.server.ui",
+  "name": "@credible/ui",
   "private": true,
   "scripts": {
-    "scss": "msbuild -t:BeforeBuild",
-    "watch": "npm-watch"
+    "build": "npm run build-scripts && npm run build-styles",
+    "build-scripts": "esbuild wwwroot/src/**/*.ts --outdir=wwwroot/js --target=es6",
+    "build-styles": "sass wwwroot/src/Global.scss wwwroot/css/Global.css && sass Components Pages"
   },
-  "devDependencies": {
-    "npm-watch": "0.11.0",
+  "dependencies": {
     "text-security": "3.2.1"
   },
-  "watch": {
-    "scss": {
-      "patterns": [ "." ],
-      "extensions": "scss"
-    }
+  "devDependencies": {
+    "esbuild": "0.20.1",
+    "sass": "1.71.1",
+    "typescript": "5.3.3"
   }
 }

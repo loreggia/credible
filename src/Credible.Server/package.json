@@ -1,12 +1,22 @@
 {
   "version": "1.0.0",
-  "name": "credible.server",
+  "name": "@credible/server",
   "private": true,
-  "devDependencies": {
+  "scripts": {
+    "build": "npm run build-scripts && npm run build-styles",
+    "build-scripts": "tsc && esbuild wwwroot/src/scripts/index.ts --bundle --outfile=wwwroot/js/site.js --target=es6",
+    "build-styles": "sass wwwroot/src/styles/index.scss wwwroot/css/site.css"
+  },
+  "dependencies": {
     "@paulmillr/qr": "0.1.1",
-    "bootstrap": "5.3.0",
-    "jquery": "3.7.0",
-    "jquery-validation": "1.19.5",
+    "bootstrap": "5.3.3",
+    "jquery": "3.7.1",
+    "jquery-validation": "1.20.0",
     "jquery-validation-unobtrusive": "3.2.12"
+  },
+  "devDependencies": {
+    "esbuild": "0.20.1",
+    "sass": "1.71.1",
+    "typescript": "5.3.3"
   }
 }
