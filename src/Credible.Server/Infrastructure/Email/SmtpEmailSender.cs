@@ -50,6 +50,7 @@ public class SmtpEmailSender : IEmailSender
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to send SMTP message to {to}. Subject: {subject}", email, subject);
+            throw;
         }
     }
 }
