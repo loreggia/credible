@@ -69,6 +69,7 @@ public static class Program
         using var startupScope = app.Services.CreateScope();
         var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         dbContext.Database.Migrate();
+        var httpOptions = startupScope.ServiceProvider.GetRequiredService<IOptions<HttpOptions>>();
 
         // Configure the HTTP request pipeline.
         app.UseForwardedHeaders();
@@ -80,15 +81,22 @@ public static class Program
         else
         {
             app.UseExceptionHandler("/Error");
-            // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-            app.UseHsts();
+
+            if (httpOptions.Value.EnableHsts)
+            {
+                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                app.UseHsts();
+            }
         }
 
         app.UseSerilogRequestLogging();
 
         app.UseMiddleware<UnhandledExceptionMiddleware>();
 
-        app.UseHttpsRedirection();
+        if (httpOptions.Value.EnableHttpsRedirection)
+        {
+            app.UseHttpsRedirection();
+        }
 
         app.UseSwaggerDefault();
 
@@ -128,6 +136,7 @@ public static class Program
         services.AddControllersWithViews(x => x.ModelBinderProviders.Insert(0, new MultipartJsonModelBinderProvider()));
         services.AddRazorPages();
 
+        services.AddOptions<HttpOptions>().BindConfiguration(HttpOptions.Section).ValidateDataAnnotations().ValidateOnStart();
         services.Configure<ForwardedHeadersOptions>(x => x.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
         services.AddCredibleDatabase(configuration);
