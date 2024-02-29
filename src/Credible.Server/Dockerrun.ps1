@@ -9,4 +9,4 @@ docker run -it --rm --name credible-dev `
     -e "ASPNETCORE_URLS=http://+:80" `
     -e "ASPNETCORE_HTTPS_PORT=" `
     -p 5000:80 `
-    loreggia/credible:latest
+    loreggia/credible:dev
