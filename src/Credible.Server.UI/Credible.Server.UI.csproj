@@ -1,8 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
 
   <ItemGroup>
-    <Content Remove="libman.json" />
-    <None Include="libman.json" />
     <Content Remove="package.json" />
     <None Include="package.json" />
     <Content Remove="package-lock.json" />
