@@ -105,7 +105,7 @@ public partial class UserGroups
 
         try
         {
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<Shared.Models.Users.UserListItem>>("Users");
+            var response = await HttpClient.GetFromJsonAsync("Users", GeneratedJsonContext.Web.ListResponseUserListItem);
             if (response?.Items != null)
             {
                 _users.AddRange(response.Items.Select(i => new User(i.Uid, i.Email)));
@@ -127,7 +127,7 @@ public partial class UserGroups
     {
         if (userGroup.Uid != null)
         {
-            var detailResponse = await HttpClient.GetFromJsonAsync<UserGroupDetailResponse>($"UserGroups/{userGroup.Uid}");
+            var detailResponse = await HttpClient.GetFromJsonAsync($"UserGroups/{userGroup.Uid}", GeneratedJsonContext.Web.UserGroupDetailResponse);
             if (detailResponse != null)
             {
                 userGroup.Users = detailResponse.Users;

@@ -1,0 +1,54 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Credible.Shared.Models.Audit;
+using Credible.Shared.Models.Clients;
+using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Secrets;
+using Credible.Shared.Models.Transforms;
+using Credible.Shared.Models.UserGroups;
+using Credible.Shared.Models.Users;
+
+namespace Credible.Shared.Models;
+
+[JsonSerializable(typeof(ErrorResponse))]
+[JsonSerializable(typeof(ListResponse<AuditListItem>))]
+[JsonSerializable(typeof(AuditListRequest))]
+[JsonSerializable(typeof(ResetClientSecretResponse))]
+[JsonSerializable(typeof(CreateClientRequest))]
+[JsonSerializable(typeof(CreateClientResponse))]
+[JsonSerializable(typeof(UpdateClientRequest))]
+[JsonSerializable(typeof(CreateFolderRequest))]
+[JsonSerializable(typeof(CreateFolderResponse))]
+[JsonSerializable(typeof(UpdateFolderRequest))]
+[JsonSerializable(typeof(UpdateFolderPermissionsRequest))]
+[JsonSerializable(typeof(GetSecretResponse))]
+[JsonSerializable(typeof(CreateSecretRequest))]
+[JsonSerializable(typeof(UpdateSecretRequest))]
+[JsonSerializable(typeof(ListResponse<FolderListItem>))]
+[JsonSerializable(typeof(TransformHandlerListResponse))]
+[JsonSerializable(typeof(GetTransformResponse))]
+[JsonSerializable(typeof(GetTransformResponse.TransformStep), TypeInfoPropertyName = "GetTransformResponseStep")]
+[JsonSerializable(typeof(IEnumerable<GetTransformResponse.TransformStep>),
+    TypeInfoPropertyName = "GetTransformResponseSteps")]
+[JsonSerializable(typeof(CreateTransformRequest))]
+[JsonSerializable(typeof(CreateTransformRequest.TransformStep), TypeInfoPropertyName = "CreateTransformRequestStep")]
+[JsonSerializable(typeof(IEnumerable<CreateTransformRequest.TransformStep>),
+    TypeInfoPropertyName = "CreateTransformRequestSteps")]
+[JsonSerializable(typeof(UpdateTransformRequest))]
+[JsonSerializable(typeof(UpdateTransformRequest.TransformStep), TypeInfoPropertyName = "UpdateTransformRequestStep")]
+[JsonSerializable(typeof(IEnumerable<UpdateTransformRequest.TransformStep>),
+    TypeInfoPropertyName = "UpdateTransformRequestSteps")]
+[JsonSerializable(typeof(ExecuteTransformPreviewRequest))]
+[JsonSerializable(typeof(ExecuteTransformResponse))]
+[JsonSerializable(typeof(CreateUserGroupRequest))]
+[JsonSerializable(typeof(UpdateUserGroupRequest))]
+[JsonSerializable(typeof(ListResponse<UserListItem>))]
+[JsonSerializable(typeof(UserGroupDetailResponse))]
+[JsonSerializable(typeof(CreateUserRequest))]
+[JsonSerializable(typeof(UpdateUserRequest))]
+[JsonSerializable(typeof(ListResponse<UserGroupListItem>))]
+[JsonSerializable(typeof(UserDetailResponse))]
+public partial class GeneratedJsonContext : JsonSerializerContext
+{
+    public static GeneratedJsonContext Web { get; } = new(new JsonSerializerOptions(JsonSerializerDefaults.Web));
+}

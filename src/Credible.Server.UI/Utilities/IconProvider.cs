@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 namespace Credible.Server.UI.Utilities;
@@ -7,7 +8,7 @@ public class IconProvider
     private readonly Dictionary<string, FieldInfo> _iconFields;
     private readonly string[] _iconNames;
 
-    public IconProvider(Type iconsType)
+    public IconProvider([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] Type iconsType)
     {
         var fields = iconsType
             .GetFields(BindingFlags.Static | BindingFlags.Public)

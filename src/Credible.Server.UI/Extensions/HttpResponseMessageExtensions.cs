@@ -14,7 +14,7 @@ public static class HttpResponseMessageExtensions
 
         try
         {
-            return await message.Content.ReadFromJsonAsync<ErrorResponse>();
+            return await message.Content.ReadFromJsonAsync(GeneratedJsonContext.Web.ErrorResponse);
         }
         catch
         {

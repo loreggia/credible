@@ -100,7 +100,7 @@ public partial class Clients
         using var response = await HttpClient.PutAsync($"Clients/{client.Id}/ResetSecret", null);
         if (response.IsSuccessStatusCode)
         {
-            var result = await response.Content.ReadFromJsonAsync<ResetClientSecretResponse>();
+            var result = await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Web.ResetClientSecretResponse);
             await ShowSecretDialogAsync(client, result?.Secret ?? "Failed to fetch secret.");
         }
         else

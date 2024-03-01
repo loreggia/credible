@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Users.Models;
+using Credible.Shared.Models;
 using Credible.Shared.Models.Users;
 
 namespace Credible.Server.UI.Pages.Users.Components;
@@ -44,12 +45,12 @@ public partial class EditUserDialog
             if (User.Uid == null)
             {
                 var createRequest = new CreateUserRequest(User.Email!, User.IsAdmin, User.UserGroups);
-                response = await HttpClient.PostAsJsonAsync("Users", createRequest);
+                response = await HttpClient.PostAsJsonAsync("Users", createRequest, GeneratedJsonContext.Web.CreateUserRequest);
             }
             else
             {
                 var updateRequest = new UpdateUserRequest(User.Uid.Value, User.Email!, User.IsAdmin, User.UserGroups);
-                response = await HttpClient.PutAsJsonAsync($"Users/{User.Uid}", updateRequest);
+                response = await HttpClient.PutAsJsonAsync($"Users/{User.Uid}", updateRequest, GeneratedJsonContext.Web.UpdateUserRequest);
             }
 
             Snackbar.HandleResponse(response);
