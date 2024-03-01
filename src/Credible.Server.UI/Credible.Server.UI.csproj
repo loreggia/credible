@@ -1,14 +1,21 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
 
+  <PropertyGroup>
+    <PublishTrimmed>true</PublishTrimmed>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+  </PropertyGroup>
+
   <ItemGroup>
-    <Content Remove="libman.json" />
-    <None Include="libman.json" />
     <Content Remove="package.json" />
     <None Include="package.json" />
     <Content Remove="package-lock.json" />
     <None Include="package-lock.json" />
     <Content Remove="tsconfig.json" />
     <None Include="tsconfig.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <TrimmerRootDescriptor Include="RootDescriptors.xml" />
   </ItemGroup>
 
   <ItemGroup>

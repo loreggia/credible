@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Credible.Server.UI.Extensions;
 
@@ -7,6 +8,7 @@ public static class PropertyExtensions
 {
     private static readonly ConcurrentDictionary<Type, PropertyDescriptorCollection> _propertyCache = new();
 
+    [RequiresUnreferencedCode("Gets the properties of the current object using TypeDescriptor.GetProperties")]
     public static void GetPropertyValues(this object? obj, IDictionary<string, object?> values)
     {
         values.Clear();
@@ -23,6 +25,7 @@ public static class PropertyExtensions
         }
     }
 
+    [RequiresUnreferencedCode("Gets the properties of the current object using TypeDescriptor.GetProperties")]
     public static void SetPropertyValues(this object? obj, IDictionary<string, object?> values)
     {
         if (obj == null)

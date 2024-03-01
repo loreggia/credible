@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Extensions;
+using Credible.Shared.Models;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
@@ -115,7 +116,7 @@ public partial class EditSecretDialog : IAsyncDisposable
             _isLoading = true;
             StateHasChanged();
 
-            var response = await HttpClient.GetFromJsonAsync<GetSecretResponse>($"Secrets/{SecretUid}");
+            var response = await HttpClient.GetFromJsonAsync($"Secrets/{SecretUid}", GeneratedJsonContext.Web.GetSecretResponse);
             if (response != null)
             {
                 _secret = new Secret(
@@ -170,13 +171,13 @@ public partial class EditSecretDialog : IAsyncDisposable
             if (_secret.Uid == null)
             {
                 var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, _secret.Value);
-                content.Add(JsonContent.Create(request), "request");
+                content.Add(JsonContent.Create(request, GeneratedJsonContext.Web.CreateSecretRequest), "request");
                 response = await HttpClient.PostAsync("Secrets", content);
             }
             else
             {
                 var request = new UpdateSecretRequest(_secret.Uid.Value, _secret.Name!, _secret.Value, _deletedFiles);
-                content.Add(JsonContent.Create(request), "request");
+                content.Add(JsonContent.Create(request, GeneratedJsonContext.Web.UpdateSecretRequest), "request");
                 response = await HttpClient.PutAsync($"Secrets/{_secret.Uid}", content);
             }
 

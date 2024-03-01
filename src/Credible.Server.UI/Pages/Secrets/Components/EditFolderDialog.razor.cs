@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
+using Credible.Shared.Models;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 
@@ -38,12 +39,12 @@ public partial class EditFolderDialog
             if (Folder.Uid == null)
             {
                 var request = new CreateFolderRequest(Folder.Name!, Folder.ParentUid, Folder.IconName);
-                response = await HttpClient.PostAsJsonAsync("Folders", request);
+                response = await HttpClient.PostAsJsonAsync("Folders", request, GeneratedJsonContext.Web.CreateFolderRequest);
             }
             else
             {
                 var request = new UpdateFolderRequest(Folder.Uid.Value, Folder.Name!, Folder.ParentUid, Folder.IconName, Folder.SortOrder);
-                response = await HttpClient.PutAsJsonAsync($"Folders/{Folder.Uid}", request);
+                response = await HttpClient.PutAsJsonAsync($"Folders/{Folder.Uid}", request, GeneratedJsonContext.Web.UpdateFolderRequest);
             }
 
             if (!response.IsSuccessStatusCode)
@@ -54,7 +55,7 @@ public partial class EditFolderDialog
 
             if (Folder.Uid == null)
             {
-                var createResponse = await response.Content.ReadFromJsonAsync<CreateFolderResponse>();
+                var createResponse = await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Web.CreateFolderResponse);
                 if (createResponse != null)
                 {
                     Folder.Uid = createResponse.Uid;
@@ -67,7 +68,7 @@ public partial class EditFolderDialog
                     .Permissions
                     .Select(p => new PermissionUpdateItem(p.Uid, p.ObjectUid, p.Type, p.Level));
                 var permissionsRequest = new UpdateFolderPermissionsRequest(Folder.Uid.Value, permissions);
-                response = await HttpClient.PutAsJsonAsync($"Folders/{Folder.Uid}/Permissions", permissionsRequest);
+                response = await HttpClient.PutAsJsonAsync($"Folders/{Folder.Uid}/Permissions", permissionsRequest, GeneratedJsonContext.Web.UpdateFolderPermissionsRequest);
             }
 
             Snackbar.HandleResponse(response);

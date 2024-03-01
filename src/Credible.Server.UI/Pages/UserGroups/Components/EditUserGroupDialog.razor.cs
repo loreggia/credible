@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.UserGroups.Models;
+using Credible.Shared.Models;
 using Credible.Shared.Models.UserGroups;
 
 namespace Credible.Server.UI.Pages.UserGroups.Components;
@@ -44,12 +45,12 @@ public partial class EditUserGroupDialog
             if (UserGroup.Uid == null)
             {
                 var createRequest = new CreateUserGroupRequest(UserGroup.Name!, UserGroup.Users);
-                response = await HttpClient.PostAsJsonAsync("UserGroups", createRequest);
+                response = await HttpClient.PostAsJsonAsync("UserGroups", createRequest, GeneratedJsonContext.Web.CreateUserGroupRequest);
             }
             else
             {
                 var updateRequest = new UpdateUserGroupRequest(UserGroup.Uid.Value, UserGroup.Name!, UserGroup.Users);
-                response = await HttpClient.PutAsJsonAsync($"UserGroups/{UserGroup.Uid}", updateRequest);
+                response = await HttpClient.PutAsJsonAsync($"UserGroups/{UserGroup.Uid}", updateRequest, GeneratedJsonContext.Web.UpdateUserGroupRequest);
             }
 
             Snackbar.HandleResponse(response);

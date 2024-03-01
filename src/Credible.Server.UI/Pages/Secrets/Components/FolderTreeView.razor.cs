@@ -85,7 +85,7 @@ public partial class FolderTreeView
 
         try
         {
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<FolderListItem>>("folders");
+            var response = await HttpClient.GetFromJsonAsync("folders", GeneratedJsonContext.Web.ListResponseFolderListItem);
 
             if (response?.Items != null)
             {

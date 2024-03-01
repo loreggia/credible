@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Transforms.Models;
+using Credible.Shared.Models;
 using Credible.Shared.Models.Transforms;
 
 using TransformStep = Credible.Server.UI.Pages.Transforms.Models.TransformStep;
@@ -94,7 +95,7 @@ public partial class EditTransformDialog
 
     private async Task LoadHandlersAsync()
     {
-        var response = await HttpClient.GetFromJsonAsync<TransformHandlerListResponse>("Transforms/Handlers");
+        var response = await HttpClient.GetFromJsonAsync("Transforms/Handlers", GeneratedJsonContext.Web.TransformHandlerListResponse);
         if (response?.Items != null)
         {
             _handlers = response.Items.ToList();
@@ -114,7 +115,7 @@ public partial class EditTransformDialog
             return;
         }
 
-        var response = await HttpClient.GetFromJsonAsync<GetTransformResponse>($"Transforms/{TransformUid}");
+        var response = await HttpClient.GetFromJsonAsync($"Transforms/{TransformUid}", GeneratedJsonContext.Web.GetTransformResponse);
         if (response != null)
         {
             _transform = new Transform(
@@ -148,13 +149,13 @@ public partial class EditTransformDialog
             {
                 var steps = _transform.Steps.Select(s => new CreateTransformRequest.TransformStep(s.Name!, s.Type!, s.Options.ToDictionary(x => x.Key, x => x.Value)));
                 var request = new CreateTransformRequest(_transform.Name!, steps);
-                response = await HttpClient.PostAsJsonAsync("Transforms", request);
+                response = await HttpClient.PostAsJsonAsync("Transforms", request, GeneratedJsonContext.Web.CreateTransformRequest);
             }
             else
             {
                 var steps = _transform.Steps.Select(s => new UpdateTransformRequest.TransformStep(s.Uid, s.Name!, s.Type!, s.Options.ToDictionary(x => x.Key, x => x.Value)));
                 var request = new UpdateTransformRequest(_transform.Uid.Value, _transform.Name!, steps);
-                response = await HttpClient.PutAsJsonAsync($"Transforms/{_transform.Uid}", request);
+                response = await HttpClient.PutAsJsonAsync($"Transforms/{_transform.Uid}", request, GeneratedJsonContext.Web.UpdateTransformRequest);
             }
 
             Snackbar.HandleResponse(response);
@@ -190,8 +191,8 @@ public partial class EditTransformDialog
                 .Where(s => !string.IsNullOrEmpty(s.Type))
                 .Select(s => new ExecuteTransformPreviewRequest.TransformPreviewStep(s.Type!, s.Options.ToDictionary(x => x.Key, x => x.Value)));
             var request = new ExecuteTransformPreviewRequest(_previewInput ?? "", steps);
-            var httpResponse = await HttpClient.PostAsJsonAsync("Transforms/ExecutePreview", request);
-            var response = await httpResponse.Content.ReadFromJsonAsync<ExecuteTransformResponse>();
+            var httpResponse = await HttpClient.PostAsJsonAsync("Transforms/ExecutePreview", request, GeneratedJsonContext.Web.ExecuteTransformPreviewRequest);
+            var response = await httpResponse.Content.ReadFromJsonAsync(GeneratedJsonContext.Web.ExecuteTransformResponse);
             if (response?.Success == true)
             {
                 _previewOutput = response.Output;

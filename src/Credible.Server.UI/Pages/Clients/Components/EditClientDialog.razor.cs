@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Clients.Models;
+using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 
 namespace Credible.Server.UI.Pages.Clients.Components;
@@ -38,17 +39,17 @@ public partial class EditClientDialog
             if (Client.Id == null)
             {
                 var request = new CreateClientRequest(Client.Name!);
-                response = await HttpClient.PostAsJsonAsync("Clients", request);
+                response = await HttpClient.PostAsJsonAsync("Clients", request, GeneratedJsonContext.Web.CreateClientRequest);
 
                 if (response.IsSuccessStatusCode)
                 {
-                    result = await response.Content.ReadFromJsonAsync<CreateClientResponse>();
+                    result = await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Web.CreateClientResponse);
                 }
             }
             else
             {
                 var request = new UpdateClientRequest(Client.Id, Client.Name!);
-                response = await HttpClient.PutAsJsonAsync($"Clients/{Client.Id}", request);
+                response = await HttpClient.PutAsJsonAsync($"Clients/{Client.Id}", request, GeneratedJsonContext.Web.UpdateClientRequest);
             }
 
             Snackbar.HandleResponse(response);
