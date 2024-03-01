@@ -1,20 +1,24 @@
 <Project>
-  <PropertyGroup>
-    <BuildDependsOn>
-      NpmInstall;
-      NpmCompile;
-      $(BuildDependsOn)
-    </BuildDependsOn>
-  </PropertyGroup>
   <Target Name="NpmInstall" Inputs="package.json" Outputs="node_modules/.install-stamp" Condition="Exists('package.json') And '$(BuildingForLiveUnitTesting)' != 'true'">
     <Exec Command="npm ci" Condition="'$(RestoreLockedMode)' == 'true'" />
     <Exec Command="npm install" Condition="'$(RestoreLockedMode)' != 'true'" />
     <Touch Files="node_modules/.install-stamp" AlwaysCreate="true" />
   </Target>
+
+  <Target Name="NpmCompile" BeforeTargets="BeforeBuild" DependsOnTargets="NpmInstall" Condition="Exists('package.json') And '$(BuildingForLiveUnitTesting)' != 'true'">
+    <Exec Command="npm run build" />
+
+    <!-- Generated files need to be included manually or they won't get picked up for the Blazor build targets -->
+    <ItemGroup>
+      <None Remove="**/*.css" />
+      <None Include="**/*.css" />
+      <None Remove="**/*.js" />
+      <None Include="**/*.js" />
+    </ItemGroup>
+  </Target>
+
   <Target Name="NpmClean" AfterTargets="Clean" Condition="Exists('package.json')">
     <RemoveDir Directories="node_modules" />
   </Target>
-  <Target Name="NpmCompile" Condition="Exists('package.json') And '$(BuildingForLiveUnitTesting)' != 'true'">
-    <Exec Command="npm run build" />
-  </Target>
+
 </Project>
