@@ -23,14 +23,14 @@ public partial class Clients
     [Inject]
     public ISnackbar Snackbar { get; set; } = null!;
 
-    private async Task<TableData<Client>> GetDataAsync(TableState state)
+    private async Task<TableData<Client>> GetDataAsync(TableState state, CancellationToken ct)
     {
         var result = new TableData<Client>();
 
         try
         {
             var request = new ClientListRequest { Filter = _searchValue, PageIndex = state.Page, PageSize = state.PageSize };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>("Clients", request);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>("Clients", request, ct);
 
             if (response != null)
             {
@@ -121,7 +121,8 @@ public partial class Clients
         {
             { nameof(EditClientDialog.Client), client },
         };
-        var dialogResult = await DialogService.Show<EditClientDialog>(title, parameters).GetReturnValueAsync<CreateClientResponse?>();
+        var dialog = await DialogService.ShowAsync<EditClientDialog>(title, parameters);
+        var dialogResult = await dialog.GetReturnValueAsync<CreateClientResponse?>();
         await _table.ReloadServerData();
         return dialogResult;
     }
@@ -133,7 +134,7 @@ public partial class Clients
             {nameof(SecretDialog.ClientId), client.Id},
             {nameof(SecretDialog.Secret), secret}
         };
-        var dialog = DialogService.Show<SecretDialog>("Client Application Secret", parameters);
+        var dialog = await DialogService.ShowAsync<SecretDialog>("Client Application Secret", parameters);
         await dialog.Result;
     }
 }

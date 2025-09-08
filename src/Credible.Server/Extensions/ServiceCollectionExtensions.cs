@@ -136,9 +136,9 @@ public static class ServiceCollectionExtensions
             .AddServer(options =>
             {
                 options.SetAuthorizationEndpointUris("/connect/authorize")
-                    .SetLogoutEndpointUris("/connect/logout")
+                    .SetEndSessionEndpointUris("/connect/logout")
                     .SetTokenEndpointUris("/connect/token")
-                    .SetUserinfoEndpointUris("/connect/userinfo");
+                    .SetUserInfoEndpointUris("/connect/userinfo");
 
                 options
                     .AllowClientCredentialsFlow()
@@ -157,7 +157,7 @@ public static class ServiceCollectionExtensions
 
                 options.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
-                    .EnableLogoutEndpointPassthrough()
+                    .EnableEndSessionEndpointPassthrough()
                     .EnableStatusCodePagesIntegration()
                     .EnableTokenEndpointPassthrough();
             })

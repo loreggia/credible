@@ -194,10 +194,10 @@ public partial class FolderTreeView
         {
             { nameof(EditFolderDialog.Folder), folder }
         };
-        var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
+        var dialog = await DialogService.ShowAsync<EditFolderDialog>(title, parameters);
         var result = await dialog.Result;
 
-        if (!result.Canceled)
+        if (result is not { Canceled: true })
         {
             await GetDataAsync();
         }

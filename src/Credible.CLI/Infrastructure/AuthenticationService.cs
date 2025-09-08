@@ -1,5 +1,5 @@
 using Credible.CLI.Configuration;
-using IdentityModel.Client;
+using Duende.IdentityModel.Client;
 
 namespace Credible.CLI.Infrastructure;
 
@@ -18,7 +18,8 @@ public class AuthenticationService : IAuthenticationService
 
     public async Task<string> GetAccessTokenAsync()
     {
-        using var client = new HttpClient { BaseAddress = new Uri(_serverOptions.Value.Url) };
+        using var client = new HttpClient();
+        client.BaseAddress = new Uri(_serverOptions.Value.Url);
 
         var discoveryResponse = await client.GetDiscoveryDocumentAsync();
         if (discoveryResponse.IsError)

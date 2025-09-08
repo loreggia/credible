@@ -20,7 +20,7 @@ public partial class EditFolderDialog
     public HttpClient HttpClient { get; set; } = null!;
 
     [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; } = null!;
+    public IMudDialogInstance MudDialog { get; set; } = null!;
 
     [Inject]
     public ISnackbar Snackbar { get; set; } = null!;

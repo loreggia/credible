@@ -32,7 +32,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     public IJSRuntime JsRuntime { get; set; } = null!;
 
     [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; } = null!;
+    public IMudDialogInstance MudDialog { get; set; } = null!;
 
     [Parameter]
     public Guid? SecretUid { get; set; }

@@ -70,7 +70,7 @@ public partial class Users
         await ShowEditDialogAsync("Edit User", user);
     }
 
-    private async Task<TableData<User>> GetDataAsync(TableState tableState)
+    private async Task<TableData<User>> GetDataAsync(TableState tableState, CancellationToken ct)
     {
         var result = new TableData<User>();
 
@@ -82,7 +82,7 @@ public partial class Users
                 PageSize = tableState.PageSize,
                 Filter = _searchValue
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<UserListItem>>("Users", request);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<UserListItem>>("Users", request, ct);
             if (response?.Items != null)
             {
                 result.Items = response
@@ -139,10 +139,10 @@ public partial class Users
             {nameof(EditUserDialog.User), user},
             {nameof(EditUserDialog.UserGroups), _userGroups}
         };
-        var dialog = DialogService.Show<EditUserDialog>(title, parameters);
+        var dialog = await DialogService.ShowAsync<EditUserDialog>(title, parameters);
         var result = await dialog.Result;
 
-        if (!result.Canceled)
+        if (result is not { Canceled: true })
         {
             await _table.ReloadServerData();
         }

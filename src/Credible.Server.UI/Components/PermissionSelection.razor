@@ -1,14 +1,14 @@
 ﻿@using Credible.Shared.Models.Permissions
 
 <MudPaper Outlined Class="mt-2">
-    <MudExpansionPanel IsExpanded="@_isExpanded" IsExpandedChanged="@OnIsExpandedChanged" Text="@Label" DisableGutters>
+    <MudExpansionPanel Expanded="@_isExpanded" ExpandedChanged="@OnIsExpandedChanged" Text="@Label" Gutters="@false">
         <MudForm @bind-IsValid="@_newPermissionValid" Class="px-6">
             <MudAutocomplete T="ObjectListItem"
                              Label="New permission"
                              SearchFunc="@LoadObjectsAsync"
                              @bind-Value="@_newPermission"
                              CloseIcon="@Icons.Material.Filled.Search"
-                             ToStringFunc="@(x => x.Name)"
+                             ToStringFunc="@(x => x?.Name)"
                              DebounceInterval="500"
                              Immediate
                              Required
@@ -22,10 +22,10 @@
                 </ItemTemplate>
             </MudAutocomplete>
             <div class="d-flex align-center mt-2">
-                <MudRadioGroup T="PermissionLevel" Name="NewPermissionLevel" @bind-SelectedOption="@_newPermissionLevel" Required>
-                    <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Read">Read</MudRadio>
-                    <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Write">Write</MudRadio>
-                    <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Deny">Deny</MudRadio>
+                <MudRadioGroup T="PermissionLevel" Name="NewPermissionLevel" @bind-Value="@_newPermissionLevel" Required>
+                    <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Read">Read</MudRadio>
+                    <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Write">Write</MudRadio>
+                    <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Deny">Deny</MudRadio>
                 </MudRadioGroup>
                 <MudButton OnClick="@AddPermissionAsync" Disabled="@(!_newPermissionValid)" Color="@Color.Primary" Variant="Variant.Outlined" Class="ml-auto">Add</MudButton>
             </div>
@@ -45,18 +45,18 @@
                           DebounceInterval="500"
                           Variant="@Variant.Filled" />
             <div style="max-height: 200px; overflow-y: auto;">
-                <MudList Clickable>
+                <MudList T="string">
                     @if (_filteredPermissions.Count > 0)
                     {
                         @foreach (var permission in _filteredPermissions)
                         {
-                            <MudListItem @key="permission.Uid" DisableGutters Style="cursor:auto;" Icon="@GetPermissionIcon(permission)" IconSize="Size.Small">
+                            <MudListItem @key="permission.Uid" Gutters="false" Style="cursor:auto;" Icon="@GetPermissionIcon(permission)" IconSize="Size.Small">
                                 <div class="d-flex align-center">
                                     <MudText Class="mud-typography-nowrap" title="@permission.Name" Style="margin-right: 0.5rem">@permission.Name</MudText>
-                                    <MudRadioGroup T="PermissionLevel" Name="@permission.ObjectUid.ToString()" @bind-SelectedOption="@permission.Level" Class="ml-auto">
-                                        <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Read">Read</MudRadio>
-                                        <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Write">Write</MudRadio>
-                                        <MudRadio Dense Size="Size.Small" Option="@PermissionLevel.Deny">Deny</MudRadio>
+                                    <MudRadioGroup T="PermissionLevel" Name="@permission.ObjectUid.ToString()" @bind-Value="@permission.Level" Class="ml-auto">
+                                        <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Read">Read</MudRadio>
+                                        <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Write">Write</MudRadio>
+                                        <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Deny">Deny</MudRadio>
                                     </MudRadioGroup>
                                     <MudTooltip Text="Remove">
                                         <MudIconButton Icon="@Icons.Material.Filled.Delete" OnClick="@(() => OnDeletePermissionAsync(permission))" />
@@ -67,7 +67,7 @@
                     }
                     else
                     {
-                        <MudListItem DisableGutters>@EmptyText</MudListItem>
+                        <MudListItem Gutters="false">@EmptyText</MudListItem>
                     }
                 </MudList>
             </div>

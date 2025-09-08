@@ -80,7 +80,7 @@ public partial class SecretsList
         await ShowEditDialogAsync("Edit secret", secret.Uid);
     }
 
-    private async Task<TableData<Secret>> GetDataAsync(TableState tableState)
+    private async Task<TableData<Secret>> GetDataAsync(TableState tableState, CancellationToken ct)
     {
         var result = new TableData<Secret>
         {
@@ -100,7 +100,7 @@ public partial class SecretsList
                 PageSize = tableState.PageSize,
                 Filter = _searchValue
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request, ct);
 
             if (response?.Items != null)
             {
@@ -134,7 +134,8 @@ public partial class SecretsList
             { nameof(EditSecretDialog.SecretUid), secretUid },
             { nameof(EditSecretDialog.FolderUid), FolderUid.Value }
         };
-        await DialogService.Show<EditSecretDialog>(title, parameters).Result;
+        var dialog = await DialogService.ShowAsync<EditSecretDialog>(title, parameters);
+        await dialog.Result;
         await _table.ReloadServerData();
     }
 }

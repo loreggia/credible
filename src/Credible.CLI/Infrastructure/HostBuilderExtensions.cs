@@ -1,5 +1,5 @@
 using System.CommandLine.Hosting;
-using IdentityModel.Client;
+using Duende.IdentityModel.Client;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;

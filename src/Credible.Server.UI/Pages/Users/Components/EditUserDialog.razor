@@ -1,4 +1,4 @@
-﻿<MudDialog ClassContent="relative">
+﻿<MudDialog ContentClass="relative">
     <DialogContent>
         <MudForm @bind-IsValid="@_isValid">
             <ValidateFormOnLoad Disabled="@(User.Uid == null)" />
@@ -10,7 +10,7 @@
                         <MudSelectItem T="Guid" Value="@userGroup.Uid">@userGroup.Name</MudSelectItem>
                     }
                 </MudSelect>
-                <MudSwitch Label="Administrator" T="bool" @bind-Checked="@User.IsAdmin" />
+                <MudSwitch Label="Administrator" T="bool" @bind-Value="@User.IsAdmin" />
             </MudStack>
         </MudForm>
         <Loader IsLoading="@_isLoading" />

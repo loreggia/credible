@@ -97,7 +97,7 @@ public partial class PermissionSelection
         await PermissionsChanged.InvokeAsync(_permissions);
     }
 
-    private async Task<IEnumerable<ObjectListItem>> LoadObjectsAsync(string value)
+    private async Task<IEnumerable<ObjectListItem>> LoadObjectsAsync(string value, CancellationToken ct)
     {
         try
         {
@@ -105,7 +105,7 @@ public partial class PermissionSelection
             {
                 Filter = value
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<ObjectListItem>>("Permissions/Objects", request);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<ObjectListItem>>("Permissions/Objects", request, ct);
             if (response?.Items != null)
             {
                 return response.Items;
