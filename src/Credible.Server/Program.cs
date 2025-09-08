@@ -12,157 +12,139 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Serilog;
 
-namespace Credible.Server;
+Log.Logger = new LoggerConfiguration()
+    .ConfigureDefault()
+    .CreateLogger();
 
-public static class Program
+try
 {
-    public static int Main(string[] args)
+    var builder = WebApplication.CreateBuilder(args);
+
+    builder.AddServiceDefaults();
+
+    // configure host
+    builder.Host.UseSerilog((ctx, config) =>
     {
-        Log.Logger = new LoggerConfiguration()
-            .ConfigureDefault()
-            .CreateLogger();
+        config
+            .ReadFrom.Configuration(ctx.Configuration)
+            .ConfigureDefault();
+    }, true);
 
-        try
-        {
-            WebApplication.CreateBuilder(args)
-                .ConfigureHost()
-                .ConfigureServices()
-                .Build()
-                .ConfigureApp()
-                .Run();
+    // configure services
+    var services = builder.Services;
+    var configuration = builder.Configuration;
 
-            return 0;
-        }
-        catch (AggregateException ex)
-            when (ex.InnerExceptions.All(iex => iex is OptionsValidationException))
-        {
-            foreach (var iex in ex.InnerExceptions)
-            {
-                var validationEx = (OptionsValidationException)iex;
-                foreach (var failure in validationEx.Failures)
-                {
-                    Log.Error("Invalid configuration: {error}", failure);
-                }
-            }
-        }
-        catch (OptionsValidationException ex)
-        {
-            foreach (var failure in ex.Failures)
-            {
-                Log.Error("Invalid configuration: {error}", failure);
-            }
-        }
-        catch (HostAbortedException)
-        {
-            return 0;
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Unhandled exception");
-        }
+    var serverAssembly = typeof(Program).Assembly;
 
-        return 1;
+    services.AddControllersWithViews(x => x.ModelBinderProviders.Insert(0, new MultipartJsonModelBinderProvider()));
+    services.AddRazorPages();
+
+    services.AddOptions<HttpOptions>().BindConfiguration(HttpOptions.Section).ValidateDataAnnotations().ValidateOnStart();
+    services.Configure<ForwardedHeadersOptions>(x => x.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+
+    services.AddCredibleDatabase(configuration);
+
+    services.AddCredibleIdentity(configuration);
+
+    services.AddTransforms();
+
+    services.AddSingleton<UnhandledExceptionMiddleware>();
+
+    services.AddSwaggerDefault(configuration, new[] { serverAssembly });
+
+    services.AddMediatR(options =>
+    {
+        options.RegisterServicesFromAssembly(serverAssembly);
+        options.AddOpenBehavior(typeof(ValidationBehavior<,>));
+    });
+    services.AddRequestValidation(serverAssembly);
+
+    services.AddHttpContextAccessor();
+    services.TryAddScoped<IClaimsPrincipalAccessor, HttpContextClaimsPrincipalAccessor>();
+
+    services.AddScoped<IFolderService, FolderService>();
+    services.AddScoped<IPermissionService, PermissionService>();
+    services.AddScoped<IOneTimeTokenService, OneTimeTokenService>();
+
+    // configure app
+    var app = builder.Build();
+
+    using var startupScope = app.Services.CreateScope();
+    var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    dbContext.Database.Migrate();
+    var httpOptions = startupScope.ServiceProvider.GetRequiredService<IOptions<HttpOptions>>();
+
+    // Configure the HTTP request pipeline.
+    app.UseForwardedHeaders();
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseWebAssemblyDebugging();
+    }
+    else
+    {
+        app.UseExceptionHandler("/Error");
+
+        if (httpOptions.Value.EnableHsts)
+        {
+            // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+            app.UseHsts();
+        }
     }
 
-    private static WebApplication ConfigureApp(this WebApplication app)
+    app.UseSerilogRequestLogging();
+
+    app.UseMiddleware<UnhandledExceptionMiddleware>();
+
+    if (httpOptions.Value.EnableHttpsRedirection)
     {
-        using var startupScope = app.Services.CreateScope();
-        var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        dbContext.Database.Migrate();
-        var httpOptions = startupScope.ServiceProvider.GetRequiredService<IOptions<HttpOptions>>();
-
-        // Configure the HTTP request pipeline.
-        app.UseForwardedHeaders();
-
-        if (app.Environment.IsDevelopment())
-        {
-            app.UseWebAssemblyDebugging();
-        }
-        else
-        {
-            app.UseExceptionHandler("/Error");
-
-            if (httpOptions.Value.EnableHsts)
-            {
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
-            }
-        }
-
-        app.UseSerilogRequestLogging();
-
-        app.UseMiddleware<UnhandledExceptionMiddleware>();
-
-        if (httpOptions.Value.EnableHttpsRedirection)
-        {
-            app.UseHttpsRedirection();
-        }
-
-        app.UseSwaggerDefault();
-
-        app.UseBlazorFrameworkFiles();
-        app.UseStaticFiles();
-
-        app.UseRouting();
-
-        app.UseAuthentication();
-        app.UseAuthorization();
-
-        app.MapRazorPages();
-        app.MapControllers();
-        app.MapFallbackToFile("index.html");
-
-        return app;
+        app.UseHttpsRedirection();
     }
 
-    private static WebApplicationBuilder ConfigureHost(this WebApplicationBuilder builder)
+    app.UseSwaggerDefault();
+
+    app.UseBlazorFrameworkFiles();
+    app.UseStaticFiles();
+
+    app.UseRouting();
+
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    app.MapRazorPages();
+    app.MapControllers();
+    app.MapFallbackToFile("index.html");
+
+    app.Run();
+
+    return 0;
+}
+catch (AggregateException ex)
+    when (ex.InnerExceptions.All(iex => iex is OptionsValidationException))
+{
+    foreach (var iex in ex.InnerExceptions)
     {
-        builder.Host.UseSerilog((ctx, config) =>
+        var validationEx = (OptionsValidationException)iex;
+        foreach (var failure in validationEx.Failures)
         {
-            config
-                .ReadFrom.Configuration(ctx.Configuration)
-                .ConfigureDefault();
-        }, true);
-        return builder;
-    }
-
-    private static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder)
-    {
-        var services = builder.Services;
-        var configuration = builder.Configuration;
-
-        var serverAssembly = typeof(Program).Assembly;
-
-        services.AddControllersWithViews(x => x.ModelBinderProviders.Insert(0, new MultipartJsonModelBinderProvider()));
-        services.AddRazorPages();
-
-        services.AddOptions<HttpOptions>().BindConfiguration(HttpOptions.Section).ValidateDataAnnotations().ValidateOnStart();
-        services.Configure<ForwardedHeadersOptions>(x => x.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
-
-        services.AddCredibleDatabase(configuration);
-
-        services.AddCredibleIdentity(configuration);
-
-        services.AddTransforms();
-
-        services.AddSingleton<UnhandledExceptionMiddleware>();
-
-        services.AddSwaggerDefault(configuration, new[] { serverAssembly });
-
-        services.AddMediatR(options =>
-        {
-            options.RegisterServicesFromAssembly(serverAssembly);
-            options.AddOpenBehavior(typeof(ValidationBehavior<,>));
-        });
-        services.AddRequestValidation(serverAssembly);
-
-        services.AddHttpContextAccessor();
-        services.TryAddScoped<IClaimsPrincipalAccessor, HttpContextClaimsPrincipalAccessor>();
-
-        services.AddScoped<IFolderService, FolderService>();
-        services.AddScoped<IPermissionService, PermissionService>();
-        services.AddScoped<IOneTimeTokenService, OneTimeTokenService>();
-
-        return builder;
+            Log.Error("Invalid configuration: {error}", failure);
+        }
     }
 }
+catch (OptionsValidationException ex)
+{
+    foreach (var failure in ex.Failures)
+    {
+        Log.Error("Invalid configuration: {error}", failure);
+    }
+}
+catch (HostAbortedException)
+{
+    return 0;
+}
+catch (Exception ex)
+{
+    Log.Error(ex, "Unhandled exception");
+}
+
+return 1;

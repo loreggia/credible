@@ -64,6 +64,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Transforms", "src\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Credible.Transforms.Tests", "src\Credible.Transforms.Tests\Credible.Transforms.Tests.csproj", "{00E32883-16A6-4896-9B8A-15589BC92559}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credible.AppHost", "src\Credible.AppHost\Credible.AppHost.csproj", "{2E8C91A8-9FCB-4A62-8D84-8C0334A20C40}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credible.ServiceDefaults", "src\Credible.ServiceDefaults\Credible.ServiceDefaults.csproj", "{BB5C34E1-D4DF-4390-9B0B-103BF4F9D4B6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -110,6 +114,14 @@ Global
 		{00E32883-16A6-4896-9B8A-15589BC92559}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{00E32883-16A6-4896-9B8A-15589BC92559}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{00E32883-16A6-4896-9B8A-15589BC92559}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2E8C91A8-9FCB-4A62-8D84-8C0334A20C40}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E8C91A8-9FCB-4A62-8D84-8C0334A20C40}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E8C91A8-9FCB-4A62-8D84-8C0334A20C40}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E8C91A8-9FCB-4A62-8D84-8C0334A20C40}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BB5C34E1-D4DF-4390-9B0B-103BF4F9D4B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BB5C34E1-D4DF-4390-9B0B-103BF4F9D4B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BB5C34E1-D4DF-4390-9B0B-103BF4F9D4B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BB5C34E1-D4DF-4390-9B0B-103BF4F9D4B6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

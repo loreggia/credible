@@ -18,7 +18,7 @@ public abstract class FeatureTest : DbContextTest
     {
         base.ConfigureServices(services, config);
 
-        var serverAssembly = typeof(Program).Assembly;
+        var serverAssembly = typeof(ServerGlobals).Assembly;
 
         services.AddMediatR(options =>
         {
