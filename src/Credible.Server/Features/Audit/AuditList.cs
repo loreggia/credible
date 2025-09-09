@@ -1,6 +1,8 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Audit;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,6 +35,14 @@ public static class AuditList
                 .ToListAsync(cancellationToken);
 
             return new ListResponse<AuditListItem>(totalCount, items);
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<AuditListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

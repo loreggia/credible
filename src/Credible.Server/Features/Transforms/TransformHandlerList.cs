@@ -1,10 +1,12 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
 using Credible.Transforms.Configuration;
+using FluentValidation;
 using MediatR;
 
 namespace Credible.Server.Features.Transforms;
@@ -13,7 +15,7 @@ public static class TransformHandlerList
 {
     private static readonly ConcurrentDictionary<TransformHandlerDefinition, IEnumerable<TransformHandlerOption>?> _optionsCache = new();
 
-    public sealed class Handler : IRequestHandler<TransformHandlerListRequest, TransformHandlerListResponse>
+    public sealed class Handler : IRequestHandler<TransformHandlerListRequest, ListResponse<TransformHandlerListItem>>
     {
         private readonly ILogger<Handler> _logger;
         private readonly ITransformHandlerProvider _provider;
@@ -24,7 +26,7 @@ public static class TransformHandlerList
             _logger = logger;
         }
 
-        public Task<TransformHandlerListResponse> Handle(TransformHandlerListRequest request, CancellationToken cancellationToken)
+        public Task<ListResponse<TransformHandlerListItem>> Handle(TransformHandlerListRequest request, CancellationToken cancellationToken)
         {
             var items = new List<TransformHandlerListItem>();
 
@@ -40,7 +42,15 @@ public static class TransformHandlerList
                 items.Add(new TransformHandlerListItem(definition.Name, options));
             }
 
-            return Task.FromResult(new TransformHandlerListResponse(items));
+            var totalCount = items.Count;
+
+            var filtered = items
+                .Filtered(request, f => item => item.Name.Contains(f, StringComparison.InvariantCultureIgnoreCase));
+            var paged = filtered
+                .OrderBy(x => x.Name)
+                .Paged(request);
+
+            return Task.FromResult(new ListResponse<TransformHandlerListItem>(totalCount, paged));
         }
 
         private IEnumerable<TransformHandlerOption>? GetOptions(TransformHandlerDefinition definition)
@@ -93,6 +103,14 @@ public static class TransformHandlerList
             }
 
             return options;
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<TransformHandlerListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

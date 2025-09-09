@@ -1,8 +1,4 @@
-﻿@using System.Reflection
-@using Credible.Server.UI.Extensions
-@using Credible.Server.UI.Utilities
-
-<MudPaper Outlined Class="mt-2">
+﻿<MudPaper Outlined Class="mt-2">
     <MudExpansionPanel Expanded="@_isExpanded" ExpandedChanged="@OnIsExpandedChanged" Text="@($"Icon {SelectedIcon?.TrimStart('i')}")" Gutters="@false">
         <MudTextField T="string"
                       Value="_searchValue"

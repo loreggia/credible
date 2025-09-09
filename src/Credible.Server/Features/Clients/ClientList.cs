@@ -1,7 +1,9 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
 using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
+using FluentValidation;
 using MediatR;
 using OpenIddict.Abstractions;
 using OpenIddict.Core;
@@ -34,7 +36,7 @@ public static class ClientList
 
             var items = new List<ClientListItem>(request.PageSize ?? 1);
 
-            await foreach (var app in list.WithCancellation(cancellationToken))
+            await foreach (var app in list)
             {
                 var clientId = app.ClientId;
                 if (clientId == SharedGlobals.UiClientId)
@@ -45,6 +47,14 @@ public static class ClientList
             }
 
             return new ListResponse<ClientListItem>(count, items);
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<ClientListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

@@ -4,7 +4,7 @@ namespace Credible.Server.Models;
 
 public class FolderPermission
 {
-    private readonly HashSet<Guid> _userUids = new();
+    private readonly HashSet<Guid> _userUids = [];
 
     public FolderPermission(Guid uid, PermissionLevel level, PermissionType type, Guid objectUid, string objectName, params Guid[] userUids)
     {

@@ -1,9 +1,11 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,6 +50,14 @@ public static class FolderList
                 .Paged(request);
 
             return new ListResponse<FolderListItem>(totalItems, paged!);
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<FolderListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

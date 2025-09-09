@@ -1,6 +1,8 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Transforms;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,6 +34,14 @@ public static class TransformList
                 .ToListAsync(cancellationToken);
 
             return new ListResponse<TransformListItem>(totalCount, items);
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<TransformListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

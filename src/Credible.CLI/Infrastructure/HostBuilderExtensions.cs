@@ -1,9 +1,5 @@
 using System.CommandLine.Hosting;
-using Duende.IdentityModel.Client;
 using Microsoft.Extensions.Hosting;
-using Serilog;
-using Serilog.Events;
-using Serilog.Formatting.Compact;
 
 namespace Credible.CLI.Infrastructure;
 
@@ -27,34 +23,5 @@ public static class HostBuilderExtensions
         }
 
         return builder;
-    }
-
-    public static IHostBuilder UseSerilog(this IHostBuilder builder)
-    {
-        return builder.UseSerilog((ctx, config) =>
-        {
-            config
-                .MinimumLevel.Information()
-                .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-                .MinimumLevel.Override("System", LogEventLevel.Warning)
-                .Enrich.FromLogContext()
-                .Destructure
-                    .ByTransforming<HttpResponseMessage>(m => new { m.StatusCode, m.ReasonPhrase, m.Headers, m.RequestMessage?.RequestUri })
-                .Destructure
-                    .ByTransformingWhere<ProtocolResponse>(x => typeof(ProtocolResponse).IsAssignableFrom(x), r => new { r.HttpStatusCode, r.HttpErrorReason, r.Error, r.ErrorType })
-                .WriteTo.Console()
-                .WriteTo.File(new CompactJsonFormatter(), "logs/Credible.CLI.log");
-
-            var verbose = ctx
-                .GetInvocationContext()
-                .ParseResult
-                .GetValueForOption(VerboseOption.Instance);
-
-            if (verbose)
-            {
-                config.MinimumLevel.Debug();
-                config.MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information);
-            }
-        }, true);
     }
 }

@@ -31,7 +31,7 @@ public class CreateUserGroupTest : FeatureTest
     public async Task CreateUserGroup_WithUser()
     {
         var user = await SendAsync(new CreateUserRequest("test@user", false, null));
-        var request = new CreateUserGroupRequest("asdf", new[] { user.Uid });
+        var request = new CreateUserGroupRequest("asdf", [user.Uid]);
 
         var response = await SendAsync(request);
 

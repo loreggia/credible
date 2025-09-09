@@ -15,7 +15,7 @@ public class DeleteUserGroupTest : FeatureTest
     public async Task DeleteUserGroup_DeletesData()
     {
         var user = await SendAsync(new CreateUserRequest("user@domain", false, null));
-        var userGroup = await SendAsync(new CreateUserGroupRequest("Group", new[] { user.Uid }));
+        var userGroup = await SendAsync(new CreateUserGroupRequest("Group", [user.Uid]));
 
         var entity = await DbContext.UserGroups.FindByUidAsync(userGroup.Uid);
         Assert.NotNull(entity);

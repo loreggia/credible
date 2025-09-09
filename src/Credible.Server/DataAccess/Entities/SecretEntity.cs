@@ -2,7 +2,7 @@ namespace Credible.Server.DataAccess.Entities;
 
 public class SecretEntity : Entity
 {
-    public List<SecretFileEntity> Files { get; set; } = new();
+    public List<SecretFileEntity> Files { get; set; } = [];
 
     public FolderEntity Folder { get; set; } = null!;
 

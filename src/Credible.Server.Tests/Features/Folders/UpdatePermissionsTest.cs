@@ -18,7 +18,8 @@ public class UpdatePermissionsTest : FeatureTest
         var folder = await SendAsync(new CreateFolderRequest("Folder", null, null));
 
         var userUid2 = Guid.NewGuid();
-        var request = new UpdateFolderPermissionsRequest(folder.Uid, new[] { new PermissionUpdateItem(null, userUid2, PermissionType.User, PermissionLevel.Read) });
+        var request = new UpdateFolderPermissionsRequest(folder.Uid, [new PermissionUpdateItem(null, userUid2, PermissionType.User, PermissionLevel.Read)
+        ]);
         await SendAsync(request);
 
         UseNormalUser(userUid2);
@@ -39,7 +40,8 @@ public class UpdatePermissionsTest : FeatureTest
         var folder = await SendAsync(new CreateFolderRequest("Folder", null, null));
 
         var userUid = Guid.NewGuid();
-        var request = new UpdateFolderPermissionsRequest(folder.Uid, new[] { new PermissionUpdateItem(null, userUid, PermissionType.User, PermissionLevel.Read) });
+        var request = new UpdateFolderPermissionsRequest(folder.Uid, [new PermissionUpdateItem(null, userUid, PermissionType.User, PermissionLevel.Read)
+        ]);
         await SendAsync(request);
 
         UseNormalUser(userUid);
@@ -48,7 +50,7 @@ public class UpdatePermissionsTest : FeatureTest
         Assert.Contains(getFolderResponse.Items, x => x.Uid == folder.Uid);
 
         UseAdminUser();
-        request = new UpdateFolderPermissionsRequest(folder.Uid, Array.Empty<PermissionUpdateItem>());
+        request = new UpdateFolderPermissionsRequest(folder.Uid, []);
         await SendAsync(request);
 
         UseNormalUser(userUid);

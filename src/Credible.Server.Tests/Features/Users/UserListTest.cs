@@ -42,11 +42,10 @@ public class UserListTest : FeatureTest
 
         Assert.NotNull(response);
         Assert.Equal(4, response.TotalCount);
-        Assert.Equal(new[]
-        {
+        Assert.Equal([
             new UserListItem(user2.Uid, user2.Email, false),
             new UserListItem(user3.Uid, user3.Email, false)
-        }, response.Items);
+        ], response.Items);
     }
 
     [Fact]

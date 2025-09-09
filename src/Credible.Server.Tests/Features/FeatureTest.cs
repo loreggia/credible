@@ -1,5 +1,4 @@
 using Credible.Server.Authentication;
-using Credible.Server.Extensions;
 using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Services;
 using MediatR;
@@ -25,7 +24,7 @@ public abstract class FeatureTest : DbContextTest
             options.RegisterServicesFromAssembly(serverAssembly);
             options.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
-        services.AddRequestValidation(serverAssembly);
+        services.AddValidatorsFromAssembly(serverAssembly);
 
         services.AddTestIdentity();
 

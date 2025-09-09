@@ -33,11 +33,11 @@ public class ClientListTest : FeatureTest
         response = await SendAsync(request);
 
         Assert.Equal(4, response.TotalCount);
-        expected = new[]
-        {
+        expected =
+        [
             new ClientListItem(client2.Id, client2.Name),
             new ClientListItem(client3.Id, client3.Name)
-        };
+        ];
         Assert.Equal(expected, response.Items);
     }
 

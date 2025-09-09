@@ -15,15 +15,15 @@ public class UserEntity : IdentityUser<long>, IEntity
 
     public string Creator { get; set; } = null!;
 
-    public List<UserGroupEntity> Groups { get; set; } = new();
+    public List<UserGroupEntity> Groups { get; set; } = [];
 
     public DateTimeOffset Modified { get; set; }
 
     public string Modifier { get; set; } = null!;
 
-    public List<PermissionEntity> Permissions { get; set; } = new();
+    public List<PermissionEntity> Permissions { get; set; } = [];
 
-    public List<RoleEntity> Roles { get; set; } = new();
+    public List<RoleEntity> Roles { get; set; } = [];
 
     public Guid Uid { get; set; }
 }

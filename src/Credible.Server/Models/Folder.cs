@@ -5,7 +5,7 @@ namespace Credible.Server.Models;
 
 public class Folder
 {
-    private readonly HashSet<Folder> _children = new();
+    private readonly HashSet<Folder> _children = [];
     private readonly Dictionary<Guid, FolderPermission> _permissions = new();
 
     public Folder(long id, Guid uid, string name, long? parentId, int sortOrder)

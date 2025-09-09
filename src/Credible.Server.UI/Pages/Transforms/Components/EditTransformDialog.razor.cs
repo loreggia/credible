@@ -95,7 +95,7 @@ public partial class EditTransformDialog
 
     private async Task LoadHandlersAsync()
     {
-        var response = await HttpClient.GetFromJsonAsync("Transforms/Handlers", GeneratedJsonContext.Web.TransformHandlerListResponse);
+        var response = await HttpClient.GetFromJsonAsync("Transforms/Handlers", GeneratedJsonContext.Web.ListResponseTransformHandlerListItem);
         if (response?.Items != null)
         {
             _handlers = response.Items.ToList();

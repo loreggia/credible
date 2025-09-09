@@ -14,7 +14,7 @@ public class UserGroupDetailTest : FeatureTest
     public async Task GetUserGroupDetail()
     {
         var user = await SendAsync(new CreateUserRequest("user@detail", false, null));
-        var group = await SendAsync(new CreateUserGroupRequest("group", new[] { user.Uid }));
+        var group = await SendAsync(new CreateUserGroupRequest("group", [user.Uid]));
 
         var request = new UserGroupDetailRequest(group.Uid);
         var response = await SendAsync(request);

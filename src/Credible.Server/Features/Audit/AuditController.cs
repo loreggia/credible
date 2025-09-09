@@ -17,6 +17,8 @@ public class AuditController : ApiController
     }
 
     [HttpGet("")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ListResponse<AuditListItem>> GetListAsync([FromQuery] AuditListRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);

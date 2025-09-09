@@ -6,29 +6,17 @@ using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Infrastructure.Swagger;
 using Credible.Server.Services;
 using Credible.Transforms.Extensions;
+using FluentValidation;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using Serilog;
-
-Log.Logger = new LoggerConfiguration()
-    .ConfigureDefault()
-    .CreateLogger();
 
 try
 {
     var builder = WebApplication.CreateBuilder(args);
 
     builder.AddServiceDefaults();
-
-    // configure host
-    builder.Host.UseSerilog((ctx, config) =>
-    {
-        config
-            .ReadFrom.Configuration(ctx.Configuration)
-            .ConfigureDefault();
-    }, true);
 
     // configure services
     var services = builder.Services;
@@ -50,14 +38,14 @@ try
 
     services.AddSingleton<UnhandledExceptionMiddleware>();
 
-    services.AddSwaggerDefault(configuration, new[] { serverAssembly });
+    services.AddSwaggerDefault(configuration, [serverAssembly]);
 
     services.AddMediatR(options =>
     {
         options.RegisterServicesFromAssembly(serverAssembly);
         options.AddOpenBehavior(typeof(ValidationBehavior<,>));
     });
-    services.AddRequestValidation(serverAssembly);
+    services.AddValidatorsFromAssembly(serverAssembly);
 
     services.AddHttpContextAccessor();
     services.TryAddScoped<IClaimsPrincipalAccessor, HttpContextClaimsPrincipalAccessor>();
@@ -92,8 +80,6 @@ try
         }
     }
 
-    app.UseSerilogRequestLogging();
-
     app.UseMiddleware<UnhandledExceptionMiddleware>();
 
     if (httpOptions.Value.EnableHttpsRedirection)
@@ -111,6 +97,8 @@ try
     app.UseAuthentication();
     app.UseAuthorization();
 
+    app.MapDefaultEndpoints();
+
     app.MapRazorPages();
     app.MapControllers();
     app.MapFallbackToFile("index.html");
@@ -127,7 +115,7 @@ catch (AggregateException ex)
         var validationEx = (OptionsValidationException)iex;
         foreach (var failure in validationEx.Failures)
         {
-            Log.Error("Invalid configuration: {error}", failure);
+            Console.Error.WriteLine($"Invalid configuration: {failure}");
         }
     }
 }
@@ -135,7 +123,7 @@ catch (OptionsValidationException ex)
 {
     foreach (var failure in ex.Failures)
     {
-        Log.Error("Invalid configuration: {error}", failure);
+        Console.Error.WriteLine($"Invalid configuration: {failure}");
     }
 }
 catch (HostAbortedException)
@@ -144,7 +132,7 @@ catch (HostAbortedException)
 }
 catch (Exception ex)
 {
-    Log.Error(ex, "Unhandled exception");
+    Console.Error.WriteLine($"Unhandled exception: {ex}");
 }
 
 return 1;

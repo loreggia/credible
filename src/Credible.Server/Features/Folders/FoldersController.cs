@@ -34,7 +34,7 @@ public class FoldersController : ApiController
     }
 
     [HttpGet("{uid:guid}/Permissions")]
-    public async Task<PermissionListResponse> GetPermissionsAsync([FromQuery] FolderPermissionListRequest request, CancellationToken cancellationToken)
+    public async Task<ListResponse<PermissionListItem>> GetPermissionsAsync([FromQuery] FolderPermissionListRequest request, CancellationToken cancellationToken)
     {
         return await _mediator.Send(request, cancellationToken);
     }

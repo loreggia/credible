@@ -1,7 +1,9 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
 using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Users;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,6 +34,14 @@ public static class UserList
                 .ToListAsync(cancellationToken);
 
             return new ListResponse<UserListItem>(totalCount, paged);
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<UserListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

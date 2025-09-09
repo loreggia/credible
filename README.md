@@ -1,4 +1,4 @@
-# Credible
+﻿# Credible
 
 Credible is a secret/password manager server aimed for usage in CI/CD pipelines through its CLI access tool.
 
@@ -48,7 +48,6 @@ TODO
 - [OpenIddict](https://github.com/openiddict)
 - [Quartz](https://www.quartz-scheduler.net)
 - [SendGrid](https://sendgrid.com)
-- [Serilog](https://github.com/serilog)
 - [Spectre.Console](https://github.com/spectreconsole/spectre.console)
 - [SQLite](https://www.sqlite.org/index.html)
 - [Swashbuckle](https://github.com/domaindrivendev/Swashbuckle.AspNetCore)

@@ -5,7 +5,7 @@ namespace Credible.Server.UI.Pages.Secrets.Models;
 public class Folder
 {
     public bool AllowEdit { get; set; }
-    public List<Folder> Children { get; } = new();
+    public List<Folder> Children { get; } = [];
     public string? Icon { get; set; }
     public string? IconName { get; set; }
     public bool IsExpanded { get; set; }

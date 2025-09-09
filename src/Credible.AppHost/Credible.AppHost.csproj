@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Credible.CLI\Credible.CLI.csproj" />
     <ProjectReference Include="..\Credible.Server\Credible.Server.csproj" />
   </ItemGroup>
 

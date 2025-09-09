@@ -12,7 +12,7 @@ namespace Credible.Server.UI.Components.TreeView
 {
     public partial class TreeViewItem<T> : MudComponentBase, IDisposable
     {
-        private readonly List<TreeViewItem<T>> _childItems = new();
+        private readonly List<TreeViewItem<T>> _childItems = [];
         private readonly Converter<T> _converter = new DefaultConverter<T>();
         private readonly Timer _dragExpandTimer;
         private bool _canExpand = true;

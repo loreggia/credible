@@ -4,6 +4,17 @@ namespace Credible.Shared.Extensions;
 
 public static class EnumerableExtensions
 {
+    public static IEnumerable<T> Filtered<T>(this IEnumerable<T> source, IListRequest request, Func<string, Func<T, bool>> filter, bool toLower = true)
+    {
+        if (!string.IsNullOrEmpty(request.Filter))
+        {
+            var filterValue = toLower ? request.Filter.ToLower() : request.Filter;
+            return source.Where(filter(filterValue));
+        }
+
+        return source;
+    }
+
     public static IEnumerable<T> Paged<T>(this IEnumerable<T> source, IListRequest request)
     {
         return source.Paged(request.PageIndex, request.PageSize);

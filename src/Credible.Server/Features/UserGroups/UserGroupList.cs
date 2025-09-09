@@ -1,6 +1,8 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models;
 using Credible.Shared.Models.UserGroups;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,6 +34,14 @@ public static class UserGroupList
                 .ToListAsync(cancellationToken);
 
             return new ListResponse<UserGroupListItem>(totalCount, paged);
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<UserGroupListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

@@ -11,7 +11,7 @@ namespace Credible.Server.UI.Pages.Users;
 
 public partial class Users
 {
-    private readonly List<UserGroup> _userGroups = new();
+    private readonly List<UserGroup> _userGroups = [];
     private bool _isLoading;
     private string? _searchValue;
     private MudTable<User> _table = null!;

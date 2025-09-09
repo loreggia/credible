@@ -15,7 +15,7 @@ public class AuthenticationOptions
     public AzureAdOptions AzureAd { get; set; }
 
     [Required]
-    public string[] UiRedirectUrls { get; set; } = Array.Empty<string>();
+    public string[] UiRedirectUrls { get; set; } = [];
 
     public class AzureAdOptions
     {

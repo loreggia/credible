@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
@@ -27,8 +26,8 @@ public class Permission
 
 public partial class PermissionSelection
 {
-    private readonly List<Permission> _filteredPermissions = new();
-    private readonly List<Permission> _permissions = new();
+    private readonly List<Permission> _filteredPermissions = [];
+    private readonly List<Permission> _permissions = [];
 
     private bool _isExpanded;
     private bool _isLoadingPermissions;
@@ -120,7 +119,7 @@ public partial class PermissionSelection
             Snackbar.HandleException(ex);
         }
 
-        return Enumerable.Empty<ObjectListItem>();
+        return [];
     }
 
     private async Task LoadPermissionsAsync()
@@ -135,8 +134,8 @@ public partial class PermissionSelection
             _isLoadingPermissions = true;
             StateHasChanged();
 
-            var request = new FolderPermissionListRequest(FolderUid.Value, null);
-            var response = await HttpClient.GetFromJsonAsync<PermissionListResponse>($"Folders/{FolderUid}/Permissions", request);
+            var request = new FolderPermissionListRequest(FolderUid.Value);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<PermissionListItem>>($"Folders/{FolderUid}/Permissions", request);
 
             if (response?.Items != null)
             {

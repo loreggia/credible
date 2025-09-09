@@ -32,7 +32,7 @@ public class UpdateUserTest : FeatureTest
 
         _emailSender.EmailRecipients.Clear();
 
-        var request = new UpdateUserRequest(user.Uid, "new@email", false, new[] { userGroup.Uid });
+        var request = new UpdateUserRequest(user.Uid, "new@email", false, [userGroup.Uid]);
         await SendAsync(request);
 
         var entity = await DbContext.Users.Include(u => u.Groups).FindByUidAsync(user.Uid);
@@ -60,7 +60,7 @@ public class UpdateUserTest : FeatureTest
 
     private class TestEmailSender : IEmailSender
     {
-        public List<string> EmailRecipients { get; } = new();
+        public List<string> EmailRecipients { get; } = [];
 
         public Task SendEmailAsync(string email, string subject, string htmlMessage)
         {

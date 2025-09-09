@@ -33,7 +33,7 @@ public class AuthorizeCheckOperationFilter : IOperationFilter
             {
                 new OpenApiSecurityRequirement
                 {
-                    [scheme] = new[] { SharedGlobals.Scopes.Admin, SharedGlobals.Scopes.Api }
+                    [scheme] = [SharedGlobals.Scopes.Admin, SharedGlobals.Scopes.Api]
                 }
             };
         }

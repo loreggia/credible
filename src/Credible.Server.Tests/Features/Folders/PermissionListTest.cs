@@ -30,7 +30,7 @@ public class PermissionListTest : FeatureTest
 
         await dbContext.SaveChangesAsync();
 
-        var request = new FolderPermissionListRequest(folder.Uid, null);
+        var request = new FolderPermissionListRequest(folder.Uid);
         var mediator = ServiceProvider.GetRequiredService<IMediator>();
         var response = await mediator.Send(request);
 
@@ -60,7 +60,7 @@ public class PermissionListTest : FeatureTest
 
         await dbContext.SaveChangesAsync();
 
-        var request = new FolderPermissionListRequest(folder.Uid, null);
+        var request = new FolderPermissionListRequest(folder.Uid);
         var mediator = ServiceProvider.GetRequiredService<IMediator>();
         var response = await mediator.Send(request);
 
@@ -76,7 +76,7 @@ public class PermissionListTest : FeatureTest
     {
         UseAdminUser();
 
-        var request = new FolderPermissionListRequest(Guid.NewGuid(), null);
+        var request = new FolderPermissionListRequest(Guid.NewGuid());
         var mediator = ServiceProvider.GetRequiredService<IMediator>();
 
         var exception = await Assert.ThrowsAsync<ApiException>(() => mediator.Send(request));

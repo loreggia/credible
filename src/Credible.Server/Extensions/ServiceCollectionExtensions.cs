@@ -1,4 +1,3 @@
-using System.Reflection;
 using Credible.Server.Authentication;
 using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
@@ -8,8 +7,6 @@ using Credible.Server.Infrastructure.Email;
 using Credible.Server.Jobs;
 using Credible.Server.Services;
 using Credible.Shared;
-using Credible.Shared.Extensions;
-using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
@@ -34,7 +31,7 @@ public static class ServiceCollectionExtensions
         var dbOptions = configuration
             .GetRequiredSection(DbOptions.Section)
             .Get<DbOptions>()
-            ?? throw new OptionsValidationException(DbOptions.Section, typeof(DbOptions), new[] { "Missing section." });
+            ?? throw new OptionsValidationException(DbOptions.Section, typeof(DbOptions), ["Missing section."]);
 
         services.AddScoped<AuditInterceptor>();
         services.AddScoped<EntityInterceptor>();
@@ -79,7 +76,7 @@ public static class ServiceCollectionExtensions
         var emailOptions = configuration
             .GetRequiredSection(EmailOptions.Section)
             .Get<EmailOptions>()
-            ?? throw new OptionsValidationException(EmailOptions.Section, typeof(EmailOptions), new[] { "Missing section." });
+            ?? throw new OptionsValidationException(EmailOptions.Section, typeof(EmailOptions), ["Missing section."]);
 
         switch (emailOptions.Provider)
         {
@@ -177,7 +174,8 @@ public static class ServiceCollectionExtensions
         var authOptions = configuration
             .GetRequiredSection(AuthenticationOptions.Section)
             .Get<AuthenticationOptions>()
-            ?? throw new OptionsValidationException(AuthenticationOptions.Section, typeof(AuthenticationOptions), new[] { "Missing section." });
+            ?? throw new OptionsValidationException(AuthenticationOptions.Section, typeof(AuthenticationOptions),
+                ["Missing section."]);
 
         // OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
         var authBuilder = services.AddAuthentication()
@@ -223,41 +221,6 @@ public static class ServiceCollectionExtensions
 
         services.AddHostedService<LogAdminTokenStartupService>();
         services.AddHostedService<RolesStartupService>();
-
-        return services;
-    }
-
-    public static IServiceCollection AddRequestValidation(this IServiceCollection services, params Assembly[] validatorAssemblies)
-    {
-        services.AddValidatorsFromAssemblies(validatorAssemblies);
-
-        // add shared validators
-        var types = validatorAssemblies
-            .Append(typeof(SharedGlobals).Assembly)
-            .Distinct()
-            .SelectMany(a => a.GetTypes())
-            .ToList();
-
-        var validatorType = typeof(IValidator<>);
-        var abstractValidatorType = typeof(AbstractValidator<>);
-        var sharedValidatorTypes = types
-            .Where(t => !t.IsGenericType && !t.IsAbstract)
-            .Select(t => new
-            {
-                Type = t,
-                BaseType = t.GetBaseType(abstractValidatorType)
-            })
-            .Where(x => x.BaseType is { GenericTypeArguments.Length: 1 } && x.BaseType.GenericTypeArguments[0] is { IsInterface: true } or { IsAbstract: true })
-            .ToList();
-
-        foreach (var sharedValidatorType in sharedValidatorTypes)
-        {
-            var sharedType = sharedValidatorType.BaseType!.GenericTypeArguments[0];
-            foreach (var constraintType in types.Where(t => sharedType.IsAssignableFrom(t) && t.IsClass && !t.IsAbstract && !t.IsGenericType))
-            {
-                services.AddTransient(validatorType.MakeGenericType(constraintType), sharedValidatorType.Type);
-            }
-        }
 
         return services;
     }

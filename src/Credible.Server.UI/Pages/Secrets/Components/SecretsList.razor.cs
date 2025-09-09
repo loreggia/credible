@@ -1,12 +1,9 @@
-using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Secrets;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
-using MudBlazor;
 
 namespace Credible.Server.UI.Pages.Secrets.Components;
 
@@ -84,7 +81,7 @@ public partial class SecretsList
     {
         var result = new TableData<Secret>
         {
-            Items = Enumerable.Empty<Secret>()
+            Items = []
         };
 
         if (FolderUid == null)

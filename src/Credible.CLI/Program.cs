@@ -1,13 +1,12 @@
 using System.CommandLine.Builder;
 using System.CommandLine.Help;
 using System.CommandLine.Hosting;
+using System.CommandLine.IO;
 using System.CommandLine.Parsing;
-using System.Diagnostics;
 using Credible.CLI.Commands;
 using Credible.CLI.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Serilog;
 using Spectre.Console;
 
 namespace Credible.CLI;
@@ -16,10 +15,6 @@ public class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        Log.Logger = new LoggerConfiguration()
-            .ConfigureStartupLogger()
-            .CreateLogger();
-
         int result;
 
         try
@@ -30,7 +25,6 @@ public class Program
                     builder => builder
                         .ConfigureServices(ConfigureServices)
                         .UseCommandHandlers()
-                        .UseSerilog()
                 )
                 .AddMiddleware(ctx =>
                 {
@@ -43,20 +37,20 @@ public class Program
                     switch (ex)
                     {
                         case CommandLineConfigurationException clcEx:
-                            Log.Fatal("Error: {message}", clcEx.Message);
+                            ctx.Console.Error.WriteLine($"Error: {clcEx.Message}");
                             break;
 
                         case CliException cliEx:
                             if (cliEx.LogMessage)
                             {
-                                Log.Fatal(cliEx, "Error.");
+                                ctx.Console.Error.WriteLine($"Error: {cliEx.Message}");
                             }
 
                             ctx.ExitCode = cliEx.ExitCode;
                             break;
 
                         default:
-                            Log.Fatal(ex, "Unknown error.");
+                            ctx.Console.Error.WriteLine($"Unknown error: {ex}");
                             break;
                     }
                 }, Globals.ExitCodes.UnknownError)
@@ -69,14 +63,14 @@ public class Program
         }
         catch (Exception ex)
         {
-            Log.Fatal(ex, "Unexpected error");
+            Console.WriteLine($"Unexpected error: {ex}");
             result = 1;
         }
 
-        if (Debugger.IsAttached)
-        {
-            Console.ReadLine();
-        }
+        //if (Debugger.IsAttached)
+        //{
+        //    Console.ReadLine();
+        //}
 
         return result;
     }
@@ -89,7 +83,7 @@ public class Program
             new TransformCommand(),
             new TestConnectionCommand()
         };
-        root.SetHandler(RootCommandHandler);
+        root.SetHandler<ILogger<Program>>(RootCommandHandler);
         root.AddGlobalOption(VerboseOption.Instance);
         root.AddGlobalOption(ServerOption.Instance);
         root.AddGlobalOption(ClientIdOption.Instance);
@@ -100,6 +94,8 @@ public class Program
 
     private static void ConfigureServices(HostBuilderContext ctx, IServiceCollection services)
     {
+        services.AddLogging(logging => logging.AddSimpleConsole(console => console.SingleLine = true));
+
         services.AddOptions<ServerOptions>()
             .BindConfiguration(ServerOptions.Section)
             .PostConfigure(options =>
@@ -139,10 +135,10 @@ public class Program
         services.AddSingleton<IHttpClientProvider, HttpClientProvider>();
     }
 
-    private static void RootCommandHandler()
+    private static void RootCommandHandler(ILogger<Program> logger)
     {
         WriteTitle();
-        Log.Information("Pass --help for usage information.");
+        logger.LogInformation("Pass --help for usage information.");
     }
 
     private static void WriteTitle() => AnsiConsole.Write(new FigletText("Credible CLI").Color(Color.Green));

@@ -14,7 +14,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 
 public partial class EditSecretDialog : IAsyncDisposable
 {
-    private readonly List<Guid> _deletedFiles = new();
+    private readonly List<Guid> _deletedFiles = [];
     private string? _baseAddress;
     private IJSObjectReference? _fileDownloadModule;
     private bool _isLoading;

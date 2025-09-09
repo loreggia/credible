@@ -25,7 +25,7 @@ public class UpdateUserGroupTest : FeatureTest
         var userGroup = await SendAsync(new CreateUserGroupRequest("Usergroup", null));
         var user = await SendAsync(new CreateUserRequest("user@localhost", false, null));
 
-        var request = new UpdateUserGroupRequest(userGroup.Uid, "Newname", new[] { user.Uid });
+        var request = new UpdateUserGroupRequest(userGroup.Uid, "Newname", [user.Uid]);
         await SendAsync(request);
 
         var entity = await DbContext.UserGroups.Include(g => g.Users).FindByUidAsync(userGroup.Uid);

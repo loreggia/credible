@@ -4,6 +4,7 @@ using Credible.Server.Services;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,6 +44,14 @@ public static class SecretList
                 .ToArrayAsync(cancellationToken);
 
             return new ListResponse<SecretListItem>(totalCount, result);
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<SecretListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }
