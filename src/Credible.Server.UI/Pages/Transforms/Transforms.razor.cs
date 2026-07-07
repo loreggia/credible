@@ -30,7 +30,7 @@ public partial class Transforms
 
     private async Task DeleteAsync(Transform transform)
     {
-        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
             $"Are you sure you want to delete the transform '{transform.Name}'?", cancelText: "Cancel");
 
         if (confirmation != true)

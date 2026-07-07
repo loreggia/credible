@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Credible.Server.UI.Extensions;
 using MudBlazor.Utilities;
 
 namespace Credible.Server.UI.Components.TreeView;

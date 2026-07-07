@@ -37,7 +37,7 @@ public partial class Users
 
     private async Task DeleteAsync(User user)
     {
-        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
             $"Are you sure you want to delete the user '{user.Email}'?", cancelText: "Cancel");
 
         if (confirmation != true)

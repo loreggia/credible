@@ -37,7 +37,7 @@ public partial class UserGroups
 
     private async Task DeleteAsync(UserGroup group)
     {
-        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
             $"Are you sure you want to delete the user group '{group.Name}'?", cancelText: "Cancel");
 
         if (confirmation != true)

@@ -44,7 +44,7 @@ public partial class SecretsList
 
     private async Task DeleteAsync(Secret secret)
     {
-        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
             $"Are you sure you want to delete the secret '{secret.Name}'?", cancelText: "Cancel");
 
         if (confirmation != true)

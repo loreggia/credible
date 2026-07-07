@@ -27,9 +27,9 @@ public partial class EditUserDialog
     [Parameter, Required]
     public IEnumerable<UserGroup> UserGroups { get; set; } = null!;
 
-    private static string GetUserGroupSelectionText(List<string> values)
+    private static string GetUserGroupSelectionText(IReadOnlyList<string?>? values)
     {
-        return $"{values.Count} selected";
+        return $"{values?.Count ?? 0} selected";
     }
 
     private void Cancel() => MudDialog.Cancel();

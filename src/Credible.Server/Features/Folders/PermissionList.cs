@@ -37,7 +37,7 @@ public static class PermissionList
 
             var filtered = folder.Permissions.Filtered(request, filter => x => x.ObjectName.Contains(filter, StringComparison.InvariantCultureIgnoreCase));
             var paged = filtered.OrderBy(x => x.ObjectName).Paged(request);
-            var items = paged.Select(p => new PermissionListItem(p.Uid, p.Type, p.ObjectUid, p.ObjectName, p.Level));
+            var items = paged.Select(p => new PermissionListItem(p.Uid, p.Type, p.ObjectUid, p.ObjectName, p.Level)).ToList();
 
             return new ListResponse<PermissionListItem>(totalCount, items);
         }

@@ -13,7 +13,7 @@ namespace Credible.Server.UI.Components.TreeView
     public partial class TreeViewItem<T> : MudComponentBase, IDisposable
     {
         private readonly List<TreeViewItem<T>> _childItems = [];
-        private readonly Converter<T> _converter = new DefaultConverter<T>();
+        private readonly DefaultConverter<T> _converter = new DefaultConverter<T>();
         private readonly Timer _dragExpandTimer;
         private bool _canExpand = true;
         private bool _disabled;
@@ -240,7 +240,7 @@ namespace Credible.Server.UI.Components.TreeView
         [Category(CategoryTypes.TreeView.Behavior)]
         public string? Text
         {
-            get => string.IsNullOrEmpty(_text) ? _converter.Set(Value) : _text;
+            get => string.IsNullOrEmpty(_text) ? _converter.Convert(Value) : _text;
             set => _text = value;
         }
 

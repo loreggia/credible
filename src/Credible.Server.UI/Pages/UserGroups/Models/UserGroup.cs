@@ -9,5 +9,5 @@ public class UserGroup
 
     public Guid? Uid { get; set; }
 
-    public IEnumerable<Guid>? Users { get; set; }
+    public IReadOnlyCollection<Guid>? Users { get; set; }
 }

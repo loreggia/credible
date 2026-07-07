@@ -1,10 +1,10 @@
 namespace Credible.Server.UI.Utilities;
 
-public class SwitchConverter : MudBlazor.Converter<string, bool?>
+public class SwitchConverter : DeferredConverter<string, bool?>
 {
     public SwitchConverter()
     {
-        GetFunc = value => (value ?? false).ToString();
-        SetFunc = value => bool.TryParse(value, out var boolValue) && boolValue;
+        SetBackward(value => (value ?? false).ToString());
+        SetForward(value => bool.TryParse(value, out var boolValue) && boolValue);
     }
 }

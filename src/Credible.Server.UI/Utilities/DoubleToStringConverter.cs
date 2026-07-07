@@ -1,10 +1,9 @@
 namespace Credible.Server.UI.Utilities;
 
-public class DoubleToStringConverter : MudBlazor.Converter<double, string>
+public class DoubleToStringConverter : MudBlazor.DeferredConverter<double, string>
 {
     public DoubleToStringConverter()
     {
-        GetFunc = double.Parse!;
-        SetFunc = x => x.ToString("D");
+        Set(x => x.ToString("D"), double.Parse);
     }
 }

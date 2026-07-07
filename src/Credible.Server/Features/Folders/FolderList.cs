@@ -41,15 +41,16 @@ public static class FolderList
                     : null;
             });
             var permitted = items
-                .Where(x => x != null)
+                .OfType<FolderListItem>()
                 .ToList();
 
             var totalItems = permitted.Count;
 
             var paged = permitted
-                .Paged(request);
+                .Paged(request)
+                .ToList();
 
-            return new ListResponse<FolderListItem>(totalItems, paged!);
+            return new ListResponse<FolderListItem>(totalItems, paged);
         }
     }
 

@@ -45,7 +45,7 @@ public static class ObjectList
 
             var totalCount = list.Count;
             var filtered = list.Filtered(request, filter => x => x.Name.Contains(filter, StringComparison.InvariantCultureIgnoreCase));
-            var paged = filtered.OrderBy(x => x.Name).Paged(request);
+            var paged = filtered.OrderBy(x => x.Name).Paged(request).ToList();
 
             return new ListResponse<ObjectListItem>(totalCount, paged);
         }

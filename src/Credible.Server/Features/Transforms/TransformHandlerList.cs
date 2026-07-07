@@ -48,7 +48,8 @@ public static class TransformHandlerList
                 .Filtered(request, f => item => item.Name.Contains(f, StringComparison.InvariantCultureIgnoreCase));
             var paged = filtered
                 .OrderBy(x => x.Name)
-                .Paged(request);
+                .Paged(request)
+                .ToList();
 
             return Task.FromResult(new ListResponse<TransformHandlerListItem>(totalCount, paged));
         }

@@ -38,7 +38,7 @@ public static class GetTransform
                 .SingleOrDefaultAsync(cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            return new GetTransformResponse(data.Uid, data.Name, data.Steps.Select(step => new GetTransformResponse.TransformStep(step.Uid, step.Type, step.Name, Shared.DeserializeOptions(step.Options))));
+            return new GetTransformResponse(data.Uid, data.Name, data.Steps.Select(step => new GetTransformResponse.TransformStep(step.Uid, step.Type, step.Name, Shared.DeserializeOptions(step.Options))).ToList());
         }
     }
 

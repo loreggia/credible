@@ -31,7 +31,7 @@ public static class UserGroupDetail
                 .FirstOrDefaultAsync(g => g.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            return new UserGroupDetailResponse(group.Uid, group.Name, group.Users);
+            return new UserGroupDetailResponse(group.Uid, group.Name, group.Users.ToList());
         }
     }
 

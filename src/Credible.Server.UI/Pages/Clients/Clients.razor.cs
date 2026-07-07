@@ -63,7 +63,7 @@ public partial class Clients
     private async Task OnDelete(Client client)
     {
         //var response = await HttpClient.DeleteAsync($"Clients/{client.Id}");
-        var confirmation = await DialogService.ShowMessageBox(
+        var confirmation = await DialogService.ShowMessageBoxAsync(
             "Confirm Delete",
             $"Are you sure you want to delete the client {client.Name}?",
             cancelText: "Cancel");
@@ -88,7 +88,7 @@ public partial class Clients
             return;
         }
 
-        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
             "Are you sure you want to reset the secret? Applications using the old secret will no longer be able to authenticate.",
             cancelText: "Cancel");
 

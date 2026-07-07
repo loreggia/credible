@@ -11,5 +11,5 @@ public class User
 
     public Guid? Uid { get; set; }
 
-    public IEnumerable<Guid>? UserGroups { get; set; }
+    public IReadOnlyCollection<Guid>? UserGroups { get; set; }
 }

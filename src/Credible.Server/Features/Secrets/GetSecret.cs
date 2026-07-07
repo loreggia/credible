@@ -50,7 +50,7 @@ public static class GetSecret
                 secret.FolderUid,
                 secret.Name,
                 secret.Value,
-                secret.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.Created))
+                secret.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.Created)).ToList()
             );
         }
     }
