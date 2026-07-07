@@ -2,12 +2,10 @@ namespace Credible.CLI.Options;
 
 public sealed class VerboseOption : Option<bool>
 {
-    private VerboseOption()
+    public VerboseOption()
         : base(Globals.GlobalOptions.Verbose, "Show verbose logging output")
     {
         Arity = ArgumentArity.ZeroOrOne;
-        AddAlias(Globals.GlobalOptions.VerboseAlias);
+        Aliases.Add(Globals.GlobalOptions.VerboseAlias);
     }
-
-    public static VerboseOption Instance { get; } = new();
 }

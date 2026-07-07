@@ -2,24 +2,25 @@ namespace Credible.CLI.Commands;
 
 public sealed class TestConnectionCommand : Command
 {
-    public TestConnectionCommand()
-        : base(Globals.Commands.TestConnection, "Tests the connection to the server")
+    public TestConnectionCommand(IServiceProvider serviceProvider)
+        : base(Globals.Commands.TestConnection, Globals.Commands.TestConnectionAlias)
     {
-        AddAlias(Globals.Commands.TestConnectionAlias);
+        Description = "Tests the connection to the server";
+        SetAction(serviceProvider.GetCommandAction<TestConnectionAction>());
     }
 
-    public sealed class CommandHandler : ICommandHandler<TestConnectionCommand>
+    public sealed class TestConnectionAction : AsynchronousCommandLineAction
     {
         private readonly IHttpClientProvider _clientProvider;
-        private readonly ILogger<CommandHandler> _logger;
+        private readonly ILogger<TestConnectionAction> _logger;
 
-        public CommandHandler(IHttpClientProvider clientProvider, ILogger<CommandHandler> logger)
+        public TestConnectionAction(IHttpClientProvider clientProvider, ILogger<TestConnectionAction> logger)
         {
             _clientProvider = clientProvider;
             _logger = logger;
         }
 
-        public async Task<int> InvokeAsync(InvocationContext context)
+        public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken ct)
         {
             var client = await _clientProvider.Client.Value;
 
@@ -27,7 +28,7 @@ public sealed class TestConnectionCommand : Command
 
             try
             {
-                var result = await client.GetFromJsonAsync<bool>("/api/v1/Connection/Api");
+                var result = await client.GetFromJsonAsync<bool>("/api/v1/Connection/Api", ct);
                 if (result)
                 {
                     _logger.LogInformation("Connection successful.");
