@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "src/Credible.AppHost/Credible.AppHost.csproj"
+  }
+}
