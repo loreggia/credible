@@ -3,7 +3,6 @@ using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Transforms;
 using FluentValidation;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Transforms;
@@ -13,18 +12,22 @@ public static class UpdateTransform
     public sealed class Handler : IRequestHandler<UpdateTransformRequest, UpdateTransformResponse>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
         {
             _dbContext = dbContext;
+            _validator = validator;
         }
 
-        public async Task<UpdateTransformResponse> Handle(UpdateTransformRequest request, CancellationToken cancellationToken)
+        public async Task<UpdateTransformResponse> HandleAsync(UpdateTransformRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var entity = await _dbContext
-                .Transforms
-                .Include(t => t.Steps)
-                .FindByUidAsync(request.Uid, cancellationToken)
+                             .Transforms
+                             .Include(t => t.Steps)
+                             .FindByUidAsync(request.Uid, cancellationToken)
                          ?? throw ApiException.NotFound();
 
             entity.Name = request.Name;
@@ -60,9 +63,9 @@ public static class UpdateTransform
         }
     }
 
-    public sealed class Validator : AbstractValidator<UpdateTransformRequest>
+    public sealed class RequestValidator : AbstractValidator<UpdateTransformRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
             RuleFor(x => x.Name).NotEmpty();

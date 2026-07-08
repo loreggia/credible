@@ -4,7 +4,6 @@ using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 using FluentValidation;
-using MediatR;
 using OpenIddict.Abstractions;
 using OpenIddict.Core;
 using OpenIddict.EntityFrameworkCore.Models;
@@ -16,14 +15,18 @@ public static class ClientList
     public sealed class Handler : IRequestHandler<ClientListRequest, ListResponse<ClientListItem>>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
+        private readonly RequestValidator _validator;
 
-        public Handler(OpenIddictApplicationManager<OpenIddictEntityFrameworkCoreApplication> applicationManager)
+        public Handler(OpenIddictApplicationManager<OpenIddictEntityFrameworkCoreApplication> applicationManager, RequestValidator validator)
         {
             _applicationManager = applicationManager;
+            _validator = validator;
         }
 
-        public async Task<ListResponse<ClientListItem>> Handle(ClientListRequest request, CancellationToken cancellationToken)
+        public async Task<ListResponse<ClientListItem>> HandleAsync(ClientListRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             IQueryable<OpenIddictEntityFrameworkCoreApplication> Filter(IQueryable<object> source)
             {
                 return source

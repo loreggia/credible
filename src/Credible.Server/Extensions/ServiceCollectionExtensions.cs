@@ -1,8 +1,10 @@
+using System.Reflection;
 using Credible.Server.Authentication;
 using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.DataAccess.ProviderContexts;
+using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Email;
 using Credible.Server.Jobs;
 using Credible.Server.Services;
@@ -221,6 +223,22 @@ public static class ServiceCollectionExtensions
 
         services.AddHostedService<LogAdminTokenStartupService>();
         services.AddHostedService<RolesStartupService>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddFeatureHandlers(this IServiceCollection services, params IEnumerable<Assembly> assemblies)
+    {
+        var requestHandlerType = typeof(IRequestHandler);
+
+        var handlerTypes = assemblies
+            .SelectMany(a => a.DefinedTypes)
+            .Where(info => info.IsClass && requestHandlerType.IsAssignableFrom(info));
+
+        foreach (var handlerType in handlerTypes)
+        {
+            services.AddScoped(handlerType);
+        }
 
         return services;
     }

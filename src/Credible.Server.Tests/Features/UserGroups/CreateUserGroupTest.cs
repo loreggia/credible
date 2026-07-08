@@ -1,11 +1,13 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Features.UserGroups;
+using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.UserGroups;
 
-public class CreateUserGroupTest : FeatureTest
+public class CreateUserGroupTest : FeatureTest<CreateUserGroup.Handler>
 {
     public CreateUserGroupTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -17,7 +19,7 @@ public class CreateUserGroupTest : FeatureTest
     {
         var request = new CreateUserGroupRequest("test", null);
 
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.Equal("test", response.Name);
         Assert.NotEqual(Guid.Empty, response.Uid);
@@ -30,10 +32,11 @@ public class CreateUserGroupTest : FeatureTest
     [Fact]
     public async Task CreateUserGroup_WithUser()
     {
-        var user = await SendAsync(new CreateUserRequest("test@user", false, null));
+        var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
+        var user = await createUserHandler.HandleAsync(new CreateUserRequest("test@user", false, null));
         var request = new CreateUserGroupRequest("asdf", [user.Uid]);
 
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.Equal("asdf", response.Name);
 
@@ -46,7 +49,7 @@ public class CreateUserGroupTest : FeatureTest
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest(null!, false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserGroupRequest("", null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserGroupRequest(null!, null)));
     }
 }

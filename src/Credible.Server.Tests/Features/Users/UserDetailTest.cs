@@ -1,9 +1,11 @@
+using Credible.Server.Features.UserGroups;
+using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 
 namespace Credible.Server.Tests.Features.Users;
 
-public class UserDetailTest : FeatureTest
+public class UserDetailTest : FeatureTest<UserDetail.Handler>
 {
     public UserDetailTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -13,11 +15,13 @@ public class UserDetailTest : FeatureTest
     [Fact]
     public async Task GetUserDetail()
     {
-        var group = await SendAsync(new CreateUserGroupRequest("group", null));
-        var user = await SendAsync(new CreateUserRequest("user@detail", false, [group.Uid]));
+        var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
+        var group = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("group", null));
+        var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
+        var user = await createUserHandler.HandleAsync(new CreateUserRequest("user@detail", false, [group.Uid]));
 
         var request = new UserDetailRequest(user.Uid);
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal(user.Uid, response.Uid);
@@ -28,13 +32,13 @@ public class UserDetailTest : FeatureTest
     [Fact]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UserDetailRequest(Guid.NewGuid())));
+        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UserDetailRequest(Guid.NewGuid())));
         Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
     }
 
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UserDetailRequest(Guid.Empty)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserDetailRequest(Guid.Empty)));
     }
 }

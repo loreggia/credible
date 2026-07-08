@@ -3,13 +3,12 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
-using MediatR;
 
 namespace Credible.Server.Features.Folders;
 
 public static class DeleteFolder
 {
-    public sealed class Handler : IRequestHandler<DeleteFolderRequest>
+    public sealed class Handler : ICommandHandler<DeleteFolderRequest>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
@@ -20,7 +19,7 @@ public static class DeleteFolder
             _permissionService = permissionService;
         }
 
-        public async Task Handle(DeleteFolderRequest request, CancellationToken cancellationToken)
+        public async Task HandleAsync(DeleteFolderRequest request, CancellationToken cancellationToken = default)
         {
             var folder = await _dbContext.Folders.FindByUidAsync(request.Uid, cancellationToken)
                          ?? throw ApiException.NotFound();

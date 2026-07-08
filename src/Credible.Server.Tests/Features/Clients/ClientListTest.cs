@@ -1,8 +1,9 @@
+using Credible.Server.Features.Clients;
 using Credible.Shared.Models.Clients;
 
 namespace Credible.Server.Tests.Features.Clients;
 
-public class ClientListTest : FeatureTest
+public class ClientListTest : FeatureTest<ClientList.Handler>
 {
     public ClientListTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -12,13 +13,14 @@ public class ClientListTest : FeatureTest
     [Fact]
     public async Task GetList_Paged_Filtered()
     {
-        var client3 = await SendAsync(new CreateClientRequest("Test 3"));
-        var client1 = await SendAsync(new CreateClientRequest("Test 1"));
-        var client2 = await SendAsync(new CreateClientRequest("Test 2"));
-        await SendAsync(new CreateClientRequest("ASDF"));
+        var createClientHandler = ServiceProvider.GetRequiredService<CreateClient.Handler>();
+        var client3 = await createClientHandler.HandleAsync(new CreateClientRequest("Test 3"));
+        var client1 = await createClientHandler.HandleAsync(new CreateClientRequest("Test 1"));
+        var client2 = await createClientHandler.HandleAsync(new CreateClientRequest("Test 2"));
+        await createClientHandler.HandleAsync(new CreateClientRequest("ASDF"));
 
         var request = new ClientListRequest { PageSize = 2, PageIndex = 0, Filter = "test" };
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.Equal(3, response.TotalCount);
 
@@ -30,7 +32,7 @@ public class ClientListTest : FeatureTest
         Assert.Equal(expected, response.Items);
 
         request = new ClientListRequest { PageSize = 2, PageIndex = 1 };
-        response = await SendAsync(request);
+        response = await Handler.HandleAsync(request);
 
         Assert.Equal(4, response.TotalCount);
         expected =
@@ -44,7 +46,7 @@ public class ClientListTest : FeatureTest
     [Fact]
     public async Task Validate()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new ClientListRequest { PageSize = -1 }));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new ClientListRequest { PageIndex = -1 }));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new ClientListRequest { PageSize = -1 }));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new ClientListRequest { PageIndex = -1 }));
     }
 }

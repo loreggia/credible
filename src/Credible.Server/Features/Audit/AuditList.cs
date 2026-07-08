@@ -3,7 +3,6 @@ using Credible.Server.Infrastructure;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Audit;
 using FluentValidation;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Audit;
@@ -13,14 +12,18 @@ public static class AuditList
     public sealed class Handler : IRequestHandler<AuditListRequest, ListResponse<AuditListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
         {
             _dbContext = dbContext;
+            _validator = validator;
         }
 
-        public async Task<ListResponse<AuditListItem>> Handle(AuditListRequest request, CancellationToken cancellationToken)
+        public async Task<ListResponse<AuditListItem>> HandleAsync(AuditListRequest request, CancellationToken cancellationToken)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var query = _dbContext
                 .Audit
                 .Where(a => a.Table != "OpenIddictTokens")

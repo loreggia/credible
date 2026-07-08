@@ -2,62 +2,54 @@ using Credible.Server.Infrastructure;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
-using MediatR;
 
 namespace Credible.Server.Features.Folders;
 
 public class FoldersController : ApiController
 {
-    private readonly IMediator _mediator;
-
-    public FoldersController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpPost("")]
-    public async Task<CreateFolderResponse> CreateAsync([FromBody] CreateFolderRequest request, CancellationToken cancellationToken)
+    public async Task<CreateFolderResponse> CreateAsync([FromBody] CreateFolderRequest request, [FromServices] CreateFolder.Handler handler, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(request, cancellationToken);
+        return await handler.HandleAsync(request, cancellationToken);
     }
 
     [HttpDelete("{uid:guid}")]
-    public async Task DeleteAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
+    public async Task DeleteAsync([FromRoute] Guid uid, [FromServices] DeleteFolder.Handler handler, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DeleteFolderRequest(uid), cancellationToken);
+        await handler.HandleAsync(new DeleteFolderRequest(uid), cancellationToken);
     }
 
     [HttpGet("")]
-    public async Task<ListResponse<FolderListItem>> GetListAsync([FromQuery] FolderListRequest request)
+    public async Task<ListResponse<FolderListItem>> GetListAsync([FromQuery] FolderListRequest request, [FromServices] FolderList.Handler handler, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(request);
+        return await handler.HandleAsync(request, cancellationToken);
     }
 
     [HttpGet("{uid:guid}/Permissions")]
-    public async Task<ListResponse<PermissionListItem>> GetPermissionsAsync([FromQuery] FolderPermissionListRequest request, CancellationToken cancellationToken)
+    public async Task<ListResponse<PermissionListItem>> GetPermissionsAsync([FromQuery] FolderPermissionListRequest request, [FromServices] PermissionList.Handler handler, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(request, cancellationToken);
+        return await handler.HandleAsync(request, cancellationToken);
     }
 
     [HttpPut("{uid:guid}")]
-    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateFolderRequest request, CancellationToken cancellationToken)
+    public async Task UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateFolderRequest request, [FromServices] UpdateFolder.Handler handler, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {
             throw ApiException.BadRequest();
         }
 
-        await _mediator.Send(request, cancellationToken);
+        await handler.HandleAsync(request, cancellationToken);
     }
 
     [HttpPut("{uid:guid}/Permissions")]
-    public async Task UpdatePermissionsAsync([FromRoute] Guid uid, [FromBody] UpdateFolderPermissionsRequest request, CancellationToken cancellationToken)
+    public async Task UpdatePermissionsAsync([FromRoute] Guid uid, [FromBody] UpdateFolderPermissionsRequest request, [FromServices] UpdatePermissions.Handler handler, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {
             throw ApiException.BadRequest();
         }
 
-        await _mediator.Send(request, cancellationToken);
+        await handler.HandleAsync(request, cancellationToken);
     }
 }

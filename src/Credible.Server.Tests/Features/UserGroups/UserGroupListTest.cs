@@ -1,9 +1,10 @@
+using Credible.Server.Features.UserGroups;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 
 namespace Credible.Server.Tests.Features.UserGroups;
 
-public class UserGroupListTest : FeatureTest
+public class UserGroupListTest : FeatureTest<UserGroupList.Handler>
 {
     public UserGroupListTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -13,14 +14,15 @@ public class UserGroupListTest : FeatureTest
     [Fact]
     public async Task GetList_Filtered()
     {
-        var user3 = await SendAsync(new CreateUserGroupRequest("Group3", null));
-        var user2 = await SendAsync(new CreateUserGroupRequest("Group2", null));
-        var user1 = await SendAsync(new CreateUserGroupRequest("Group1", null));
-        await SendAsync(new CreateUserGroupRequest("test1", null));
-        await SendAsync(new CreateUserGroupRequest("test2", null));
+        var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
+        var user3 = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("Group3", null));
+        var user2 = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("Group2", null));
+        var user1 = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("Group1", null));
+        await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("test1", null));
+        await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("test2", null));
 
         var request = new UserGroupListRequest { Filter = "group" };
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal(3, response.TotalCount);
@@ -37,13 +39,14 @@ public class UserGroupListTest : FeatureTest
     [Fact]
     public async Task GetList_Paged()
     {
-        var groupTest = await SendAsync(new CreateUserGroupRequest("test", null));
-        var group3 = await SendAsync(new CreateUserGroupRequest("Group3", null));
-        await SendAsync(new CreateUserGroupRequest("Group1", null));
-        await SendAsync(new CreateUserGroupRequest("Group2", null));
+        var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
+        var groupTest = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("test", null));
+        var group3 = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("Group3", null));
+        await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("Group1", null));
+        await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("Group2", null));
 
         var request = new UserGroupListRequest { PageSize = 2, PageIndex = 1 };
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal(4, response.TotalCount);
@@ -56,8 +59,8 @@ public class UserGroupListTest : FeatureTest
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UserListRequest { PageIndex = -1 }));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UserListRequest { PageSize = -1 }));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UserListRequest { PageIndex = -1, PageSize = -1 }));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserGroupListRequest { PageIndex = -1 }));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserGroupListRequest { PageSize = -1 }));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserGroupListRequest { PageIndex = -1, PageSize = -1 }));
     }
 }

@@ -1,11 +1,11 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Features.Folders;
 using Credible.Shared.Models.Permissions;
-using MediatR;
 
 namespace Credible.Server.Tests.Features.Folders;
 
-public class PermissionListTest : FeatureTest
+public class PermissionListTest : FeatureTest<PermissionList.Handler>
 {
     public PermissionListTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -31,8 +31,7 @@ public class PermissionListTest : FeatureTest
         await dbContext.SaveChangesAsync();
 
         var request = new FolderPermissionListRequest(folder.Uid);
-        var mediator = ServiceProvider.GetRequiredService<IMediator>();
-        var response = await mediator.Send(request);
+        var response = await Handler.HandleAsync(request, CancellationToken.None);
 
         Assert.NotNull(response);
         Assert.Single(response.Items);
@@ -61,8 +60,7 @@ public class PermissionListTest : FeatureTest
         await dbContext.SaveChangesAsync();
 
         var request = new FolderPermissionListRequest(folder.Uid);
-        var mediator = ServiceProvider.GetRequiredService<IMediator>();
-        var response = await mediator.Send(request);
+        var response = await Handler.HandleAsync(request, CancellationToken.None);
 
         Assert.NotNull(response);
         Assert.Contains(response.Items, x => x.Type == PermissionType.User &&
@@ -77,9 +75,8 @@ public class PermissionListTest : FeatureTest
         UseAdminUser();
 
         var request = new FolderPermissionListRequest(Guid.NewGuid());
-        var mediator = ServiceProvider.GetRequiredService<IMediator>();
 
-        var exception = await Assert.ThrowsAsync<ApiException>(() => mediator.Send(request));
+        var exception = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request, CancellationToken.None));
         Assert.Equal(HttpStatusCode.NotFound, exception.StatusCode);
     }
 }

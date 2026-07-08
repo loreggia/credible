@@ -5,28 +5,31 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using FluentValidation;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Folders;
 
 public static class UpdateFolder
 {
-    public sealed class Handler : IRequestHandler<UpdateFolderRequest>
+    public sealed class Handler : ICommandHandler<UpdateFolderRequest>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IFolderService _folderService;
         private readonly IPermissionService _permissionService;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, IFolderService folderService, IPermissionService permissionService)
+        public Handler(ApplicationDbContext dbContext, IFolderService folderService, IPermissionService permissionService, RequestValidator validator)
         {
             _dbContext = dbContext;
             _folderService = folderService;
             _permissionService = permissionService;
+            _validator = validator;
         }
 
-        public async Task Handle(UpdateFolderRequest request, CancellationToken cancellationToken)
+        public async Task HandleAsync(UpdateFolderRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             await _permissionService.RequireFolderPermissionAsync(request.Uid, PermissionLevel.Write, cancellationToken);
 
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
@@ -68,9 +71,9 @@ public static class UpdateFolder
         }
     }
 
-    public sealed class Validator : AbstractValidator<UpdateFolderRequest>
+    public sealed class RequestValidator : AbstractValidator<UpdateFolderRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Name).NotEmpty();
             RuleFor(x => x.ParentUid).NotEqual(Guid.Empty);

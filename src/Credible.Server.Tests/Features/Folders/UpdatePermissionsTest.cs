@@ -1,9 +1,10 @@
+using Credible.Server.Features.Folders;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 
 namespace Credible.Server.Tests.Features.Folders;
 
-public class UpdatePermissionsTest : FeatureTest
+public class UpdatePermissionsTest : FeatureTest<UpdatePermissions.Handler>
 {
     public UpdatePermissionsTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -15,20 +16,22 @@ public class UpdatePermissionsTest : FeatureTest
     {
         var userUid1 = Guid.NewGuid();
         UseNormalUser(userUid1);
-        var folder = await SendAsync(new CreateFolderRequest("Folder", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", null, null));
 
         var userUid2 = Guid.NewGuid();
         var request = new UpdateFolderPermissionsRequest(folder.Uid, [new PermissionUpdateItem(null, userUid2, PermissionType.User, PermissionLevel.Read)
         ]);
-        await SendAsync(request);
+        await Handler.HandleAsync(request);
 
         UseNormalUser(userUid2);
-        var getFolderResponse = await SendAsync(new FolderListRequest());
+        var folderListHandler = ServiceProvider.GetRequiredService<FolderList.Handler>();
+        var getFolderResponse = await folderListHandler.HandleAsync(new FolderListRequest());
         Assert.NotNull(getFolderResponse);
         Assert.Contains(getFolderResponse.Items, x => x.Uid == folder.Uid);
 
         UseNormalUser(userUid1);
-        getFolderResponse = await SendAsync(new FolderListRequest());
+        getFolderResponse = await folderListHandler.HandleAsync(new FolderListRequest());
         Assert.NotNull(getFolderResponse);
         Assert.DoesNotContain(getFolderResponse.Items, x => x.Uid == folder.Uid);
     }
@@ -37,24 +40,26 @@ public class UpdatePermissionsTest : FeatureTest
     public async Task RemovePermission()
     {
         UseAdminUser();
-        var folder = await SendAsync(new CreateFolderRequest("Folder", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", null, null));
 
         var userUid = Guid.NewGuid();
         var request = new UpdateFolderPermissionsRequest(folder.Uid, [new PermissionUpdateItem(null, userUid, PermissionType.User, PermissionLevel.Read)
         ]);
-        await SendAsync(request);
+        await Handler.HandleAsync(request);
 
         UseNormalUser(userUid);
-        var getFolderResponse = await SendAsync(new FolderListRequest());
+        var folderListHandler = ServiceProvider.GetRequiredService<FolderList.Handler>();
+        var getFolderResponse = await folderListHandler.HandleAsync(new FolderListRequest());
         Assert.NotNull(getFolderResponse);
         Assert.Contains(getFolderResponse.Items, x => x.Uid == folder.Uid);
 
         UseAdminUser();
         request = new UpdateFolderPermissionsRequest(folder.Uid, []);
-        await SendAsync(request);
+        await Handler.HandleAsync(request);
 
         UseNormalUser(userUid);
-        getFolderResponse = await SendAsync(new FolderListRequest());
+        getFolderResponse = await folderListHandler.HandleAsync(new FolderListRequest());
         Assert.NotNull(getFolderResponse);
         Assert.DoesNotContain(getFolderResponse.Items, x => x.Uid == folder.Uid);
     }
@@ -62,8 +67,8 @@ public class UpdatePermissionsTest : FeatureTest
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderPermissionsRequest(Guid.Empty, null!)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderPermissionsRequest(Guid.Empty, new List<PermissionUpdateItem>())));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderPermissionsRequest(Guid.NewGuid(), null!)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.Empty, null!)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.Empty, new List<PermissionUpdateItem>())));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.NewGuid(), null!)));
     }
 }

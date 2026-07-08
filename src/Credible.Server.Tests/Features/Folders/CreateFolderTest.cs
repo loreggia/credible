@@ -1,12 +1,13 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Features.Folders;
 using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 
 namespace Credible.Server.Tests.Features.Folders;
 
-public class CreateFolderTest : FeatureTest
+public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
 {
     public CreateFolderTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -24,7 +25,7 @@ public class CreateFolderTest : FeatureTest
         await dbContext.SaveChangesAsync();
 
         var request = new CreateFolderRequest("Name 1", parent.Uid, null);
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal("Name 1", response.Name);
@@ -34,7 +35,7 @@ public class CreateFolderTest : FeatureTest
         Assert.Equal(0, response.SortOrder);
 
         request = new CreateFolderRequest("Name 2", parent.Uid, null);
-        response = await SendAsync(request);
+        response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal("Name 2", response.Name);
@@ -48,7 +49,7 @@ public class CreateFolderTest : FeatureTest
     public async Task CreateFolder_EnsurePermissions()
     {
         var request = new CreateFolderRequest("Test", null, null);
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         var permissionService = ServiceProvider.GetRequiredService<IPermissionService>();
         var permission = await permissionService.GetFolderPermissionAsync(response.Uid);
@@ -63,7 +64,7 @@ public class CreateFolderTest : FeatureTest
     public async Task CreateFolder_InvalidParent()
     {
         var request = new CreateFolderRequest("asdf", Guid.NewGuid(), null);
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
+        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request));
         Assert.Equal(HttpStatusCode.BadRequest, ex.StatusCode);
     }
 
@@ -72,7 +73,7 @@ public class CreateFolderTest : FeatureTest
     {
         var request = new CreateFolderRequest("Name", null, "Icon");
 
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal("Name", response.Name);
@@ -101,7 +102,7 @@ public class CreateFolderTest : FeatureTest
 
         var request = new CreateFolderRequest("Name", parent.Uid, null);
 
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal("Name", response.Name);
@@ -121,10 +122,10 @@ public class CreateFolderTest : FeatureTest
     public async Task CreateFolder_Validation()
     {
         var request = new CreateFolderRequest("", null, null);
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(request));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(request));
 
         request = new CreateFolderRequest("Test", Guid.Empty, null);
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(request));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(request));
     }
 
     [Fact]
@@ -134,13 +135,13 @@ public class CreateFolderTest : FeatureTest
         UseNormalUser(userUid1);
 
         var request = new CreateFolderRequest("Parent", null, null);
-        var parent = await SendAsync(request);
+        var parent = await Handler.HandleAsync(request);
 
         var userUid2 = Guid.NewGuid();
         UseNormalUser(userUid2);
 
         request = new CreateFolderRequest("Child", parent.Uid, null);
-        var exception = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
+        var exception = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request));
         Assert.Equal(HttpStatusCode.Forbidden, exception.StatusCode);
     }
 }

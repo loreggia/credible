@@ -2,7 +2,6 @@ using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Users;
 using FluentValidation;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,16 +12,20 @@ public static class ResetUserPassword
     public sealed class Handler : IRequestHandler<ResetUserPasswordRequest, ResetUserPasswordResponse>
     {
         private readonly UserManager<UserEntity> _userManager;
+        private readonly RequestValidator _validator;
 
-        public Handler(UserManager<UserEntity> userManager)
+        public Handler(UserManager<UserEntity> userManager, RequestValidator validator)
         {
             _userManager = userManager;
+            _validator = validator;
         }
 
-        public async Task<ResetUserPasswordResponse> Handle(ResetUserPasswordRequest request, CancellationToken cancellationToken)
+        public async Task<ResetUserPasswordResponse> HandleAsync(ResetUserPasswordRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var user = await _userManager.Users.FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
-                ?? throw ApiException.NotFound();
+                       ?? throw ApiException.NotFound();
 
             var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
             var password = Guid.NewGuid().ToString();
@@ -37,9 +40,9 @@ public static class ResetUserPassword
         }
     }
 
-    public sealed class Validator : AbstractValidator<ResetUserPasswordRequest>
+    public sealed class RequestValidator : AbstractValidator<ResetUserPasswordRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
         }

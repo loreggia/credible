@@ -1,8 +1,8 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Transforms;
 using FluentValidation;
-using MediatR;
 
 namespace Credible.Server.Features.Transforms;
 
@@ -11,14 +11,18 @@ public static class CreateTransform
     public sealed class Handler : IRequestHandler<CreateTransformRequest, CreateTransformResponse>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
         {
             _dbContext = dbContext;
+            _validator = validator;
         }
 
-        public async Task<CreateTransformResponse> Handle(CreateTransformRequest request, CancellationToken cancellationToken)
+        public async Task<CreateTransformResponse> HandleAsync(CreateTransformRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var entity = new TransformEntity
             {
                 Name = request.Name
@@ -31,9 +35,9 @@ public static class CreateTransform
         }
     }
 
-    public sealed class Validator : AbstractValidator<CreateTransformRequest>
+    public sealed class RequestValidator : AbstractValidator<CreateTransformRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Name).NotEmpty();
         }

@@ -1,11 +1,13 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Features.UserGroups;
+using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.Users;
 
-public class CreateUserTest : FeatureTest
+public class CreateUserTest : FeatureTest<CreateUser.Handler>
 {
     public CreateUserTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -17,7 +19,7 @@ public class CreateUserTest : FeatureTest
     {
         var request = new CreateUserRequest("test@localhost", false, null);
 
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.Equal("test@localhost", response.Email);
         Assert.NotEqual(Guid.Empty, response.Uid);
@@ -33,10 +35,11 @@ public class CreateUserTest : FeatureTest
     [Fact]
     public async Task CreateUser_WithGroup()
     {
-        var userGroup = await SendAsync(new CreateUserGroupRequest("Testgroup", null));
+        var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
+        var userGroup = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("Testgroup", null));
         var request = new CreateUserRequest("asdf@localhost", false, [userGroup.Uid]);
 
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.Equal("asdf@localhost", response.Email);
 
@@ -51,10 +54,10 @@ public class CreateUserTest : FeatureTest
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest(null!, false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("email", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("email@", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateUserRequest("@email", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest("", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest(null!, false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest("email", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest("email@", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest("@email", false, null)));
     }
 }

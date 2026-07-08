@@ -1,9 +1,10 @@
+using Credible.Server.Features.Clients;
 using Credible.Shared.Models.Clients;
 using OpenIddict.Abstractions;
 
 namespace Credible.Server.Tests.Features.Clients;
 
-public class CreateClientTest : FeatureTest
+public class CreateClientTest : FeatureTest<CreateClient.Handler>
 {
     public CreateClientTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -15,7 +16,7 @@ public class CreateClientTest : FeatureTest
     {
         var request = new CreateClientRequest("Test");
 
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal("Test", response.Name);
@@ -30,7 +31,7 @@ public class CreateClientTest : FeatureTest
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateClientRequest("")));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateClientRequest(null!)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateClientRequest("")));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateClientRequest(null!)));
     }
 }

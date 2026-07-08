@@ -1,3 +1,3 @@
 namespace Credible.Shared.Models.Users;
 
-public record DeleteUserRequest(Guid Uid) : IRequest;
+public record DeleteUserRequest(Guid Uid);

@@ -3,7 +3,6 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Secrets;
@@ -21,7 +20,7 @@ public static class GetSecretFile
             _permissionService = permissionService;
         }
 
-        public async Task<GetSecretFileResponse> Handle(GetSecretFileRequest request, CancellationToken cancellationToken)
+        public async Task<GetSecretFileResponse> HandleAsync(GetSecretFileRequest request, CancellationToken cancellationToken = default)
         {
             var file = await _dbContext
                            .SecretFiles

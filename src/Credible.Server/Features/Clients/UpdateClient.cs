@@ -1,24 +1,27 @@
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Clients;
 using FluentValidation;
-using MediatR;
 using OpenIddict.Abstractions;
 
 namespace Credible.Server.Features.Clients;
 
 public static class UpdateClient
 {
-    public sealed class Handler : IRequestHandler<UpdateClientRequest>
+    public sealed class Handler : ICommandHandler<UpdateClientRequest>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
+        private readonly RequestValidator _validator;
 
-        public Handler(IOpenIddictApplicationManager applicationManager)
+        public Handler(IOpenIddictApplicationManager applicationManager, RequestValidator validator)
         {
             _applicationManager = applicationManager;
+            _validator = validator;
         }
 
-        public async Task Handle(UpdateClientRequest request, CancellationToken cancellationToken)
+        public async Task HandleAsync(UpdateClientRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var application = await _applicationManager.FindByClientIdAsync(request.Id, cancellationToken);
 
             if (application == null)
@@ -33,9 +36,9 @@ public static class UpdateClient
         }
     }
 
-    public sealed class Validator : AbstractValidator<UpdateClientRequest>
+    public sealed class RequestValidator : AbstractValidator<UpdateClientRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Id).NotEmpty();
             RuleFor(x => x.Name).NotEmpty();

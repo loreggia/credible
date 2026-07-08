@@ -1,8 +1,8 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
 using FluentValidation;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.UserGroups;
@@ -12,14 +12,18 @@ public static class CreateUserGroup
     public sealed class Handler : IRequestHandler<CreateUserGroupRequest, CreateUserGroupResponse>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
         {
             _dbContext = dbContext;
+            _validator = validator;
         }
 
-        public async Task<CreateUserGroupResponse> Handle(CreateUserGroupRequest request, CancellationToken cancellationToken)
+        public async Task<CreateUserGroupResponse> HandleAsync(CreateUserGroupRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var entity = new UserGroupEntity
             {
                 Name = request.Name
@@ -43,9 +47,9 @@ public static class CreateUserGroup
         }
     }
 
-    public sealed class Validator : AbstractValidator<CreateUserGroupRequest>
+    public sealed class RequestValidator : AbstractValidator<CreateUserGroupRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Name).NotEmpty();
         }

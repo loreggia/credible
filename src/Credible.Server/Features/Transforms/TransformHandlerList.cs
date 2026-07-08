@@ -7,7 +7,6 @@ using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
 using Credible.Transforms.Configuration;
 using FluentValidation;
-using MediatR;
 
 namespace Credible.Server.Features.Transforms;
 
@@ -19,15 +18,19 @@ public static class TransformHandlerList
     {
         private readonly ILogger<Handler> _logger;
         private readonly ITransformHandlerProvider _provider;
+        private readonly RequestValidator _validator;
 
-        public Handler(ITransformHandlerProvider provider, ILogger<Handler> logger)
+        public Handler(ITransformHandlerProvider provider, ILogger<Handler> logger, RequestValidator validator)
         {
             _provider = provider;
             _logger = logger;
+            _validator = validator;
         }
 
-        public Task<ListResponse<TransformHandlerListItem>> Handle(TransformHandlerListRequest request, CancellationToken cancellationToken)
+        public async Task<ListResponse<TransformHandlerListItem>> HandleAsync(TransformHandlerListRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var items = new List<TransformHandlerListItem>();
 
             foreach (var definition in _provider.Definitions)
@@ -51,7 +54,7 @@ public static class TransformHandlerList
                 .Paged(request)
                 .ToList();
 
-            return Task.FromResult(new ListResponse<TransformHandlerListItem>(totalCount, paged));
+            return new ListResponse<TransformHandlerListItem>(totalCount, paged);
         }
 
         private IEnumerable<TransformHandlerOption>? GetOptions(TransformHandlerDefinition definition)

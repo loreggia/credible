@@ -5,7 +5,6 @@ using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Models.Users;
 using FluentValidation;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,26 +12,30 @@ namespace Credible.Server.Features.Users;
 
 public static class UpdateUser
 {
-    public sealed class Handler : IRequestHandler<UpdateUserRequest>
+    public sealed class Handler : ICommandHandler<UpdateUserRequest>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IIdentityEmailService _emailService;
         private readonly UserManager<UserEntity> _userManager;
+        private readonly RequestValidator _validator;
 
-        public Handler(UserManager<UserEntity> userManager, IIdentityEmailService emailService, ApplicationDbContext dbContext)
+        public Handler(UserManager<UserEntity> userManager, IIdentityEmailService emailService, ApplicationDbContext dbContext, RequestValidator validator)
         {
             _userManager = userManager;
             _emailService = emailService;
             _dbContext = dbContext;
+            _validator = validator;
         }
 
-        public async Task Handle(UpdateUserRequest request, CancellationToken cancellationToken)
+        public async Task HandleAsync(UpdateUserRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var user = await _userManager
-                .Users
-                .Include(u => u.Groups)
-                .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
-                ?? throw ApiException.NotFound();
+                           .Users
+                           .Include(u => u.Groups)
+                           .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
+                       ?? throw ApiException.NotFound();
 
             if (user.Email != request.Email)
             {
@@ -74,9 +77,9 @@ public static class UpdateUser
         }
     }
 
-    public sealed class Validator : AbstractValidator<UpdateUserRequest>
+    public sealed class RequestValidator : AbstractValidator<UpdateUserRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
             RuleFor(x => x.Email).NotEmpty().EmailAddress();

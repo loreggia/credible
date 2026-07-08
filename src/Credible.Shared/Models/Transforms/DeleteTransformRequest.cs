@@ -1,3 +1,3 @@
 namespace Credible.Shared.Models.Transforms;
 
-public record DeleteTransformRequest(Guid Uid) : IRequest;
+public record DeleteTransformRequest(Guid Uid);

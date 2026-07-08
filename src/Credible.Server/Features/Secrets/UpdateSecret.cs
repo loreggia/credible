@@ -4,14 +4,13 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Secrets;
 
 public static class UpdateSecret
 {
-    public sealed class Handler : IRequestHandler<UpdateSecretRequest>
+    public sealed class Handler : ICommandHandler<UpdateSecretRequest>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
@@ -22,7 +21,7 @@ public static class UpdateSecret
             _permissionService = permissionService;
         }
 
-        public async Task Handle(UpdateSecretRequest request, CancellationToken cancellationToken)
+        public async Task HandleAsync(UpdateSecretRequest request, CancellationToken cancellationToken = default)
         {
             var query = await _dbContext
                              .Secrets

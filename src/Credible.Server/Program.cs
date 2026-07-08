@@ -2,7 +2,6 @@ using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
-using Credible.Server.Infrastructure.Behaviors;
 using Credible.Server.Infrastructure.OpenApi;
 using Credible.Server.Services;
 using Credible.Shared;
@@ -43,11 +42,7 @@ try
 
     services.AddSingleton<UnhandledExceptionMiddleware>();
 
-    services.AddMediatR(options =>
-    {
-        options.RegisterServicesFromAssembly(serverAssembly);
-        options.AddOpenBehavior(typeof(ValidationBehavior<,>));
-    });
+    services.AddFeatureHandlers(serverAssembly);
     services.AddValidatorsFromAssembly(serverAssembly);
 
     services.AddHttpContextAccessor();

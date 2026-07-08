@@ -3,7 +3,6 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Secrets;
@@ -23,7 +22,7 @@ public static class GetSecretValue
             _permissionService = permissionService;
         }
 
-        public async Task<GetSecretValueResponse> Handle(GetSecretValueRequest request, CancellationToken cancellationToken)
+        public async Task<GetSecretValueResponse> HandleAsync(GetSecretValueRequest request, CancellationToken cancellationToken = default)
         {
             var pathElements = request.Path.Split('/');
             var folderNames = pathElements[..^1];

@@ -1,4 +1,6 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Features.UserGroups;
+using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -7,7 +9,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Credible.Server.Tests.Features.Users;
 
-public class UpdateUserTest : FeatureTest
+public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
 {
     private readonly TestEmailSender _emailSender;
 
@@ -20,20 +22,22 @@ public class UpdateUserTest : FeatureTest
     [Fact]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "test@email", false, null)));
+        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "test@email", false, null)));
         Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
     }
 
     [Fact]
     public async Task UpdateUser()
     {
-        var user = await SendAsync(new CreateUserRequest("user@localhost", false, null));
-        var userGroup = await SendAsync(new CreateUserGroupRequest("Usergroup", null));
+        var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
+        var user = await createUserHandler.HandleAsync(new CreateUserRequest("user@localhost", false, null));
+        var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
+        var userGroup = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("Usergroup", null));
 
         _emailSender.EmailRecipients.Clear();
 
         var request = new UpdateUserRequest(user.Uid, "new@email", false, [userGroup.Uid]);
-        await SendAsync(request);
+        await Handler.HandleAsync(request);
 
         var entity = await DbContext.Users.Include(u => u.Groups).FindByUidAsync(user.Uid);
         Assert.NotNull(entity);
@@ -46,10 +50,10 @@ public class UpdateUserTest : FeatureTest
     [Fact]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.Empty, "test@email", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "email", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "@email", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "email@", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.Empty, "test@email", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "email", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "@email", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "email@", false, null)));
     }
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)

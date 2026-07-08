@@ -1,10 +1,11 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Features.Folders;
 using Credible.Shared.Models.Folders;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.Folders;
 
-public class UpdateFolderTest : FeatureTest
+public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
 {
     public UpdateFolderTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -14,11 +15,12 @@ public class UpdateFolderTest : FeatureTest
     [Fact]
     public async Task ChangeParent()
     {
-        var parent1 = await SendAsync(new CreateFolderRequest("Parent 1", null, null));
-        var parent2 = await SendAsync(new CreateFolderRequest("Parent 2", null, null));
-        var folder = await SendAsync(new CreateFolderRequest("Folder", parent1.Uid, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var parent1 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Parent 1", null, null));
+        var parent2 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Parent 2", null, null));
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", parent1.Uid, null));
 
-        await SendAsync(new UpdateFolderRequest(folder.Uid, "Test", parent2.Uid, null, 0));
+        await Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Test", parent2.Uid, null, 0));
 
         var entity = await DbContext
             .Folders
@@ -34,13 +36,14 @@ public class UpdateFolderTest : FeatureTest
     [Fact]
     public async Task ChangeParent_CheckSortOrder()
     {
-        var parent1 = await SendAsync(new CreateFolderRequest("Parent 1", null, null));
-        var child1 = await SendAsync(new CreateFolderRequest("Child 1", parent1.Uid, null));
-        var child2 = await SendAsync(new CreateFolderRequest("Child 2", parent1.Uid, null));
-        var parent2 = await SendAsync(new CreateFolderRequest("Parent 2", null, null));
-        var child3 = await SendAsync(new CreateFolderRequest("Child 3", parent2.Uid, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var parent1 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Parent 1", null, null));
+        var child1 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Child 1", parent1.Uid, null));
+        var child2 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Child 2", parent1.Uid, null));
+        var parent2 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Parent 2", null, null));
+        var child3 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Child 3", parent2.Uid, null));
 
-        await SendAsync(new UpdateFolderRequest(child1.Uid, "Test", parent2.Uid, null, 0));
+        await Handler.HandleAsync(new UpdateFolderRequest(child1.Uid, "Test", parent2.Uid, null, 0));
 
         var entity1 = await DbContext
             .Folders
@@ -76,24 +79,26 @@ public class UpdateFolderTest : FeatureTest
     [Fact]
     public async Task InvalidParent()
     {
-        var folder = await SendAsync(new CreateFolderRequest("Test", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Test", null, null));
 
-        await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, "Test", Guid.NewGuid(), null, 0)));
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Test", Guid.NewGuid(), null, 0)));
     }
 
     [Fact]
     public async Task NotExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateFolderRequest(Guid.NewGuid(), "Test", Guid.NewGuid(), null, 0)));
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateFolderRequest(Guid.NewGuid(), "Test", Guid.NewGuid(), null, 0)));
     }
 
     [Fact]
     public async Task UpdateFolder()
     {
-        var folder = await SendAsync(new CreateFolderRequest("Test", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Test", null, null));
 
         var request = new UpdateFolderRequest(folder.Uid, "New Name", null, "Icon", 0);
-        await SendAsync(request);
+        await Handler.HandleAsync(request);
 
         var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
         Assert.NotNull(entity);
@@ -104,12 +109,13 @@ public class UpdateFolderTest : FeatureTest
     [Fact]
     public async Task UpdateFolder_EnsurePermissions()
     {
-        var folder = await SendAsync(new CreateFolderRequest("Test", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Test", null, null));
 
         UseNormalUser(Guid.NewGuid());
 
         var request = new UpdateFolderRequest(folder.Uid, "Test 2", null, "Icon", 0);
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
+        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request));
 
         Assert.Equal(HttpStatusCode.Forbidden, ex.StatusCode);
 
@@ -122,10 +128,11 @@ public class UpdateFolderTest : FeatureTest
     [Fact]
     public async Task UpdateFolder_Validation()
     {
-        var folder = await SendAsync(new CreateFolderRequest("Test", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Test", null, null));
 
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, "", null, null, 0)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, null!, null, null, 0)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateFolderRequest(folder.Uid, "Test", Guid.Empty, null, 0)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "", null, null, 0)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, null!, null, null, 0)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Test", Guid.Empty, null, 0)));
     }
 }

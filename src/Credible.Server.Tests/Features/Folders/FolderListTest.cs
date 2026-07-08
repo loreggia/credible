@@ -1,8 +1,9 @@
+using Credible.Server.Features.Folders;
 using Credible.Shared.Models.Folders;
 
 namespace Credible.Server.Tests.Features.Folders;
 
-public class FolderListTest : FeatureTest
+public class FolderListTest : FeatureTest<FolderList.Handler>
 {
     public FolderListTest(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -14,7 +15,7 @@ public class FolderListTest : FeatureTest
     {
         var request = new FolderListRequest();
 
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal(0, response.TotalCount);
@@ -25,12 +26,13 @@ public class FolderListTest : FeatureTest
     [Fact]
     public async Task Filter()
     {
-        await SendAsync(new CreateFolderRequest("Folder 1", null, null));
-        await SendAsync(new CreateFolderRequest("Folder 2", null, null));
-        var folder3 = await SendAsync(new CreateFolderRequest("Test", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder 1", null, null));
+        await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder 2", null, null));
+        var folder3 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Test", null, null));
 
         var request = new FolderListRequest { Filter = "test" };
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.Equal(1, response.TotalCount);
         var folder = response.Items.First();
@@ -41,11 +43,12 @@ public class FolderListTest : FeatureTest
     [Fact]
     public async Task ListFolders()
     {
-        var folder1 = await SendAsync(new CreateFolderRequest("Folder1", null, null));
-        var folder2 = await SendAsync(new CreateFolderRequest("Folder2", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder1 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder1", null, null));
+        var folder2 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder2", null, null));
 
         var request = new FolderListRequest();
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal(2, response.TotalCount);
@@ -57,13 +60,14 @@ public class FolderListTest : FeatureTest
     [Fact]
     public async Task OnlyPermitted()
     {
-        var folder1 = await SendAsync(new CreateFolderRequest("Folder1", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder1 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder1", null, null));
 
         UseNormalUser(Guid.NewGuid());
-        var folder2 = await SendAsync(new CreateFolderRequest("Folder2", null, null));
+        var folder2 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder2", null, null));
 
         var request = new FolderListRequest();
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         Assert.Equal(1, response.TotalCount);
@@ -75,12 +79,13 @@ public class FolderListTest : FeatureTest
     [Fact]
     public async Task Paging()
     {
-        var folder1 = await SendAsync(new CreateFolderRequest("Folder 1", null, null));
-        var folder2 = await SendAsync(new CreateFolderRequest("Folder 2", null, null));
-        var folder3 = await SendAsync(new CreateFolderRequest("Folder 3", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder1 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder 1", null, null));
+        var folder2 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder 2", null, null));
+        var folder3 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder 3", null, null));
 
         var request = new FolderListRequest { PageIndex = 0, PageSize = 2 };
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.Equal(3, response.TotalCount);
         Assert.Equal(2, response.Items.Count());
@@ -89,7 +94,7 @@ public class FolderListTest : FeatureTest
         Assert.DoesNotContain(response.Items, x => x.Uid == folder3.Uid);
 
         request = new FolderListRequest { PageIndex = 1, PageSize = 2 };
-        response = await SendAsync(request);
+        response = await Handler.HandleAsync(request);
 
         Assert.Equal(3, response.TotalCount);
         Assert.Single(response.Items);

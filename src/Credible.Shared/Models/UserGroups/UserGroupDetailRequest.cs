@@ -1,3 +1,3 @@
 namespace Credible.Shared.Models.UserGroups;
 
-public record UserGroupDetailRequest(Guid Uid) : IRequest<UserGroupDetailResponse>;
+public record UserGroupDetailRequest(Guid Uid);
