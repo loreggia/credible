@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace Credible.Server.Infrastructure;
 
@@ -50,11 +49,6 @@ public class MultipartJsonModelBinder : IModelBinder
             }
         }
 
-        if (!bindingContext.Result.IsModelSet && bindingContext.ModelType.IsNonNullableReferenceType())
-        {
-            bindingContext.Model = Activator.CreateInstance(bindingContext.ModelType);
-        }
-
         foreach (var property in bindingContext.ModelMetadata.Properties)
         {
             if (property.IsReadOnly)
@@ -68,6 +62,10 @@ public class MultipartJsonModelBinder : IModelBinder
                 property.IsComplexType &&
                 !property.ModelType.IsArray)
             {
+                if (!bindingContext.Result.IsModelSet)
+                {
+                    bindingContext.Model = Activator.CreateInstance(bindingContext.ModelType);
+                }
                 propertyModel = property.PropertyGetter(bindingContext.Model!);
             }
             var fieldName = property.BinderModelName ?? property.PropertyName!;

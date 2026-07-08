@@ -3,14 +3,17 @@ using Credible.Server.DataAccess;
 using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Behaviors;
-using Credible.Server.Infrastructure.Swagger;
+using Credible.Server.Infrastructure.OpenApi;
 using Credible.Server.Services;
+using Credible.Shared;
 using Credible.Transforms.Extensions;
 using FluentValidation;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Scalar.AspNetCore;
+using HttpOptions = Credible.Server.Infrastructure.HttpOptions;
 
 try
 {
@@ -30,6 +33,8 @@ try
     services.AddOptions<HttpOptions>().BindConfiguration(HttpOptions.Section).ValidateDataAnnotations().ValidateOnStart();
     services.Configure<ForwardedHeadersOptions>(x => x.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
+    services.AddCredibleOpenApi();
+
     services.AddCredibleDatabase(configuration);
 
     services.AddCredibleIdentity(configuration);
@@ -37,8 +42,6 @@ try
     services.AddTransforms();
 
     services.AddSingleton<UnhandledExceptionMiddleware>();
-
-    services.AddSwaggerDefault(configuration, [serverAssembly]);
 
     services.AddMediatR(options =>
     {
@@ -87,8 +90,6 @@ try
         app.UseHttpsRedirection();
     }
 
-    app.UseSwaggerDefault();
-
     app.UseBlazorFrameworkFiles();
     app.UseStaticFiles();
 
@@ -102,6 +103,13 @@ try
     app.MapRazorPages();
     app.MapControllers();
     app.MapFallbackToFile("index.html");
+
+    app.MapOpenApi();
+    app.MapScalarApiReference("/docs/", options =>
+    {
+        options.AddPreferredSecuritySchemes("oidc")
+            .AddDefaultScopes("oidc", SharedGlobals.Scopes.Admin, SharedGlobals.Scopes.Api);
+    });
 
     app.Run();
 
