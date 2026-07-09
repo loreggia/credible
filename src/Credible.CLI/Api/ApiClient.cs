@@ -1,4 +1,5 @@
 using System.Net;
+using Credible.Shared.Models;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 
@@ -19,7 +20,7 @@ public class ApiClient : IApiClient
 
     public async Task<ExecuteTransformResponse?> ExecuteTransformAsync(ExecuteTransformRequest request, CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.PostAsJsonAsync($"/api/v1.0/Transforms/{request.UidOrName}/Execute", request, JsonTypes.Default.ExecuteTransformRequest, cancellationToken);
+        var response = await _httpClient.PostAsJsonAsync($"/api/v1.0/Transforms/{request.UidOrName}/Execute", request, GeneratedJsonContext.Default.ExecuteTransformRequest, cancellationToken);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -34,16 +35,16 @@ public class ApiClient : IApiClient
             return null;
         }
 
-        return await response.Content.ReadFromJsonAsync(JsonTypes.Default.ExecuteTransformResponse, cancellationToken);
+        return await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Default.ExecuteTransformResponse, cancellationToken);
     }
 
     public async Task<GetSecretValueResponse?> GetSecretValueAsync(string path, CancellationToken ct = default)
     {
-        return await _httpClient.GetFromJsonAsync($"/api/v1/Secrets/{path}", JsonTypes.Default.GetSecretValueResponse, ct);
+        return await _httpClient.GetFromJsonAsync($"/api/v1/Secrets/{path}", GeneratedJsonContext.Default.GetSecretValueResponse, ct);
     }
 
     public async Task<bool> TestConnectionAsync(CancellationToken ct = default)
     {
-        return await _httpClient.GetFromJsonAsync("/api/v1/Connection/Api", JsonTypes.Default.Boolean, ct);
+        return await _httpClient.GetFromJsonAsync("/api/v1/Connection/Api", GeneratedJsonContext.Default.Boolean, ct);
     }
 }
