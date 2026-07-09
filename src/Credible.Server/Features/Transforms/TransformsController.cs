@@ -27,6 +27,11 @@ public class TransformsController : ApiController
     [HttpPost("{uidOrName}/Execute")]
     public async Task<ExecuteTransformResponse> ExecuteAsync([FromRoute] string uidOrName, [FromBody] ExecuteTransformRequest request, [FromServices] ExecuteTransform.Handler handler, CancellationToken cancellationToken)
     {
+        if (uidOrName != request.UidOrName)
+        {
+            throw ApiException.BadRequest();
+        }
+
         return await handler.HandleAsync(request, cancellationToken);
     }
 

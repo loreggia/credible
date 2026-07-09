@@ -31,7 +31,7 @@ namespace Credible.Server.UI.Components.TreeView
         public bool Activated
         {
             get => _isSelected;
-            set { _ = TreeRoot?.UpdateSelected(this, value); }
+            set => _ = TreeRoot?.UpdateSelected(this, value);
         }
 
         /// <summary>
@@ -302,7 +302,7 @@ namespace Credible.Server.UI.Components.TreeView
         protected bool IsChecked
         {
             get => Selected;
-            set { _ = SelectItem(value, this); }
+            set => _ = SelectItem(value, this);
         }
 
         private bool HasChild => ChildContent != null ||
