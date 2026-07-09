@@ -6,7 +6,6 @@ global using System.Net.Http.Json;
 global using Credible.CLI.Infrastructure;
 global using Credible.CLI.Options;
 global using Credible.Shared;
-global using Credible.Shared.Extensions;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Options;
 
@@ -33,8 +32,7 @@ public static class Globals
         public const int FileNotFound = 20;
         public const int InvalidArgument = 2;
         public const int Success = 0;
-        public const int TransformFailed = 22;
-        public const int TransformNotFound = 21;
+        public const int TransformFailed = 21;
         public const int UnknownError = 1;
     }
 

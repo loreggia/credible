@@ -1,3 +1,4 @@
+using Credible.CLI.Api;
 using Credible.Shared.Models.Secrets;
 
 namespace Credible.CLI.Commands.Secret;
@@ -27,9 +28,9 @@ public sealed class SetEnvVarCommand : Command
     };
 
     public SetEnvVarCommand(IServiceProvider serviceProvider)
-        : base(Globals.Commands.SetEnvVar, Globals.Commands.SetEnvVarAlias)
+        : base(Globals.Commands.SetEnvVar, "Sets a secret as the value of an environment variable")
     {
-        Description = "Sets a secret as the value of an environment variable";
+        Aliases.Add(Globals.Commands.SetEnvVarAlias);
 
         Add(VariableOption);
         Add(SecretOption);
@@ -41,12 +42,12 @@ public sealed class SetEnvVarCommand : Command
 
     public class SetEnvVarAction : AsynchronousCommandLineAction
     {
-        private readonly IHttpClientProvider _httpClientProvider;
+        private readonly IApiClient _apiClient;
         private readonly ILogger<SetEnvVarAction> _logger;
 
-        public SetEnvVarAction(IHttpClientProvider httpClientProvider, ILogger<SetEnvVarAction> logger)
+        public SetEnvVarAction(IApiClient apiClient, ILogger<SetEnvVarAction> logger)
         {
-            _httpClientProvider = httpClientProvider;
+            _apiClient = apiClient;
             _logger = logger;
         }
 
@@ -68,11 +69,9 @@ public sealed class SetEnvVarCommand : Command
             }
             _logger.LogInformation("Setting {target} environment variable {variable} to secret {name}.", target, variable, secret);
 
-            var client = await _httpClientProvider.Client.Value;
-
             try
             {
-                var result = await client.GetFromJsonAsync<GetSecretValueResponse>($"/api/v1/Secrets/{secret}");
+                var result = await _apiClient.GetSecretValueAsync(secret, ct);
 
                 if (result != null)
                 {

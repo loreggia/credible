@@ -1,3 +1,4 @@
+using Credible.CLI.Api;
 using Credible.CLI.Configuration;
 using Duende.IdentityModel.Client;
 
@@ -5,23 +6,20 @@ namespace Credible.CLI.Infrastructure;
 
 public class AuthenticationService : IAuthenticationService
 {
+    private readonly IAuthenticationApiClient _apiClient;
     private readonly ILogger<AuthenticationService> _logger;
     private readonly IOptions<AuthenticationOptions> _options;
-    private readonly IOptions<ServerOptions> _serverOptions;
 
-    public AuthenticationService(IOptions<AuthenticationOptions> options, IOptions<ServerOptions> serverOptions, ILogger<AuthenticationService> logger)
+    public AuthenticationService(IOptions<AuthenticationOptions> options, IAuthenticationApiClient apiClient, ILogger<AuthenticationService> logger)
     {
         _options = options;
-        _serverOptions = serverOptions;
+        _apiClient = apiClient;
         _logger = logger;
     }
 
     public async Task<string> GetAccessTokenAsync()
     {
-        using var client = new HttpClient();
-        client.BaseAddress = new Uri(_serverOptions.Value.Url);
-
-        var discoveryResponse = await client.GetDiscoveryDocumentAsync();
+        var discoveryResponse = await _apiClient.GetDiscoveryDocumentAsync();
         if (discoveryResponse.IsError)
         {
             _logger.LogError("Could not connect to the authentication endpoint: {error}", discoveryResponse.Error);
@@ -36,7 +34,7 @@ public class AuthenticationService : IAuthenticationService
             ClientSecret = _options.Value.ClientSecret,
             Scope = SharedGlobals.Scopes.Api
         };
-        var tokenResponse = await client.RequestClientCredentialsTokenAsync(tokenRequest);
+        var tokenResponse = await _apiClient.RequestClientCredentialsTokenAsync(tokenRequest);
 
         if (tokenResponse.IsError)
         {

@@ -1,8 +1,12 @@
 using System.CommandLine.Help;
 using Credible.CLI.Actions;
+using Credible.CLI.Api;
 using Credible.CLI.Commands;
+using Credible.CLI.Commands.Secret;
 using Credible.CLI.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Console;
 using Spectre.Console;
 
 namespace Credible.CLI;
@@ -17,18 +21,42 @@ public class Program
         {
             var services = new ServiceCollection();
 
-            services.AddLogging(logging => logging.AddSimpleConsole(console => console.SingleLine = true));
+            var configurationManager = new ConfigurationManager();
+            configurationManager.AddJsonFile("appsettings.json");
+            configurationManager.AddEnvironmentVariables();
+            services.AddSingleton<IConfigurationManager>(configurationManager);
+            services.AddSingleton<IConfiguration>(sp => sp.GetRequiredService<IConfigurationManager>());
+
+            services.AddLogging(logging =>
+            {
+                logging.AddConfiguration(configurationManager.GetSection("Logging"))
+                    .AddCustomConsole();
+            });
 
             services.AddOptions<ServerOptions>()
                 .BindConfiguration(ServerOptions.Section)
-                .ValidateDataAnnotations();
+                .Configure((ServerOptions options, IConfiguration configuration) =>
+                {
+                    if (configuration["services:credible-server:https:0"] is { Length: > 0 } aspireUrl)
+                    {
+                        options.Url = aspireUrl;
+                    }
+                });
 
             services.AddOptions<AuthenticationOptions>()
-                .BindConfiguration(AuthenticationOptions.Section)
-                .ValidateDataAnnotations();
+                .BindConfiguration(AuthenticationOptions.Section);
 
             services.AddSingleton<IAuthenticationService, AuthenticationService>();
-            services.AddSingleton<IHttpClientProvider, HttpClientProvider>();
+            services.AddSingleton<AuthenticatedMessageHandler>();
+            services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>()
+                .UseServerUrl();
+            services.AddHttpClient<IApiClient, ApiClient>()
+                .UseServerUrl()
+                .AddHttpMessageHandler<AuthenticatedMessageHandler>();
+
+            services.AddSingleton<SetEnvVarCommand.SetEnvVarAction>();
+            services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
+            services.AddSingleton<TransformCommand.TransformAction>();
 
             var serviceProvider = services.BuildServiceProvider(true);
 
@@ -69,9 +97,13 @@ public class Program
 
             result = await parseResult.InvokeAsync();
         }
+        catch (CliException ex)
+        {
+            result = ex.ExitCode;
+        }
         catch (Exception ex)
         {
-            Console.WriteLine($"Unexpected error: {ex}");
+            Console.WriteLine($"Unexpected error: {ex.Message}");
             result = Globals.ExitCodes.UnknownError;
         }
 
@@ -81,5 +113,20 @@ public class Program
         //}
 
         return result;
+    }
+}
+
+internal static class Extensions
+{
+    public static IHttpClientBuilder UseServerUrl(this IHttpClientBuilder builder)
+    {
+        return builder.ConfigureHttpClient((sp, client) =>
+        {
+            var serverUrl = sp.GetRequiredService<IOptions<ServerOptions>>().Value.Url;
+            if (!string.IsNullOrEmpty(serverUrl))
+            {
+                client.BaseAddress = new Uri(serverUrl);
+            }
+        });
     }
 }
