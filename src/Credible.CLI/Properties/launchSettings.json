@@ -11,6 +11,10 @@
         "Credible__Server__Url": "https://localhost:5000"
       }
     },
+    "TestConnectionArg": {
+      "commandName": "Project",
+      "commandLineArgs": "tc -s https://localhost:5000"
+    },
     "SetEnvVar": {
       "commandName": "Project",
       "commandLineArgs": "s var -var x -s testfolder/testsecret",

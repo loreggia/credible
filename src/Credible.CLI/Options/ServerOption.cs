@@ -9,6 +9,7 @@ public sealed class ServerOption : Option<string?>
     {
         Description = "Specifies the server URL to connect to (overrides the value from appsettings.json)";
         Arity = ArgumentArity.ZeroOrOne;
+        Recursive = true;
 
         Validators.Add(result =>
         {

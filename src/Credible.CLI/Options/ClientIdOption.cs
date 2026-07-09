@@ -9,6 +9,7 @@ public sealed class ClientIdOption : Option<string>
     {
         Description = "The client ID to authenticate with (overrides the value from appsettings.json)";
         Arity = ArgumentArity.ZeroOrOne;
+        Recursive = true;
 
         Validators.Add(result =>
         {

@@ -6,7 +6,6 @@ using Credible.CLI.Commands.Secret;
 using Credible.CLI.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Console;
 using Spectre.Console;
 
 namespace Credible.CLI;
@@ -65,7 +64,7 @@ public class Program
                 new SecretCommand(serviceProvider),
                 new TransformCommand(serviceProvider),
                 new TestConnectionCommand(serviceProvider),
-                new VerboseOption(),
+                new VerboseOption(serviceProvider),
                 new ServerOption(serviceProvider),
                 new ClientIdOption(serviceProvider),
                 new ClientSecretOption(serviceProvider)
@@ -123,10 +122,7 @@ internal static class Extensions
         return builder.ConfigureHttpClient((sp, client) =>
         {
             var serverUrl = sp.GetRequiredService<IOptions<ServerOptions>>().Value.Url;
-            if (!string.IsNullOrEmpty(serverUrl))
-            {
-                client.BaseAddress = new Uri(serverUrl);
-            }
+            client.BaseAddress = new Uri(serverUrl);
         });
     }
 }
