@@ -7,12 +7,7 @@ namespace Credible.Server.Tests.Features.Secrets;
 
 public class GetSecretTest : FeatureTest<GetSecret.Handler>
 {
-    public GetSecretTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task GetSecret()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -26,21 +21,21 @@ public class GetSecretTest : FeatureTest<GetSecret.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal(secret.Uid, response.Uid);
-        Assert.Equal(folder.Uid, response.FolderUid);
-        Assert.Equal("Secret", response.Name);
-        Assert.Equal("Value", response.Value);
-        Assert.Single(response.Files);
+        await Assert.That(response.Uid).IsEqualTo(secret.Uid);
+        await Assert.That(response.FolderUid).IsEqualTo(folder.Uid);
+        await Assert.That(response.Name).IsEqualTo("Secret");
+        await Assert.That(response.Value).IsEqualTo("Value");
+        await Assert.That(response.Files).HasSingleItem();
     }
 
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new GetSecretRequest(Guid.NewGuid())));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new GetSecretRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new GetSecretRequest(Guid.Empty)));

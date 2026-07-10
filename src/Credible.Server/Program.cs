@@ -139,3 +139,6 @@ catch (Exception ex)
 }
 
 return 1;
+
+// make the generated Program class visible for integration testing
+public partial class Program;

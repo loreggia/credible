@@ -8,12 +8,7 @@ namespace Credible.Server.Tests.Features.Secrets;
 
 public class CreateSecretTest : FeatureTest<CreateSecret.Handler>
 {
-    public CreateSecretTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task CreateSecret()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -23,11 +18,11 @@ public class CreateSecretTest : FeatureTest<CreateSecret.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal("Secret", response.Name);
-        Assert.NotEqual(Guid.Empty, response.Uid);
+        await Assert.That(response.Name).IsEqualTo("Secret");
+        await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateSecret_WithFile()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -37,18 +32,18 @@ public class CreateSecretTest : FeatureTest<CreateSecret.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal("Secret", response.Name);
-        Assert.NotEqual(Guid.Empty, response.Uid);
+        await Assert.That(response.Name).IsEqualTo("Secret");
+        await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
 
         var files = await DbContext
             .SecretFiles
             .Where(f => f.Secret.Uid == response.Uid)
             .ToListAsync();
 
-        Assert.NotEmpty(files);
+        await Assert.That(files).IsNotEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateSecretRequest(Guid.Empty, "Test", "Value")));

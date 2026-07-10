@@ -7,11 +7,6 @@ namespace Credible.Server.Tests.Features;
 
 public abstract class FeatureTest : DbContextTest
 {
-    protected FeatureTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
         base.ConfigureServices(services, config);
@@ -20,6 +15,7 @@ public abstract class FeatureTest : DbContextTest
 
         services.AddFeatureHandlers(serverAssembly);
         services.AddValidatorsFromAssembly(serverAssembly);
+        services.AddRouting();
 
         services.AddTestIdentity();
 
@@ -42,11 +38,6 @@ public abstract class FeatureTest : DbContextTest
 
 public abstract class FeatureTest<THandler> : FeatureTest where THandler : notnull
 {
-    protected FeatureTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
     protected THandler Handler { get; private set; } = default!;
 
     public override async Task InitializeAsync()

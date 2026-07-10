@@ -6,19 +6,14 @@ namespace Credible.Server.Tests.Features.Clients;
 
 public class UpdateClientTest : FeatureTest<UpdateClient.Handler>
 {
-    public UpdateClientTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateClientRequest("invalid-id", "Name")));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateClientRequest("invalid-id", "Name")))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task Update()
     {
         var createClientHandler = ServiceProvider.GetRequiredService<CreateClient.Handler>();
@@ -30,10 +25,10 @@ public class UpdateClientTest : FeatureTest<UpdateClient.Handler>
         var applicationManager = ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         var updatedClient = await applicationManager.FindByClientIdAsync(client.Id);
         var name = await applicationManager.GetDisplayNameAsync(updatedClient!);
-        Assert.Equal("NewName", name);
+        await Assert.That(name).IsEqualTo("NewName");
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateClientRequest("", "Test")));

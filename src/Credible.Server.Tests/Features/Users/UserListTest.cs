@@ -5,12 +5,7 @@ namespace Credible.Server.Tests.Features.Users;
 
 public class UserListTest : FeatureTest<UserList.Handler>
 {
-    public UserListTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task GetList_Filtered()
     {
         var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
@@ -23,15 +18,15 @@ public class UserListTest : FeatureTest<UserList.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal(3, response.TotalCount);
+        await Assert.That(response.TotalCount).IsEqualTo(3);
         Assert.NotNull(response.Items);
-        Assert.Contains(response.Items, x => x.Uid == user1.Uid);
-        Assert.Contains(response.Items, x => x.Uid == user2.Uid);
-        Assert.Contains(response.Items, x => x.Uid == user3.Uid);
-        Assert.DoesNotContain(response.Items, x => x.Uid == user4.Uid);
+        await Assert.That(response.Items).Contains(x => x.Uid == user1.Uid);
+        await Assert.That(response.Items).Contains(x => x.Uid == user2.Uid);
+        await Assert.That(response.Items).Contains(x => x.Uid == user3.Uid);
+        await Assert.That(response.Items).DoesNotContain(x => x.Uid == user4.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task GetList_Paged()
     {
         var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
@@ -44,14 +39,11 @@ public class UserListTest : FeatureTest<UserList.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal(4, response.TotalCount);
-        Assert.Equal([
-            new UserListItem(user2.Uid, user2.Email, false),
-            new UserListItem(user3.Uid, user3.Email, false)
-        ], response.Items);
+        await Assert.That(response.TotalCount).IsEqualTo(4);
+        await Assert.That(response.Items).IsEquivalentTo([new UserListItem(user2.Uid, user2.Email, false), new UserListItem(user3.Uid, user3.Email, false)]);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserListRequest { PageIndex = -1 }));

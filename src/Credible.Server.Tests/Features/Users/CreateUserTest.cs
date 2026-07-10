@@ -9,30 +9,25 @@ namespace Credible.Server.Tests.Features.Users;
 
 public class CreateUserTest : FeatureTest<CreateUser.Handler>
 {
-    public CreateUserTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task CreateUser()
     {
         var request = new CreateUserRequest("test@localhost", false, null);
 
         var response = await Handler.HandleAsync(request);
 
-        Assert.Equal("test@localhost", response.Email);
-        Assert.NotEqual(Guid.Empty, response.Uid);
+        await Assert.That(response.Email).IsEqualTo("test@localhost");
+        await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
         Assert.NotNull(response.Password);
 
         var entity = await DbContext.Users.FindByUidAsync(response.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("test@localhost", entity.Email);
-        Assert.Equal(entity.Email, entity.UserName);
+        await Assert.That(entity.Email).IsEqualTo("test@localhost");
+        await Assert.That(entity.UserName).IsEqualTo(entity.Email);
         Assert.NotNull(entity.PasswordHash);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateUser_WithGroup()
     {
         var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
@@ -41,17 +36,17 @@ public class CreateUserTest : FeatureTest<CreateUser.Handler>
 
         var response = await Handler.HandleAsync(request);
 
-        Assert.Equal("asdf@localhost", response.Email);
+        await Assert.That(response.Email).IsEqualTo("asdf@localhost");
 
         var entity = await DbContext.Users.Include(u => u.Groups).FindByUidAsync(response.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("asdf@localhost", entity.Email);
-        Assert.Equal(entity.Email, entity.UserName);
+        await Assert.That(entity.Email).IsEqualTo("asdf@localhost");
+        await Assert.That(entity.UserName).IsEqualTo(entity.Email);
         Assert.NotNull(entity.PasswordHash);
-        Assert.Contains(entity.Groups, g => g.Uid == userGroup.Uid);
+        await Assert.That(entity.Groups).Contains(g => g.Uid == userGroup.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest("", false, null)));

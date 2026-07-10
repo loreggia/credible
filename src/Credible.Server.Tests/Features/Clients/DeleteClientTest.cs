@@ -6,12 +6,7 @@ namespace Credible.Server.Tests.Features.Clients;
 
 public class DeleteClientTest : FeatureTest<DeleteClient.Handler>
 {
-    public DeleteClientTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task Delete()
     {
         var createClientHandler = ServiceProvider.GetRequiredService<CreateClient.Handler>();
@@ -25,14 +20,14 @@ public class DeleteClientTest : FeatureTest<DeleteClient.Handler>
         Assert.Null(app);
     }
 
-    [Fact]
+    [Test]
     public async Task DeleteNonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteClientRequest("test")));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteClientRequest("test")))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new DeleteClientRequest("")));

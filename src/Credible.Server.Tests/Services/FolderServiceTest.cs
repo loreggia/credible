@@ -8,12 +8,7 @@ namespace Credible.Server.Tests.Services;
 
 public class FolderServiceTest : DbContextTest
 {
-    public FolderServiceTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task GetFolderTree()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -37,14 +32,14 @@ public class FolderServiceTest : DbContextTest
 
         Assert.NotNull(result);
         var children = result.Children.ToArray();
-        Assert.NotEmpty(children);
-        Assert.Contains(children, x => x.Name == name1);
-        Assert.Contains(children, x => x.Name == name2);
-        Assert.DoesNotContain(children, x => x.Name == name3);
-        Assert.Contains(children[1].Children, x => x.Name == name3);
+        await Assert.That(children).IsNotEmpty();
+        await Assert.That(children).Contains(x => x.Name == name1);
+        await Assert.That(children).Contains(x => x.Name == name2);
+        await Assert.That(children).DoesNotContain(x => x.Name == name3);
+        await Assert.That(children[1].Children).Contains(x => x.Name == name3);
     }
 
-    [Fact]
+    [Test]
     public async Task RefreshCacheParallel()
     {
         // create a large dataset

@@ -1,17 +1,11 @@
 using Credible.Server.Features.UserGroups;
 using Credible.Shared.Models.UserGroups;
-using Credible.Shared.Models.Users;
 
 namespace Credible.Server.Tests.Features.UserGroups;
 
 public class UserGroupListTest : FeatureTest<UserGroupList.Handler>
 {
-    public UserGroupListTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task GetList_Filtered()
     {
         var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
@@ -25,7 +19,7 @@ public class UserGroupListTest : FeatureTest<UserGroupList.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal(3, response.TotalCount);
+        await Assert.That(response.TotalCount).IsEqualTo(3);
 
         var expected = new[]
         {
@@ -33,10 +27,10 @@ public class UserGroupListTest : FeatureTest<UserGroupList.Handler>
             new UserGroupListItem(user2.Uid, user2.Name),
             new UserGroupListItem(user3.Uid, user3.Name)
         };
-        Assert.Equal(expected, response.Items);
+        await Assert.That(response.Items).IsEquivalentTo(expected);
     }
 
-    [Fact]
+    [Test]
     public async Task GetList_Paged()
     {
         var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
@@ -49,14 +43,14 @@ public class UserGroupListTest : FeatureTest<UserGroupList.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal(4, response.TotalCount);
-        Assert.Equal([
+        await Assert.That(response.TotalCount).IsEqualTo(4);
+        await Assert.That(response.Items).IsEquivalentTo([
             new UserGroupListItem(group3.Uid, group3.Name),
             new UserGroupListItem(groupTest.Uid, groupTest.Name)
-        ], response.Items);
+        ]);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserGroupListRequest { PageIndex = -1 }));

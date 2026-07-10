@@ -8,12 +8,7 @@ namespace Credible.Server.Tests.Features.UserGroups;
 
 public class DeleteUserGroupTest : FeatureTest<DeleteUserGroup.Handler>
 {
-    public DeleteUserGroupTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task DeleteUserGroup_DeletesData()
     {
         var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
@@ -31,14 +26,14 @@ public class DeleteUserGroupTest : FeatureTest<DeleteUserGroup.Handler>
         Assert.Null(entity);
     }
 
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteUserGroupRequest(Guid.NewGuid())));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteUserGroupRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task Validate()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new DeleteUserGroupRequest(Guid.Empty)));

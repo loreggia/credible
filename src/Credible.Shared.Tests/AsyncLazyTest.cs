@@ -2,7 +2,7 @@ namespace Credible.Shared.Tests;
 
 public class AsyncLazyTest
 {
-    [Fact]
+    [Test]
     public async Task AsyncValueFactory()
     {
         var wasCalled = false;
@@ -12,14 +12,14 @@ public class AsyncLazyTest
             return wasCalled = true;
         });
 
-        Assert.False(asyncLazy.IsValueCreated);
+        await Assert.That(asyncLazy.IsValueCreated).IsFalse();
 
         var value = await asyncLazy.Value;
-        Assert.True(wasCalled);
-        Assert.True(value);
+        await Assert.That(wasCalled).IsTrue();
+        await Assert.That(value).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task SyncValueFactory()
     {
         var wasCalled = false;
@@ -28,10 +28,10 @@ public class AsyncLazyTest
             return wasCalled = true;
         });
 
-        Assert.False(asyncLazy.IsValueCreated);
+        await Assert.That(asyncLazy.IsValueCreated).IsFalse();
 
         var value = await asyncLazy.Value;
-        Assert.True(wasCalled);
-        Assert.True(value);
+        await Assert.That(wasCalled).IsTrue();
+        await Assert.That(value).IsTrue();
     }
 }

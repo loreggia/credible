@@ -8,12 +8,7 @@ namespace Credible.Server.Tests.Features.Secrets;
 
 public class DeleteSecretTest : FeatureTest<DeleteSecret.Handler>
 {
-    public DeleteSecretTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task DeleteSecret()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -30,14 +25,14 @@ public class DeleteSecretTest : FeatureTest<DeleteSecret.Handler>
         Assert.Null(entity);
     }
 
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteSecretRequest(Guid.NewGuid())));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteSecretRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new DeleteSecretRequest(Guid.Empty)));

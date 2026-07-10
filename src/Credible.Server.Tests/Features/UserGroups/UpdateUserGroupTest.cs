@@ -9,19 +9,14 @@ namespace Credible.Server.Tests.Features.UserGroups;
 
 public class UpdateUserGroupTest : FeatureTest<UpdateUserGroup.Handler>
 {
-    public UpdateUserGroupTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), "Test", null)));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), "Test", null)))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateUserGroup()
     {
         var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
@@ -34,11 +29,11 @@ public class UpdateUserGroupTest : FeatureTest<UpdateUserGroup.Handler>
 
         var entity = await DbContext.UserGroups.Include(g => g.Users).FindByUidAsync(userGroup.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("Newname", entity.Name);
-        Assert.Contains(entity.Users, x => x.Uid == user.Uid);
+        await Assert.That(entity.Name).IsEqualTo("Newname");
+        await Assert.That(entity.Users).Contains(x => x.Uid == user.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.Empty, "test", null)));

@@ -4,6 +4,7 @@ using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -13,20 +14,19 @@ public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
 {
     private readonly TestEmailSender _emailSender;
 
-    public UpdateUserTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
+    public UpdateUserTest()
     {
         _emailSender = new TestEmailSender();
     }
 
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "test@email", false, null)));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "test@email", false, null)))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateUser()
     {
         var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
@@ -41,13 +41,13 @@ public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
 
         var entity = await DbContext.Users.Include(u => u.Groups).FindByUidAsync(user.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("new@email", entity.Email);
-        Assert.Equal("new@email", entity.UserName);
-        Assert.Contains(entity.Groups, x => x.Uid == userGroup.Uid);
-        Assert.Contains("new@email", _emailSender.EmailRecipients);
+        await Assert.That(entity.Email).IsEqualTo("new@email");
+        await Assert.That(entity.UserName).IsEqualTo("new@email");
+        await Assert.That(entity.Groups).Contains(x => x.Uid == userGroup.Uid);
+        await Assert.That(_emailSender.EmailRecipients).Contains("new@email");
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.Empty, "test@email", false, null)));
@@ -58,6 +58,7 @@ public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
+        services.AddSingleton<LinkGenerator, TestLinkGenerator>();
         base.ConfigureServices(services, config);
         services.AddTransient<IEmailSender>(_ => _emailSender);
     }

@@ -5,12 +5,7 @@ namespace Credible.Server.Tests.Features.Clients;
 
 public class ClientListTest : FeatureTest<ClientList.Handler>
 {
-    public ClientListTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task GetList_Paged_Filtered()
     {
         var createClientHandler = ServiceProvider.GetRequiredService<CreateClient.Handler>();
@@ -22,28 +17,28 @@ public class ClientListTest : FeatureTest<ClientList.Handler>
         var request = new ClientListRequest { PageSize = 2, PageIndex = 0, Filter = "test" };
         var response = await Handler.HandleAsync(request);
 
-        Assert.Equal(3, response.TotalCount);
+        await Assert.That(response.TotalCount).IsEqualTo(3);
 
         var expected = new[]
         {
             new ClientListItem(client1.Id, client1.Name),
             new ClientListItem(client2.Id, client2.Name)
         };
-        Assert.Equal(expected, response.Items);
+        await Assert.That(response.Items).IsEquivalentTo(expected);
 
         request = new ClientListRequest { PageSize = 2, PageIndex = 1 };
         response = await Handler.HandleAsync(request);
 
-        Assert.Equal(4, response.TotalCount);
+        await Assert.That(response.TotalCount).IsEqualTo(4);
         expected =
         [
             new ClientListItem(client2.Id, client2.Name),
             new ClientListItem(client3.Id, client3.Name)
         ];
-        Assert.Equal(expected, response.Items);
+        await Assert.That(response.Items).IsEquivalentTo(expected);
     }
 
-    [Fact]
+    [Test]
     public async Task Validate()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new ClientListRequest { PageSize = -1 }));

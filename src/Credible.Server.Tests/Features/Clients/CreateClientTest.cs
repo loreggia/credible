@@ -6,12 +6,7 @@ namespace Credible.Server.Tests.Features.Clients;
 
 public class CreateClientTest : FeatureTest<CreateClient.Handler>
 {
-    public CreateClientTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task CreateClient()
     {
         var request = new CreateClientRequest("Test");
@@ -19,16 +14,16 @@ public class CreateClientTest : FeatureTest<CreateClient.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal("Test", response.Name);
-        Assert.NotEmpty(response.Id);
-        Assert.NotEmpty(response.Secret);
+        await Assert.That(response.Name).IsEqualTo("Test");
+        await Assert.That(response.Id).IsNotNullOrEmpty();
+        await Assert.That(response.Secret).IsNotNullOrEmpty();
 
         var applicationManager = ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         var clientApplication = await applicationManager.FindByClientIdAsync(response.Id);
         Assert.NotNull(clientApplication);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateClientRequest("")));

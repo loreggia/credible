@@ -7,12 +7,7 @@ namespace Credible.Server.Tests.Features.Folders;
 
 public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
 {
-    public UpdateFolderTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task ChangeParent()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -29,11 +24,11 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
             .FirstOrDefaultAsync();
 
         Assert.NotNull(entity);
-        Assert.Equal(parent2.Uid, entity.ParentUid);
-        Assert.Equal("Test", entity.Name);
+        await Assert.That(entity.ParentUid).IsEqualTo(parent2.Uid);
+        await Assert.That(entity.Name).IsEqualTo("Test");
     }
 
-    [Fact]
+    [Test]
     public async Task ChangeParent_CheckSortOrder()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -51,9 +46,9 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
             .FindByUidAsync(child1.Uid);
 
         Assert.NotNull(entity1);
-        Assert.Equal(parent2.Uid, entity1.Parent?.Uid);
-        Assert.Equal("Test", entity1.Name);
-        Assert.Equal(0, entity1.SortOrder);
+        await Assert.That(entity1.Parent?.Uid).IsEqualTo(parent2.Uid);
+        await Assert.That(entity1.Name).IsEqualTo("Test");
+        await Assert.That(entity1.SortOrder).IsEqualTo(0);
 
         var entity2 = await DbContext
             .Folders
@@ -61,9 +56,9 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
             .FindByUidAsync(child2.Uid);
 
         Assert.NotNull(entity2);
-        Assert.Equal(parent1.Uid, entity2.Parent?.Uid);
-        Assert.Equal("Child 2", entity2.Name);
-        Assert.Equal(0, entity2.SortOrder);
+        await Assert.That(entity2.Parent?.Uid).IsEqualTo(parent1.Uid);
+        await Assert.That(entity2.Name).IsEqualTo("Child 2");
+        await Assert.That(entity2.SortOrder).IsEqualTo(0);
 
         var entity3 = await DbContext
             .Folders
@@ -71,12 +66,12 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
             .FindByUidAsync(child3.Uid);
 
         Assert.NotNull(entity3);
-        Assert.Equal(parent2.Uid, entity3.Parent?.Uid);
-        Assert.Equal("Child 3", entity3.Name);
-        Assert.Equal(1, entity3.SortOrder);
+        await Assert.That(entity3.Parent?.Uid).IsEqualTo(parent2.Uid);
+        await Assert.That(entity3.Name).IsEqualTo("Child 3");
+        await Assert.That(entity3.SortOrder).IsEqualTo(1);
     }
 
-    [Fact]
+    [Test]
     public async Task InvalidParent()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -85,13 +80,13 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
         await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Test", Guid.NewGuid(), null, 0)));
     }
 
-    [Fact]
+    [Test]
     public async Task NotExisting()
     {
         await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateFolderRequest(Guid.NewGuid(), "Test", Guid.NewGuid(), null, 0)));
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateFolder()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -102,11 +97,11 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
 
         var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("New Name", entity.Name);
-        Assert.Equal("Icon", entity.Icon);
+        await Assert.That(entity.Name).IsEqualTo("New Name");
+        await Assert.That(entity.Icon).IsEqualTo("Icon");
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateFolder_EnsurePermissions()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -115,17 +110,16 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
         UseNormalUser(Guid.NewGuid());
 
         var request = new UpdateFolderRequest(folder.Uid, "Test 2", null, "Icon", 0);
-        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request));
-
-        Assert.Equal(HttpStatusCode.Forbidden, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request))
+            .And.HasProperty(x => x.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
 
         var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("Test", entity.Name);
+        await Assert.That(entity.Name).IsEqualTo("Test");
         Assert.Null(entity.Icon);
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateFolder_Validation()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();

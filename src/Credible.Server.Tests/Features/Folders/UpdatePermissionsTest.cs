@@ -6,12 +6,7 @@ namespace Credible.Server.Tests.Features.Folders;
 
 public class UpdatePermissionsTest : FeatureTest<UpdatePermissions.Handler>
 {
-    public UpdatePermissionsTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task AddAndRemoveUserPermission()
     {
         var userUid1 = Guid.NewGuid();
@@ -28,15 +23,15 @@ public class UpdatePermissionsTest : FeatureTest<UpdatePermissions.Handler>
         var folderListHandler = ServiceProvider.GetRequiredService<FolderList.Handler>();
         var getFolderResponse = await folderListHandler.HandleAsync(new FolderListRequest());
         Assert.NotNull(getFolderResponse);
-        Assert.Contains(getFolderResponse.Items, x => x.Uid == folder.Uid);
+        await Assert.That(getFolderResponse.Items).Contains(x => x.Uid == folder.Uid);
 
         UseNormalUser(userUid1);
         getFolderResponse = await folderListHandler.HandleAsync(new FolderListRequest());
         Assert.NotNull(getFolderResponse);
-        Assert.DoesNotContain(getFolderResponse.Items, x => x.Uid == folder.Uid);
+        await Assert.That(getFolderResponse.Items).DoesNotContain(x => x.Uid == folder.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task RemovePermission()
     {
         UseAdminUser();
@@ -52,7 +47,7 @@ public class UpdatePermissionsTest : FeatureTest<UpdatePermissions.Handler>
         var folderListHandler = ServiceProvider.GetRequiredService<FolderList.Handler>();
         var getFolderResponse = await folderListHandler.HandleAsync(new FolderListRequest());
         Assert.NotNull(getFolderResponse);
-        Assert.Contains(getFolderResponse.Items, x => x.Uid == folder.Uid);
+        await Assert.That(getFolderResponse.Items).Contains(x => x.Uid == folder.Uid);
 
         UseAdminUser();
         request = new UpdateFolderPermissionsRequest(folder.Uid, []);
@@ -61,10 +56,10 @@ public class UpdatePermissionsTest : FeatureTest<UpdatePermissions.Handler>
         UseNormalUser(userUid);
         getFolderResponse = await folderListHandler.HandleAsync(new FolderListRequest());
         Assert.NotNull(getFolderResponse);
-        Assert.DoesNotContain(getFolderResponse.Items, x => x.Uid == folder.Uid);
+        await Assert.That(getFolderResponse.Items).DoesNotContain(x => x.Uid == folder.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.Empty, null!)));

@@ -36,19 +36,17 @@ TODO
 
 # Credits
 
-- [coverlet.collector](https://github.com/coverlet-coverage/coverlet)
 - [Docker](https://www.docker.com)
 - [FluentValidation](https://fluentvalidation.net)
 - [IdentityModel](https://github.com/IdentityModel/IdentityModel)
 - [LibSassBuilder](https://github.com/johan-v-r/LibSassBuilder)
-- [MediatR](https://github.com/jbogard/MediatR)
 - [Microsoft .NET](https://github.com/dotnet)
 - [MudBlazor](https://mudblazor.com/)
 - [Npgsql.EntityFrameworkCore.PostgreSQL](https://github.com/npgsql/efcore.pg)
 - [OpenIddict](https://github.com/openiddict)
 - [Quartz](https://www.quartz-scheduler.net)
+- [Scalar](https://scalar.com/)
 - [SendGrid](https://sendgrid.com)
 - [Spectre.Console](https://github.com/spectreconsole/spectre.console)
 - [SQLite](https://www.sqlite.org/index.html)
-- [Swashbuckle](https://github.com/domaindrivendev/Swashbuckle.AspNetCore)
-- [xUnit](https://github.com/xunit/xunit)
+- [TUnit](https://github.com/thomhurst/TUnit)

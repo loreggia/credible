@@ -5,15 +5,15 @@ namespace Credible.Transforms.Tests.Handlers;
 
 public class TextTransformHandlerTest
 {
-    [Theory]
-    [InlineData(null, TextTransformMode.Replace, false)]
-    [InlineData(null, TextTransformMode.Replace, true)]
-    [InlineData("", TextTransformMode.Replace, false)]
-    [InlineData("", TextTransformMode.Replace, true)]
-    [InlineData(null, TextTransformMode.RegEx, false)]
-    [InlineData(null, TextTransformMode.RegEx, true)]
-    [InlineData("", TextTransformMode.RegEx, false)]
-    [InlineData("", TextTransformMode.RegEx, true)]
+    [Test]
+    [Arguments(null, TextTransformMode.Replace, false)]
+    [Arguments(null, TextTransformMode.Replace, true)]
+    [Arguments("", TextTransformMode.Replace, false)]
+    [Arguments("", TextTransformMode.Replace, true)]
+    [Arguments(null, TextTransformMode.RegEx, false)]
+    [Arguments(null, TextTransformMode.RegEx, true)]
+    [Arguments("", TextTransformMode.RegEx, false)]
+    [Arguments("", TextTransformMode.RegEx, true)]
     public async Task EmptyExpression_ReturnsInput(string? expression, TextTransformMode mode, bool ignoreCase)
     {
         var handler = new TextTransformHandler();
@@ -28,10 +28,10 @@ public class TextTransformHandlerTest
             Value = "NewValue"
         });
 
-        Assert.Equal(input, result);
+        await Assert.That(result).IsEqualTo(input);
     }
 
-    [Fact]
+    [Test]
     public async Task NoOptions_ReturnsInput()
     {
         var handler = new TextTransformHandler();
@@ -39,10 +39,10 @@ public class TextTransformHandlerTest
 
         var result = await handler.ExecuteAsync(input, null);
 
-        Assert.Equal(input, result);
+        await Assert.That(result).IsEqualTo(input);
     }
 
-    [Fact]
+    [Test]
     public async Task RegEx_CaseSensitive()
     {
         var handler = new TextTransformHandler();
@@ -55,10 +55,10 @@ public class TextTransformHandlerTest
             IgnoreCase = false
         });
 
-        Assert.Equal($"Hello{NewLine}test 2{NewLine}Hello", result);
+        await Assert.That(result).IsEqualTo($"Hello{NewLine}test 2{NewLine}Hello");
     }
 
-    [Fact]
+    [Test]
     public async Task RegEx_IgnoreCase()
     {
         var handler = new TextTransformHandler();
@@ -71,10 +71,10 @@ public class TextTransformHandlerTest
             IgnoreCase = true
         });
 
-        Assert.Equal($"Hello{NewLine}test 2{NewLine}Hello", result);
+        await Assert.That(result).IsEqualTo($"Hello{NewLine}test 2{NewLine}Hello");
     }
 
-    [Fact]
+    [Test]
     public async Task Replace_CaseSensitive()
     {
         var handler = new TextTransformHandler();
@@ -87,10 +87,10 @@ public class TextTransformHandlerTest
             IgnoreCase = false
         });
 
-        Assert.Equal($"Hello{NewLine}test 2", result);
+        await Assert.That(result).IsEqualTo($"Hello{NewLine}test 2");
     }
 
-    [Fact]
+    [Test]
     public async Task Replace_IgnoreCase()
     {
         var handler = new TextTransformHandler();
@@ -103,6 +103,6 @@ public class TextTransformHandlerTest
             IgnoreCase = true
         });
 
-        Assert.Equal($"Hello{NewLine}Hello 2", result);
+        await Assert.That(result).IsEqualTo($"Hello{NewLine}Hello 2");
     }
 }

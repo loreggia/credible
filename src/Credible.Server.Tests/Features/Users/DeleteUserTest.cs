@@ -3,17 +3,13 @@ using Credible.Server.Features.UserGroups;
 using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Credible.Server.Tests.Features.Users;
 
 public class DeleteUserTest : FeatureTest<DeleteUser.Handler>
 {
-    public DeleteUserTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task DeleteUser_DeletesData()
     {
         var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
@@ -31,14 +27,14 @@ public class DeleteUserTest : FeatureTest<DeleteUser.Handler>
         Assert.Null(entity);
     }
 
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteUserRequest(Guid.NewGuid())));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteUserRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task Validate()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new DeleteUserRequest(Guid.Empty)));

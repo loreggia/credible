@@ -1,30 +1,31 @@
 using Credible.Shared.Extensions;
+using TUnit.Assertions.Enums;
 
 namespace Credible.Shared.Tests.Extensions;
 
 public class EnumerableExtensionsTest
 {
-    [Fact]
-    public void TryFindIndex()
+    [Test]
+    public async Task TryFindIndex()
     {
         var source = Enumerable.Range(1, 9);
 
         // ReSharper disable PossibleMultipleEnumeration
         var found = source.TryFindIndex(x => x == 1, out var index);
-        Assert.True(found);
-        Assert.Equal(0, index);
+        await Assert.That(found).IsTrue();
+        await Assert.That(index).IsEqualTo(0);
 
         found = source.TryFindIndex(x => x == 9, out index);
-        Assert.True(found);
-        Assert.Equal(8, index);
+        await Assert.That(found).IsTrue();
+        await Assert.That(index).IsEqualTo(8);
 
         found = source.TryFindIndex(x => x == 0, out index);
-        Assert.False(found);
-        Assert.Equal(-1, index);
+        await Assert.That(found).IsFalse();
+        await Assert.That(index).IsEqualTo(-1);
         // ReSharper enable PossibleMultipleEnumeration
     }
 
-    [Fact]
+    [Test]
     public async Task WhereAsync()
     {
         var source = Enumerable.Range(10, 10);
@@ -35,10 +36,10 @@ public class EnumerableExtensionsTest
             return x > 15;
         });
 
-        Assert.Equal(Enumerable.Range(16, 4), result);
+        await Assert.That(result).IsEquivalentTo(Enumerable.Range(16, 4), CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task WhereAsync_CancelInner()
     {
         var source = Enumerable.Range(0, 10);
@@ -54,7 +55,7 @@ public class EnumerableExtensionsTest
         });
     }
 
-    [Fact]
+    [Test]
     public async Task WhereAsync_CancelOuter()
     {
         var source = Enumerable.Range(0, 10);

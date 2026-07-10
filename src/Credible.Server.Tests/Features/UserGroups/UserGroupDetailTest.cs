@@ -7,12 +7,7 @@ namespace Credible.Server.Tests.Features.UserGroups;
 
 public class UserGroupDetailTest : FeatureTest<UserGroupDetail.Handler>
 {
-    public UserGroupDetailTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task GetUserGroupDetail()
     {
         var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
@@ -24,19 +19,19 @@ public class UserGroupDetailTest : FeatureTest<UserGroupDetail.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal(group.Uid, response.Uid);
-        Assert.Equal("group", response.Name);
-        Assert.Contains(user.Uid, response.Users);
+        await Assert.That(response.Uid).IsEqualTo(group.Uid);
+        await Assert.That(response.Name).IsEqualTo("group");
+        await Assert.That(response.Users).Contains(user.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UserGroupDetailRequest(Guid.NewGuid())));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UserGroupDetailRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserGroupDetailRequest(Guid.Empty)));

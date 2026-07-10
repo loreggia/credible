@@ -9,27 +9,22 @@ namespace Credible.Server.Tests.Features.UserGroups;
 
 public class CreateUserGroupTest : FeatureTest<CreateUserGroup.Handler>
 {
-    public CreateUserGroupTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task CreateUserGroup()
     {
         var request = new CreateUserGroupRequest("test", null);
 
         var response = await Handler.HandleAsync(request);
 
-        Assert.Equal("test", response.Name);
-        Assert.NotEqual(Guid.Empty, response.Uid);
+        await Assert.That(response.Name).IsEqualTo("test");
+        await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
 
         var entity = await DbContext.UserGroups.FindByUidAsync(response.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("test", entity.Name);
+        await Assert.That(entity.Name).IsEqualTo("test");
     }
 
-    [Fact]
+    [Test]
     public async Task CreateUserGroup_WithUser()
     {
         var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
@@ -38,15 +33,15 @@ public class CreateUserGroupTest : FeatureTest<CreateUserGroup.Handler>
 
         var response = await Handler.HandleAsync(request);
 
-        Assert.Equal("asdf", response.Name);
+        await Assert.That(response.Name).IsEqualTo("asdf");
 
         var entity = await DbContext.UserGroups.Include(u => u.Users).FindByUidAsync(response.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("asdf", entity.Name);
-        Assert.Contains(entity.Users, u => u.Uid == user.Uid);
+        await Assert.That(entity.Name).IsEqualTo("asdf");
+        await Assert.That(entity.Users).Contains(u => u.Uid == user.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserGroupRequest("", null)));

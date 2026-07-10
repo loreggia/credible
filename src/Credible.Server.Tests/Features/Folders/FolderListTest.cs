@@ -5,12 +5,7 @@ namespace Credible.Server.Tests.Features.Folders;
 
 public class FolderListTest : FeatureTest<FolderList.Handler>
 {
-    public FolderListTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task EmptyList()
     {
         var request = new FolderListRequest();
@@ -18,12 +13,12 @@ public class FolderListTest : FeatureTest<FolderList.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal(0, response.TotalCount);
+        await Assert.That(response.TotalCount).IsEqualTo(0);
         Assert.NotNull(response.Items);
-        Assert.Empty(response.Items);
+        await Assert.That(response.Items).IsEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Filter()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -34,13 +29,13 @@ public class FolderListTest : FeatureTest<FolderList.Handler>
         var request = new FolderListRequest { Filter = "test" };
         var response = await Handler.HandleAsync(request);
 
-        Assert.Equal(1, response.TotalCount);
+        await Assert.That(response.TotalCount).IsEqualTo(1);
         var folder = response.Items.First();
-        Assert.Equal("Test", folder.Name);
-        Assert.Equal(folder3.Uid, folder.Uid);
+        await Assert.That(folder.Name).IsEqualTo("Test");
+        await Assert.That(folder.Uid).IsEqualTo(folder3.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task ListFolders()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -51,13 +46,13 @@ public class FolderListTest : FeatureTest<FolderList.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal(2, response.TotalCount);
+        await Assert.That(response.TotalCount).IsEqualTo(2);
         Assert.NotNull(response.Items);
-        Assert.Contains(response.Items, x => x.Uid == folder1.Uid);
-        Assert.Contains(response.Items, x => x.Uid == folder2.Uid);
+        await Assert.That(response.Items).Contains(x => x.Uid == folder1.Uid);
+        await Assert.That(response.Items).Contains(x => x.Uid == folder2.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task OnlyPermitted()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -70,13 +65,13 @@ public class FolderListTest : FeatureTest<FolderList.Handler>
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal(1, response.TotalCount);
+        await Assert.That(response.TotalCount).IsEqualTo(1);
         Assert.NotNull(response.Items);
-        Assert.DoesNotContain(response.Items, x => x.Uid == folder1.Uid);
-        Assert.Contains(response.Items, x => x.Uid == folder2.Uid);
+        await Assert.That(response.Items).DoesNotContain(x => x.Uid == folder1.Uid);
+        await Assert.That(response.Items).Contains(x => x.Uid == folder2.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task Paging()
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
@@ -87,19 +82,19 @@ public class FolderListTest : FeatureTest<FolderList.Handler>
         var request = new FolderListRequest { PageIndex = 0, PageSize = 2 };
         var response = await Handler.HandleAsync(request);
 
-        Assert.Equal(3, response.TotalCount);
-        Assert.Equal(2, response.Items.Count());
-        Assert.Contains(response.Items, x => x.Uid == folder1.Uid);
-        Assert.Contains(response.Items, x => x.Uid == folder2.Uid);
-        Assert.DoesNotContain(response.Items, x => x.Uid == folder3.Uid);
+        await Assert.That(response.TotalCount).IsEqualTo(3);
+        await Assert.That(response.Items.Count).IsEqualTo(2);
+        await Assert.That(response.Items).Contains(x => x.Uid == folder1.Uid);
+        await Assert.That(response.Items).Contains(x => x.Uid == folder2.Uid);
+        await Assert.That(response.Items).DoesNotContain(x => x.Uid == folder3.Uid);
 
         request = new FolderListRequest { PageIndex = 1, PageSize = 2 };
         response = await Handler.HandleAsync(request);
 
-        Assert.Equal(3, response.TotalCount);
-        Assert.Single(response.Items);
-        Assert.DoesNotContain(response.Items, x => x.Uid == folder1.Uid);
-        Assert.DoesNotContain(response.Items, x => x.Uid == folder2.Uid);
-        Assert.Contains(response.Items, x => x.Uid == folder3.Uid);
+        await Assert.That(response.TotalCount).IsEqualTo(3);
+        await Assert.That(response.Items).HasSingleItem();
+        await Assert.That(response.Items).DoesNotContain(x => x.Uid == folder1.Uid);
+        await Assert.That(response.Items).DoesNotContain(x => x.Uid == folder2.Uid);
+        await Assert.That(response.Items).Contains(x => x.Uid == folder3.Uid);
     }
 }
