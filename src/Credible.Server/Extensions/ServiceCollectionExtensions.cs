@@ -94,12 +94,6 @@ public static class ServiceCollectionExtensions
                 throw new ArgumentOutOfRangeException(nameof(emailOptions.Provider), "Invalid email provider.");
         }
 
-        services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
-        services.AddScoped<IUrlHelper>(sp =>
-        {
-            var actionContext = sp.GetRequiredService<IActionContextAccessor>().ActionContext;
-            return sp.GetRequiredService<IUrlHelperFactory>().GetUrlHelper(actionContext!);
-        });
         services.AddScoped<IIdentityEmailService, IdentityEmailService>();
 
         // add asp.net identity
