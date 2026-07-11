@@ -1,3 +1,3 @@
 namespace Credible.Shared.Models.Transforms;
 
-public record GetTransformRequest(Guid Uid) : IRequest<GetTransformResponse>;
+public record GetTransformRequest(Guid Uid);

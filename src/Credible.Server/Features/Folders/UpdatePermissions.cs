@@ -5,26 +5,29 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using FluentValidation;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Folders;
 
 public static class UpdatePermissions
 {
-    public sealed class Handler : IRequestHandler<UpdateFolderPermissionsRequest>
+    public sealed class Handler : ICommandHandler<UpdateFolderPermissionsRequest>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService)
+        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService, RequestValidator validator)
         {
             _dbContext = dbContext;
             _permissionService = permissionService;
+            _validator = validator;
         }
 
-        public async Task Handle(UpdateFolderPermissionsRequest request, CancellationToken cancellationToken)
+        public async Task HandleAsync(UpdateFolderPermissionsRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             await _permissionService.RequireFolderPermissionAsync(request.Uid, PermissionLevel.Write, cancellationToken);
 
             var folder = await _dbContext.Folders.FindByUidAsync(request.Uid, cancellationToken)
@@ -75,9 +78,9 @@ public static class UpdatePermissions
         }
     }
 
-    public sealed class Validator : AbstractValidator<UpdateFolderPermissionsRequest>
+    public sealed class RequestValidator : AbstractValidator<UpdateFolderPermissionsRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
             RuleFor(x => x.Permissions).NotNull();

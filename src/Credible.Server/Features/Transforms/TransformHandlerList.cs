@@ -1,11 +1,12 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using Credible.Server.Infrastructure;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
 using Credible.Transforms.Configuration;
-using MediatR;
+using FluentValidation;
 
 namespace Credible.Server.Features.Transforms;
 
@@ -13,19 +14,23 @@ public static class TransformHandlerList
 {
     private static readonly ConcurrentDictionary<TransformHandlerDefinition, IEnumerable<TransformHandlerOption>?> _optionsCache = new();
 
-    public sealed class Handler : IRequestHandler<TransformHandlerListRequest, TransformHandlerListResponse>
+    public sealed class Handler : IRequestHandler<TransformHandlerListRequest, ListResponse<TransformHandlerListItem>>
     {
         private readonly ILogger<Handler> _logger;
         private readonly ITransformHandlerProvider _provider;
+        private readonly RequestValidator _validator;
 
-        public Handler(ITransformHandlerProvider provider, ILogger<Handler> logger)
+        public Handler(ITransformHandlerProvider provider, ILogger<Handler> logger, RequestValidator validator)
         {
             _provider = provider;
             _logger = logger;
+            _validator = validator;
         }
 
-        public Task<TransformHandlerListResponse> Handle(TransformHandlerListRequest request, CancellationToken cancellationToken)
+        public async Task<ListResponse<TransformHandlerListItem>> HandleAsync(TransformHandlerListRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var items = new List<TransformHandlerListItem>();
 
             foreach (var definition in _provider.Definitions)
@@ -40,7 +45,16 @@ public static class TransformHandlerList
                 items.Add(new TransformHandlerListItem(definition.Name, options));
             }
 
-            return Task.FromResult(new TransformHandlerListResponse(items));
+            var totalCount = items.Count;
+
+            var filtered = items
+                .Filtered(request, f => item => item.Name.Contains(f, StringComparison.InvariantCultureIgnoreCase));
+            var paged = filtered
+                .OrderBy(x => x.Name)
+                .Paged(request)
+                .ToList();
+
+            return new ListResponse<TransformHandlerListItem>(totalCount, paged);
         }
 
         private IEnumerable<TransformHandlerOption>? GetOptions(TransformHandlerDefinition definition)
@@ -93,6 +107,14 @@ public static class TransformHandlerList
             }
 
             return options;
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<TransformHandlerListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

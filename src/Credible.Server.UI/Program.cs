@@ -10,10 +10,12 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 var services = builder.Services;
 
-var baseAddress = new Uri($"{builder.HostEnvironment.BaseAddress.TrimEnd('/')}/api/v1/");
-services.AddHttpClient("Default", options => options.BaseAddress = baseAddress)
+var baseAddress = builder.HostEnvironment.BaseAddress.TrimEnd('/');
+
+var apiBaseAddress = new Uri($"{baseAddress}/api/v1/");
+services.AddHttpClient("Default", options => options.BaseAddress = apiBaseAddress)
     .AddHttpMessageHandler<BaseAddressAuthorizationMessageHandler>();
-services.AddHttpClient("Unauthenticated", client => client.BaseAddress = baseAddress);
+services.AddHttpClient("Unauthenticated", client => client.BaseAddress = apiBaseAddress);
 
 builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Default"));
 
@@ -32,7 +34,7 @@ services.AddOidcAuthentication(options =>
     // prevents it from correctly extracting authorization error responses (e.g error=access_denied responses) from the URL fragment. For more
     // information about this bug, visit https://github.com/dotnet/aspnetcore/issues/28344.
     options.ProviderOptions.ResponseMode = "query";
-    options.AuthenticationPaths.RemoteRegisterPath = $"{builder.HostEnvironment.BaseAddress}/Identity/Account/Register";
+    options.AuthenticationPaths.RemoteRegisterPath = $"{baseAddress}/Identity/Account/Register";
     options.UserOptions.RoleClaim = "role";
 });
 

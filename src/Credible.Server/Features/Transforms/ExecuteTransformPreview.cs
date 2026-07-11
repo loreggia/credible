@@ -1,12 +1,12 @@
+using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
-using MediatR;
 
 namespace Credible.Server.Features.Transforms;
 
 public static class ExecuteTransformPreview
 {
-    internal sealed class Handler : IRequestHandler<ExecuteTransformPreviewRequest, ExecuteTransformPreviewResponse>
+    public sealed class Handler : IRequestHandler<ExecuteTransformPreviewRequest, ExecuteTransformPreviewResponse>
     {
         private readonly ITransformFactory _factory;
         private readonly ILogger<Handler> _logger;
@@ -19,7 +19,7 @@ public static class ExecuteTransformPreview
             _logger = logger;
         }
 
-        public async Task<ExecuteTransformPreviewResponse> Handle(ExecuteTransformPreviewRequest request, CancellationToken cancellationToken)
+        public async Task<ExecuteTransformPreviewResponse> HandleAsync(ExecuteTransformPreviewRequest request, CancellationToken cancellationToken = default)
         {
             var transform = _factory.Create(
                 null,

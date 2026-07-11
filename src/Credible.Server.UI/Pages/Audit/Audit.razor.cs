@@ -30,14 +30,14 @@ public partial class Audit
         }
     }
 
-    private async Task<TableData<AuditModel>> GetDataAsync(TableState state)
+    private async Task<TableData<AuditModel>> GetDataAsync(TableState state, CancellationToken ct)
     {
         var result = new TableData<AuditModel>();
 
         try
         {
             var request = new AuditListRequest { Filter = _searchValue, PageIndex = state.Page, PageSize = state.PageSize };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<AuditListItem>>("Audit", request);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<AuditListItem>>("Audit", request, ct);
 
             if (response != null)
             {

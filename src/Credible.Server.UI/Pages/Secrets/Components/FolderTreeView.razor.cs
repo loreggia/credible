@@ -3,7 +3,6 @@ using Credible.Server.UI.Components.TreeView;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Models;
-using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
@@ -11,7 +10,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 
 public partial class FolderTreeView
 {
-    private readonly List<Folder> _items = new();
+    private readonly List<Folder> _items = [];
     private bool _isLoading;
 
     [Inject]
@@ -194,10 +193,10 @@ public partial class FolderTreeView
         {
             { nameof(EditFolderDialog.Folder), folder }
         };
-        var dialog = DialogService.Show<EditFolderDialog>(title, parameters);
+        var dialog = await DialogService.ShowAsync<EditFolderDialog>(title, parameters);
         var result = await dialog.Result;
 
-        if (!result.Canceled)
+        if (result is not { Canceled: true })
         {
             await GetDataAsync();
         }

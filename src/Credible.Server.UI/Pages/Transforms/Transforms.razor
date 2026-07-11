@@ -37,7 +37,7 @@
     <RowTemplate>
         <MudTd DataLabel="Name">@context.Name</MudTd>
         <MudTd DataLabel="Uid">
-            <CopyToClipboard Text="@context.Uid?.ToString("D")" DisableUnderline DisableTopMargin style="max-width:400px;" />
+            <CopyToClipboard Text="@context.Uid?.ToString("D")" Underline="false" DisableTopMargin style="max-width:400px;" />
         </MudTd>
         <MudTd>
             <div class="d-flex justify-end">

@@ -1,12 +1,9 @@
-using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Secrets;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
-using MudBlazor;
 
 namespace Credible.Server.UI.Pages.Secrets.Components;
 
@@ -47,7 +44,7 @@ public partial class SecretsList
 
     private async Task DeleteAsync(Secret secret)
     {
-        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
             $"Are you sure you want to delete the secret '{secret.Name}'?", cancelText: "Cancel");
 
         if (confirmation != true)
@@ -80,11 +77,11 @@ public partial class SecretsList
         await ShowEditDialogAsync("Edit secret", secret.Uid);
     }
 
-    private async Task<TableData<Secret>> GetDataAsync(TableState tableState)
+    private async Task<TableData<Secret>> GetDataAsync(TableState tableState, CancellationToken ct)
     {
         var result = new TableData<Secret>
         {
-            Items = Enumerable.Empty<Secret>()
+            Items = []
         };
 
         if (FolderUid == null)
@@ -100,7 +97,7 @@ public partial class SecretsList
                 PageSize = tableState.PageSize,
                 Filter = _searchValue
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request, ct);
 
             if (response?.Items != null)
             {
@@ -134,7 +131,8 @@ public partial class SecretsList
             { nameof(EditSecretDialog.SecretUid), secretUid },
             { nameof(EditSecretDialog.FolderUid), FolderUid.Value }
         };
-        await DialogService.Show<EditSecretDialog>(title, parameters).Result;
+        var dialog = await DialogService.ShowAsync<EditSecretDialog>(title, parameters);
+        await dialog.Result;
         await _table.ReloadServerData();
     }
 }

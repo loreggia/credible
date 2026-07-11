@@ -24,8 +24,10 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(GetSecretResponse))]
 [JsonSerializable(typeof(CreateSecretRequest))]
 [JsonSerializable(typeof(UpdateSecretRequest))]
+[JsonSerializable(typeof(GetSecretValueRequest))]
+[JsonSerializable(typeof(GetSecretValueResponse))]
 [JsonSerializable(typeof(ListResponse<FolderListItem>))]
-[JsonSerializable(typeof(TransformHandlerListResponse))]
+[JsonSerializable(typeof(ListResponse<TransformHandlerListItem>))]
 [JsonSerializable(typeof(GetTransformResponse))]
 [JsonSerializable(typeof(GetTransformResponse.TransformStep), TypeInfoPropertyName = "GetTransformResponseStep")]
 [JsonSerializable(typeof(IEnumerable<GetTransformResponse.TransformStep>),
@@ -39,6 +41,7 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(IEnumerable<UpdateTransformRequest.TransformStep>),
     TypeInfoPropertyName = "UpdateTransformRequestSteps")]
 [JsonSerializable(typeof(ExecuteTransformPreviewRequest))]
+[JsonSerializable(typeof(ExecuteTransformRequest))]
 [JsonSerializable(typeof(ExecuteTransformResponse))]
 [JsonSerializable(typeof(CreateUserGroupRequest))]
 [JsonSerializable(typeof(UpdateUserGroupRequest))]

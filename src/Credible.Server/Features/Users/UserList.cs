@@ -1,8 +1,9 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
 using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Users;
-using MediatR;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Users;
@@ -12,14 +13,18 @@ public static class UserList
     public sealed class Handler : IRequestHandler<UserListRequest, ListResponse<UserListItem>>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
         {
             _dbContext = dbContext;
+            _validator = validator;
         }
 
-        public async Task<ListResponse<UserListItem>> Handle(UserListRequest request, CancellationToken cancellationToken)
+        public async Task<ListResponse<UserListItem>> HandleAsync(UserListRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var query = _dbContext.Users
                 .Filtered(request, filter => g => g.Email!.ToLower().Contains(filter));
 
@@ -32,6 +37,14 @@ public static class UserList
                 .ToListAsync(cancellationToken);
 
             return new ListResponse<UserListItem>(totalCount, paged);
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<UserListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

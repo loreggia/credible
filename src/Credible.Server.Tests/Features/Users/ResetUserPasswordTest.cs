@@ -1,37 +1,34 @@
+using Credible.Server.Features.Users;
 using Credible.Shared.Models.Users;
 
 namespace Credible.Server.Tests.Features.Users;
 
-public class ResetUserPasswordTest : FeatureTest
+public class ResetUserPasswordTest : FeatureTest<ResetUserPassword.Handler>
 {
-    public ResetUserPasswordTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new ResetUserPasswordRequest(Guid.NewGuid())));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new ResetUserPasswordRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task ResetPassword()
     {
-        var user = await SendAsync(new CreateUserRequest("password@test", false, null));
+        var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
+        var user = await createUserHandler.HandleAsync(new CreateUserRequest("password@test", false, null));
 
         var request = new ResetUserPasswordRequest(user.Uid);
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
-        Assert.Equal(user.Uid, response.Uid);
+        await Assert.That(response.Uid).IsEqualTo(user.Uid);
         Assert.NotNull(response.Password);
-        Assert.NotEqual(user.Password, response.Password);
+        await Assert.That(response.Password).IsNotEqualTo(user.Password);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new ResetUserPasswordRequest(Guid.Empty)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new ResetUserPasswordRequest(Guid.Empty)));
     }
 }

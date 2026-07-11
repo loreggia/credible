@@ -22,6 +22,6 @@ public class Transform
     }
 
     public string? Name { get; set; }
-    public List<TransformStep> Steps { get; } = new();
+    public List<TransformStep> Steps { get; } = [];
     public Guid? Uid { get; set; }
 }

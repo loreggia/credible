@@ -13,9 +13,6 @@ public partial class CopyToClipboard : IAsyncDisposable
     public bool DisableTopMargin { get; set; }
 
     [Parameter]
-    public bool DisableUnderline { get; set; }
-
-    [Parameter]
     public bool FullWidth { get; set; }
 
     [Inject]
@@ -29,6 +26,9 @@ public partial class CopyToClipboard : IAsyncDisposable
 
     [Parameter]
     public string? Text { get; set; }
+
+    [Parameter]
+    public bool Underline { get; set; } = true;
 
     public async ValueTask DisposeAsync()
     {

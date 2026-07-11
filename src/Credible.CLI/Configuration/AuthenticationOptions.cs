@@ -4,9 +4,7 @@ public class AuthenticationOptions
 {
     public const string Section = "Credible:Authentication";
 
-    [Required]
-    public string ClientId { get; set; } = null!;
+    public string ClientId { get; set; } = "";
 
-    [Required]
-    public string ClientSecret { get; set; } = null!;
+    public string ClientSecret { get; set; } = "";
 }

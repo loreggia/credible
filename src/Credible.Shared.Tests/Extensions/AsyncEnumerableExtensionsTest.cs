@@ -1,17 +1,18 @@
 using Credible.Shared.Extensions;
+using TUnit.Assertions.Enums;
 
 namespace Credible.Shared.Tests.Extensions;
 
 public class AsyncEnumerableExtensionsTest
 {
-    [Fact]
+    [Test]
     public async Task ToListAsync()
     {
         var source = AsyncValueFactory();
 
         var result = await source.ToListAsync();
 
-        Assert.Equal(Enumerable.Range(0, 10), result);
+        await Assert.That(result).IsEquivalentTo(Enumerable.Range(0, 10), CollectionOrdering.Matching);
     }
 
     private static async IAsyncEnumerable<int> AsyncValueFactory()

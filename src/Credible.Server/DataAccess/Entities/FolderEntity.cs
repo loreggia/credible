@@ -2,7 +2,7 @@ namespace Credible.Server.DataAccess.Entities;
 
 public class FolderEntity : Entity
 {
-    public List<FolderEntity> Children { get; set; } = new List<FolderEntity>();
+    public List<FolderEntity> Children { get; set; } = [];
 
     public string? Icon { get; set; }
 
@@ -13,9 +13,9 @@ public class FolderEntity : Entity
 
     public long? ParentId { get; set; }
 
-    public List<PermissionEntity> Permissions { get; set; } = new List<PermissionEntity>();
+    public List<PermissionEntity> Permissions { get; set; } = [];
 
-    public List<SecretEntity> Secrets { get; set; } = new List<SecretEntity>();
+    public List<SecretEntity> Secrets { get; set; } = [];
 
     public int SortOrder { get; set; }
 }

@@ -1,0 +1,66 @@
+using System.Diagnostics.CodeAnalysis;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging.Console;
+using Spectre.Console;
+
+namespace Credible.CLI.Infrastructure;
+
+public class CustomConsoleFormatter : ConsoleFormatter
+{
+    public const string FormatterName = "custom";
+
+    public CustomConsoleFormatter() : base(FormatterName)
+    {
+    }
+
+    public override void Write<TState>(in LogEntry<TState> logEntry, IExternalScopeProvider? scopeProvider, TextWriter textWriter)
+    {
+        var message = logEntry.Formatter.Invoke(logEntry.State, logEntry.Exception);
+
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            return;
+        }
+
+        var console = AnsiConsole.Create(new AnsiConsoleSettings
+        {
+            Ansi = AnsiSupport.Detect,
+            ColorSystem = ColorSystemSupport.Detect,
+            Out = new AnsiConsoleOutput(textWriter)
+        });
+
+        var style = GetStyle(logEntry.LogLevel);
+
+        console.MarkupLine($"[{style}]{Markup.Escape(message)}[/]");
+
+        if (logEntry.Exception is not null)
+        {
+            console.MarkupLine($"[red]{Markup.Escape(logEntry.Exception.ToString())}[/]");
+        }
+    }
+
+    private static string GetStyle(LogLevel level) => level switch
+    {
+        LogLevel.Trace => "grey",
+        LogLevel.Debug => "grey",
+        LogLevel.Information => "white",
+        LogLevel.Warning => "yellow",
+        LogLevel.Error => "red",
+        LogLevel.Critical => "white on red",
+        _ => "white"
+    };
+}
+
+public static class LoggingBuilderExtensions
+{
+    [UnconditionalSuppressMessage("AotAnalysis", "IL2026", Justification = "Options are only configured via delegate and not bound from IConfiguration")]
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050", Justification = "Options are only configured via delegate and not bound from IConfiguration")]
+    public static ILoggingBuilder AddCustomConsole(this ILoggingBuilder loggingBuilder)
+    {
+        return loggingBuilder.AddConsole(console =>
+            {
+                console.FormatterName = CustomConsoleFormatter.FormatterName;
+            })
+            .AddConsoleFormatter<CustomConsoleFormatter, ConsoleFormatterOptions>();
+    }
+}

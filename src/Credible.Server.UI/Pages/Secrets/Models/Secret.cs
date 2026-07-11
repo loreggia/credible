@@ -19,7 +19,7 @@ public class Secret
         Files.AddRange(files);
     }
 
-    public List<SecretFile> Files { get; } = new();
+    public List<SecretFile> Files { get; } = [];
     public Guid FolderUid { get; }
     public string? Name { get; set; }
     public Guid? Uid { get; set; }

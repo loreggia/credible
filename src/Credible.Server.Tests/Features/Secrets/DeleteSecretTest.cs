@@ -1,40 +1,40 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Features.Folders;
+using Credible.Server.Features.Secrets;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 
 namespace Credible.Server.Tests.Features.Secrets;
 
-public class DeleteSecretTest : FeatureTest
+public class DeleteSecretTest : FeatureTest<DeleteSecret.Handler>
 {
-    public DeleteSecretTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task DeleteSecret()
     {
-        var folder = await SendAsync(new CreateFolderRequest("Folder", null, null));
-        var secret = await SendAsync(new CreateSecretRequest(folder.Uid, "Secret", "Value"));
-        await SendAsync(new UpdateSecretRequest(secret.Uid, secret.Name, "Value", null) { Files = Utils.CreateTestFileCollection() });
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", null, null));
+        var createSecretHandler = ServiceProvider.GetRequiredService<CreateSecret.Handler>();
+        var secret = await createSecretHandler.HandleAsync(new CreateSecretRequest(folder.Uid, "Secret", "Value"));
+        var updateSecretHandler = ServiceProvider.GetRequiredService<UpdateSecret.Handler>();
+        await updateSecretHandler.HandleAsync(new UpdateSecretRequest(secret.Uid, secret.Name, "Value", null) { Files = Utils.CreateTestFileCollection() });
 
         var request = new DeleteSecretRequest(secret.Uid);
-        await SendAsync(request);
+        await Handler.HandleAsync(request);
 
         var entity = await DbContext.Secrets.FindByUidAsync(secret.Uid);
         Assert.Null(entity);
     }
 
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new DeleteSecretRequest(Guid.NewGuid())));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteSecretRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new DeleteSecretRequest(Guid.Empty)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new DeleteSecretRequest(Guid.Empty)));
     }
 }

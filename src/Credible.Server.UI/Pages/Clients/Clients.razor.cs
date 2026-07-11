@@ -23,14 +23,14 @@ public partial class Clients
     [Inject]
     public ISnackbar Snackbar { get; set; } = null!;
 
-    private async Task<TableData<Client>> GetDataAsync(TableState state)
+    private async Task<TableData<Client>> GetDataAsync(TableState state, CancellationToken ct)
     {
         var result = new TableData<Client>();
 
         try
         {
             var request = new ClientListRequest { Filter = _searchValue, PageIndex = state.Page, PageSize = state.PageSize };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>("Clients", request);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>("Clients", request, ct);
 
             if (response != null)
             {
@@ -63,7 +63,7 @@ public partial class Clients
     private async Task OnDelete(Client client)
     {
         //var response = await HttpClient.DeleteAsync($"Clients/{client.Id}");
-        var confirmation = await DialogService.ShowMessageBox(
+        var confirmation = await DialogService.ShowMessageBoxAsync(
             "Confirm Delete",
             $"Are you sure you want to delete the client {client.Name}?",
             cancelText: "Cancel");
@@ -88,7 +88,7 @@ public partial class Clients
             return;
         }
 
-        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
             "Are you sure you want to reset the secret? Applications using the old secret will no longer be able to authenticate.",
             cancelText: "Cancel");
 
@@ -121,7 +121,8 @@ public partial class Clients
         {
             { nameof(EditClientDialog.Client), client },
         };
-        var dialogResult = await DialogService.Show<EditClientDialog>(title, parameters).GetReturnValueAsync<CreateClientResponse?>();
+        var dialog = await DialogService.ShowAsync<EditClientDialog>(title, parameters);
+        var dialogResult = await dialog.GetReturnValueAsync<CreateClientResponse?>();
         await _table.ReloadServerData();
         return dialogResult;
     }
@@ -133,7 +134,7 @@ public partial class Clients
             {nameof(SecretDialog.ClientId), client.Id},
             {nameof(SecretDialog.Secret), secret}
         };
-        var dialog = DialogService.Show<SecretDialog>("Client Application Secret", parameters);
+        var dialog = await DialogService.ShowAsync<SecretDialog>("Client Application Secret", parameters);
         await dialog.Result;
     }
 }

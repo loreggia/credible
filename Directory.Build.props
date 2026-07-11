@@ -1,12 +1,10 @@
-<Project>
+﻿<Project>
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     <ContainerRuntimeIdentifier>linux-x64</ContainerRuntimeIdentifier>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
+    <!--<TreatWarningsAsErrors>True</TreatWarningsAsErrors>-->
     <DefaultItemExcludes>$(DefaultItemExcludes);logs/**</DefaultItemExcludes>
   </PropertyGroup>
 </Project>

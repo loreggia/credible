@@ -1,17 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Microsoft.Extensions.Options;
 
 namespace Credible.Server.DataAccess.ProviderContexts;
 
 public class PostgreSqlDbContext : ApplicationDbContext
 {
-    private readonly IOptions<DbOptions> _dbOptions;
+    private readonly IConfiguration _configuration;
 
-    public PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options, IOptions<DbOptions> dbOptions)
+    public PostgreSqlDbContext(DbContextOptions<PostgreSqlDbContext> options, IConfiguration configuration)
         : base(options)
     {
-        _dbOptions = dbOptions;
+        _configuration = configuration;
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -25,7 +24,7 @@ public class PostgreSqlDbContext : ApplicationDbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseNpgsql(_dbOptions.Value.ConnectionString);
+        optionsBuilder.UseNpgsql(_configuration.GetConnectionString("Database"));
         base.OnConfiguring(optionsBuilder);
     }
 

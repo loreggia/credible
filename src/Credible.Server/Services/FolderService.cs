@@ -97,7 +97,7 @@ public class FolderService : IFolderService
     {
         if (permission.Type is PermissionType.Client or PermissionType.User)
         {
-            return new[] { permission.ObjectUid };
+            return [permission.ObjectUid];
         }
 
         if (permission.Type == PermissionType.UserGroup)
@@ -109,7 +109,7 @@ public class FolderService : IFolderService
             return await query.ToArrayAsync();
         }
 
-        return Array.Empty<Guid>();
+        return [];
     }
 
     private async Task LoadCacheAsync()

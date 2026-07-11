@@ -1,3 +1,3 @@
 namespace Credible.Shared.Models.UserGroups;
 
-public record CreateUserGroupRequest(string Name, IEnumerable<Guid>? Users) : IRequest<CreateUserGroupResponse>;
+public record CreateUserGroupRequest(string Name, IEnumerable<Guid>? Users);

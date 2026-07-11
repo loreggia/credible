@@ -1,8 +1,9 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
 using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
-using MediatR;
+using FluentValidation;
 using OpenIddict.Abstractions;
 using OpenIddict.Core;
 using OpenIddict.EntityFrameworkCore.Models;
@@ -14,14 +15,18 @@ public static class ClientList
     public sealed class Handler : IRequestHandler<ClientListRequest, ListResponse<ClientListItem>>
     {
         private readonly IOpenIddictApplicationManager _applicationManager;
+        private readonly RequestValidator _validator;
 
-        public Handler(OpenIddictApplicationManager<OpenIddictEntityFrameworkCoreApplication> applicationManager)
+        public Handler(OpenIddictApplicationManager<OpenIddictEntityFrameworkCoreApplication> applicationManager, RequestValidator validator)
         {
             _applicationManager = applicationManager;
+            _validator = validator;
         }
 
-        public async Task<ListResponse<ClientListItem>> Handle(ClientListRequest request, CancellationToken cancellationToken)
+        public async Task<ListResponse<ClientListItem>> HandleAsync(ClientListRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             IQueryable<OpenIddictEntityFrameworkCoreApplication> Filter(IQueryable<object> source)
             {
                 return source
@@ -34,7 +39,7 @@ public static class ClientList
 
             var items = new List<ClientListItem>(request.PageSize ?? 1);
 
-            await foreach (var app in list.WithCancellation(cancellationToken))
+            await foreach (var app in list)
             {
                 var clientId = app.ClientId;
                 if (clientId == SharedGlobals.UiClientId)
@@ -45,6 +50,14 @@ public static class ClientList
             }
 
             return new ListResponse<ClientListItem>(count, items);
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<ClientListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

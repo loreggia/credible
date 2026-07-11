@@ -1,72 +1,73 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Features.Folders;
+using Credible.Server.Features.Secrets;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.Folders;
 
-public class DeleteFolderTest : FeatureTest
+public class DeleteFolderTest : FeatureTest<DeleteFolder.Handler>
 {
-    public DeleteFolderTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task DeleteFolder_CheckSortOrder()
     {
-        var folder1 = await SendAsync(new CreateFolderRequest("Folder 1", null, null));
-        var folder2 = await SendAsync(new CreateFolderRequest("Folder 2", null, null));
-        var folder3 = await SendAsync(new CreateFolderRequest("Folder 3", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder1 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder 1", null, null));
+        var folder2 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder 2", null, null));
+        var folder3 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder 3", null, null));
 
-        await SendAsync(new DeleteFolderRequest(folder1.Uid));
+        await Handler.HandleAsync(new DeleteFolderRequest(folder1.Uid));
 
         var folder2Order = await DbContext.Folders.Where(f => f.Uid == folder2.Uid).Select(f => f.SortOrder).FirstOrDefaultAsync();
-        Assert.Equal(0, folder2Order);
+        await Assert.That(folder2Order).IsEqualTo(0);
         var folder3Order = await DbContext.Folders.Where(f => f.Uid == folder3.Uid).Select(f => f.SortOrder).FirstOrDefaultAsync();
-        Assert.Equal(1, folder3Order);
+        await Assert.That(folder3Order).IsEqualTo(1);
     }
 
-    [Fact]
+    [Test]
     public async Task DeleteFolder_DeletesData()
     {
-        var folder = await SendAsync(new CreateFolderRequest("Folder", null, null));
-        var secret = await SendAsync(new CreateSecretRequest(folder.Uid, "Secret", null));
-        var subFolder = await SendAsync(new CreateFolderRequest("Subfolder", folder.Uid, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var createSecretHandler = ServiceProvider.GetRequiredService<CreateSecret.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", null, null));
+        var secret = await createSecretHandler.HandleAsync(new CreateSecretRequest(folder.Uid, "Secret", null));
+        var subFolder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Subfolder", folder.Uid, null));
 
-        await SendAsync(new DeleteFolderRequest(folder.Uid));
+        await Handler.HandleAsync(new DeleteFolderRequest(folder.Uid));
 
         var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
         Assert.Null(entity);
 
         var subFolderExists = await DbContext.Folders.AnyAsync(f => f.Uid == subFolder.Uid);
-        Assert.False(subFolderExists);
+        await Assert.That(subFolderExists).IsFalse();
 
         var secretExists = await DbContext.Secrets.AnyAsync(s => s.Uid == secret.Uid);
-        Assert.False(secretExists);
+        await Assert.That(secretExists).IsFalse();
 
         var permissionsExist = await DbContext.Permissions.AnyAsync(p => p.Folder.Uid == folder.Uid);
-        Assert.False(permissionsExist);
+        await Assert.That(permissionsExist).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task DeleteFolder_EnsurePermissions()
     {
-        var folder = await SendAsync(new CreateFolderRequest("Test", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Test", null, null));
 
         UseNormalUser(Guid.NewGuid());
 
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new DeleteFolderRequest(folder.Uid)));
-        Assert.Equal(HttpStatusCode.Forbidden, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteFolderRequest(folder.Uid)))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
     }
 
-    [Fact]
+    [Test]
     public async Task DeleteFolder_NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new DeleteFolderRequest(Guid.Empty)));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteFolderRequest(Guid.Empty)))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
 
-        ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new DeleteFolderRequest(Guid.NewGuid())));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteFolderRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 }

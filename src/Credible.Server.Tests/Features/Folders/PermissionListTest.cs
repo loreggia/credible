@@ -1,18 +1,13 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Features.Folders;
 using Credible.Shared.Models.Permissions;
-using MediatR;
 
 namespace Credible.Server.Tests.Features.Folders;
 
-public class PermissionListTest : FeatureTest
+public class PermissionListTest : FeatureTest<PermissionList.Handler>
 {
-    public PermissionListTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task FolderUserGroupPermission()
     {
         UseAdminUser();
@@ -30,19 +25,18 @@ public class PermissionListTest : FeatureTest
 
         await dbContext.SaveChangesAsync();
 
-        var request = new FolderPermissionListRequest(folder.Uid, null);
-        var mediator = ServiceProvider.GetRequiredService<IMediator>();
-        var response = await mediator.Send(request);
+        var request = new FolderPermissionListRequest(folder.Uid);
+        var response = await Handler.HandleAsync(request, CancellationToken.None);
 
         Assert.NotNull(response);
-        Assert.Single(response.Items);
-        Assert.Contains(response.Items, x => x.Type == PermissionType.UserGroup &&
-                                             x.ObjectUid == userGroup.Uid &&
-                                             x.Name == "user-group" &&
-                                             x.Level == PermissionLevel.Read);
+        await Assert.That(response.Items).HasSingleItem();
+        await Assert.That(response.Items).Contains(x => x.Type == PermissionType.UserGroup &&
+                                                        x.ObjectUid == userGroup.Uid &&
+                                                        x.Name == "user-group" &&
+                                                        x.Level == PermissionLevel.Read);
     }
 
-    [Fact]
+    [Test]
     public async Task FolderUserPermission()
     {
         UseAdminUser();
@@ -60,26 +54,24 @@ public class PermissionListTest : FeatureTest
 
         await dbContext.SaveChangesAsync();
 
-        var request = new FolderPermissionListRequest(folder.Uid, null);
-        var mediator = ServiceProvider.GetRequiredService<IMediator>();
-        var response = await mediator.Send(request);
+        var request = new FolderPermissionListRequest(folder.Uid);
+        var response = await Handler.HandleAsync(request, CancellationToken.None);
 
         Assert.NotNull(response);
-        Assert.Contains(response.Items, x => x.Type == PermissionType.User &&
-                                             x.ObjectUid == user.Uid &&
-                                             x.Name == "user@test" &&
-                                             x.Level == PermissionLevel.Read);
+        await Assert.That(response.Items).Contains(x => x.Type == PermissionType.User &&
+                                                        x.ObjectUid == user.Uid &&
+                                                        x.Name == "user@test" &&
+                                                        x.Level == PermissionLevel.Read);
     }
 
-    [Fact]
+    [Test]
     public async Task InvalidFolderUid()
     {
         UseAdminUser();
 
-        var request = new FolderPermissionListRequest(Guid.NewGuid(), null);
-        var mediator = ServiceProvider.GetRequiredService<IMediator>();
+        var request = new FolderPermissionListRequest(Guid.NewGuid());
 
-        var exception = await Assert.ThrowsAsync<ApiException>(() => mediator.Send(request));
-        Assert.Equal(HttpStatusCode.NotFound, exception.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request, CancellationToken.None))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 }

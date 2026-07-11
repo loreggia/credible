@@ -11,7 +11,7 @@ namespace Credible.Server.UI.Pages.UserGroups;
 
 public partial class UserGroups
 {
-    private readonly List<User> _users = new();
+    private readonly List<User> _users = [];
     private bool _isLoading;
     private string? _searchValue;
     private MudTable<UserGroup> _table = null!;
@@ -37,7 +37,7 @@ public partial class UserGroups
 
     private async Task DeleteAsync(UserGroup group)
     {
-        var confirmation = await DialogService.ShowMessageBox("Confirmation",
+        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
             $"Are you sure you want to delete the user group '{group.Name}'?", cancelText: "Cancel");
 
         if (confirmation != true)
@@ -69,7 +69,7 @@ public partial class UserGroups
         await ShowEditDialogAsync("Edit User Group", group);
     }
 
-    private async Task<TableData<UserGroup>> GetDataAsync(TableState tableState)
+    private async Task<TableData<UserGroup>> GetDataAsync(TableState tableState, CancellationToken ct)
     {
         var result = new TableData<UserGroup>();
 
@@ -81,7 +81,7 @@ public partial class UserGroups
                 PageSize = tableState.PageSize,
                 Filter = _searchValue
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<UserGroupListItem>>("UserGroups", request);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<UserGroupListItem>>("UserGroups", request, ct);
             if (response?.Items != null)
             {
                 result.Items = response
@@ -139,10 +139,10 @@ public partial class UserGroups
             {nameof(EditUserGroupDialog.UserGroup), userGroup},
             {nameof(EditUserGroupDialog.Users), _users}
         };
-        var dialog = DialogService.Show<EditUserGroupDialog>(title, parameters);
+        var dialog = await DialogService.ShowAsync<EditUserGroupDialog>(title, parameters);
         var result = await dialog.Result;
 
-        if (!result.Canceled)
+        if (result is not { Canceled: true })
         {
             await _table.ReloadServerData();
         }

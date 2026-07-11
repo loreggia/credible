@@ -4,9 +4,9 @@ namespace Credible.Transforms.Tests.Handlers;
 
 public class JsonTransformHandlerTest
 {
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
+    [Test]
+    [Arguments(null)]
+    [Arguments("")]
     public async Task EmptyPath_ReturnsInput(string? expression)
     {
         var handler = new JsonTransformHandler();
@@ -19,20 +19,20 @@ public class JsonTransformHandlerTest
             Value = "NewValue"
         });
 
-        Assert.Equal(input, result);
+        await Assert.That(result).IsEqualTo(input);
     }
 
-    [Fact]
+    [Test]
     public async Task NoOptions_ReturnsInput()
     {
         var handler = new JsonTransformHandler();
 
         var result = await handler.ExecuteAsync("{}", null);
 
-        Assert.Equal("{}", result);
+        await Assert.That(result).IsEqualTo("{}");
     }
 
-    [Fact]
+    [Test]
     public async Task SetArrayProperty()
     {
         var handler = new JsonTransformHandler();
@@ -47,10 +47,10 @@ public class JsonTransformHandlerTest
         };
         var result = await handler.ExecuteAsync(input, options);
 
-        Assert.Equal("{\"Property1\":false,\"Property2\":[true,{\"Property\":\"Value\"},10]}", result);
+        await Assert.That(result).IsEqualTo("{\"Property1\":false,\"Property2\":[true,{\"Property\":\"Value\"},10]}");
     }
 
-    [Fact]
+    [Test]
     public async Task SetArrayPropertyToNull()
     {
         var handler = new JsonTransformHandler();
@@ -65,10 +65,10 @@ public class JsonTransformHandlerTest
         };
         var result = await handler.ExecuteAsync(input, options);
 
-        Assert.Equal("{\"Property\":null}", result);
+        await Assert.That(result).IsEqualTo("{\"Property\":null}");
     }
 
-    [Fact]
+    [Test]
     public async Task SetBooleanProperty()
     {
         var handler = new JsonTransformHandler();
@@ -83,10 +83,10 @@ public class JsonTransformHandlerTest
         };
         var result = await handler.ExecuteAsync(input, options);
 
-        Assert.Equal("{\"Property1\":true,\"Property2\":123}", result);
+        await Assert.That(result).IsEqualTo("{\"Property1\":true,\"Property2\":123}");
     }
 
-    [Fact]
+    [Test]
     public async Task SetBooleanPropertyToNull()
     {
         var handler = new JsonTransformHandler();
@@ -101,10 +101,10 @@ public class JsonTransformHandlerTest
         };
         var result = await handler.ExecuteAsync(input, options);
 
-        Assert.Equal("{\"Property\":null}", result);
+        await Assert.That(result).IsEqualTo("{\"Property\":null}");
     }
 
-    [Fact]
+    [Test]
     public async Task SetNumberProperty()
     {
         var handler = new JsonTransformHandler();
@@ -119,10 +119,10 @@ public class JsonTransformHandlerTest
         };
         var result = await handler.ExecuteAsync(input, options);
 
-        Assert.Equal("{\"Property1\":\"Value\",\"Property2\":69.42}", result);
+        await Assert.That(result).IsEqualTo("{\"Property1\":\"Value\",\"Property2\":69.42}");
     }
 
-    [Fact]
+    [Test]
     public async Task SetNumberPropertyToNull()
     {
         var handler = new JsonTransformHandler();
@@ -137,10 +137,10 @@ public class JsonTransformHandlerTest
         };
         var result = await handler.ExecuteAsync(input, options);
 
-        Assert.Equal("{\"Property\":null}", result);
+        await Assert.That(result).IsEqualTo("{\"Property\":null}");
     }
 
-    [Fact]
+    [Test]
     public async Task SetObjectProperty()
     {
         var handler = new JsonTransformHandler();
@@ -155,10 +155,10 @@ public class JsonTransformHandlerTest
         };
         var result = await handler.ExecuteAsync(input, options);
 
-        Assert.Equal("{\"Property1\":{\"ChildProperty\":\"ChildValue\"},\"Property2\":null}", result);
+        await Assert.That(result).IsEqualTo("{\"Property1\":{\"ChildProperty\":\"ChildValue\"},\"Property2\":null}");
     }
 
-    [Fact]
+    [Test]
     public async Task SetObjectPropertyToNull()
     {
         var handler = new JsonTransformHandler();
@@ -173,10 +173,10 @@ public class JsonTransformHandlerTest
         };
         var result = await handler.ExecuteAsync(input, options);
 
-        Assert.Equal("{\"Property\":null}", result);
+        await Assert.That(result).IsEqualTo("{\"Property\":null}");
     }
 
-    [Fact]
+    [Test]
     public async Task SetStringProperty()
     {
         var handler = new JsonTransformHandler();
@@ -191,10 +191,10 @@ public class JsonTransformHandlerTest
         };
         var result = await handler.ExecuteAsync(input, options);
 
-        Assert.Equal("{\"Property1\":\"Value\",\"Property2\":\"NewValue\"}", result);
+        await Assert.That(result).IsEqualTo("{\"Property1\":\"Value\",\"Property2\":\"NewValue\"}");
     }
 
-    [Fact]
+    [Test]
     public async Task SetStringPropertyToNull()
     {
         var handler = new JsonTransformHandler();
@@ -209,6 +209,6 @@ public class JsonTransformHandlerTest
         };
         var result = await handler.ExecuteAsync(input, options);
 
-        Assert.Equal("{\"Property1\":null,\"Property2\":\"Value 2\"}", result);
+        await Assert.That(result).IsEqualTo("{\"Property1\":null,\"Property2\":\"Value 2\"}");
     }
 }

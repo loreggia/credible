@@ -7,7 +7,7 @@ public class TransformStep
         Options = new();
     }
 
-    public TransformStep(Guid uid, string type, string? name, IDictionary<string, string?>? options)
+    public TransformStep(Guid uid, string type, string? name, IReadOnlyDictionary<string, string?>? options)
     {
         Uid = uid;
         Type = type;

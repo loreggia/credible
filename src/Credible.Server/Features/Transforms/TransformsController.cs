@@ -1,69 +1,66 @@
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Transforms;
-using MediatR;
 
 namespace Credible.Server.Features.Transforms;
 
 public class TransformsController : ApiController
 {
-    private readonly IMediator _mediator;
-
-    public TransformsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpPost("")]
-    public async Task<CreateTransformResponse> CreateAsync([FromBody] CreateTransformRequest request, CancellationToken cancellationToken)
+    public async Task<CreateTransformResponse> CreateAsync([FromBody] CreateTransformRequest request, [FromServices] CreateTransform.Handler handler, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(request, cancellationToken);
+        return await handler.HandleAsync(request, cancellationToken);
     }
 
     [HttpDelete("{uid:guid}")]
-    public async Task DeleteAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
+    public async Task DeleteAsync([FromRoute] Guid uid, [FromServices] DeleteTransform.Handler handler, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DeleteTransformRequest(uid), cancellationToken);
+        await handler.HandleAsync(new DeleteTransformRequest(uid), cancellationToken);
     }
 
     [HttpPost("ExecutePreview")]
-    public async Task<ExecuteTransformPreviewResponse> ExecuteAsync([FromBody] ExecuteTransformPreviewRequest request, CancellationToken cancellationToken)
+    public async Task<ExecuteTransformPreviewResponse> ExecuteAsync([FromBody] ExecuteTransformPreviewRequest request, [FromServices] ExecuteTransformPreview.Handler handler, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(request, cancellationToken);
+        return await handler.HandleAsync(request, cancellationToken);
     }
 
     [HttpPost("{uidOrName}/Execute")]
-    public async Task<ExecuteTransformResponse> ExecuteAsync([FromRoute] string uidOrName, [FromBody] ExecuteTransformRequest request, CancellationToken cancellationToken)
+    public async Task<ExecuteTransformResponse> ExecuteAsync([FromRoute] string uidOrName, [FromBody] ExecuteTransformRequest request, [FromServices] ExecuteTransform.Handler handler, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(request, cancellationToken);
+        if (uidOrName != request.UidOrName)
+        {
+            throw ApiException.BadRequest();
+        }
+
+        return await handler.HandleAsync(request, cancellationToken);
     }
 
     [HttpGet("{uid:guid}")]
-    public async Task<GetTransformResponse> GetAsync([FromRoute] Guid uid, CancellationToken cancellationToken)
+    public async Task<GetTransformResponse> GetAsync([FromRoute] Guid uid, [FromServices] GetTransform.Handler handler, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new GetTransformRequest(uid), cancellationToken);
+        return await handler.HandleAsync(new GetTransformRequest(uid), cancellationToken);
     }
 
     [HttpGet("Handlers")]
-    public async Task<TransformHandlerListResponse> GetHandlersAsync(CancellationToken cancellationToken)
+    public async Task<ListResponse<TransformHandlerListItem>> GetHandlersAsync([FromServices] TransformHandlerList.Handler handler, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new TransformHandlerListRequest(), cancellationToken);
+        return await handler.HandleAsync(new TransformHandlerListRequest(), cancellationToken);
     }
 
     [HttpGet("")]
-    public async Task<ListResponse<TransformListItem>> GetListAsync([FromQuery] TransformListRequest request, CancellationToken cancellationToken)
+    public async Task<ListResponse<TransformListItem>> GetListAsync([FromQuery] TransformListRequest request, [FromServices] TransformList.Handler handler, CancellationToken cancellationToken)
     {
-        return await _mediator.Send(request, cancellationToken);
+        return await handler.HandleAsync(request, cancellationToken);
     }
 
     [HttpPut("{uid:guid}")]
-    public async Task<UpdateTransformResponse> UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateTransformRequest request, CancellationToken cancellationToken)
+    public async Task<UpdateTransformResponse> UpdateAsync([FromRoute] Guid uid, [FromBody] UpdateTransformRequest request, [FromServices] UpdateTransform.Handler handler, CancellationToken cancellationToken)
     {
         if (uid != request.Uid)
         {
             throw ApiException.BadRequest();
         }
 
-        return await _mediator.Send(request, cancellationToken);
+        return await handler.HandleAsync(request, cancellationToken);
     }
 }

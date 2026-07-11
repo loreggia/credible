@@ -1,39 +1,36 @@
+using Credible.Server.Features.Clients;
 using Credible.Shared.Models.Clients;
 using OpenIddict.Abstractions;
 
 namespace Credible.Server.Tests.Features.Clients;
 
-public class DeleteClientTest : FeatureTest
+public class DeleteClientTest : FeatureTest<DeleteClient.Handler>
 {
-    public DeleteClientTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task Delete()
     {
-        var client = await SendAsync(new CreateClientRequest("Test"));
+        var createClientHandler = ServiceProvider.GetRequiredService<CreateClient.Handler>();
+        var client = await createClientHandler.HandleAsync(new CreateClientRequest("Test"));
 
         var request = new DeleteClientRequest(client.Id);
-        await SendAsync(request);
+        await Handler.HandleAsync(request);
 
         var applicationManager = ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         var app = await applicationManager.FindByClientIdAsync(client.Id);
         Assert.Null(app);
     }
 
-    [Fact]
+    [Test]
     public async Task DeleteNonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new DeleteClientRequest("test")));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteClientRequest("test")))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new DeleteClientRequest("")));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new DeleteClientRequest(null!)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new DeleteClientRequest("")));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new DeleteClientRequest(null!)));
     }
 }

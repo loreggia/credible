@@ -1,17 +1,32 @@
 {
   "profiles": {
+    "Help": {
+      "commandName": "Project",
+      "commandLineArgs": "--help"
+    },
+    "TestConnection": {
+      "commandName": "Project",
+      "commandLineArgs": "tc",
+      "environmentVariables": {
+        "Credible__Server__Url": "https://localhost:5000"
+      }
+    },
+    "TestConnectionArg": {
+      "commandName": "Project",
+      "commandLineArgs": "tc -s https://localhost:5000"
+    },
     "SetEnvVar": {
       "commandName": "Project",
       "commandLineArgs": "s var -var x -s testfolder/testsecret",
       "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "Development"
+        "Credible__Server__Url": "https://localhost:5000"
       }
     },
     "Transform": {
       "commandName": "Project",
       "commandLineArgs": "t -t Test -f \"C:\\Temp\\credible-transform-input.txt\" -o \"C:\\Temp\\credible-transform-output.txt\"",
       "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "Development"
+        "Credible__Server__Url": "https://localhost:5000"
       }
     }
   }

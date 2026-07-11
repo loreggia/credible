@@ -1,19 +1,15 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Features.Folders;
 using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 
 namespace Credible.Server.Tests.Features.Folders;
 
-public class CreateFolderTest : FeatureTest
+public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
 {
-    public CreateFolderTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task CreateFolder_CheckSortOrder()
     {
         UseAdminUser();
@@ -24,72 +20,72 @@ public class CreateFolderTest : FeatureTest
         await dbContext.SaveChangesAsync();
 
         var request = new CreateFolderRequest("Name 1", parent.Uid, null);
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal("Name 1", response.Name);
-        Assert.NotEqual(Guid.Empty, response.Uid);
-        Assert.Equal(parent.Uid, response.ParentUid);
+        await Assert.That(response.Name).IsEqualTo("Name 1");
+        await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
+        await Assert.That(response.ParentUid).IsEqualTo(parent.Uid);
         Assert.Null(response.Icon);
-        Assert.Equal(0, response.SortOrder);
+        await Assert.That(response.SortOrder).IsEqualTo(0);
 
         request = new CreateFolderRequest("Name 2", parent.Uid, null);
-        response = await SendAsync(request);
+        response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal("Name 2", response.Name);
-        Assert.NotEqual(Guid.Empty, response.Uid);
-        Assert.Equal(parent.Uid, response.ParentUid);
+        await Assert.That(response.Name).IsEqualTo("Name 2");
+        await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
+        await Assert.That(response.ParentUid).IsEqualTo(parent.Uid);
         Assert.Null(response.Icon);
-        Assert.Equal(1, response.SortOrder);
+        await Assert.That(response.SortOrder).IsEqualTo(1);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateFolder_EnsurePermissions()
     {
         var request = new CreateFolderRequest("Test", null, null);
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         var permissionService = ServiceProvider.GetRequiredService<IPermissionService>();
         var permission = await permissionService.GetFolderPermissionAsync(response.Uid);
-        Assert.Equal(PermissionLevel.Write, permission);
+        await Assert.That(permission).IsEqualTo(PermissionLevel.Write);
 
         UseNormalUser(Guid.NewGuid());
         permission = await permissionService.GetFolderPermissionAsync(response.Uid);
-        Assert.Equal(PermissionLevel.Deny, permission);
+        await Assert.That(permission).IsEqualTo(PermissionLevel.Deny);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateFolder_InvalidParent()
     {
         var request = new CreateFolderRequest("asdf", Guid.NewGuid(), null);
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
-        Assert.Equal(HttpStatusCode.BadRequest, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request))
+            .And.HasProperty(x => x.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateFolder_NoParent()
     {
         var request = new CreateFolderRequest("Name", null, "Icon");
 
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal("Name", response.Name);
-        Assert.Equal("Icon", response.Icon);
-        Assert.NotEqual(Guid.Empty, response.Uid);
+        await Assert.That(response.Name).IsEqualTo("Name");
+        await Assert.That(response.Icon).IsEqualTo("Icon");
+        await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
         Assert.Null(response.ParentUid);
 
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var folder = await dbContext.Folders.FindByUidAsync(response.Uid);
         Assert.NotNull(folder);
-        Assert.Equal("Name", folder.Name);
-        Assert.Equal("Icon", folder.Icon);
-        Assert.Equal(response.Uid, folder.Uid);
+        await Assert.That(folder.Name).IsEqualTo("Name");
+        await Assert.That(folder.Icon).IsEqualTo("Icon");
+        await Assert.That(folder.Uid).IsEqualTo(response.Uid);
         Assert.Null(folder.ParentId);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateFolder_Parent()
     {
         UseAdminUser();
@@ -101,46 +97,46 @@ public class CreateFolderTest : FeatureTest
 
         var request = new CreateFolderRequest("Name", parent.Uid, null);
 
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal("Name", response.Name);
-        Assert.NotEqual(Guid.Empty, response.Uid);
-        Assert.Equal(parent.Uid, response.ParentUid);
+        await Assert.That(response.Name).IsEqualTo("Name");
+        await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
+        await Assert.That(response.ParentUid).IsEqualTo(parent.Uid);
         Assert.Null(response.Icon);
 
         var folder = await dbContext.Folders.FindByUidAsync(response.Uid);
         Assert.NotNull(folder);
-        Assert.Equal("Name", folder.Name);
-        Assert.Equal(response.Uid, folder.Uid);
-        Assert.Equal(parent.Id, folder.ParentId);
+        await Assert.That(folder.Name).IsEqualTo("Name");
+        await Assert.That(folder.Uid).IsEqualTo(response.Uid);
+        await Assert.That(folder.ParentId).IsEqualTo(parent.Id);
         Assert.Null(folder.Icon);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateFolder_Validation()
     {
         var request = new CreateFolderRequest("", null, null);
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(request));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(request));
 
         request = new CreateFolderRequest("Test", Guid.Empty, null);
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(request));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(request));
     }
 
-    [Fact]
+    [Test]
     public async Task CreateSubfolder_NoPermissions()
     {
         var userUid1 = Guid.NewGuid();
         UseNormalUser(userUid1);
 
         var request = new CreateFolderRequest("Parent", null, null);
-        var parent = await SendAsync(request);
+        var parent = await Handler.HandleAsync(request);
 
         var userUid2 = Guid.NewGuid();
         UseNormalUser(userUid2);
 
         request = new CreateFolderRequest("Child", parent.Uid, null);
-        var exception = await Assert.ThrowsAsync<ApiException>(() => SendAsync(request));
-        Assert.Equal(HttpStatusCode.Forbidden, exception.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request))
+            .And.HasProperty(x => x.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
     }
 }

@@ -4,7 +4,6 @@ using Credible.Server.Infrastructure;
 using Credible.Shared;
 using Credible.Shared.Models.Users;
 using FluentValidation;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,15 +15,19 @@ public static class CreateUser
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly UserManager<UserEntity> _userManager;
+        private readonly RequestValidator _validator;
 
-        public Handler(UserManager<UserEntity> userManager, ApplicationDbContext dbContext)
+        public Handler(UserManager<UserEntity> userManager, ApplicationDbContext dbContext, RequestValidator validator)
         {
             _userManager = userManager;
             _dbContext = dbContext;
+            _validator = validator;
         }
 
-        public async Task<CreateUserResponse> Handle(CreateUserRequest request, CancellationToken cancellationToken)
+        public async Task<CreateUserResponse> HandleAsync(CreateUserRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var user = new UserEntity
             {
                 UserName = request.Email,
@@ -61,9 +64,9 @@ public static class CreateUser
         }
     }
 
-    public sealed class Validator : AbstractValidator<CreateUserRequest>
+    public sealed class RequestValidator : AbstractValidator<CreateUserRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Email).NotEmpty().EmailAddress();
         }

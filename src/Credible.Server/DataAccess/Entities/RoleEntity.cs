@@ -11,5 +11,5 @@ public class RoleEntity : IdentityRole<long>
 
     public Guid Uid { get; set; }
 
-    public List<UserEntity> Users { get; set; } = new();
+    public List<UserEntity> Users { get; set; } = [];
 }

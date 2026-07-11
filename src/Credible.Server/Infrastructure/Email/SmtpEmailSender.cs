@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Mail;
 using System.Text;
@@ -8,18 +9,29 @@ namespace Credible.Server.Infrastructure.Email;
 
 public class SmtpEmailSender : IEmailSender
 {
+    private readonly IConfiguration _configuration;
     private readonly ILogger<SmtpEmailSender> _logger;
     private readonly IOptions<EmailOptions> _options;
 
-    public SmtpEmailSender(IOptions<EmailOptions> options, ILogger<SmtpEmailSender> logger)
+    public SmtpEmailSender(IOptions<EmailOptions> options, IConfiguration configuration, ILogger<SmtpEmailSender> logger)
     {
         _options = options;
+        _configuration = configuration;
         _logger = logger;
     }
 
     public async Task SendEmailAsync(string email, string subject, string htmlMessage)
     {
         var options = _options.Value;
+        var connectionStringBuilder = new DbConnectionStringBuilder
+        {
+            ConnectionString = _configuration.GetConnectionString("Smtp")
+        };
+        var endpoint = connectionStringBuilder["Endpoint"] ?? throw new InvalidOperationException("Invalid Smtp connection string.");
+        var endpointUri = new Uri(endpoint.ToString()!);
+        var userInfo = endpointUri.UserInfo.Split(':');
+        var userName = userInfo.Length > 0 ? userInfo[0] : null;
+        var password = userInfo.Length > 1 ? userInfo[1] : null;
 
         var from = new MailAddress(options.FromAddress, options.FromName);
         var to = new MailAddress(email);
@@ -32,14 +44,14 @@ public class SmtpEmailSender : IEmailSender
             IsBodyHtml = true
         };
 
-        var client = new SmtpClient(options.Smtp.Host, options.Smtp.Port)
+        var client = new SmtpClient(endpointUri.Host, endpointUri.Port)
         {
             EnableSsl = options.Smtp.EnableSsl
         };
 
-        if (!string.IsNullOrEmpty(options.Smtp.Username))
+        if (!string.IsNullOrEmpty(userName))
         {
-            client.Credentials = new NetworkCredential(options.Smtp.Username, options.Smtp.Password);
+            client.Credentials = new NetworkCredential(userName, password);
         }
 
         try

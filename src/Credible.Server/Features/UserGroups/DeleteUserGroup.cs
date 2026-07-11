@@ -2,23 +2,26 @@ using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.UserGroups;
 using FluentValidation;
-using MediatR;
 
 namespace Credible.Server.Features.UserGroups;
 
 public static class DeleteUserGroup
 {
-    public sealed class Handler : IRequestHandler<DeleteUserGroupRequest>
+    public sealed class Handler : ICommandHandler<DeleteUserGroupRequest>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext)
+        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
         {
             _dbContext = dbContext;
+            _validator = validator;
         }
 
-        public async Task Handle(DeleteUserGroupRequest request, CancellationToken cancellationToken)
+        public async Task HandleAsync(DeleteUserGroupRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var secret = await _dbContext.UserGroups.FindByUidAsync(request.Uid, cancellationToken)
                          ?? throw ApiException.NotFound();
 
@@ -27,9 +30,9 @@ public static class DeleteUserGroup
         }
     }
 
-    public sealed class Validator : AbstractValidator<DeleteUserGroupRequest>
+    public sealed class RequestValidator : AbstractValidator<DeleteUserGroupRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
         }

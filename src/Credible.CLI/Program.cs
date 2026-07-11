@@ -1,13 +1,11 @@
-using System.CommandLine.Builder;
 using System.CommandLine.Help;
-using System.CommandLine.Hosting;
-using System.CommandLine.Parsing;
-using System.Diagnostics;
+using Credible.CLI.Actions;
+using Credible.CLI.Api;
 using Credible.CLI.Commands;
+using Credible.CLI.Commands.Secret;
 using Credible.CLI.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Serilog;
 using Spectre.Console;
 
 namespace Credible.CLI;
@@ -16,134 +14,115 @@ public class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        Log.Logger = new LoggerConfiguration()
-            .ConfigureStartupLogger()
-            .CreateLogger();
-
         int result;
 
         try
         {
-            var parser = BuildCommandLine()
-                .UseHost(
-                    _ => Host.CreateDefaultBuilder(args),
-                    builder => builder
-                        .ConfigureServices(ConfigureServices)
-                        .UseCommandHandlers()
-                        .UseSerilog()
-                )
-                .AddMiddleware(ctx =>
+            var services = new ServiceCollection();
+
+            var configurationManager = new ConfigurationManager();
+            configurationManager.AddJsonFile("appsettings.json");
+            configurationManager.AddEnvironmentVariables();
+            services.AddSingleton<IConfigurationManager>(configurationManager);
+            services.AddSingleton<IConfiguration>(sp => sp.GetRequiredService<IConfigurationManager>());
+
+            services.AddLogging(logging =>
+            {
+                logging.AddConfiguration(configurationManager.GetSection("Logging"))
+                    .AddCustomConsole();
+            });
+
+            services.AddOptions<ServerOptions>()
+                .BindConfiguration(ServerOptions.Section)
+                .Configure((ServerOptions options, IConfiguration configuration) =>
                 {
-                    var logger = ctx.GetHost().Services.GetRequiredService<ILogger<Program>>();
-                    logger.LogDebug("Executing command: {command}", ctx.ParseResult.Diagram());
-                })
-                .UseDefaults()
-                .UseExceptionHandler((ex, ctx) =>
-                {
-                    switch (ex)
+                    if (configuration["services:credible-server:https:0"] is { Length: > 0 } aspireUrl)
                     {
-                        case CommandLineConfigurationException clcEx:
-                            Log.Fatal("Error: {message}", clcEx.Message);
-                            break;
-
-                        case CliException cliEx:
-                            if (cliEx.LogMessage)
-                            {
-                                Log.Fatal(cliEx, "Error.");
-                            }
-
-                            ctx.ExitCode = cliEx.ExitCode;
-                            break;
-
-                        default:
-                            Log.Fatal(ex, "Unknown error.");
-                            break;
+                        options.Url = aspireUrl;
                     }
-                }, Globals.ExitCodes.UnknownError)
-                .UseHelp(ctx =>
-                    ctx.HelpBuilder.CustomizeLayout(_ =>
-                        HelpBuilder.Default.GetLayout().Skip(1).Prepend(_ => WriteTitle())))
-                .Build();
+                });
 
-            result = await parser.InvokeAsync(args);
+            services.AddOptions<AuthenticationOptions>()
+                .BindConfiguration(AuthenticationOptions.Section);
+
+            services.AddSingleton<IAuthenticationService, AuthenticationService>();
+            services.AddSingleton<AuthenticatedMessageHandler>();
+            services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>()
+                .UseServerUrl();
+            services.AddHttpClient<IApiClient, ApiClient>()
+                .UseServerUrl()
+                .AddHttpMessageHandler<AuthenticatedMessageHandler>();
+
+            services.AddSingleton<SetEnvVarCommand.SetEnvVarAction>();
+            services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
+            services.AddSingleton<TransformCommand.TransformAction>();
+
+            var serviceProvider = services.BuildServiceProvider(true);
+
+            var rootCommand = new RootCommand("Credible CLI")
+            {
+                new SecretCommand(serviceProvider),
+                new TransformCommand(serviceProvider),
+                new TestConnectionCommand(serviceProvider),
+                new VerboseOption(serviceProvider),
+                new ServerOption(serviceProvider),
+                new ClientIdOption(serviceProvider),
+                new ClientSecretOption(serviceProvider)
+            };
+
+            rootCommand.SetAction(_ =>
+            {
+                AnsiConsole.Write(new FigletText("Credible CLI").Color(Color.Green));
+                Console.WriteLine("Pass --help for usage information.");
+            });
+
+            // customize help
+            foreach (var helpOption in rootCommand.Options.OfType<HelpOption>())
+            {
+                helpOption.Action = new CustomHelpAction((HelpAction)helpOption.Action!);
+            }
+
+            var parseResult = rootCommand.Parse(args);
+
+            if (parseResult.Errors.Count > 0)
+            {
+                foreach (var parseError in parseResult.Errors)
+                {
+                    await Console.Error.WriteLineAsync(parseError.Message);
+                }
+
+                return Globals.ExitCodes.InvalidArgument;
+            }
+
+            result = await parseResult.InvokeAsync();
+        }
+        catch (CliException ex)
+        {
+            result = ex.ExitCode;
         }
         catch (Exception ex)
         {
-            Log.Fatal(ex, "Unexpected error");
-            result = 1;
+            Console.WriteLine($"Unexpected error: {ex.Message}");
+            result = Globals.ExitCodes.UnknownError;
         }
 
-        if (Debugger.IsAttached)
-        {
-            Console.ReadLine();
-        }
+        //if (Debugger.IsAttached)
+        //{
+        //    Console.ReadLine();
+        //}
 
         return result;
     }
+}
 
-    private static CommandLineBuilder BuildCommandLine()
+internal static class Extensions
+{
+    public static IHttpClientBuilder UseServerUrl(this IHttpClientBuilder builder)
     {
-        var root = new RootCommand("Credible CLI")
+        return builder.ConfigureHttpClient((sp, client) =>
         {
-            new SecretCommand(),
-            new TransformCommand(),
-            new TestConnectionCommand()
-        };
-        root.SetHandler(RootCommandHandler);
-        root.AddGlobalOption(VerboseOption.Instance);
-        root.AddGlobalOption(ServerOption.Instance);
-        root.AddGlobalOption(ClientIdOption.Instance);
-        root.AddGlobalOption(ClientSecretOption.Instance);
-
-        return new CommandLineBuilder(root);
+            var serverUrl = sp.GetRequiredService<IOptions<ServerOptions>>().Value.Url;
+            client.BaseAddress = new Uri(serverUrl);
+        });
     }
-
-    private static void ConfigureServices(HostBuilderContext ctx, IServiceCollection services)
-    {
-        services.AddOptions<ServerOptions>()
-            .BindConfiguration(ServerOptions.Section)
-            .PostConfigure(options =>
-            {
-                var optionUrl = ctx.GetInvocationContext().ParseResult.GetValueForOption(ServerOption.Instance);
-                if (!string.IsNullOrEmpty(optionUrl))
-                {
-                    if (!Uri.TryCreate(optionUrl, UriKind.Absolute, out var uri))
-                    {
-                        throw new CommandLineConfigurationException($"Invalid server URL '{optionUrl}'");
-                    }
-                    options.Url = uri.ToString();
-                }
-            })
-            .ValidateDataAnnotations();
-
-        services.AddOptions<AuthenticationOptions>()
-            .BindConfiguration(AuthenticationOptions.Section)
-            .PostConfigure(options =>
-            {
-                var parseResult = ctx.GetInvocationContext().ParseResult;
-                var clientId = parseResult.GetValueForOption(ClientIdOption.Instance);
-                if (!string.IsNullOrEmpty(clientId))
-                {
-                    options.ClientId = clientId;
-                }
-
-                var clientSecret = parseResult.GetValueForOption(ClientSecretOption.Instance);
-                if (!string.IsNullOrEmpty(clientSecret))
-                {
-                    options.ClientSecret = clientSecret;
-                }
-            })
-            .ValidateDataAnnotations();
-
-        services.AddSingleton<IAuthenticationService, AuthenticationService>();
-        services.AddSingleton<IHttpClientProvider, HttpClientProvider>();
-    }
-
-    private static void RootCommandHandler()
-    {
-        WriteTitle();
-        Log.Information("Pass --help for usage information.");
-    }
-
-    private static void WriteTitle() => AnsiConsole.Write(new FigletText("Credible CLI").Color(Color.Green));
 }

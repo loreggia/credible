@@ -8,7 +8,7 @@ public partial class IconSelection : IAsyncDisposable
 {
     private const int ItemHeight = 32;
 
-    private readonly List<string> _filteredIcons = new();
+    private readonly List<string> _filteredIcons = [];
     private readonly string _id = Guid.NewGuid().ToString("N");
 
     private bool _isExpanded;

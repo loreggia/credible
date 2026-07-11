@@ -23,7 +23,7 @@ public partial class EditTransformDialog
     public HttpClient HttpClient { get; set; } = null!;
 
     [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; } = null!;
+    public IMudDialogInstance MudDialog { get; set; } = null!;
 
     [Inject]
     public ISnackbar Snackbar { get; set; } = null!;
@@ -95,7 +95,7 @@ public partial class EditTransformDialog
 
     private async Task LoadHandlersAsync()
     {
-        var response = await HttpClient.GetFromJsonAsync("Transforms/Handlers", GeneratedJsonContext.Web.TransformHandlerListResponse);
+        var response = await HttpClient.GetFromJsonAsync("Transforms/Handlers", GeneratedJsonContext.Web.ListResponseTransformHandlerListItem);
         if (response?.Items != null)
         {
             _handlers = response.Items.ToList();

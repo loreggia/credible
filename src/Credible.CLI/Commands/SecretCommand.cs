@@ -4,10 +4,10 @@ namespace Credible.CLI.Commands;
 
 public class SecretCommand : Command
 {
-    public SecretCommand()
+    public SecretCommand(IServiceProvider serviceProvider)
         : base(Globals.Commands.Secret, "Secret value handling")
     {
-        AddAlias(Globals.Commands.SecretAlias);
-        AddCommand(new SetEnvVarCommand());
+        Aliases.Add(Globals.Commands.SecretAlias);
+        Add(new SetEnvVarCommand(serviceProvider));
     }
 }

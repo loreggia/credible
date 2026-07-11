@@ -1,22 +1,21 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Microsoft.Extensions.Options;
 
 namespace Credible.Server.DataAccess.ProviderContexts;
 
 public class SqliteDbContext : ApplicationDbContext
 {
-    private readonly IOptions<DbOptions> _dbOptions;
+    private readonly IConfiguration _configuration;
 
-    public SqliteDbContext(DbContextOptions<SqliteDbContext> options, IOptions<DbOptions> dbOptions)
+    public SqliteDbContext(DbContextOptions<SqliteDbContext> options, IConfiguration configuration)
         : base(options)
     {
-        _dbOptions = dbOptions;
+        _configuration = configuration;
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite(_dbOptions.Value.ConnectionString);
+        optionsBuilder.UseSqlite(_configuration.GetConnectionString("Database"));
         base.OnConfiguring(optionsBuilder);
     }
 

@@ -1,7 +1,9 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
+using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Permissions;
-using MediatR;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
 
@@ -13,15 +15,19 @@ public static class ObjectList
     {
         private readonly IOpenIddictApplicationManager _clientApplicationManager;
         private readonly ApplicationDbContext _dbContext;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, IOpenIddictApplicationManager clientApplicationManager)
+        public Handler(ApplicationDbContext dbContext, IOpenIddictApplicationManager clientApplicationManager, RequestValidator validator)
         {
             _dbContext = dbContext;
             _clientApplicationManager = clientApplicationManager;
+            _validator = validator;
         }
 
-        public async Task<ListResponse<ObjectListItem>> Handle(ObjectListRequest request, CancellationToken cancellationToken)
+        public async Task<ListResponse<ObjectListItem>> HandleAsync(ObjectListRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             var users = _dbContext.Users.Select(u => new { Type = PermissionType.User, Uid = u.Uid, Name = u.Email! });
             var userGroups = _dbContext.UserGroups.Select(g => new { Type = PermissionType.UserGroup, Uid = g.Uid, Name = g.Name });
             var query = users.Union(userGroups);
@@ -29,8 +35,7 @@ public static class ObjectList
                 .Select(x => new ObjectListItem(x.Type, x.Uid, x.Name))
                 .ToListAsync(cancellationToken);
 
-            var clients = _clientApplicationManager.ListAsync(cancellationToken: cancellationToken);
-            await foreach (var client in clients.WithCancellation(cancellationToken))
+            await foreach (var client in _clientApplicationManager.ListAsync(cancellationToken: cancellationToken))
             {
                 var clientId = await _clientApplicationManager.GetClientIdAsync(client, cancellationToken);
                 var name = await _clientApplicationManager.GetDisplayNameAsync(client, cancellationToken);
@@ -41,23 +46,19 @@ public static class ObjectList
                 list.Add(new ObjectListItem(PermissionType.Client, clientUid, name));
             }
 
-            IEnumerable<ObjectListItem> result = list;
-            if (!string.IsNullOrEmpty(request.Filter))
-            {
-                result = result.Where(x => x.Name.Contains(request.Filter, StringComparison.InvariantCultureIgnoreCase));
-            }
+            var totalCount = list.Count;
+            var filtered = list.Filtered(request, filter => x => x.Name.Contains(filter, StringComparison.InvariantCultureIgnoreCase));
+            var paged = filtered.OrderBy(x => x.Name).Paged(request).ToList();
 
-            if (request.PageIndex != null && request.PageSize != null)
-            {
-                result = result.Skip(request.PageIndex.Value * request.PageSize.Value);
-            }
+            return new ListResponse<ObjectListItem>(totalCount, paged);
+        }
+    }
 
-            if (request.PageSize != null)
-            {
-                result = result.Take(request.PageSize.Value);
-            }
-
-            return new ListResponse<ObjectListItem>(list.Count, result);
+    public sealed class RequestValidator : AbstractValidator<ObjectListRequest>
+    {
+        public RequestValidator()
+        {
+            Include(new ListRequestValidator());
         }
     }
 }

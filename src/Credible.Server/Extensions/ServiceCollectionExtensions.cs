@@ -4,12 +4,11 @@ using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.DataAccess.ProviderContexts;
+using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Email;
 using Credible.Server.Jobs;
 using Credible.Server.Services;
 using Credible.Shared;
-using Credible.Shared.Extensions;
-using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
@@ -34,7 +33,7 @@ public static class ServiceCollectionExtensions
         var dbOptions = configuration
             .GetRequiredSection(DbOptions.Section)
             .Get<DbOptions>()
-            ?? throw new OptionsValidationException(DbOptions.Section, typeof(DbOptions), new[] { "Missing section." });
+            ?? throw new OptionsValidationException(DbOptions.Section, typeof(DbOptions), ["Missing section."]);
 
         services.AddScoped<AuditInterceptor>();
         services.AddScoped<EntityInterceptor>();
@@ -79,7 +78,7 @@ public static class ServiceCollectionExtensions
         var emailOptions = configuration
             .GetRequiredSection(EmailOptions.Section)
             .Get<EmailOptions>()
-            ?? throw new OptionsValidationException(EmailOptions.Section, typeof(EmailOptions), new[] { "Missing section." });
+            ?? throw new OptionsValidationException(EmailOptions.Section, typeof(EmailOptions), ["Missing section."]);
 
         switch (emailOptions.Provider)
         {
@@ -95,12 +94,6 @@ public static class ServiceCollectionExtensions
                 throw new ArgumentOutOfRangeException(nameof(emailOptions.Provider), "Invalid email provider.");
         }
 
-        services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
-        services.AddScoped<IUrlHelper>(sp =>
-        {
-            var actionContext = sp.GetRequiredService<IActionContextAccessor>().ActionContext;
-            return sp.GetRequiredService<IUrlHelperFactory>().GetUrlHelper(actionContext!);
-        });
         services.AddScoped<IIdentityEmailService, IdentityEmailService>();
 
         // add asp.net identity
@@ -136,9 +129,9 @@ public static class ServiceCollectionExtensions
             .AddServer(options =>
             {
                 options.SetAuthorizationEndpointUris("/connect/authorize")
-                    .SetLogoutEndpointUris("/connect/logout")
+                    .SetEndSessionEndpointUris("/connect/logout")
                     .SetTokenEndpointUris("/connect/token")
-                    .SetUserinfoEndpointUris("/connect/userinfo");
+                    .SetUserInfoEndpointUris("/connect/userinfo");
 
                 options
                     .AllowClientCredentialsFlow()
@@ -157,7 +150,7 @@ public static class ServiceCollectionExtensions
 
                 options.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
-                    .EnableLogoutEndpointPassthrough()
+                    .EnableEndSessionEndpointPassthrough()
                     .EnableStatusCodePagesIntegration()
                     .EnableTokenEndpointPassthrough();
             })
@@ -177,7 +170,8 @@ public static class ServiceCollectionExtensions
         var authOptions = configuration
             .GetRequiredSection(AuthenticationOptions.Section)
             .Get<AuthenticationOptions>()
-            ?? throw new OptionsValidationException(AuthenticationOptions.Section, typeof(AuthenticationOptions), new[] { "Missing section." });
+            ?? throw new OptionsValidationException(AuthenticationOptions.Section, typeof(AuthenticationOptions),
+                ["Missing section."]);
 
         // OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
         var authBuilder = services.AddAuthentication()
@@ -227,36 +221,17 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddRequestValidation(this IServiceCollection services, params Assembly[] validatorAssemblies)
+    public static IServiceCollection AddFeatureHandlers(this IServiceCollection services, params IEnumerable<Assembly> assemblies)
     {
-        services.AddValidatorsFromAssemblies(validatorAssemblies);
+        var requestHandlerType = typeof(IRequestHandler);
 
-        // add shared validators
-        var types = validatorAssemblies
-            .Append(typeof(SharedGlobals).Assembly)
-            .Distinct()
-            .SelectMany(a => a.GetTypes())
-            .ToList();
+        var handlerTypes = assemblies
+            .SelectMany(a => a.DefinedTypes)
+            .Where(info => info.IsClass && requestHandlerType.IsAssignableFrom(info));
 
-        var validatorType = typeof(IValidator<>);
-        var abstractValidatorType = typeof(AbstractValidator<>);
-        var sharedValidatorTypes = types
-            .Where(t => !t.IsGenericType && !t.IsAbstract)
-            .Select(t => new
-            {
-                Type = t,
-                BaseType = t.GetBaseType(abstractValidatorType)
-            })
-            .Where(x => x.BaseType is { GenericTypeArguments.Length: 1 } && x.BaseType.GenericTypeArguments[0] is { IsInterface: true } or { IsAbstract: true })
-            .ToList();
-
-        foreach (var sharedValidatorType in sharedValidatorTypes)
+        foreach (var handlerType in handlerTypes)
         {
-            var sharedType = sharedValidatorType.BaseType!.GenericTypeArguments[0];
-            foreach (var constraintType in types.Where(t => sharedType.IsAssignableFrom(t) && t.IsClass && !t.IsAbstract && !t.IsGenericType))
-            {
-                services.AddTransient(validatorType.MakeGenericType(constraintType), sharedValidatorType.Type);
-            }
+            services.AddScoped(handlerType);
         }
 
         return services;

@@ -9,12 +9,7 @@ namespace Credible.Server.Tests.Services;
 
 public class PermissionServiceTest : DbContextTest
 {
-    public PermissionServiceTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task GetFolderPermission_Admin()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -27,10 +22,10 @@ public class PermissionServiceTest : DbContextTest
         var service = ServiceProvider.GetRequiredService<IPermissionService>();
         var permission = await service.GetFolderPermissionAsync(folder.Uid);
 
-        Assert.Equal(PermissionLevel.Write, permission);
+        await Assert.That(permission).IsEqualTo(PermissionLevel.Write);
     }
 
-    [Fact]
+    [Test]
     public async Task GetFolderPermission_Deny()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -43,10 +38,10 @@ public class PermissionServiceTest : DbContextTest
         var service = ServiceProvider.GetRequiredService<IPermissionService>();
         var permission = await service.GetFolderPermissionAsync(folder.Uid);
 
-        Assert.Equal(PermissionLevel.Deny, permission);
+        await Assert.That(permission).IsEqualTo(PermissionLevel.Deny);
     }
 
-    [Fact]
+    [Test]
     public async Task GetFolderPermission_User()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -67,10 +62,10 @@ public class PermissionServiceTest : DbContextTest
         var service = ServiceProvider.GetRequiredService<IPermissionService>();
         var permission = await service.GetFolderPermissionAsync(folder.Uid);
 
-        Assert.Equal(PermissionLevel.Read, permission);
+        await Assert.That(permission).IsEqualTo(PermissionLevel.Read);
     }
 
-    [Fact]
+    [Test]
     public async Task GetFolderPermission_UserGroup()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -94,10 +89,10 @@ public class PermissionServiceTest : DbContextTest
         var service = ServiceProvider.GetRequiredService<IPermissionService>();
         var permission = await service.GetFolderPermissionAsync(folder.Uid);
 
-        Assert.Equal(PermissionLevel.Write, permission);
+        await Assert.That(permission).IsEqualTo(PermissionLevel.Write);
     }
 
-    [Fact]
+    [Test]
     public async Task GetFolderPermission_UserUserGroup()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -122,7 +117,7 @@ public class PermissionServiceTest : DbContextTest
         var service = ServiceProvider.GetRequiredService<IPermissionService>();
         var permission = await service.GetFolderPermissionAsync(folder.Uid);
 
-        Assert.Equal(PermissionLevel.Write, permission);
+        await Assert.That(permission).IsEqualTo(PermissionLevel.Write);
     }
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)

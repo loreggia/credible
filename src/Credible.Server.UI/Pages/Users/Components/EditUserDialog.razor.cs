@@ -16,7 +16,7 @@ public partial class EditUserDialog
     public HttpClient HttpClient { get; set; } = null!;
 
     [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; } = null!;
+    public IMudDialogInstance MudDialog { get; set; } = null!;
 
     [Inject]
     public ISnackbar Snackbar { get; set; } = null!;
@@ -27,9 +27,9 @@ public partial class EditUserDialog
     [Parameter, Required]
     public IEnumerable<UserGroup> UserGroups { get; set; } = null!;
 
-    private static string GetUserGroupSelectionText(List<string> values)
+    private static string GetUserGroupSelectionText(IReadOnlyList<string?>? values)
     {
-        return $"{values.Count} selected";
+        return $"{values?.Count ?? 0} selected";
     }
 
     private void Cancel() => MudDialog.Cancel();

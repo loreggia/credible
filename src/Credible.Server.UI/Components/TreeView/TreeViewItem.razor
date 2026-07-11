@@ -33,7 +33,7 @@
 
             @if (TreeRoot != null && TreeRoot.MultiSelection)
             {
-                <MudCheckBox Class="mud-treeview-item-checkbox" CheckedIcon="@CheckedIcon" UncheckedIcon="@UncheckedIcon" @bind-Checked="IsChecked" Disabled="@Disabled"></MudCheckBox>
+                <MudCheckBox Class="mud-treeview-item-checkbox" CheckedIcon="@CheckedIcon" UncheckedIcon="@UncheckedIcon" @bind-Value="IsChecked" Disabled="@Disabled"></MudCheckBox>
             }
 
             @if (!string.IsNullOrEmpty(Icon))

@@ -1,11 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
+using Credible.Server.UI.Extensions;
 using MudBlazor.Utilities;
 
 namespace Credible.Server.UI.Components.TreeView;
 
 public partial class TreeView<T> : MudComponentBase
 {
-    private List<TreeViewItem<T>> _childItems = new();
+    private List<TreeViewItem<T>> _childItems = [];
     private TreeViewItem<T>? _draggingItem;
     private TreeViewItem<T>? _selectedValue;
     private HashSet<TreeViewItem<T>>? _selectedValues;
@@ -256,7 +257,7 @@ public partial class TreeView<T> : MudComponentBase
 
     internal Task UpdateSelectedItems()
     {
-        _selectedValues ??= new HashSet<TreeViewItem<T>>();
+        _selectedValues ??= [];
 
         //collect selected items
         _selectedValues.Clear();
@@ -268,7 +269,7 @@ public partial class TreeView<T> : MudComponentBase
             }
         }
 
-        return SelectedValuesChanged.InvokeAsync(new HashSet<T>(_selectedValues.Where(i => i.Value != null).Select(i => i.Value!)));
+        return SelectedValuesChanged.InvokeAsync([.. _selectedValues.Where(i => i.Value != null).Select(i => i.Value!)]);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

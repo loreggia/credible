@@ -25,7 +25,8 @@ public class RegisterClientStartupService : IHostedService
             // add default UI callback URL
             authority + "/authentication/login-callback",
             // add swagger callback URL
-            authority + "/docs/oauth2-redirect.html"
+            authority + "/docs/oauth-receiver.html",
+            authority + "/docs/"
         };
 
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
@@ -43,7 +44,7 @@ public class RegisterClientStartupService : IHostedService
             Permissions =
             {
                 Permissions.Endpoints.Authorization,
-                Permissions.Endpoints.Logout,
+                Permissions.Endpoints.EndSession,
                 Permissions.Endpoints.Token,
                 Permissions.GrantTypes.AuthorizationCode,
                 Permissions.GrantTypes.RefreshToken,

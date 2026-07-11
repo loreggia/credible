@@ -7,7 +7,6 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using FluentValidation;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Folders;
@@ -20,17 +19,21 @@ public static class CreateFolder
         private readonly ApplicationDbContext _dbContext;
         private readonly IFolderService _folderService;
         private readonly IPermissionService _permissionService;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, IFolderService folderService, IPermissionService permissionService, IClaimsPrincipalAccessor claimsPrincipalAccessor)
+        public Handler(ApplicationDbContext dbContext, IFolderService folderService, IPermissionService permissionService, IClaimsPrincipalAccessor claimsPrincipalAccessor, RequestValidator validator)
         {
             _dbContext = dbContext;
             _folderService = folderService;
             _permissionService = permissionService;
             _claimsPrincipalAccessor = claimsPrincipalAccessor;
+            _validator = validator;
         }
 
-        public async Task<CreateFolderResponse> Handle(CreateFolderRequest request, CancellationToken cancellationToken)
+        public async Task<CreateFolderResponse> HandleAsync(CreateFolderRequest request, CancellationToken cancellationToken = default)
         {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
             FolderEntity? parent = null;
 
             if (request.ParentUid != null)
@@ -85,9 +88,9 @@ public static class CreateFolder
         }
     }
 
-    public sealed class Validator : AbstractValidator<CreateFolderRequest>
+    public sealed class RequestValidator : AbstractValidator<CreateFolderRequest>
     {
-        public Validator()
+        public RequestValidator()
         {
             RuleFor(x => x.Name).NotEmpty();
             RuleFor(x => x.ParentUid).NotEqual(Guid.Empty);

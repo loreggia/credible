@@ -4,7 +4,7 @@ public class TransformOptions
 {
     public TransformOptions()
     {
-        Definitions = new List<TransformHandlerDefinition>();
+        Definitions = [];
     }
 
     public List<TransformHandlerDefinition> Definitions { get; set; }

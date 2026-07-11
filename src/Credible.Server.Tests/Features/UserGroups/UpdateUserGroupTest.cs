@@ -1,44 +1,43 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Features.UserGroups;
+using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.UserGroups;
 
-public class UpdateUserGroupTest : FeatureTest
+public class UpdateUserGroupTest : FeatureTest<UpdateUserGroup.Handler>
 {
-    public UpdateUserGroupTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UpdateUserGroupRequest(Guid.NewGuid(), "Test", null)));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), "Test", null)))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateUserGroup()
     {
-        var userGroup = await SendAsync(new CreateUserGroupRequest("Usergroup", null));
-        var user = await SendAsync(new CreateUserRequest("user@localhost", false, null));
+        var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
+        var userGroup = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("Usergroup", null));
+        var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
+        var user = await createUserHandler.HandleAsync(new CreateUserRequest("user@localhost", false, null));
 
-        var request = new UpdateUserGroupRequest(userGroup.Uid, "Newname", new[] { user.Uid });
-        await SendAsync(request);
+        var request = new UpdateUserGroupRequest(userGroup.Uid, "Newname", [user.Uid]);
+        await Handler.HandleAsync(request);
 
         var entity = await DbContext.UserGroups.Include(g => g.Users).FindByUidAsync(userGroup.Uid);
         Assert.NotNull(entity);
-        Assert.Equal("Newname", entity.Name);
-        Assert.Contains(entity.Users, x => x.Uid == user.Uid);
+        await Assert.That(entity.Name).IsEqualTo("Newname");
+        await Assert.That(entity.Users).Contains(x => x.Uid == user.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.Empty, "test", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), "", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UpdateUserRequest(Guid.NewGuid(), null!, false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.Empty, "test", null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), "", null)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), null!, null)));
     }
 }

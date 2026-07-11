@@ -1,80 +1,85 @@
-using System.Net;
 using System.Text;
+using Credible.CLI.Api;
 using Credible.Shared.Models.Transforms;
 
 namespace Credible.CLI.Commands;
 
 public class TransformCommand : Command
 {
-    public TransformCommand()
+    private static readonly Option<FileInfo> FileOption = new("--file", "-f")
+    {
+        Description = "The file to transform",
+        Required = true
+    };
+
+    private static readonly Option<string> KeepVariablesOption = new("--keep-variables", "-v")
+    {
+        Description = "If set, will not replace variables/secrets"
+    };
+
+    private static readonly Option<FileInfo> OutFileOption = new("--out-file", "-o")
+    {
+        Description = "If specified, will save the output to this file instead of transforming the file in place"
+    };
+
+    private static readonly Option<string> TransformOption = new("--transform", "-t")
+    {
+        Description = "The UID or name of the transform to execute",
+        Required = true
+    };
+
+    public TransformCommand(IServiceProvider serviceProvider)
         : base(Globals.Commands.Transform, "Performs file transformations.")
     {
-        AddAlias(Globals.Commands.TransformAlias);
+        Aliases.Add(Globals.Commands.TransformAlias);
 
-        AddGlobalOption(new Option<string>("--transform", "The UID or name of the transform to execute").IsRequired().WithAlias("-t"));
-        AddGlobalOption(new Option<string>("--file", "The file to transform").IsRequired().WithAlias("-f"));
-        AddGlobalOption(new Option<string?>("--out-file", "If specified, will save the output to this file instead of transforming the file in place").WithAlias("-o"));
-        AddGlobalOption(new Option<bool>("--keep-variables", "If set, will not replace variables/secrets").WithAlias("-v"));
+        Add(TransformOption);
+        Add(FileOption);
+        Add(OutFileOption);
+        Add(KeepVariablesOption);
+
+        SetAction(serviceProvider.GetCommandAction<TransformAction>());
     }
 
-    public class TransformCommandHandler : ICommandHandler<TransformCommand>
+    public class TransformAction : AsynchronousCommandLineAction
     {
-        private readonly IHttpClientProvider _httpClientProvider;
-        private readonly ILogger<TransformCommandHandler> _logger;
+        private readonly IApiClient _apiClient;
+        private readonly ILogger<TransformAction> _logger;
 
-        public TransformCommandHandler(IHttpClientProvider httpClientProvider, ILogger<TransformCommandHandler> logger)
+        public TransformAction(IApiClient apiClient, ILogger<TransformAction> logger)
         {
-            _httpClientProvider = httpClientProvider;
+            _apiClient = apiClient;
             _logger = logger;
         }
 
-        public string File { get; set; } = null!;
-        public bool KeepVariables { get; set; }
-        public string? OutFile { get; set; }
-        public string Transform { get; set; } = null!;
-
-        public async Task<int> InvokeAsync(InvocationContext context)
+        public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken cancellationToken)
         {
-            if (!System.IO.File.Exists(File))
+            var transform = parseResult.GetRequiredValue(TransformOption);
+            var file = parseResult.GetRequiredValue(FileOption);
+            var outFile = parseResult.GetValue(OutFileOption);
+
+            if (!file.Exists)
             {
-                _logger.LogError("The file {file} does not exist.", File);
+                _logger.LogError("The file {file} does not exist.", file);
                 return Globals.ExitCodes.FileNotFound;
             }
 
             try
             {
-                _logger.LogInformation("Executing transform {transform}: '{file}' -> '{outFile}'.", Transform, File, OutFile);
+                _logger.LogInformation("Executing transform {transform}: '{file}' -> '{outFile}'.", transform, file, outFile);
 
-                var cancellationToken = context.GetCancellationToken();
+                var input = await File.ReadAllTextAsync(file.FullName, cancellationToken);
 
-                var input = await System.IO.File.ReadAllTextAsync(File, cancellationToken);
-
-                var client = await _httpClientProvider.Client.Value;
-
-                var request = new ExecuteTransformRequest(Transform, input);
-                var httpResponse = await client.PostAsJsonAsync($"/api/v1.0/Transforms/{Transform}/Execute", request, cancellationToken);
-
-                if (!httpResponse.IsSuccessStatusCode)
-                {
-                    if (httpResponse.StatusCode == HttpStatusCode.NotFound)
-                    {
-                        _logger.LogError("The transform {transform} could not be found.", Transform);
-                        return Globals.ExitCodes.TransformNotFound;
-                    }
-
-                    _logger.LogError("The transform {transform} could not be executed: {response}.", Transform, httpResponse.ToString());
-                    return Globals.ExitCodes.TransformFailed;
-                }
-
-                var response = await httpResponse.Content.ReadFromJsonAsync<ExecuteTransformResponse>(cancellationToken: cancellationToken);
+                var request = new ExecuteTransformRequest(transform, input);
+                var response = await _apiClient.ExecuteTransformAsync(request, cancellationToken);
 
                 if (response == null || !response.Success)
                 {
-                    _logger.LogError("The transform {transform} could not be executed: {error}", Transform, response?.Output ?? "Empty response");
+                    _logger.LogError("The transform {transform} could not be executed: {error}", transform, response?.Output ?? "Empty response");
                     return Globals.ExitCodes.TransformFailed;
                 }
 
-                await System.IO.File.WriteAllTextAsync(OutFile ?? File, response.Output, Encoding.UTF8, cancellationToken);
+                await File.WriteAllTextAsync((outFile ?? file).FullName, response.Output, Encoding.UTF8, cancellationToken);
 
                 _logger.LogInformation("Done.");
 
@@ -82,7 +87,7 @@ public class TransformCommand : Command
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error while executing transform {uid}.", Transform);
+                _logger.LogError(ex, "Error while executing transform {uid}.", transform);
                 return Globals.ExitCodes.UnknownError;
             }
         }

@@ -1,13 +1,19 @@
+using Credible.CLI.Configuration;
+
 namespace Credible.CLI.Options;
 
 public sealed class ClientSecretOption : Option<string>
 {
-    private ClientSecretOption()
-        : base(Globals.GlobalOptions.ClientSecret, "The client secret to authenticate with (overrides the value from appsettings.json)")
+    public ClientSecretOption(IServiceProvider serviceProvider)
+        : base(Globals.GlobalOptions.ClientSecret, Globals.GlobalOptions.ClientSecretAlias)
     {
+        Description = "The client secret to authenticate with (overrides the value from appsettings.json)";
         Arity = ArgumentArity.ZeroOrOne;
-        AddAlias(Globals.GlobalOptions.ClientSecretAlias);
-    }
+        Recursive = true;
 
-    public static ClientSecretOption Instance { get; } = new();
+        Validators.Add(result =>
+        {
+            serviceProvider.UpdateConfiguration(result.GetValue(this), $"{AuthenticationOptions.Section}:{nameof(AuthenticationOptions.ClientSecret)}");
+        });
+    }
 }

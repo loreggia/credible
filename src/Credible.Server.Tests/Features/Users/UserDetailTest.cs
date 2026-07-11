@@ -1,40 +1,39 @@
+using Credible.Server.Features.UserGroups;
+using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 
 namespace Credible.Server.Tests.Features.Users;
 
-public class UserDetailTest : FeatureTest
+public class UserDetailTest : FeatureTest<UserDetail.Handler>
 {
-    public UserDetailTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task GetUserDetail()
     {
-        var group = await SendAsync(new CreateUserGroupRequest("group", null));
-        var user = await SendAsync(new CreateUserRequest("user@detail", false, new[] { group.Uid }));
+        var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
+        var group = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("group", null));
+        var createUserHandler = ServiceProvider.GetRequiredService<CreateUser.Handler>();
+        var user = await createUserHandler.HandleAsync(new CreateUserRequest("user@detail", false, [group.Uid]));
 
         var request = new UserDetailRequest(user.Uid);
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal(user.Uid, response.Uid);
-        Assert.Equal("user@detail", response.Email);
-        Assert.Contains(group.Uid, response.Groups);
+        await Assert.That(response.Uid).IsEqualTo(user.Uid);
+        await Assert.That(response.Email).IsEqualTo("user@detail");
+        await Assert.That(response.Groups).Contains(group.Uid);
     }
 
-    [Fact]
+    [Test]
     public async Task NonExisting()
     {
-        var ex = await Assert.ThrowsAsync<ApiException>(() => SendAsync(new UserDetailRequest(Guid.NewGuid())));
-        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UserDetailRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new UserDetailRequest(Guid.Empty)));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserDetailRequest(Guid.Empty)));
     }
 }

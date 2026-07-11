@@ -1,54 +1,53 @@
+using Credible.Server.Features.Folders;
+using Credible.Server.Features.Secrets;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.Secrets;
 
-public class CreateSecretTest : FeatureTest
+public class CreateSecretTest : FeatureTest<CreateSecret.Handler>
 {
-    public CreateSecretTest(ITestOutputHelper testOutputHelper)
-        : base(testOutputHelper)
-    {
-    }
-
-    [Fact]
+    [Test]
     public async Task CreateSecret()
     {
-        var folder = await SendAsync(new CreateFolderRequest("Folder", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", null, null));
 
         var request = new CreateSecretRequest(folder.Uid, "Secret", "Value");
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal("Secret", response.Name);
-        Assert.NotEqual(Guid.Empty, response.Uid);
+        await Assert.That(response.Name).IsEqualTo("Secret");
+        await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateSecret_WithFile()
     {
-        var folder = await SendAsync(new CreateFolderRequest("Folder", null, null));
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", null, null));
 
         var request = new CreateSecretRequest(folder.Uid, "Secret", "Value") { Files = Utils.CreateTestFileCollection() };
-        var response = await SendAsync(request);
+        var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
-        Assert.Equal("Secret", response.Name);
-        Assert.NotEqual(Guid.Empty, response.Uid);
+        await Assert.That(response.Name).IsEqualTo("Secret");
+        await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
 
         var files = await DbContext
             .SecretFiles
             .Where(f => f.Secret.Uid == response.Uid)
             .ToListAsync();
 
-        Assert.NotEmpty(files);
+        await Assert.That(files).IsNotEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateSecretRequest(Guid.Empty, "Test", "Value")));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateSecretRequest(Guid.NewGuid(), "", "Value")));
-        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(new CreateSecretRequest(Guid.NewGuid(), null!, "Value")));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateSecretRequest(Guid.Empty, "Test", "Value")));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateSecretRequest(Guid.NewGuid(), "", "Value")));
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateSecretRequest(Guid.NewGuid(), null!, "Value")));
     }
 }

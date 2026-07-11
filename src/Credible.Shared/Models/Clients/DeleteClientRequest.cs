@@ -1,3 +1,3 @@
 namespace Credible.Shared.Models.Clients;
 
-public record DeleteClientRequest(string Id) : IRequest;
+public record DeleteClientRequest(string Id);

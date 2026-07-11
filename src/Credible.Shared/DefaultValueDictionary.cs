@@ -11,7 +11,7 @@ public class DefaultValueDictionary<TKey, TValue> : IDictionary<TKey, TValue?>
     {
     }
 
-    public DefaultValueDictionary(IDictionary<TKey, TValue>? source)
+    public DefaultValueDictionary(IReadOnlyDictionary<TKey, TValue>? source)
     {
         if (source != null)
         {

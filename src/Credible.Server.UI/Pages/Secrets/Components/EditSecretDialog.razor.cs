@@ -14,7 +14,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 
 public partial class EditSecretDialog : IAsyncDisposable
 {
-    private readonly List<Guid> _deletedFiles = new();
+    private readonly List<Guid> _deletedFiles = [];
     private string? _baseAddress;
     private IJSObjectReference? _fileDownloadModule;
     private bool _isLoading;
@@ -32,7 +32,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     public IJSRuntime JsRuntime { get; set; } = null!;
 
     [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; } = null!;
+    public IMudDialogInstance MudDialog { get; set; } = null!;
 
     [Parameter]
     public Guid? SecretUid { get; set; }

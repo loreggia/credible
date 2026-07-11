@@ -5,48 +5,48 @@ namespace Credible.Server.Tests.Models;
 
 public class FolderTest
 {
-    [Fact]
-    public void EnsureProperties()
+    [Test]
+    public async Task EnsureProperties()
     {
         var uid = Guid.NewGuid();
         var folder = new Folder(1, uid, "name", 2, 0);
 
         Assert.NotNull(folder.Children);
         Assert.NotNull(folder.Permissions);
-        Assert.Equal(uid, folder.Uid);
-        Assert.Equal(1, folder.Id);
-        Assert.Equal(2, folder.ParentId);
-        Assert.Equal("name", folder.Name);
+        await Assert.That(folder.Uid).IsEqualTo(uid);
+        await Assert.That(folder.Id).IsEqualTo(1);
+        await Assert.That(folder.ParentId).IsEqualTo(2);
+        await Assert.That(folder.Name).IsEqualTo("name");
         Assert.Null(folder.Parent);
     }
 
-    [Fact]
-    public void SetParent()
+    [Test]
+    public async Task SetParent()
     {
         var parent = new Folder(1, Guid.NewGuid(), "parent", null, 0);
         var child = new Folder(2, Guid.NewGuid(), "child", null, 0);
 
         child.SetParent(parent);
 
-        Assert.Single(parent.Children);
-        Assert.Equal(child, parent.Children.First());
-        Assert.Equal(parent, child.Parent);
-        Assert.Equal(1, child.ParentId);
+        await Assert.That(parent.Children).HasSingleItem();
+        await Assert.That(parent.Children.First()).IsEqualTo(child);
+        await Assert.That(child.Parent).IsEqualTo(parent);
+        await Assert.That(child.ParentId).IsEqualTo(1);
 
         child.SetParent(parent);
-        Assert.Single(parent.Children);
-        Assert.Equal(child, parent.Children.First());
-        Assert.Equal(parent, child.Parent);
-        Assert.Equal(1, child.ParentId);
+        await Assert.That(parent.Children).HasSingleItem();
+        await Assert.That(parent.Children.First()).IsEqualTo(child);
+        await Assert.That(child.Parent).IsEqualTo(parent);
+        await Assert.That(child.ParentId).IsEqualTo(1);
 
         child.SetParent(null);
-        Assert.Empty(parent.Children);
+        await Assert.That(parent.Children).IsEmpty();
         Assert.Null(child.Parent);
         Assert.Null(child.ParentId);
     }
 
-    [Fact]
-    public void UserGroupPermissions()
+    [Test]
+    public async Task UserGroupPermissions()
     {
         var parent = new Folder(1, Guid.NewGuid(), "parent", null, 0);
         var child = new Folder(2, Guid.NewGuid(), "child", null, 0);
@@ -66,13 +66,13 @@ public class FolderTest
         var user1Permission = parent.GetPermission(user1Uid);
         var user2Permission = parent.GetPermission(user2Uid);
 
-        Assert.Equal(PermissionLevel.Write, user1Permission);
-        Assert.Equal(PermissionLevel.Write, user2Permission);
-        Assert.Equal(2, parent.Permissions.Count);
+        await Assert.That(user1Permission).IsEqualTo(PermissionLevel.Write);
+        await Assert.That(user2Permission).IsEqualTo(PermissionLevel.Write);
+        await Assert.That(parent.Permissions.Count).IsEqualTo(2);
     }
 
-    [Fact]
-    public void UserPermissions()
+    [Test]
+    public async Task UserPermissions()
     {
         var parent = new Folder(1, Guid.NewGuid(), "parent", null, 0);
         var child1 = new Folder(2, Guid.NewGuid(), "child-1", null, 0);
@@ -91,8 +91,8 @@ public class FolderTest
         var child1Permission = child1.GetPermission(userUid);
         var child2Permission = child2.GetPermission(userUid);
 
-        Assert.Equal(PermissionLevel.Read, parentPermission);
-        Assert.Equal(PermissionLevel.Write, child1Permission);
-        Assert.Equal(PermissionLevel.Write, child2Permission);
+        await Assert.That(parentPermission).IsEqualTo(PermissionLevel.Read);
+        await Assert.That(child1Permission).IsEqualTo(PermissionLevel.Write);
+        await Assert.That(child2Permission).IsEqualTo(PermissionLevel.Write);
     }
 }

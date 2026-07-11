@@ -17,7 +17,7 @@ namespace Credible.Server.Migrations.Sqlite
 #pragma warning disable 612, 618
             modelBuilder
                 .UseCollation("NOCASE")
-                .HasAnnotation("ProductVersion", "8.0.2");
+                .HasAnnotation("ProductVersion", "9.0.8");
 
             modelBuilder.Entity("Credible.Server.DataAccess.Entities.AuditEntity", b =>
                 {
@@ -779,7 +779,7 @@ namespace Credible.Server.Migrations.Sqlite
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Type")
-                        .HasMaxLength(50)
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

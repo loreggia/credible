@@ -1,58 +1,81 @@
+using Credible.CLI.Api;
 using Credible.Shared.Models.Secrets;
 
 namespace Credible.CLI.Commands.Secret;
 
 public sealed class SetEnvVarCommand : Command
 {
-    public SetEnvVarCommand()
+    public static readonly Option<string> SecretOption = new("--secret", "-s")
+    {
+        Description = "The path/name of the secret in the form '<folder-name>/<subfolder-name>/<secret-name>'",
+        Required = true
+    };
+
+    public static readonly Option<bool> SystemOption = new("--system", "-sys")
+    {
+        Description = "Sets the environment variable for system instead of the current process environment"
+    };
+
+    public static readonly Option<bool> UserOption = new("--user", "-u")
+    {
+        Description = "Sets the environment variable for the current user instead of the current process environment"
+    };
+
+    public static readonly Option<string> VariableOption = new("--variable", "-var")
+    {
+        Description = "The name of the environment variable",
+        Required = true
+    };
+
+    public SetEnvVarCommand(IServiceProvider serviceProvider)
         : base(Globals.Commands.SetEnvVar, "Sets a secret as the value of an environment variable")
     {
-        AddAlias(Globals.Commands.SetEnvVarAlias);
+        Aliases.Add(Globals.Commands.SetEnvVarAlias);
 
-        AddOption(new Option<string>("--variable", "The name of the environment variable").WithAlias("-var").IsRequired());
-        AddOption(new Option<string>("--secret", "The path/name of the secret in the form '<folder-name>/<subfolder-name>/<secret-name>'").WithAlias("-s").IsRequired());
-        AddOption(new Option<bool>("--user", "Sets the environment variable for the current user instead of the current process environment").WithAlias("-u"));
-        AddOption(new Option<bool>("--system", "Sets the environment variable for system instead of the current process environment").WithAlias("-sys"));
+        Add(VariableOption);
+        Add(SecretOption);
+        Add(UserOption);
+        Add(SystemOption);
+
+        SetAction(serviceProvider.GetCommandAction<SetEnvVarAction>());
     }
 
-    public class CommandHandler : ICommandHandler<SetEnvVarCommand>
+    public class SetEnvVarAction : AsynchronousCommandLineAction
     {
-        private readonly IHttpClientProvider _httpClientProvider;
-        private readonly ILogger<CommandHandler> _logger;
+        private readonly IApiClient _apiClient;
+        private readonly ILogger<SetEnvVarAction> _logger;
 
-        public CommandHandler(IHttpClientProvider httpClientProvider, ILogger<CommandHandler> logger)
+        public SetEnvVarAction(IApiClient apiClient, ILogger<SetEnvVarAction> logger)
         {
-            _httpClientProvider = httpClientProvider;
+            _apiClient = apiClient;
             _logger = logger;
         }
 
-        public string Secret { get; set; } = null!;
-        public bool System { get; set; }
-        public bool User { get; set; }
-        public string Variable { get; set; } = null!;
-
-        public async Task<int> InvokeAsync(InvocationContext context)
+        public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken ct)
         {
+            var secret = parseResult.GetRequiredValue(SecretOption);
+            var system = parseResult.GetValue(SystemOption);
+            var user = parseResult.GetValue(UserOption);
+            var variable = parseResult.GetRequiredValue(VariableOption);
+
             var target = EnvironmentVariableTarget.Process;
-            if (User)
+            if (user)
             {
                 target = EnvironmentVariableTarget.User;
             }
-            if (System)
+            if (system)
             {
                 target = EnvironmentVariableTarget.Machine;
             }
-            _logger.LogInformation("Setting {target} environment variable {variable} to secret {name}.", target, Variable, Secret);
-
-            var client = await _httpClientProvider.Client.Value;
+            _logger.LogInformation("Setting {target} environment variable {variable} to secret {name}.", target, variable, secret);
 
             try
             {
-                var result = await client.GetFromJsonAsync<GetSecretValueResponse>($"/api/v1/Secrets/{Secret}");
+                var result = await _apiClient.GetSecretValueAsync(secret, ct);
 
                 if (result != null)
                 {
-                    Environment.SetEnvironmentVariable(Variable, result.Value, target);
+                    Environment.SetEnvironmentVariable(variable, result.Value, target);
                     _logger.LogInformation("Done.");
                 }
                 else

@@ -2,12 +2,19 @@ namespace Credible.CLI.Options;
 
 public sealed class VerboseOption : Option<bool>
 {
-    private VerboseOption()
-        : base(Globals.GlobalOptions.Verbose, "Show verbose logging output")
+    public VerboseOption(IServiceProvider serviceProvider)
+        : base(Globals.GlobalOptions.Verbose, Globals.GlobalOptions.VerboseAlias)
     {
+        Description = "Show verbose logging output";
         Arity = ArgumentArity.ZeroOrOne;
-        AddAlias(Globals.GlobalOptions.VerboseAlias);
-    }
+        Recursive = true;
 
-    public static VerboseOption Instance { get; } = new();
+        Validators.Add(result =>
+        {
+            if (result.GetValue(this))
+            {
+                serviceProvider.UpdateConfiguration("Information", "Logging:LogLevel:Default");
+            }
+        });
+    }
 }

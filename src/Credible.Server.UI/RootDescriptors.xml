@@ -1,5 +1,5 @@
 ﻿<linker>
   <assembly fullname="MudBlazor">
-    <type fullname="MudBlazor.Icons.Material.Filled" />
+    <type fullname="MudBlazor.Icons" />
   </assembly>
 </linker>

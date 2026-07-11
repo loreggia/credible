@@ -3,14 +3,13 @@ using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Transforms;
 
 public static class ExecuteTransform
 {
-    internal sealed class Handler : IRequestHandler<ExecuteTransformRequest, ExecuteTransformResponse>
+    public sealed class Handler : IRequestHandler<ExecuteTransformRequest, ExecuteTransformResponse>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly ITransformFactory _factory;
@@ -25,7 +24,7 @@ public static class ExecuteTransform
             _logger = logger;
         }
 
-        public async Task<ExecuteTransformResponse> Handle(ExecuteTransformRequest request, CancellationToken cancellationToken)
+        public async Task<ExecuteTransformResponse> HandleAsync(ExecuteTransformRequest request, CancellationToken cancellationToken = default)
         {
             var uid = Guid.TryParse(request.UidOrName, out var parsed) ? parsed : (Guid?)null;
 
