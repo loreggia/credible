@@ -45,7 +45,7 @@ public class EnumerableExtensionsTest
         var source = Enumerable.Range(0, 10);
         using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
 
-        await Assert.ThrowsAsync<TaskCanceledException>(async () =>
+        await Assert.ThrowsAsync<OperationCanceledException>(async () =>
         {
             await source.WhereAsync(async (x, ct) =>
             {
