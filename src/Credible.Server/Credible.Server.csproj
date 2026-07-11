@@ -15,6 +15,7 @@
     <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     <ContainerRuntimeIdentifier>linux-x64</ContainerRuntimeIdentifier>
     <EnableSdkContainerDebugging>True</EnableSdkContainerDebugging>
+    <NpmCompileInputs>wwwroot/src/**/*.ts;wwwroot/src/**/*.scss</NpmCompileInputs>
   </PropertyGroup>
 
   <ItemGroup>

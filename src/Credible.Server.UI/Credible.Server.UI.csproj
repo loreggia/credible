@@ -5,6 +5,7 @@
     <!--<TrimMode>full</TrimMode>-->
     <!--<PublishTrimmed>true</PublishTrimmed>
     <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>-->
+    <NpmCompileInputs>wwwroot/src/**/*.ts;wwwroot/src/**/*.scss;Components/**/*.scss;Pages/**/*.scss;node_modules/text-security/**/*</NpmCompileInputs>
   </PropertyGroup>
 
   <ItemGroup>
