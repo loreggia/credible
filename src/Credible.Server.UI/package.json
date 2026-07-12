@@ -1,20 +1,20 @@
 {
-    "version": "1.0.0",
-    "name": "@credible/ui",
-    "private": true,
-    "scripts": {
-        "build": "npm run build-scripts && npm run build-styles && npm run copy-libs",
-        "build-scripts": "esbuild \"wwwroot/src/**/*.ts\" --outdir=wwwroot/js --target=es6",
-        "build-styles": "sass wwwroot/src/Global.scss wwwroot/css/Global.css && sass Components Pages",
-        "copy-libs": "copyfiles -u 1 node_modules/text-security/* wwwroot/lib/"
-    },
-    "dependencies": {
-        "text-security": "3.2.1"
-    },
-    "devDependencies": {
-        "copyfiles": "2.4.1",
-        "esbuild": "0.28.1",
-        "sass": "1.101.0",
-        "typescript": "6.0.3"
-    }
+  "version": "1.0.0",
+  "name": "@credible/ui",
+  "private": true,
+  "scripts": {
+    "build": "npm run build-scripts && npm run build-styles && npm run copy-libs",
+    "build-scripts": "tsc && esbuild \"wwwroot/src/**/*.ts\" --outdir=wwwroot/js --target=es6",
+    "build-styles": "sass wwwroot/src/Global.scss wwwroot/css/Global.css && sass Components Pages",
+    "copy-libs": "copyfiles -u 1 node_modules/text-security/* wwwroot/lib/"
+  },
+  "dependencies": {
+    "text-security": "3.2.1"
+  },
+  "devDependencies": {
+    "copyfiles": "2.4.1",
+    "esbuild": "0.28.1",
+    "sass": "1.101.0",
+    "typescript": "7.0.2"
+  }
 }

@@ -1,4 +1,4 @@
-import createQR from "@paulmillr/qr";
+import createQR from "qr";
 
 window.addEventListener("load", () => {
   const source = document.getElementById("qrCodeData");
