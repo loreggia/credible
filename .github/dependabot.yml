@@ -12,3 +12,4 @@ updates:
     - "src/Credible.Server.UI"
     schedule:
       interval: "weekly"
+    target-branch: "dev"
