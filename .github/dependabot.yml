@@ -4,17 +4,17 @@ updates:
   - package-ecosystem: "nuget"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     target-branch: "dev"
   - package-ecosystem: "npm"
     directories:
     - "src/Credible.Server"
     - "src/Credible.Server.UI"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     target-branch: "dev"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     target-branch: "dev"
