@@ -31,22 +31,22 @@ jobs:
       - name: Publish Server win-x64
         run: dotnet publish ./src/Credible.Server/Credible.Server.csproj -p:PublishProfile=win-x64
       - name: ZIP Server win-x64
-        run: cd ./src/Credible.Server/bin/publish && zip -r ../../../../credible-server-win-x64.zip ./credible-server-win-x64
+        run: cd ./src/Credible.Server/bin/publish && zip -r ../../../../credible-server-win-x64.zip ./credible-server-win-x64 --exclude *.pdb --exclude *.dbg
 
       - name: Publish Server linux-x64
         run: dotnet publish ./src/Credible.Server/Credible.Server.csproj -p:PublishProfile=linux-x64
       - name: ZIP Server linux-x64
-        run: cd ./src/Credible.Server/bin/publish && zip -r ../../../../credible-server-linux-x64.zip ./credible-server-linux-x64
+        run: cd ./src/Credible.Server/bin/publish && zip -r ../../../../credible-server-linux-x64.zip ./credible-server-linux-x64 --exclude *.pdb --exclude *.dbg
 
       - name: Publish CLI win-x64
         run: dotnet publish ./src/Credible.CLI/Credible.CLI.csproj -p:PublishProfile=win-x64
       - name: ZIP CLI win-x64
-        run: cd ./src/Credible.CLI/bin/publish && zip -r ../../../../credible-cli-win-x64.zip ./credible-cli-win-x64
+        run: cd ./src/Credible.CLI/bin/publish && zip -r ../../../../credible-cli-win-x64.zip ./credible-cli-win-x64 --exclude *.pdb --exclude *.dbg
 
       - name: Publish CLI linux-x64
         run: dotnet publish ./src/Credible.CLI/Credible.CLI.csproj -p:PublishProfile=linux-x64-aot
       - name: ZIP CLI linux-x64
-        run: cd ./src/Credible.CLI/bin/publish && zip -r ../../../../credible-cli-linux-x64-aot.zip ./credible-cli-linux-x64-aot
+        run: cd ./src/Credible.CLI/bin/publish && zip -r ../../../../credible-cli-linux-x64-aot.zip ./credible-cli-linux-x64-aot --exclude *.pdb --exclude *.dbg
 
       - name: Create Tagged Release
         uses: "softprops/action-gh-release@v3.0.1"
