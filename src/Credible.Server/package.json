@@ -8,7 +8,7 @@
     "build-styles": "sass wwwroot/src/styles/index.scss wwwroot/css/site.css"
   },
   "dependencies": {
-    "@paulmillr/qr": "0.1.1",
+    "@paulmillr/qr": "0.3.0",
     "bootstrap": "5.3.3",
     "jquery": "3.7.1",
     "jquery-validation": "1.20.0",
