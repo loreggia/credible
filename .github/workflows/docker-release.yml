@@ -10,7 +10,7 @@ jobs:
     runs-on: "ubuntu-latest"
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
 
     - name: Docker build
       run: docker build -f ./src/Credible.Server/Dockerfile -t loreggia/credible:${{ github.event.release.tag_name }} .
