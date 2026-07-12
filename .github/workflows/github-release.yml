@@ -1,4 +1,4 @@
-name: "dotnet publish"
+name: "github-release"
 
 on:
   workflow_dispatch:
