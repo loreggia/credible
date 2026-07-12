@@ -14,7 +14,7 @@ updates:
       interval: "daily"
     target-branch: "dev"
   - package-ecosystem: "github-actions"
-    directory: ".github/workflows"
+    directory: "/"
     schedule:
       interval: "daily"
     target-branch: "dev"
