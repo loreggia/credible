@@ -4,7 +4,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    target-branch: "dev"
+    target-branch: "main"
     groups:
       microsoft-and-system:
         patterns:
@@ -21,7 +21,7 @@ updates:
       - "src/Credible.Server.UI"
     schedule:
       interval: "weekly"
-    target-branch: "dev"
+    target-branch: "main"
     groups:
       minor-and-patch:
         patterns: ["*"]
@@ -30,4 +30,4 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    target-branch: "dev"
+    target-branch: "main"
