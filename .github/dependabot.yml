@@ -10,11 +10,14 @@ updates:
         patterns:
           - "Microsoft.*"
           - "System.*"
-      microsoft-and-system:
+      microsoft-and-system-security:
         applies-to: security-updates
         patterns:
           - "Microsoft.*"
           - "System.*"
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: "npm"
     directories:
       - "src/Credible.Server"
