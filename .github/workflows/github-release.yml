@@ -62,7 +62,7 @@ jobs:
         with:
           prerelease: true
           name: "Prerelease"
-          tag_name: "main"
+          tag_name: "prerelease"
           files: |
             LICENSE
             **/*.zip
