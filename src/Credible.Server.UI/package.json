@@ -13,8 +13,8 @@
   },
   "devDependencies": {
     "copyfiles": "2.4.1",
-    "esbuild": "0.28.1",
-    "sass": "1.102.0",
+    "esbuild": "0.28.2",
+    "sass": "1.103.1",
     "typescript": "7.0.2"
   }
 }
