@@ -107,11 +107,11 @@ public static class ServiceCollectionExtensions
             options.UseSimpleTypeLoader();
             options.UseInMemoryStore();
 
-            options.AddJob<OneTimeTokenCleanupJob>(OneTimeTokenCleanupJob.Key)
+            options.AddJob<OneTimeTokenCleanupJob>(j => j.WithIdentity(OneTimeTokenCleanupJob.Key))
                 .AddTrigger(t =>
                 {
                     t.ForJob(OneTimeTokenCleanupJob.Key)
-                        .WithSimpleSchedule(s => s.WithIntervalInMinutes(5).RepeatForever())
+                        .WithSimpleSchedule(s => s.WithInterval(TimeSpan.FromMinutes(5)).RepeatForever())
                         .StartNow();
                 });
         });

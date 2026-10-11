@@ -56,7 +56,7 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.19.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.19.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.19.0" />
-    <PackageVersion Include="Quartz.Extensions.Hosting" Version="3.22.4" />
+    <PackageVersion Include="Quartz.Extensions.Hosting" Version="4.4.0" />
     <PackageVersion Include="Scalar.AspNetCore" Version="2.17.14" />
     <PackageVersion Include="SendGrid" Version="9.29.3" />
     <PackageVersion Include="Spectre.Console" Version="0.57.2" />
