@@ -15,14 +15,14 @@ public class OneTimeTokenCleanupJob : IJob
 
     public static JobKey Key { get; } = new JobKey(nameof(OneTimeTokenCleanupJob), "Credible");
 
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         var expiredTokens = await _dbContext
             .OneTimeTokens
             .Where(t => t.ExpiresAt < DateTimeOffset.Now)
-            .ToListAsync(context.CancellationToken);
+            .ToListAsync(cancellationToken);
 
         _dbContext.OneTimeTokens.RemoveRange(expiredTokens);
-        await _dbContext.SaveChangesAsync();
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }
