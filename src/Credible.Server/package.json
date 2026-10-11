@@ -8,15 +8,15 @@
     "build-styles": "sass wwwroot/src/styles/index.scss wwwroot/css/site.css"
   },
   "dependencies": {
-    "qr": "0.6.0",
+    "qr": "0.7.0",
     "bootstrap": "5.3.8",
     "jquery": "4.0.0",
     "jquery-validation": "1.22.1",
     "jquery-validation-unobtrusive": "4.0.0"
   },
   "devDependencies": {
-    "esbuild": "0.28.1",
-    "sass": "1.102.0",
+    "esbuild": "0.28.2",
+    "sass": "1.104.0",
     "typescript": "7.0.2"
   }
 }
