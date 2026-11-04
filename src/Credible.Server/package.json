@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "sass": "1.106.1",
+    "sass": "1.107.1",
     "typescript": "7.0.2"
   }
 }
