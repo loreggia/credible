@@ -32,7 +32,6 @@ public partial class EditFolderDialog
         try
         {
             _isLoading = true;
-            StateHasChanged();
 
             HttpResponseMessage response;
 

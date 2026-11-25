@@ -29,7 +29,6 @@ public partial class EditClientDialog
     private async Task SubmitAsync()
     {
         _isLoading = true;
-        StateHasChanged();
 
         try
         {

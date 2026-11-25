@@ -29,18 +29,17 @@ public class SqliteDbContext : ApplicationDbContext
         // provider is used, all model properties of type DateTimeOffset use the DateTimeOffsetToBinaryConverter Based on:
         // https://github.com/aspnet/EntityFrameworkCore/issues/10784#issuecomment-415769754 This only supports millisecond precision, but should be
         // sufficient for most use cases.
+        // The converter is set via the model metadata instead of builder.Entity(...), because calling builder.Entity on an owned
+        // type (e.g. Identity's IdentityPasskeyData) would turn it into a regular entity type that requires a key.
         foreach (var entityType in builder.Model.GetEntityTypes())
         {
             var properties = entityType
-                .ClrType.GetProperties()
-                .Where(p => p.PropertyType == typeof(DateTimeOffset) || p.PropertyType == typeof(DateTimeOffset?));
+                .GetProperties()
+                .Where(p => p.ClrType == typeof(DateTimeOffset) || p.ClrType == typeof(DateTimeOffset?));
 
             foreach (var property in properties)
             {
-                builder
-                    .Entity(entityType.Name)
-                    .Property(property.Name)
-                    .HasConversion(new DateTimeOffsetToBinaryConverter());
+                property.SetValueConverter(new DateTimeOffsetToBinaryConverter());
             }
         }
     }

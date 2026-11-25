@@ -37,7 +37,6 @@ public partial class EditUserDialog
     private async Task Submit()
     {
         _isLoading = true;
-        StateHasChanged();
 
         try
         {

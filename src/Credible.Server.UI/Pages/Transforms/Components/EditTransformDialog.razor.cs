@@ -144,7 +144,6 @@ public partial class EditTransformDialog
         }
 
         _isLoading = true;
-        StateHasChanged();
 
         try
         {
