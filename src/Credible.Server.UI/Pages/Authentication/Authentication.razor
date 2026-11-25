@@ -1,26 +1,11 @@
 ﻿@page "/authentication/{action}"
 
-@inject AuthenticationStateProvider AuthenticationStateProvider
 @attribute [AllowAnonymous]
 
-<RemoteAuthenticatorView Action="@Action">
-@*    <UserProfile>
-        <MudForm>
-            <MudTextField T="string" @bind-Value="@_userName" ReadOnly Label="User Name" />
-        </MudForm>
-    </UserProfile>
-*@</RemoteAuthenticatorView>
+<RemoteAuthenticatorView Action="@Action" />
 
 @code
 {
     [Parameter, Required, EditorRequired]
     public string Action { get; set; } = string.Empty;
-
-    private string? _userName;
-
-    protected override async Task OnInitializedAsync()
-    {
-        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        _userName = authenticationState.User.Identity!.Name!;
-    }
 }

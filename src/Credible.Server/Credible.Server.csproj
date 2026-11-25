@@ -1,14 +1,18 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <UserSecretsId>0245ceaa-9a52-40f4-82e8-89f48bdef5d8</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerfileContext>..\..</DockerfileContext>
     <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);1591</NoWarn>
+    <!--
+      AV0029/AV0030 ask for Asp.Versioning.OpenApi, which has no release for ASP.NET Core 11 / Microsoft.OpenApi 3 yet.
+      AddCredibleOpenApi (Infrastructure/OpenApi) stands in for it by registering one OpenAPI document per API version.
+    -->
+    <NoWarn>$(NoWarn);1591;AV0029;AV0030</NoWarn>
     <ContainerRepository>loreggia/credible</ContainerRepository>
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:8.0</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0</ContainerBaseImage>
     <ContainerFamily>alpine</ContainerFamily>
     <ContainerImageTag Condition="'$(ContainerImageTag)' == ''">latest</ContainerImageTag>
     <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>

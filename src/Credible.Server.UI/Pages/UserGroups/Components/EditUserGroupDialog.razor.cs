@@ -39,7 +39,6 @@ public partial class EditUserGroupDialog
         try
         {
             _isLoading = true;
-            StateHasChanged();
 
             HttpResponseMessage response;
             if (UserGroup.Uid == null)

@@ -1,4 +1,6 @@
+using Credible.Server.UI.Extensions;
 using Microsoft.JSInterop;
+using MudBlazor;
 
 namespace Credible.Server.UI.Components;
 
@@ -21,6 +23,9 @@ public partial class CopyToClipboard : IAsyncDisposable
     [Parameter]
     public string? Label { get; set; }
 
+    [Inject]
+    public ISnackbar Snackbar { get; set; } = null!;
+
     [Parameter]
     public string? Style { get; set; }
 
@@ -42,14 +47,35 @@ public partial class CopyToClipboard : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/components/CopyToClipboard.js");
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            _jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/components/CopyToClipboard.js");
+        }
+        catch (JSException ex)
+        {
+            Snackbar.HandleException(ex);
+        }
     }
 
     private async Task OnCopy()
     {
-        if (!string.IsNullOrEmpty(Text))
+        if (string.IsNullOrEmpty(Text) || _jsModule == null)
         {
-            await _jsModule!.InvokeVoidAsync("copyToClipboard", Text);
+            return;
+        }
+
+        try
+        {
+            await _jsModule.InvokeVoidAsync("copyToClipboard", Text);
+        }
+        catch (JSException)
+        {
+            Snackbar.Add("Could not copy to the clipboard.", Severity.Error);
         }
     }
 }

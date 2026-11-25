@@ -12,7 +12,7 @@
                       Immediate
                       Variant="Variant.Filled" />
         <div id="@_id" style="max-height: 200px; overflow-y: auto;">
-            <Virtualize @ref="@_virtualize" TItem="ListItem" ItemsProvider="@ItemsProvider" Context="icon" ItemSize="@ItemHeight">
+            <Virtualize @ref="@_virtualize" TItem="ListItem" ItemsProvider="@ItemsProvider" ItemComparer="@ListItemComparer.Instance" Context="icon" ItemSize="@ItemHeight">
                 <ItemContent>
                     <MudButton Class="@($"mud-width-full {icon.Name}")"
                                Color="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)"

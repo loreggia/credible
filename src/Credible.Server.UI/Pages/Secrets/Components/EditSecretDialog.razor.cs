@@ -52,7 +52,19 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _fileDownloadModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/FileDownload.js");
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            _fileDownloadModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/FileDownload.js");
+        }
+        catch (JSException ex)
+        {
+            Snackbar.HandleException(ex);
+        }
     }
 
     protected override async Task OnInitializedAsync()
@@ -84,6 +96,12 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     private async Task DownloadFile(SecretFile file)
     {
+        if (_fileDownloadModule == null)
+        {
+            Snackbar.Add("File download is not available.", Severity.Error);
+            return;
+        }
+
         try
         {
             _isLoading = true;
@@ -91,7 +109,7 @@ public partial class EditSecretDialog : IAsyncDisposable
 
             var ott = await HttpClient.GetOneTimeTokenAsync();
             var fileUrl = $"{_baseAddress}/Secrets/File/{file.Uid}?ott={ott}";
-            await _fileDownloadModule!.InvokeVoidAsync("triggerFileDownload", fileUrl, file.Name);
+            await _fileDownloadModule.InvokeVoidAsync("triggerFileDownload", fileUrl, file.Name);
         }
         catch (Exception ex)
         {
@@ -157,7 +175,6 @@ public partial class EditSecretDialog : IAsyncDisposable
         try
         {
             _isLoading = true;
-            StateHasChanged();
 
             HttpResponseMessage response;
             using var content = new MultipartFormDataContent();

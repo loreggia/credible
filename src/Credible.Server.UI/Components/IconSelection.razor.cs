@@ -39,7 +39,19 @@ public partial class IconSelection : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/components/IconSelection.js");
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/components/IconSelection.js");
+        }
+        catch (JSException)
+        {
+            // Only used to scroll to the selected icon; the selection itself works without it.
+        }
     }
 
     protected override void OnInitialized()
@@ -79,7 +91,14 @@ public partial class IconSelection : IAsyncDisposable
             && IconProvider.IconNames.TryFindIndex(n => n == SelectedIcon, out var index)
         )
         {
-            await _jsModule.InvokeVoidAsync("scrollBy", _id, index * ItemHeight);
+            try
+            {
+                await _jsModule.InvokeVoidAsync("scrollBy", _id, index * ItemHeight);
+            }
+            catch (JSException)
+            {
+                // Scrolling to the selected icon is cosmetic only.
+            }
         }
     }
 
@@ -94,6 +113,15 @@ public partial class IconSelection : IAsyncDisposable
     {
         _filteredIcons.Clear();
         _filteredIcons.AddRange(IconProvider.IconNames.Where(Filter));
+    }
+
+    private sealed class ListItemComparer : IEqualityComparer<ListItem>
+    {
+        public static readonly ListItemComparer Instance = new();
+
+        public bool Equals(ListItem? x, ListItem? y) => x?.Name == y?.Name;
+
+        public int GetHashCode(ListItem obj) => obj.Name.GetHashCode(StringComparison.Ordinal);
     }
 
     private class ListItem

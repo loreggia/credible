@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents working with code in this reposi
 
 ## Overview
 
-Credible is a secret/password manager server for CI/CD pipelines. It has three deliverables: an ASP.NET Core server (REST API + OpenID Connect provider), a Blazor WebAssembly admin UI hosted by the server, and a CLI that pipelines use to fetch secrets. Targets .NET 10 with central package management (`Directory.Packages.props`).
+Credible is a secret/password manager server for CI/CD pipelines. It has three deliverables: an ASP.NET Core server (REST API + OpenID Connect provider), a Blazor WebAssembly admin UI hosted by the server, and a CLI that pipelines use to fetch secrets. Targets .NET 11 (SDK pinned in `global.json`) with central package management (`Directory.Packages.props`).
 
 ## Commands
 

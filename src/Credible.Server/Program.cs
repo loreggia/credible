@@ -69,11 +69,7 @@ try
     // Configure the HTTP request pipeline.
     app.UseForwardedHeaders();
 
-    if (app.Environment.IsDevelopment())
-    {
-        app.UseWebAssemblyDebugging();
-    }
-    else
+    if (!app.Environment.IsDevelopment())
     {
         app.UseExceptionHandler("/Error");
 
