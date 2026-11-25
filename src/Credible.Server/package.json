@@ -10,7 +10,7 @@
   "dependencies": {
     "qr": "0.7.2",
     "bootstrap": "5.3.9",
-    "jquery": "4.0.0",
+    "jquery": "4.1.0",
     "jquery-validation": "1.22.1",
     "jquery-validation-unobtrusive": "4.0.0"
   },
