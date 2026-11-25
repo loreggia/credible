@@ -21,6 +21,10 @@ dotnet test --project src/Credible.Server.Tests --treenode-filter "/*/*/CreateSe
 # run everything locally via .NET Aspire (Postgres + MailPit + server; CLI has explicit start)
 dotnet run --project src/Credible.AppHost
 
+# formatting (also run on staged files by the Husky.Net pre-commit hook, installed on restore; checked in CI)
+dotnet csharpier format .         # C# (CSharpier, config in .csharpierrc.json)
+npm run format                    # TS/SCSS/JSON/MD/YAML (Prettier, root package.json)
+
 # add an EF Core migration (generates for all three providers: Sqlite, SqlServer, PostgreSql)
 ./scripts/New-Migration.ps1 -Name <MigrationName>
 ```

@@ -32,4 +32,23 @@
     <RemoveDir Directories="node_modules" />
   </Target>
 
+  <!--
+    Installs the git hooks (Husky.Net) and the root formatting tools on restore. Runs for a single project only.
+    Skipped when HUSKY=0 (e.g. CI) or when building outside a git checkout (e.g. Docker).
+  -->
+  <Target Name="InstallGitHooks"
+          BeforeTargets="Restore;CollectPackageReferences"
+          Condition="'$(MSBuildProjectName)' == 'Credible.Shared' And '$(HUSKY)' != '0' And Exists('$(MSBuildThisFileDirectory).git')">
+    <Exec Command="dotnet tool restore" WorkingDirectory="$(MSBuildThisFileDirectory)" StandardOutputImportance="Low" StandardErrorImportance="High" />
+    <Exec Command="dotnet husky install" WorkingDirectory="$(MSBuildThisFileDirectory)" StandardOutputImportance="Low" StandardErrorImportance="High" />
+    <CallTarget Targets="RootNpmInstall" />
+  </Target>
+
+  <Target Name="RootNpmInstall"
+          Inputs="$(MSBuildThisFileDirectory)package.json;$(MSBuildThisFileDirectory)package-lock.json"
+          Outputs="$(MSBuildThisFileDirectory)node_modules/.install-stamp">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(MSBuildThisFileDirectory)" StandardOutputImportance="Low" />
+    <Touch Files="$(MSBuildThisFileDirectory)node_modules/.install-stamp" AlwaysCreate="true" />
+  </Target>
+
 </Project>

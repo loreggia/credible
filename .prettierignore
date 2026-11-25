@@ -1,0 +1,21 @@
+# Build output and dependencies
+**/bin/
+**/obj/
+**/node_modules/
+package-lock.json
+TestResults/
+**/aspire-output/
+
+# Generated / vendored assets
+**/wwwroot/lib/
+**/wwwroot/js/
+**/wwwroot/css/
+*.min.css
+*.razor.css
+
+# EF Core migrations are generated code
+**/Migrations/
+
+# IDE settings
+.vs/
+.idea/

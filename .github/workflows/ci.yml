@@ -5,7 +5,33 @@ on:
   push:
     branches: [main]
 
+env:
+  # Don't install the local git hooks (Husky.Net) on CI
+  HUSKY: 0
+
 jobs:
+  format:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.x
+
+      - name: Restore tools
+        run: |
+          dotnet tool restore
+          npm ci --no-audit --no-fund
+
+      - name: Check C# formatting
+        run: dotnet csharpier check .
+
+      - name: Check Prettier formatting
+        run: npm run format:check
+
   build:
     runs-on: ubuntu-latest
 

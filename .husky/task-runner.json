@@ -1,0 +1,55 @@
+{
+  "$schema": "https://alirezanet.github.io/Husky.Net/schema.json",
+  "tasks": [
+    {
+      "name": "csharpier",
+      "group": "pre-commit",
+      "command": "dotnet",
+      "args": ["csharpier", "format", "${staged}"],
+      "include": ["**/*.cs", "**/*.csproj", "**/*.props", "**/*.targets", "**/*.config"],
+      "exclude": ["**/Migrations/**"]
+    },
+    {
+      "name": "prettier",
+      "group": "pre-commit",
+      "command": "node",
+      "args": ["node_modules/prettier/bin/prettier.cjs", "--write", "--ignore-unknown", "${staged}"],
+      "include": [
+        "**/*.ts",
+        "**/*.js",
+        "**/*.mjs",
+        "**/*.scss",
+        "**/*.css",
+        "**/*.json",
+        "**/*.md",
+        "**/*.yml",
+        "**/*.yaml",
+        "**/*.html"
+      ]
+    },
+    {
+      "name": "restage",
+      "group": "pre-commit",
+      "command": "git",
+      "args": ["add", "${staged}"],
+      "include": [
+        "**/*.cs",
+        "**/*.csproj",
+        "**/*.props",
+        "**/*.targets",
+        "**/*.config",
+        "**/*.ts",
+        "**/*.js",
+        "**/*.mjs",
+        "**/*.scss",
+        "**/*.css",
+        "**/*.json",
+        "**/*.md",
+        "**/*.yml",
+        "**/*.yaml",
+        "**/*.html"
+      ],
+      "exclude": ["**/Migrations/**"]
+    }
+  ]
+}
