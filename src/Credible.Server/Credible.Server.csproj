@@ -51,8 +51,6 @@
   <ItemGroup>
     <Content Remove="package.json" />
     <None Include="package.json" />
-    <Content Remove="package-lock.json" />
-    <None Include="package-lock.json" />
     <Content Remove="tsconfig.json" />
     <None Include="tsconfig.json" />
   </ItemGroup>

@@ -1,13 +1,11 @@
 <Project>
-  <Target
-    Name="NpmInstall"
-    Inputs="package.json"
-    Outputs="node_modules/.install-stamp"
-    Condition="Exists('package.json') And '$(BuildingForLiveUnitTesting)' != 'true'"
-  >
-    <Exec Command="npm ci" Condition="'$(RestoreLockedMode)' == 'true'" />
-    <Exec Command="npm install" Condition="'$(RestoreLockedMode)' != 'true'" />
-    <Touch Files="node_modules/.install-stamp" AlwaysCreate="true" />
+  <PropertyGroup>
+    <NpmInstallProject>$(MSBuildThisFileDirectory)build/NpmInstall.proj</NpmInstallProject>
+  </PropertyGroup>
+
+  <!-- Projects with a package.json are npm workspaces of the root package; install the whole workspace once per build. -->
+  <Target Name="NpmInstall" Condition="Exists('package.json') And '$(BuildingForLiveUnitTesting)' != 'true'">
+    <MSBuild Projects="$(NpmInstallProject)" Targets="Install" RemoveProperties="TargetFramework;RuntimeIdentifier" />
   </Target>
 
   <ItemGroup>
@@ -64,19 +62,6 @@
       StandardOutputImportance="Low"
       StandardErrorImportance="High"
     />
-    <CallTarget Targets="RootNpmInstall" />
-  </Target>
-
-  <Target
-    Name="RootNpmInstall"
-    Inputs="$(MSBuildThisFileDirectory)package.json;$(MSBuildThisFileDirectory)package-lock.json"
-    Outputs="$(MSBuildThisFileDirectory)node_modules/.install-stamp"
-  >
-    <Exec
-      Command="npm ci --no-audit --no-fund"
-      WorkingDirectory="$(MSBuildThisFileDirectory)"
-      StandardOutputImportance="Low"
-    />
-    <Touch Files="$(MSBuildThisFileDirectory)node_modules/.install-stamp" AlwaysCreate="true" />
+    <MSBuild Projects="$(NpmInstallProject)" Targets="Install" RemoveProperties="TargetFramework;RuntimeIdentifier" />
   </Target>
 </Project>

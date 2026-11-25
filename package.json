@@ -2,7 +2,12 @@
   "name": "@credible/root",
   "version": "1.0.0",
   "private": true,
+  "workspaces": [
+    "src/Credible.Server",
+    "src/Credible.Server.UI"
+  ],
   "scripts": {
+    "build": "npm run build --workspaces",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

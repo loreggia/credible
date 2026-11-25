@@ -19,9 +19,8 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
   - package-ecosystem: "npm"
-    directories:
-      - "src/Credible.Server"
-      - "src/Credible.Server.UI"
+    # Root package.json with npm workspaces (src/Credible.Server, src/Credible.Server.UI) and a single lockfile
+    directory: "/"
     schedule:
       interval: "weekly"
     target-branch: "main"

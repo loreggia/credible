@@ -6,7 +6,7 @@
     "build": "npm run build-scripts && npm run build-styles && npm run copy-libs",
     "build-scripts": "tsc && esbuild \"wwwroot/src/**/*.ts\" --outdir=wwwroot/js --target=es6",
     "build-styles": "sass wwwroot/src/Global.scss wwwroot/css/Global.css && sass Components Pages",
-    "copy-libs": "copyfiles -u 1 node_modules/text-security/* wwwroot/lib/"
+    "copy-libs": "copyfiles -u 3 ../../node_modules/text-security/* wwwroot/lib/"
   },
   "dependencies": {
     "text-security": "3.2.1"

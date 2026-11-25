@@ -1,0 +1,20 @@
+<!--
+  Installs the root npm workspace (root package.json + all workspaces, single package-lock.json).
+  Invoked through the MSBuild task from Directory.Build.targets: MSBuild builds a given project only once per build,
+  so parallel project builds share a single, serialized `npm ci` run instead of racing each other.
+-->
+<Project>
+  <PropertyGroup>
+    <NpmRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..'))</NpmRoot>
+    <NpmInstallStamp>$(NpmRoot)node_modules/.install-stamp</NpmInstallStamp>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <NpmInstallInputs Include="$(NpmRoot)package.json;$(NpmRoot)package-lock.json;$(NpmRoot)src/*/package.json" />
+  </ItemGroup>
+
+  <Target Name="Install" Inputs="@(NpmInstallInputs)" Outputs="$(NpmInstallStamp)">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(NpmRoot)" StandardOutputImportance="Low" />
+    <Touch Files="$(NpmInstallStamp)" AlwaysCreate="true" />
+  </Target>
+</Project>

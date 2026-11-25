@@ -5,7 +5,7 @@
   "scripts": {
     "build": "npm run build-scripts && npm run build-styles",
     "build-scripts": "tsc && esbuild wwwroot/src/scripts/index.ts --bundle --outfile=wwwroot/js/site.js --target=es6",
-    "build-styles": "sass wwwroot/src/styles/index.scss wwwroot/css/site.css"
+    "build-styles": "sass --load-path=../../node_modules --quiet-deps wwwroot/src/styles/index.scss wwwroot/css/site.css"
   },
   "dependencies": {
     "qr": "0.7.2",
