@@ -1,0 +1,45 @@
+<Solution>
+  <Folder Name="/Build/">
+    <File Path=".editorconfig" />
+    <File Path="CodeMaid.config" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="nuget.config" />
+    <File Path="tsconfig.json" />
+  </Folder>
+  <Folder Name="/Docker/">
+    <File Path="docker/docker-compose-up.ps1" />
+    <File Path="docker/docker-compose.yml" />
+  </Folder>
+  <Folder Name="/General/">
+    <File Path=".gitignore" />
+    <File Path="LICENSE" />
+    <File Path="README-DOCKERHUB.md" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/GitHub/">
+    <File Path=".github/dependabot.yml" />
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/docker-release.yml" />
+    <File Path=".github/workflows/github-release.yml" />
+  </Folder>
+  <Folder Name="/Scripts/">
+    <File Path="scripts/New-Migration.ps1" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="src/Credible.CLI.Tests/Credible.CLI.Tests.csproj" />
+    <Project Path="src/Credible.Server.Tests/Credible.Server.Tests.csproj" />
+    <Project Path="src/Credible.Shared.Tests/Credible.Shared.Tests.csproj" />
+    <Project Path="src/Credible.Tests.Common/Credible.Tests.Common.csproj" />
+    <Project Path="src/Credible.Transforms.Tests/Credible.Transforms.Tests.csproj" />
+  </Folder>
+  <Project Path="src/Credible.AppHost/Credible.AppHost.csproj" />
+  <Project Path="src/Credible.CLI/Credible.CLI.csproj" />
+  <Project Path="src/Credible.Server.UI/Credible.Server.UI.csproj" />
+  <Project Path="src/Credible.Server/Credible.Server.csproj" />
+  <Project Path="src/Credible.ServiceDefaults/Credible.ServiceDefaults.csproj" />
+  <Project Path="src/Credible.Shared/Credible.Shared.csproj" />
+  <Project Path="src/Credible.Transforms/Credible.Transforms.csproj" />
+</Solution>
