@@ -9,7 +9,7 @@ var db = builder.AddPostgres("credible-db-server")
 
 var mailPit = builder.AddMailPit("credible-mailpit");
 
-var server = builder.AddProject<Projects.Credible_Server>("credible-server")
+var server = builder.AddDotnetProject("credible-server", "../Credible.Server/Credible.Server.csproj")
     .WithReference(db)
     .WaitFor(db)
     .WithEnvironment("Credible__Database__Provider", "PostgreSql")
@@ -21,7 +21,7 @@ var server = builder.AddProject<Projects.Credible_Server>("credible-server")
 var cliArgs = builder.AddParameter("cli-args", "tc")
     .ExcludeFromManifest();
 
-var cli = builder.AddProject<Projects.Credible_CLI>("credible-cli")
+var cli = builder.AddDotnetProject("credible-cli", "../Credible.CLI/Credible.CLI.csproj", options => options.ExcludeLaunchProfile = true)
     .WithExplicitStart()
     .ExcludeFromManifest()
     .WithReference(server)
