@@ -24,18 +24,16 @@ public static class UpdateUserGroup
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var entity = await _dbContext
-                             .UserGroups
-                             .Include(g => g.Users)
-                             .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
-                         ?? throw ApiException.NotFound();
+                .UserGroups.Include(g => g.Users)
+                .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
 
             entity.Name = request.Name;
 
             if (request.Users != null)
             {
                 var users = await _dbContext
-                    .Users
-                    .Where(u => request.Users.Contains(u.Uid))
+                    .Users.Where(u => request.Users.Contains(u.Uid))
                     .ToListAsync(CancellationToken.None);
                 entity.Users.Clear();
                 entity.Users.AddRange(users);

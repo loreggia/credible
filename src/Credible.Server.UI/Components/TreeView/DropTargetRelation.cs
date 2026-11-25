@@ -4,5 +4,5 @@ public enum DropTargetRelation
 {
     Before,
     After,
-    Child
+    Child,
 }

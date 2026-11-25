@@ -19,7 +19,10 @@ public sealed class ServerOption : Option<string?>
                 return;
             }
 
-            serviceProvider.UpdateConfiguration(serverUri.ToString(), $"{ServerOptions.Section}:{nameof(ServerOptions.Url)}");
+            serviceProvider.UpdateConfiguration(
+                serverUri.ToString(),
+                $"{ServerOptions.Section}:{nameof(ServerOptions.Url)}"
+            );
         });
     }
 }

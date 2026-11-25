@@ -14,7 +14,12 @@ public class IdentityEmailService : IIdentityEmailService
     private readonly LinkGenerator _linkGenerator;
     private readonly UserManager<UserEntity> _userManager;
 
-    public IdentityEmailService(IEmailSender emailSender, UserManager<UserEntity> userManager, LinkGenerator linkGenerator, IHttpContextAccessor httpContextAccessor)
+    public IdentityEmailService(
+        IEmailSender emailSender,
+        UserManager<UserEntity> userManager,
+        LinkGenerator linkGenerator,
+        IHttpContextAccessor httpContextAccessor
+    )
     {
         _emailSender = emailSender;
         _userManager = userManager;
@@ -30,10 +35,20 @@ public class IdentityEmailService : IIdentityEmailService
         var callbackUrl = _linkGenerator.GetUriByPage(
             _httpContextAccessor.HttpContext!,
             "/Account/ConfirmEmail",
-            values: new { area = "Identity", userId = userId, code = code, returnUrl = "/" },
-            scheme: "https");
+            values: new
+            {
+                area = "Identity",
+                userId = userId,
+                code = code,
+                returnUrl = "/",
+            },
+            scheme: "https"
+        );
 
-        await _emailSender.SendEmailAsync(user.Email!, "Confirm your email",
-            $"Please confirm your Credible account by <a href='{HtmlEncoder.Default.Encode(callbackUrl!)}'>clicking here</a>.");
+        await _emailSender.SendEmailAsync(
+            user.Email!,
+            "Confirm your email",
+            $"Please confirm your Credible account by <a href='{HtmlEncoder.Default.Encode(callbackUrl!)}'>clicking here</a>."
+        );
     }
 }

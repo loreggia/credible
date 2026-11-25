@@ -9,23 +9,23 @@ public class TransformCommand : Command
     private static readonly Option<FileInfo> FileOption = new("--file", "-f")
     {
         Description = "The file to transform",
-        Required = true
+        Required = true,
     };
 
     private static readonly Option<string> KeepVariablesOption = new("--keep-variables", "-v")
     {
-        Description = "If set, will not replace variables/secrets"
+        Description = "If set, will not replace variables/secrets",
     };
 
     private static readonly Option<FileInfo> OutFileOption = new("--out-file", "-o")
     {
-        Description = "If specified, will save the output to this file instead of transforming the file in place"
+        Description = "If specified, will save the output to this file instead of transforming the file in place",
     };
 
     private static readonly Option<string> TransformOption = new("--transform", "-t")
     {
         Description = "The UID or name of the transform to execute",
-        Required = true
+        Required = true,
     };
 
     public TransformCommand(IServiceProvider serviceProvider)
@@ -66,7 +66,12 @@ public class TransformCommand : Command
 
             try
             {
-                _logger.LogInformation("Executing transform {transform}: '{file}' -> '{outFile}'.", transform, file, outFile);
+                _logger.LogInformation(
+                    "Executing transform {transform}: '{file}' -> '{outFile}'.",
+                    transform,
+                    file,
+                    outFile
+                );
 
                 var input = await File.ReadAllTextAsync(file.FullName, cancellationToken);
 
@@ -75,11 +80,20 @@ public class TransformCommand : Command
 
                 if (response == null || !response.Success)
                 {
-                    _logger.LogError("The transform {transform} could not be executed: {error}", transform, response?.Output ?? "Empty response");
+                    _logger.LogError(
+                        "The transform {transform} could not be executed: {error}",
+                        transform,
+                        response?.Output ?? "Empty response"
+                    );
                     return Globals.ExitCodes.TransformFailed;
                 }
 
-                await File.WriteAllTextAsync((outFile ?? file).FullName, response.Output, Encoding.UTF8, cancellationToken);
+                await File.WriteAllTextAsync(
+                    (outFile ?? file).FullName,
+                    response.Output,
+                    Encoding.UTF8,
+                    cancellationToken
+                );
 
                 _logger.LogInformation("Done.");
 

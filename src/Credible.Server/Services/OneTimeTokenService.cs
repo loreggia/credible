@@ -13,9 +13,7 @@ public class OneTimeTokenService : IOneTimeTokenService
     private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
     private readonly ApplicationDbContext _dbContext;
 
-    public OneTimeTokenService(
-        IClaimsPrincipalAccessor claimsPrincipalAccessor,
-        ApplicationDbContext dbContext)
+    public OneTimeTokenService(IClaimsPrincipalAccessor claimsPrincipalAccessor, ApplicationDbContext dbContext)
     {
         _claimsPrincipalAccessor = claimsPrincipalAccessor;
         _dbContext = dbContext;
@@ -33,7 +31,7 @@ public class OneTimeTokenService : IOneTimeTokenService
             IdentityType = identityType,
             Token = Guid.NewGuid(),
             ExpiresAt = expiresAt,
-            Scopes = string.Join(",", scopes)
+            Scopes = string.Join(",", scopes),
         };
         await _dbContext.OneTimeTokens.AddAsync(entity);
         await _dbContext.SaveChangesAsync();
@@ -50,7 +48,11 @@ public class OneTimeTokenService : IOneTimeTokenService
             return null;
         }
 
-        var result = new OneTimeToken(tokenEntity.IdentityUid, tokenEntity.IdentityType, tokenEntity.Scopes?.Split(','));
+        var result = new OneTimeToken(
+            tokenEntity.IdentityUid,
+            tokenEntity.IdentityType,
+            tokenEntity.Scopes?.Split(',')
+        );
 
         _dbContext.OneTimeTokens.Remove(tokenEntity);
         await _dbContext.SaveChangesAsync();

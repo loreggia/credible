@@ -10,7 +10,10 @@ public static class Utils
         var fileStream = new MemoryStream();
         fileStream.Write(Encoding.UTF8.GetBytes("Test"));
         fileStream.Position = 0;
-        var formFile = new FormFile(fileStream, 0, fileStream.Length, "files", "test.txt") { Headers = new HeaderDictionary { { "Content-Type", "text/plain" } } };
+        var formFile = new FormFile(fileStream, 0, fileStream.Length, "files", "test.txt")
+        {
+            Headers = new HeaderDictionary { { "Content-Type", "text/plain" } },
+        };
         return new FormFileCollection { formFile };
     }
 }

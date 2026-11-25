@@ -10,7 +10,11 @@ public class TransformHandlerProvider : ITransformHandlerProvider
     private readonly ILogger<TransformHandlerProvider> _logger;
     private readonly IServiceProvider _serviceProvider;
 
-    public TransformHandlerProvider(IOptions<TransformOptions> options, IServiceProvider serviceProvider, ILogger<TransformHandlerProvider> logger)
+    public TransformHandlerProvider(
+        IOptions<TransformOptions> options,
+        IServiceProvider serviceProvider,
+        ILogger<TransformHandlerProvider> logger
+    )
     {
         _serviceProvider = serviceProvider;
         _logger = logger;

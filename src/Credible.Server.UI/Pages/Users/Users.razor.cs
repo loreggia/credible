@@ -37,8 +37,11 @@ public partial class Users
 
     private async Task DeleteAsync(User user)
     {
-        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
-            $"Are you sure you want to delete the user '{user.Email}'?", cancelText: "Cancel");
+        var confirmation = await DialogService.ShowMessageBoxAsync(
+            "Confirmation",
+            $"Are you sure you want to delete the user '{user.Email}'?",
+            cancelText: "Cancel"
+        );
 
         if (confirmation != true)
         {
@@ -80,14 +83,18 @@ public partial class Users
             {
                 PageIndex = tableState.Page,
                 PageSize = tableState.PageSize,
-                Filter = _searchValue
+                Filter = _searchValue,
             };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<UserListItem>>("Users", request, ct);
             if (response?.Items != null)
             {
                 result.Items = response
-                    .Items
-                    .Select(i => new User { Uid = i.Uid, Email = i.Email, IsAdmin = i.IsAdmin })
+                    .Items.Select(i => new User
+                    {
+                        Uid = i.Uid,
+                        Email = i.Email,
+                        IsAdmin = i.IsAdmin,
+                    })
                     .ToList();
                 result.TotalItems = (int)response.TotalCount;
             }
@@ -105,7 +112,10 @@ public partial class Users
         _userGroups.Clear();
         try
         {
-            var response = await HttpClient.GetFromJsonAsync("UserGroups", GeneratedJsonContext.Web.ListResponseUserGroupListItem);
+            var response = await HttpClient.GetFromJsonAsync(
+                "UserGroups",
+                GeneratedJsonContext.Web.ListResponseUserGroupListItem
+            );
             if (response?.Items != null)
             {
                 _userGroups.AddRange(response.Items.Select(i => new UserGroup(i.Uid, i.Name)));
@@ -127,7 +137,10 @@ public partial class Users
     {
         if (user.Uid != null)
         {
-            var detailResponse = await HttpClient.GetFromJsonAsync($"Users/{user.Uid}", GeneratedJsonContext.Web.UserDetailResponse);
+            var detailResponse = await HttpClient.GetFromJsonAsync(
+                $"Users/{user.Uid}",
+                GeneratedJsonContext.Web.UserDetailResponse
+            );
             if (detailResponse != null)
             {
                 user.UserGroups = detailResponse.Groups;
@@ -136,8 +149,8 @@ public partial class Users
 
         var parameters = new DialogParameters
         {
-            {nameof(EditUserDialog.User), user},
-            {nameof(EditUserDialog.UserGroups), _userGroups}
+            { nameof(EditUserDialog.User), user },
+            { nameof(EditUserDialog.UserGroups), _userGroups },
         };
         var dialog = await DialogService.ShowAsync<EditUserDialog>(title, parameters);
         var result = await dialog.Result;

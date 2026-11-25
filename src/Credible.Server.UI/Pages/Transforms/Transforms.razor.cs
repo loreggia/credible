@@ -30,8 +30,11 @@ public partial class Transforms
 
     private async Task DeleteAsync(Transform transform)
     {
-        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
-            $"Are you sure you want to delete the transform '{transform.Name}'?", cancelText: "Cancel");
+        var confirmation = await DialogService.ShowMessageBoxAsync(
+            "Confirmation",
+            $"Are you sure you want to delete the transform '{transform.Name}'?",
+            cancelText: "Cancel"
+        );
 
         if (confirmation != true)
         {
@@ -69,15 +72,22 @@ public partial class Transforms
 
         try
         {
-            var request = new TransformListRequest { Filter = _searchValue, PageIndex = state.Page, PageSize = state.PageSize };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<TransformListItem>>("Transforms", request, ct);
+            var request = new TransformListRequest
+            {
+                Filter = _searchValue,
+                PageIndex = state.Page,
+                PageSize = state.PageSize,
+            };
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<TransformListItem>>(
+                "Transforms",
+                request,
+                ct
+            );
 
             if (response?.Items != null)
             {
                 result.TotalItems = (int)response.TotalCount;
-                result.Items = response
-                    .Items
-                    .Select(item => new Transform(item.Uid, item.Name));
+                result.Items = response.Items.Select(item => new Transform(item.Uid, item.Name));
             }
         }
         catch (AccessTokenNotAvailableException ex)
@@ -100,15 +110,12 @@ public partial class Transforms
 
     private async Task ShowEditDialogAsync(Guid? uid, string title)
     {
-        var parameters = new DialogParameters
-        {
-            { nameof(EditTransformDialog.TransformUid), uid }
-        };
-        var dialog = await DialogService.ShowAsync<EditTransformDialog>(title, parameters, new DialogOptions()
-        {
-            FullWidth = true,
-            MaxWidth = MaxWidth.Large
-        });
+        var parameters = new DialogParameters { { nameof(EditTransformDialog.TransformUid), uid } };
+        var dialog = await DialogService.ShowAsync<EditTransformDialog>(
+            title,
+            parameters,
+            new DialogOptions() { FullWidth = true, MaxWidth = MaxWidth.Large }
+        );
         await dialog.Result;
         await _table.ReloadServerData();
     }

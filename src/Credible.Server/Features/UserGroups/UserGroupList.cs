@@ -20,13 +20,14 @@ public static class UserGroupList
             _validator = validator;
         }
 
-        public async Task<ListResponse<UserGroupListItem>> HandleAsync(UserGroupListRequest request, CancellationToken cancellationToken = default)
+        public async Task<ListResponse<UserGroupListItem>> HandleAsync(
+            UserGroupListRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var query = _dbContext
-                .UserGroups
-                .Filtered(request, filter => g => g.Name.ToLower().Contains(filter));
+            var query = _dbContext.UserGroups.Filtered(request, filter => g => g.Name.ToLower().Contains(filter));
 
             var totalCount = await query.LongCountAsync(cancellationToken);
 

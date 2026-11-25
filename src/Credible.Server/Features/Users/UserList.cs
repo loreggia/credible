@@ -21,12 +21,14 @@ public static class UserList
             _validator = validator;
         }
 
-        public async Task<ListResponse<UserListItem>> HandleAsync(UserListRequest request, CancellationToken cancellationToken = default)
+        public async Task<ListResponse<UserListItem>> HandleAsync(
+            UserListRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var query = _dbContext.Users
-                .Filtered(request, filter => g => g.Email!.ToLower().Contains(filter));
+            var query = _dbContext.Users.Filtered(request, filter => g => g.Email!.ToLower().Contains(filter));
 
             var totalCount = await query.LongCountAsync(cancellationToken);
 

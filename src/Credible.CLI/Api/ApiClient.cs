@@ -18,9 +18,17 @@ public class ApiClient : IApiClient
 
     public Uri? BaseAddress => _httpClient.BaseAddress;
 
-    public async Task<ExecuteTransformResponse?> ExecuteTransformAsync(ExecuteTransformRequest request, CancellationToken cancellationToken = default)
+    public async Task<ExecuteTransformResponse?> ExecuteTransformAsync(
+        ExecuteTransformRequest request,
+        CancellationToken cancellationToken = default
+    )
     {
-        var response = await _httpClient.PostAsJsonAsync($"/api/v1.0/Transforms/{request.UidOrName}/Execute", request, GeneratedJsonContext.Default.ExecuteTransformRequest, cancellationToken);
+        var response = await _httpClient.PostAsJsonAsync(
+            $"/api/v1.0/Transforms/{request.UidOrName}/Execute",
+            request,
+            GeneratedJsonContext.Default.ExecuteTransformRequest,
+            cancellationToken
+        );
 
         if (!response.IsSuccessStatusCode)
         {
@@ -30,17 +38,28 @@ public class ApiClient : IApiClient
             }
             else
             {
-                _logger.LogError("The transform {transform} could not be executed: {response}.", request.UidOrName, response.ToString());
+                _logger.LogError(
+                    "The transform {transform} could not be executed: {response}.",
+                    request.UidOrName,
+                    response.ToString()
+                );
             }
             return null;
         }
 
-        return await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Default.ExecuteTransformResponse, cancellationToken);
+        return await response.Content.ReadFromJsonAsync(
+            GeneratedJsonContext.Default.ExecuteTransformResponse,
+            cancellationToken
+        );
     }
 
     public async Task<GetSecretValueResponse?> GetSecretValueAsync(string path, CancellationToken ct = default)
     {
-        return await _httpClient.GetFromJsonAsync($"/api/v1/Secrets/{path}", GeneratedJsonContext.Default.GetSecretValueResponse, ct);
+        return await _httpClient.GetFromJsonAsync(
+            $"/api/v1/Secrets/{path}",
+            GeneratedJsonContext.Default.GetSecretValueResponse,
+            ct
+        );
     }
 
     public async Task<bool> TestConnectionAsync(CancellationToken ct = default)

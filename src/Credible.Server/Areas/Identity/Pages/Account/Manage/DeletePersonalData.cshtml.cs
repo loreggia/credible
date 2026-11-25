@@ -16,7 +16,8 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
         public DeletePersonalDataModel(
             UserManager<UserEntity> userManager,
             SignInManager<UserEntity> signInManager,
-            ILogger<DeletePersonalDataModel> logger)
+            ILogger<DeletePersonalDataModel> logger
+        )
         {
             _userManager = userManager;
             _signInManager = signInManager;

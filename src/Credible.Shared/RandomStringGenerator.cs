@@ -10,7 +10,7 @@ public enum CharacterClass
     Numeric = 2,
     Special = 4,
     Custom = 8,
-    All = Alphabetic | Numeric | Special | Custom
+    All = Alphabetic | Numeric | Special | Custom,
 }
 
 public static class RandomStringGenerator
@@ -19,7 +19,11 @@ public static class RandomStringGenerator
     public const string Numeric = "0123456789";
     public const string Special = ".,-_$!?^()[]{}";
 
-    public static string GetString(int length, CharacterClass characterClass = CharacterClass.All, string? customChars = null)
+    public static string GetString(
+        int length,
+        CharacterClass characterClass = CharacterClass.All,
+        string? customChars = null
+    )
     {
         if (characterClass == CharacterClass.Custom && customChars?.Length == 0)
         {

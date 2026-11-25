@@ -12,9 +12,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
         private readonly ILogger<Disable2faModel> _logger;
         private readonly UserManager<UserEntity> _userManager;
 
-        public Disable2faModel(
-            UserManager<UserEntity> userManager,
-            ILogger<Disable2faModel> logger)
+        public Disable2faModel(UserManager<UserEntity> userManager, ILogger<Disable2faModel> logger)
         {
             _userManager = userManager;
             _logger = logger;

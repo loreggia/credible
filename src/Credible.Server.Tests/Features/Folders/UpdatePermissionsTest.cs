@@ -15,8 +15,10 @@ public class UpdatePermissionsTest : FeatureTest<UpdatePermissions.Handler>
         var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", null, null));
 
         var userUid2 = Guid.NewGuid();
-        var request = new UpdateFolderPermissionsRequest(folder.Uid, [new PermissionUpdateItem(null, userUid2, PermissionType.User, PermissionLevel.Read)
-        ]);
+        var request = new UpdateFolderPermissionsRequest(
+            folder.Uid,
+            [new PermissionUpdateItem(null, userUid2, PermissionType.User, PermissionLevel.Read)]
+        );
         await Handler.HandleAsync(request);
 
         UseNormalUser(userUid2);
@@ -39,8 +41,10 @@ public class UpdatePermissionsTest : FeatureTest<UpdatePermissions.Handler>
         var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", null, null));
 
         var userUid = Guid.NewGuid();
-        var request = new UpdateFolderPermissionsRequest(folder.Uid, [new PermissionUpdateItem(null, userUid, PermissionType.User, PermissionLevel.Read)
-        ]);
+        var request = new UpdateFolderPermissionsRequest(
+            folder.Uid,
+            [new PermissionUpdateItem(null, userUid, PermissionType.User, PermissionLevel.Read)]
+        );
         await Handler.HandleAsync(request);
 
         UseNormalUser(userUid);
@@ -62,8 +66,14 @@ public class UpdatePermissionsTest : FeatureTest<UpdatePermissions.Handler>
     [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.Empty, null!)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.Empty, new List<PermissionUpdateItem>())));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.NewGuid(), null!)));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.Empty, null!))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.Empty, new List<PermissionUpdateItem>()))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.NewGuid(), null!))
+        );
     }
 }

@@ -11,7 +11,10 @@ public class AuthenticatedMessageHandler : DelegatingHandler
         _authenticationService = authenticationService;
     }
 
-    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken
+    )
     {
         var token = await _authenticationService.GetAccessTokenAsync();
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);

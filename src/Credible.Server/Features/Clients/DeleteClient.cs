@@ -23,7 +23,7 @@ public static class DeleteClient
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var app = await _applicationManager.FindByClientIdAsync(request.Id, cancellationToken)
-                      ?? throw ApiException.NotFound();
+                ?? throw ApiException.NotFound();
 
             await _applicationManager.DeleteAsync(app, cancellationToken);
         }

@@ -9,8 +9,10 @@ public class UpdateClientTest : FeatureTest<UpdateClient.Handler>
     [Test]
     public async Task NonExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateClientRequest("invalid-id", "Name")))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateClientRequest("invalid-id", "Name")))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.NotFound);
     }
 
     [Test]
@@ -32,7 +34,9 @@ public class UpdateClientTest : FeatureTest<UpdateClient.Handler>
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateClientRequest("", "Test")));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateClientRequest(null!, "Test")));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateClientRequest(null!, "Test"))
+        );
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateClientRequest("id", "")));
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateClientRequest("id", null!)));
     }

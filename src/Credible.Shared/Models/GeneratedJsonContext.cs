@@ -30,16 +30,22 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(ListResponse<TransformHandlerListItem>))]
 [JsonSerializable(typeof(GetTransformResponse))]
 [JsonSerializable(typeof(GetTransformResponse.TransformStep), TypeInfoPropertyName = "GetTransformResponseStep")]
-[JsonSerializable(typeof(IEnumerable<GetTransformResponse.TransformStep>),
-    TypeInfoPropertyName = "GetTransformResponseSteps")]
+[JsonSerializable(
+    typeof(IEnumerable<GetTransformResponse.TransformStep>),
+    TypeInfoPropertyName = "GetTransformResponseSteps"
+)]
 [JsonSerializable(typeof(CreateTransformRequest))]
 [JsonSerializable(typeof(CreateTransformRequest.TransformStep), TypeInfoPropertyName = "CreateTransformRequestStep")]
-[JsonSerializable(typeof(IEnumerable<CreateTransformRequest.TransformStep>),
-    TypeInfoPropertyName = "CreateTransformRequestSteps")]
+[JsonSerializable(
+    typeof(IEnumerable<CreateTransformRequest.TransformStep>),
+    TypeInfoPropertyName = "CreateTransformRequestSteps"
+)]
 [JsonSerializable(typeof(UpdateTransformRequest))]
 [JsonSerializable(typeof(UpdateTransformRequest.TransformStep), TypeInfoPropertyName = "UpdateTransformRequestStep")]
-[JsonSerializable(typeof(IEnumerable<UpdateTransformRequest.TransformStep>),
-    TypeInfoPropertyName = "UpdateTransformRequestSteps")]
+[JsonSerializable(
+    typeof(IEnumerable<UpdateTransformRequest.TransformStep>),
+    TypeInfoPropertyName = "UpdateTransformRequestSteps"
+)]
 [JsonSerializable(typeof(ExecuteTransformPreviewRequest))]
 [JsonSerializable(typeof(ExecuteTransformRequest))]
 [JsonSerializable(typeof(ExecuteTransformResponse))]

@@ -17,7 +17,9 @@ namespace Credible.Server.UI.Components.TreeView
         private readonly Timer _dragExpandTimer;
         private bool _canExpand = true;
         private bool _disabled;
-        private bool _isChecked, _isSelected, _isServerLoaded;
+        private bool _isChecked,
+            _isSelected,
+            _isServerLoaded;
         private string? _text;
 
         public TreeViewItem()
@@ -251,9 +253,7 @@ namespace Credible.Server.UI.Components.TreeView
         [Category(CategoryTypes.TreeView.Appearance)]
         public string? TextClass { get; set; }
 
-        public string TextClassname => new CssBuilder("mud-treeview-item-label")
-            .AddClass(TextClass)
-            .Build();
+        public string TextClassname => new CssBuilder("mud-treeview-item-label").AddClass(TextClass).Build();
 
         /// <summary>
         /// Tyopography for the text.
@@ -289,15 +289,20 @@ namespace Credible.Server.UI.Components.TreeView
             }
         }
 
-        protected string Classname => new CssBuilder("mud-treeview-item")
-            .AddClass("mud-treeview-select-none", TreeRoot?.ExpandOnDoubleClick == true)
-            .AddClass(Class)
-            .Build();
+        protected string Classname =>
+            new CssBuilder("mud-treeview-item")
+                .AddClass("mud-treeview-select-none", TreeRoot?.ExpandOnDoubleClick == true)
+                .AddClass(Class)
+                .Build();
 
-        protected string ContentClassname => new CssBuilder("mud-treeview-item-content")
-            .AddClass("cursor-pointer", TreeRoot?.IsSelectable == true || TreeRoot?.ExpandOnClick == true && HasChild)
-            .AddClass("mud-treeview-item-selected", _isSelected)
-            .Build();
+        protected string ContentClassname =>
+            new CssBuilder("mud-treeview-item-content")
+                .AddClass(
+                    "cursor-pointer",
+                    TreeRoot?.IsSelectable == true || TreeRoot?.ExpandOnClick == true && HasChild
+                )
+                .AddClass("mud-treeview-item-selected", _isSelected)
+                .Build();
 
         protected bool IsChecked
         {
@@ -305,9 +310,10 @@ namespace Credible.Server.UI.Components.TreeView
             set => _ = SelectItem(value, this);
         }
 
-        private bool HasChild => ChildContent != null ||
-                                 (TreeRoot != null && Items != null && Items.Count != 0) ||
-                                 (TreeRoot?.ServerData != null && _canExpand && !_isServerLoaded && (Items == null || Items.Count == 0));
+        private bool HasChild =>
+            ChildContent != null
+            || (TreeRoot != null && Items != null && Items.Count != 0)
+            || (TreeRoot?.ServerData != null && _canExpand && !_isServerLoaded && (Items == null || Items.Count == 0));
 
         [CascadingParameter]
         private TreeViewItem<T>? Parent { get; set; }

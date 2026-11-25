@@ -2,9 +2,7 @@ namespace Credible.Server.UI.Pages.Transforms.Models;
 
 public class Transform
 {
-    public Transform()
-    {
-    }
+    public Transform() { }
 
     public Transform(Guid uid, string name, IEnumerable<TransformStep>? steps = null)
     {

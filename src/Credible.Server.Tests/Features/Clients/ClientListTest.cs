@@ -14,7 +14,12 @@ public class ClientListTest : FeatureTest<ClientList.Handler>
         var client2 = await createClientHandler.HandleAsync(new CreateClientRequest("Test 2"));
         await createClientHandler.HandleAsync(new CreateClientRequest("ASDF"));
 
-        var request = new ClientListRequest { PageSize = 2, PageIndex = 0, Filter = "test" };
+        var request = new ClientListRequest
+        {
+            PageSize = 2,
+            PageIndex = 0,
+            Filter = "test",
+        };
         var response = await Handler.HandleAsync(request);
 
         await Assert.That(response.TotalCount).IsEqualTo(3);
@@ -22,7 +27,7 @@ public class ClientListTest : FeatureTest<ClientList.Handler>
         var expected = new[]
         {
             new ClientListItem(client1.Id, client1.Name),
-            new ClientListItem(client2.Id, client2.Name)
+            new ClientListItem(client2.Id, client2.Name),
         };
         await Assert.That(response.Items).IsEquivalentTo(expected);
 
@@ -30,18 +35,18 @@ public class ClientListTest : FeatureTest<ClientList.Handler>
         response = await Handler.HandleAsync(request);
 
         await Assert.That(response.TotalCount).IsEqualTo(4);
-        expected =
-        [
-            new ClientListItem(client2.Id, client2.Name),
-            new ClientListItem(client3.Id, client3.Name)
-        ];
+        expected = [new ClientListItem(client2.Id, client2.Name), new ClientListItem(client3.Id, client3.Name)];
         await Assert.That(response.Items).IsEquivalentTo(expected);
     }
 
     [Test]
     public async Task Validate()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new ClientListRequest { PageSize = -1 }));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new ClientListRequest { PageIndex = -1 }));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new ClientListRequest { PageSize = -1 })
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new ClientListRequest { PageIndex = -1 })
+        );
     }
 }

@@ -19,7 +19,10 @@ public class PermissionService : IPermissionService
 
     public bool IsAdmin => _claimsPrincipalAccessor.ClaimsPrincipal.IsInRole(SharedGlobals.Roles.Admin);
 
-    public async Task<PermissionLevel> GetFolderPermissionAsync(Guid folderUid, CancellationToken cancellationToken = default)
+    public async Task<PermissionLevel> GetFolderPermissionAsync(
+        Guid folderUid,
+        CancellationToken cancellationToken = default
+    )
     {
         if (IsAdmin)
         {
@@ -46,7 +49,11 @@ public class PermissionService : IPermissionService
         await _folderService.RefreshCacheAsync();
     }
 
-    public async Task RequireFolderPermissionAsync(Guid folderUid, PermissionLevel level, CancellationToken cancellationToken = default)
+    public async Task RequireFolderPermissionAsync(
+        Guid folderUid,
+        PermissionLevel level,
+        CancellationToken cancellationToken = default
+    )
     {
         var permission = await GetFolderPermissionAsync(folderUid, cancellationToken);
 

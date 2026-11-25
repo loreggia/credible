@@ -40,14 +40,23 @@ public class UserListTest : FeatureTest<UserList.Handler>
 
         Assert.NotNull(response);
         await Assert.That(response.TotalCount).IsEqualTo(4);
-        await Assert.That(response.Items).IsEquivalentTo([new UserListItem(user2.Uid, user2.Email, false), new UserListItem(user3.Uid, user3.Email, false)]);
+        await Assert
+            .That(response.Items)
+            .IsEquivalentTo([
+                new UserListItem(user2.Uid, user2.Email, false),
+                new UserListItem(user3.Uid, user3.Email, false),
+            ]);
     }
 
     [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserListRequest { PageIndex = -1 }));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UserListRequest { PageIndex = -1 })
+        );
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserListRequest { PageSize = -1 }));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserListRequest { PageIndex = -1, PageSize = -1 }));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UserListRequest { PageIndex = -1, PageSize = -1 })
+        );
     }
 }

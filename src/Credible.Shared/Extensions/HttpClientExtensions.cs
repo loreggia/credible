@@ -10,18 +10,29 @@ public static class HttpClientExtensions
 {
     [RequiresDynamicCode("Uses reflection for JSON serialization")]
     [RequiresUnreferencedCode("Uses reflection to get the object's property values")]
-    public static async Task<T?> GetFromJsonAsync<T>(this HttpClient client, string path, object parameters, CancellationToken cancellationToken = default)
+    public static async Task<T?> GetFromJsonAsync<T>(
+        this HttpClient client,
+        string path,
+        object parameters,
+        CancellationToken cancellationToken = default
+    )
     {
         var query = ToQueryString(parameters);
         var url = $"{path}?{query}";
         return await HttpClientJsonExtensions.GetFromJsonAsync<T>(client, url, cancellationToken);
     }
 
-    public static async Task<string?> GetOneTimeTokenAsync(this HttpClient client, CancellationToken cancellationToken = default)
+    public static async Task<string?> GetOneTimeTokenAsync(
+        this HttpClient client,
+        CancellationToken cancellationToken = default
+    )
     {
         var baseAddressRoot = client.BaseAddress?.GetLeftPart(UriPartial.Authority);
         using var response = await client.PostAsync($"{baseAddressRoot}/connect/ott", null, cancellationToken);
-        return await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Default.String, cancellationToken: cancellationToken);
+        return await response.Content.ReadFromJsonAsync(
+            GeneratedJsonContext.Default.String,
+            cancellationToken: cancellationToken
+        );
     }
 
     [RequiresUnreferencedCode("Uses reflection to get the object's property values")]

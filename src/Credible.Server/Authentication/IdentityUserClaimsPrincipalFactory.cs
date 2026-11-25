@@ -5,7 +5,6 @@ using Credible.Shared.Models.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
-
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Credible.Server.Authentication;
@@ -15,10 +14,9 @@ public class IdentityUserClaimsPrincipalFactory : UserClaimsPrincipalFactory<Use
     public IdentityUserClaimsPrincipalFactory(
         UserManager<UserEntity> userManager,
         RoleManager<RoleEntity> roleManager,
-        IOptions<IdentityOptions> options)
-        : base(userManager, roleManager, options)
-    {
-    }
+        IOptions<IdentityOptions> options
+    )
+        : base(userManager, roleManager, options) { }
 
     public override async Task<ClaimsPrincipal> CreateAsync(UserEntity user)
     {
@@ -34,12 +32,17 @@ public class IdentityUserClaimsPrincipalFactory : UserClaimsPrincipalFactory<Use
             identity.AddClaim(SharedGlobals.ClaimTypes.Uid, user.Uid.ToString("D"));
             identity.AddClaim(SharedGlobals.ClaimTypes.IdentityType, IdentityType.User.ToString("D"));
 
-            identity.SetDestinations(claim => claim.Type switch
-            {
-                SharedGlobals.ClaimTypes.Uid or SharedGlobals.ClaimTypes.IdentityType
-                    => new[] { Destinations.AccessToken, Destinations.IdentityToken },
-                _ => new[] { Destinations.AccessToken }
-            });
+            identity.SetDestinations(claim =>
+                claim.Type switch
+                {
+                    SharedGlobals.ClaimTypes.Uid or SharedGlobals.ClaimTypes.IdentityType => new[]
+                    {
+                        Destinations.AccessToken,
+                        Destinations.IdentityToken,
+                    },
+                    _ => new[] { Destinations.AccessToken },
+                }
+            );
         }
 
         return principal;

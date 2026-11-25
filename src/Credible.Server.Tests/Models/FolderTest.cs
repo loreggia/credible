@@ -56,8 +56,22 @@ public class FolderTest
         var user1Uid = Guid.NewGuid();
         var user2Uid = Guid.NewGuid();
 
-        var permission1 = new FolderPermission(Guid.NewGuid(), PermissionLevel.Write, PermissionType.UserGroup, userGroupUid, "user-group", user1Uid, user2Uid);
-        var permission2 = new FolderPermission(Guid.NewGuid(), PermissionLevel.Deny, PermissionType.UserGroup, userGroupUid, "user-group");
+        var permission1 = new FolderPermission(
+            Guid.NewGuid(),
+            PermissionLevel.Write,
+            PermissionType.UserGroup,
+            userGroupUid,
+            "user-group",
+            user1Uid,
+            user2Uid
+        );
+        var permission2 = new FolderPermission(
+            Guid.NewGuid(),
+            PermissionLevel.Deny,
+            PermissionType.UserGroup,
+            userGroupUid,
+            "user-group"
+        );
 
         parent.AddPermission(permission1);
         parent.AddPermission(permission1);
@@ -82,8 +96,20 @@ public class FolderTest
         child2.SetParent(child1);
 
         var userUid = Guid.NewGuid();
-        var readPermission = new FolderPermission(Guid.NewGuid(), PermissionLevel.Read, PermissionType.User, userUid, "test-user");
-        var writePermission = new FolderPermission(Guid.NewGuid(), PermissionLevel.Write, PermissionType.User, userUid, "test-user");
+        var readPermission = new FolderPermission(
+            Guid.NewGuid(),
+            PermissionLevel.Read,
+            PermissionType.User,
+            userUid,
+            "test-user"
+        );
+        var writePermission = new FolderPermission(
+            Guid.NewGuid(),
+            PermissionLevel.Write,
+            PermissionType.User,
+            userUid,
+            "test-user"
+        );
         parent.AddPermission(readPermission);
         child1.AddPermission(writePermission);
 

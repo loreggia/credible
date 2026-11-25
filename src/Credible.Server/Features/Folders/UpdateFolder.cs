@@ -18,7 +18,12 @@ public static class UpdateFolder
         private readonly IPermissionService _permissionService;
         private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, IFolderService folderService, IPermissionService permissionService, RequestValidator validator)
+        public Handler(
+            ApplicationDbContext dbContext,
+            IFolderService folderService,
+            IPermissionService permissionService,
+            RequestValidator validator
+        )
         {
             _dbContext = dbContext;
             _folderService = folderService;
@@ -30,7 +35,11 @@ public static class UpdateFolder
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            await _permissionService.RequireFolderPermissionAsync(request.Uid, PermissionLevel.Write, cancellationToken);
+            await _permissionService.RequireFolderPermissionAsync(
+                request.Uid,
+                PermissionLevel.Write,
+                cancellationToken
+            );
 
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
@@ -38,8 +47,10 @@ public static class UpdateFolder
             FolderEntity? newParent = null;
             if (request.ParentUid != null)
             {
-                newParent = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.ParentUid.Value, cancellationToken)
-                    ?? throw ApiException.BadRequest();
+                newParent = await _dbContext.Folders.FirstOrDefaultAsync(
+                    f => f.Uid == request.ParentUid.Value,
+                    cancellationToken
+                ) ?? throw ApiException.BadRequest();
             }
 
             var oldParentId = folder.ParentId;
@@ -52,8 +63,7 @@ public static class UpdateFolder
             folder.SortOrder = request.SortOrder;
 
             var siblings = await _dbContext
-                .Folders
-                .Where(f => f.ParentId == newParentId)
+                .Folders.Where(f => f.ParentId == newParentId)
                 .ToListAsync(cancellationToken);
             for (var i = folder.SortOrder; i < siblings.Count; i++)
             {

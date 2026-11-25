@@ -45,12 +45,20 @@ public partial class EditUserGroupDialog
             if (UserGroup.Uid == null)
             {
                 var createRequest = new CreateUserGroupRequest(UserGroup.Name!, UserGroup.Users);
-                response = await HttpClient.PostAsJsonAsync("UserGroups", createRequest, GeneratedJsonContext.Web.CreateUserGroupRequest);
+                response = await HttpClient.PostAsJsonAsync(
+                    "UserGroups",
+                    createRequest,
+                    GeneratedJsonContext.Web.CreateUserGroupRequest
+                );
             }
             else
             {
                 var updateRequest = new UpdateUserGroupRequest(UserGroup.Uid.Value, UserGroup.Name!, UserGroup.Users);
-                response = await HttpClient.PutAsJsonAsync($"UserGroups/{UserGroup.Uid}", updateRequest, GeneratedJsonContext.Web.UpdateUserGroupRequest);
+                response = await HttpClient.PutAsJsonAsync(
+                    $"UserGroups/{UserGroup.Uid}",
+                    updateRequest,
+                    GeneratedJsonContext.Web.UpdateUserGroupRequest
+                );
             }
 
             Snackbar.HandleResponse(response);

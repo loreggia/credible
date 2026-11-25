@@ -17,9 +17,7 @@ public class PostgreSqlDbContext : ApplicationDbContext
     {
         base.ConfigureConventions(configurationBuilder);
 
-        configurationBuilder
-            .Properties<DateTimeOffset>()
-            .HaveConversion<DateTimeOffsetConverter>();
+        configurationBuilder.Properties<DateTimeOffset>().HaveConversion<DateTimeOffsetConverter>();
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -31,8 +29,6 @@ public class PostgreSqlDbContext : ApplicationDbContext
     private class DateTimeOffsetConverter : ValueConverter<DateTimeOffset, DateTimeOffset>
     {
         public DateTimeOffsetConverter()
-            : base(d => d.ToOffset(TimeSpan.Zero), d => d)
-        {
-        }
+            : base(d => d.ToOffset(TimeSpan.Zero), d => d) { }
     }
 }

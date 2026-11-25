@@ -21,13 +21,13 @@ dnx dotnet-inspect -y -- skill
 
 ## Seed commands
 
-| Goal | Command |
-| ---- | ------- |
-| Find where an API lives | `find Pattern` |
-| Inspect types or members | `type Type --package Foo`, then `member Type --package Foo` |
-| Compare versions | `diff --package Foo@old..new --breaking` |
-| Inspect package or library signals | `package Foo -S Signals` or `library Foo -S Signals` |
-| Locate source or implementation | `source Type --package Foo` or `member Type Member:1 -S "Decompiled Source"` |
-| Explore relationships | `depends Type`, `extensions Type`, `implements Interface` |
+| Goal                               | Command                                                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| Find where an API lives            | `find Pattern`                                                               |
+| Inspect types or members           | `type Type --package Foo`, then `member Type --package Foo`                  |
+| Compare versions                   | `diff --package Foo@old..new --breaking`                                     |
+| Inspect package or library signals | `package Foo -S Signals` or `library Foo -S Signals`                         |
+| Locate source or implementation    | `source Type --package Foo` or `member Type Member:1 -S "Decompiled Source"` |
+| Explore relationships              | `depends Type`, `extensions Type`, `implements Interface`                    |
 
 After `find`, reuse the package, library, or platform scope it reports. Quote generic type names such as `'List<T>'`; use `<T>`, not `<>`.

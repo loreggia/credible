@@ -33,7 +33,8 @@ public class AuthorizationController : Controller
         SignInManager<UserEntity> signInManager,
         UserManager<UserEntity> userManager,
         IOneTimeTokenService oneTimeTokenService,
-        ClientApplicationPrincipalFactory applicationPrincipalFactory)
+        ClientApplicationPrincipalFactory applicationPrincipalFactory
+    )
     {
         _applicationManager = applicationManager;
         _authorizationManager = authorizationManager;
@@ -48,38 +49,49 @@ public class AuthorizationController : Controller
     [HttpPost("~/connect/authorize"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Accept()
     {
-        var request = HttpContext.GetOpenIddictServerRequest() ??
-            throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
+        var request = HttpContext.GetOpenIddictServerRequest()
+            ?? throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
 
         // Retrieve the profile of the logged in user.
-        var user = await _userManager.GetUserAsync(User) ??
-            throw new InvalidOperationException("The user details cannot be retrieved.");
+        var user = await _userManager.GetUserAsync(User)
+            ?? throw new InvalidOperationException("The user details cannot be retrieved.");
 
         // Retrieve the application details from the database.
-        var application = await _applicationManager.FindByClientIdAsync(request.ClientId!) ??
-            throw new InvalidOperationException("Details concerning the calling client application cannot be found.");
+        var application = await _applicationManager.FindByClientIdAsync(request.ClientId!)
+            ?? throw new InvalidOperationException(
+                "Details concerning the calling client application cannot be found."
+            );
 
         // Retrieve the permanent authorizations associated with the user and the calling client application.
-        var authorizations = await _authorizationManager.FindAsync(
-            subject: await _userManager.GetUserIdAsync(user),
-            client: (await _applicationManager.GetIdAsync(application))!,
-            status: Statuses.Valid,
-            type: AuthorizationTypes.Permanent,
-            scopes: request.GetScopes()).ToListAsync();
+        var authorizations = await _authorizationManager
+            .FindAsync(
+                subject: await _userManager.GetUserIdAsync(user),
+                client: (await _applicationManager.GetIdAsync(application))!,
+                status: Statuses.Valid,
+                type: AuthorizationTypes.Permanent,
+                scopes: request.GetScopes()
+            )
+            .ToListAsync();
 
         // Note: the same check is already made in the other action but is repeated
         // here to ensure a malicious user can't abuse this POST-only endpoint and
         // force it to return a valid response without the external authorization.
-        if (authorizations.Count == 0 && await _applicationManager.HasConsentTypeAsync(application, ConsentTypes.External))
+        if (
+            authorizations.Count == 0
+            && await _applicationManager.HasConsentTypeAsync(application, ConsentTypes.External)
+        )
         {
             return Forbid(
                 authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                properties: new AuthenticationProperties(new Dictionary<string, string?>
-                {
-                    [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.ConsentRequired,
-                    [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
-                        "The logged in user is not allowed to access this client application."
-                }));
+                properties: new AuthenticationProperties(
+                    new Dictionary<string, string?>
+                    {
+                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.ConsentRequired,
+                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                            "The logged in user is not allowed to access this client application.",
+                    }
+                )
+            );
         }
 
         var principal = await _signInManager.CreateUserPrincipalAsync(user);
@@ -100,7 +112,8 @@ public class AuthorizationController : Controller
                 subject: await _userManager.GetUserIdAsync(user),
                 client: (await _applicationManager.GetIdAsync(application))!,
                 type: AuthorizationTypes.Permanent,
-                scopes: principal.GetScopes());
+                scopes: principal.GetScopes()
+            );
         }
 
         principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(authorization));
@@ -119,8 +132,8 @@ public class AuthorizationController : Controller
     [IgnoreAntiforgeryToken]
     public async Task<IActionResult> Authorize()
     {
-        var request = HttpContext.GetOpenIddictServerRequest() ??
-            throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
+        var request = HttpContext.GetOpenIddictServerRequest()
+            ?? throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
 
         // If prompt=login was specified by the client application,
         // immediately return the user agent to the login page.
@@ -130,9 +143,9 @@ public class AuthorizationController : Controller
             // is removed from the authorization request payload before redirecting the user.
             var prompt = string.Join(" ", request.GetPromptValues().Remove(PromptValues.Login));
 
-            var parameters = Request.HasFormContentType ?
-                Request.Form.Where(parameter => parameter.Key != Parameters.Prompt).ToList() :
-                Request.Query.Where(parameter => parameter.Key != Parameters.Prompt).ToList();
+            var parameters = Request.HasFormContentType
+                ? Request.Form.Where(parameter => parameter.Key != Parameters.Prompt).ToList()
+                : Request.Query.Where(parameter => parameter.Key != Parameters.Prompt).ToList();
 
             parameters.Add(KeyValuePair.Create(Parameters.Prompt, new StringValues(prompt)));
 
@@ -140,16 +153,23 @@ public class AuthorizationController : Controller
                 authenticationSchemes: IdentityConstants.ApplicationScheme,
                 properties: new AuthenticationProperties
                 {
-                    RedirectUri = Request.PathBase + Request.Path + QueryString.Create(parameters)
-                });
+                    RedirectUri = Request.PathBase + Request.Path + QueryString.Create(parameters),
+                }
+            );
         }
 
         // Retrieve the user principal stored in the authentication cookie.
         // If a max_age parameter was provided, ensure that the cookie is not too old.
         // If the user principal can't be extracted or the cookie is too old, redirect the user to the login page.
         var result = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
-        if (!result.Succeeded || (request.MaxAge != null && result.Properties?.IssuedUtc != null &&
-            DateTimeOffset.UtcNow - result.Properties.IssuedUtc > TimeSpan.FromSeconds(request.MaxAge.Value)))
+        if (
+            !result.Succeeded
+            || (
+                request.MaxAge != null
+                && result.Properties?.IssuedUtc != null
+                && DateTimeOffset.UtcNow - result.Properties.IssuedUtc > TimeSpan.FromSeconds(request.MaxAge.Value)
+            )
+        )
         {
             // If the client application requested promptless authentication,
             // return an error indicating that the user is not logged in.
@@ -157,37 +177,51 @@ public class AuthorizationController : Controller
             {
                 return Forbid(
                     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                    properties: new AuthenticationProperties(new Dictionary<string, string?>
-                    {
-                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.LoginRequired,
-                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The user is not logged in."
-                    }));
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.LoginRequired,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The user is not logged in.",
+                        }
+                    )
+                );
             }
 
             return Challenge(
                 authenticationSchemes: IdentityConstants.ApplicationScheme,
                 properties: new AuthenticationProperties
                 {
-                    RedirectUri = Request.PathBase + Request.Path + QueryString.Create(
-                        Request.HasFormContentType ? Request.Form.ToList() : Request.Query.ToList())
-                });
+                    RedirectUri =
+                        Request.PathBase
+                        + Request.Path
+                        + QueryString.Create(
+                            Request.HasFormContentType ? Request.Form.ToList() : Request.Query.ToList()
+                        ),
+                }
+            );
         }
 
         // Retrieve the profile of the logged in user.
-        var user = await _userManager.GetUserAsync(result.Principal) ??
-            throw new InvalidOperationException("The user details cannot be retrieved.");
+        var user = await _userManager.GetUserAsync(result.Principal)
+            ?? throw new InvalidOperationException("The user details cannot be retrieved.");
 
         // Retrieve the application details from the database.
-        var application = await _applicationManager.FindByClientIdAsync(request.ClientId!) ??
-            throw new InvalidOperationException("Details concerning the calling client application cannot be found.");
+        var application = await _applicationManager.FindByClientIdAsync(request.ClientId!)
+            ?? throw new InvalidOperationException(
+                "Details concerning the calling client application cannot be found."
+            );
 
         // Retrieve the permanent authorizations associated with the user and the calling client application.
-        var authorizations = await _authorizationManager.FindAsync(
-            subject: await _userManager.GetUserIdAsync(user),
-            client: (await _applicationManager.GetIdAsync(application))!,
-            status: Statuses.Valid,
-            type: AuthorizationTypes.Permanent,
-            scopes: request.GetScopes()).ToListAsync();
+        var authorizations = await _authorizationManager
+            .FindAsync(
+                subject: await _userManager.GetUserIdAsync(user),
+                client: (await _applicationManager.GetIdAsync(application))!,
+                status: Statuses.Valid,
+                type: AuthorizationTypes.Permanent,
+                scopes: request.GetScopes()
+            )
+            .ToListAsync();
 
         switch (await _applicationManager.GetConsentTypeAsync(application))
         {
@@ -196,12 +230,15 @@ public class AuthorizationController : Controller
             case ConsentTypes.External when authorizations.Count == 0:
                 return Forbid(
                     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                    properties: new AuthenticationProperties(new Dictionary<string, string?>
-                    {
-                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.ConsentRequired,
-                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
-                            "The logged in user is not allowed to access this client application."
-                    }));
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.ConsentRequired,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The logged in user is not allowed to access this client application.",
+                        }
+                    )
+                );
 
             // If the consent is implicit or if an authorization was found,
             // return an authorization response without displaying the consent form.
@@ -226,7 +263,8 @@ public class AuthorizationController : Controller
                         subject: await _userManager.GetUserIdAsync(user),
                         client: (await _applicationManager.GetIdAsync(application))!,
                         type: AuthorizationTypes.Permanent,
-                        scopes: principal.GetScopes());
+                        scopes: principal.GetScopes()
+                    );
                 }
 
                 principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(authorization));
@@ -244,20 +282,25 @@ public class AuthorizationController : Controller
             case ConsentTypes.Systematic when request.HasPromptValue(PromptValues.None):
                 return Forbid(
                     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                    properties: new AuthenticationProperties(new Dictionary<string, string?>
-                    {
-                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.ConsentRequired,
-                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
-                            "Interactive user consent is required."
-                    }));
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.ConsentRequired,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "Interactive user consent is required.",
+                        }
+                    )
+                );
 
             // In every other case, render the consent form.
             default:
-                return View(new AuthorizeViewModel
-                {
-                    ApplicationName = await _applicationManager.GetDisplayNameAsync(application) ?? string.Empty,
-                    Scope = request.Scope ?? string.Empty
-                });
+                return View(
+                    new AuthorizeViewModel
+                    {
+                        ApplicationName = await _applicationManager.GetDisplayNameAsync(application) ?? string.Empty,
+                        Scope = request.Scope ?? string.Empty,
+                    }
+                );
         }
     }
 
@@ -265,7 +308,10 @@ public class AuthorizationController : Controller
     [HttpPost("~/connect/ott")]
     public async Task<IActionResult> CreateOneTimeToken()
     {
-        var token = await _oneTimeTokenService.CreateTokenAsync(DateTimeOffset.Now.AddHours(1), SharedGlobals.Scopes.Api);
+        var token = await _oneTimeTokenService.CreateTokenAsync(
+            DateTimeOffset.Now.AddHours(1),
+            SharedGlobals.Scopes.Api
+        );
         return Ok(token);
     }
 
@@ -276,13 +322,15 @@ public class AuthorizationController : Controller
     [HttpPost("~/connect/token"), Produces("application/json")]
     public async Task<IActionResult> Exchange()
     {
-        var request = HttpContext.GetOpenIddictServerRequest() ??
-            throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
+        var request = HttpContext.GetOpenIddictServerRequest()
+            ?? throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
 
         if (request.IsAuthorizationCodeGrantType() || request.IsRefreshTokenGrantType())
         {
             // Retrieve the claims principal stored in the authorization code/device code/refresh token.
-            var principal = (await HttpContext.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme)).Principal;
+            var principal = (
+                await HttpContext.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme)
+            ).Principal;
 
             if (principal == null)
             {
@@ -298,11 +346,15 @@ public class AuthorizationController : Controller
             {
                 return Forbid(
                     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                    properties: new AuthenticationProperties(new Dictionary<string, string?>
-                    {
-                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
-                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The token is no longer valid."
-                    }));
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The token is no longer valid.",
+                        }
+                    )
+                );
             }
 
             // Ensure the user is still allowed to sign in.
@@ -310,11 +362,15 @@ public class AuthorizationController : Controller
             {
                 return Forbid(
                     authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                    properties: new AuthenticationProperties(new Dictionary<string, string?>
-                    {
-                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
-                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The user is no longer allowed to sign in."
-                    }));
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The user is no longer allowed to sign in.",
+                        }
+                    )
+                );
             }
 
             foreach (var claim in principal.Claims)
@@ -358,10 +414,8 @@ public class AuthorizationController : Controller
         // the RedirectUri specified in the authentication properties if none was set.
         return SignOut(
             authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-            properties: new AuthenticationProperties
-            {
-                RedirectUri = "/"
-            });
+            properties: new AuthenticationProperties { RedirectUri = "/" }
+        );
     }
 
     private static IEnumerable<string> GetDestinations(Claim claim, ClaimsPrincipal principal)
@@ -397,7 +451,8 @@ public class AuthorizationController : Controller
                 yield break;
 
             // Never include the security stamp in the access and identity tokens, as it's a secret value.
-            case "AspNet.Identity.SecurityStamp": yield break;
+            case "AspNet.Identity.SecurityStamp":
+                yield break;
 
             default:
                 yield return Destinations.AccessToken;

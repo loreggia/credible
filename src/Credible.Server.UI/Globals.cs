@@ -6,6 +6,4 @@ global using MudBlazor;
 
 namespace Credible.Server.UI;
 
-public static class Globals
-{
-}
+public static class Globals { }

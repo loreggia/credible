@@ -84,22 +84,27 @@ public partial class FolderTreeView
 
         try
         {
-            var response = await HttpClient.GetFromJsonAsync("folders", GeneratedJsonContext.Web.ListResponseFolderListItem);
+            var response = await HttpClient.GetFromJsonAsync(
+                "folders",
+                GeneratedJsonContext.Web.ListResponseFolderListItem
+            );
 
             if (response?.Items != null)
             {
                 foreach (var folder in response.Items)
                 {
-                    _items.Add(new Folder
-                    {
-                        Uid = folder.Uid,
-                        Name = folder.Name,
-                        ParentUid = folder.ParentUid,
-                        IconName = folder.Icon,
-                        Icon = IconProvider.GetIcon(folder.Icon),
-                        SortOrder = folder.SortOrder,
-                        AllowEdit = folder.Permission == PermissionLevel.Write
-                    });
+                    _items.Add(
+                        new Folder
+                        {
+                            Uid = folder.Uid,
+                            Name = folder.Name,
+                            ParentUid = folder.ParentUid,
+                            IconName = folder.Icon,
+                            Icon = IconProvider.GetIcon(folder.Icon),
+                            SortOrder = folder.SortOrder,
+                            AllowEdit = folder.Permission == PermissionLevel.Write,
+                        }
+                    );
                 }
 
                 foreach (var folder in _items)
@@ -130,8 +135,9 @@ public partial class FolderTreeView
     {
         try
         {
-            if (!args.DroppedItem.AllowEdit ||
-                args is { Target: DropTargetRelation.Child, TargetItem.AllowEdit: false })
+            if (
+                !args.DroppedItem.AllowEdit || args is { Target: DropTargetRelation.Child, TargetItem.AllowEdit: false }
+            )
             {
                 Snackbar.Add("Insufficient permissions.", Severity.Error);
                 return;
@@ -151,7 +157,7 @@ public partial class FolderTreeView
             args.DroppedItem.Parent = args.Target switch
             {
                 DropTargetRelation.Child => args.TargetItem,
-                _ => args.TargetItem.Parent
+                _ => args.TargetItem.Parent,
             };
             args.DroppedItem.ParentUid = args.DroppedItem.Parent?.Uid;
 
@@ -159,14 +165,14 @@ public partial class FolderTreeView
             var targetList = args.Target switch
             {
                 DropTargetRelation.Child => args.TargetItem.Children,
-                _ => args.TargetItem.Parent?.Children
+                _ => args.TargetItem.Parent?.Children,
             } ?? _items;
 
             var targetIndex = args.Target switch
             {
                 DropTargetRelation.Before => targetList.IndexOf(args.TargetItem) - 1,
                 DropTargetRelation.After => targetList.IndexOf(args.TargetItem) + 1,
-                _ => 0
+                _ => 0,
             };
 
             if (targetIndex < 0)
@@ -189,10 +195,7 @@ public partial class FolderTreeView
 
     private async Task ShowEditDialogAsync(string title, Folder folder)
     {
-        var parameters = new DialogParameters
-        {
-            { nameof(EditFolderDialog.Folder), folder }
-        };
+        var parameters = new DialogParameters { { nameof(EditFolderDialog.Folder), folder } };
         var dialog = await DialogService.ShowAsync<EditFolderDialog>(title, parameters);
         var result = await dialog.Result;
 

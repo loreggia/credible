@@ -20,13 +20,16 @@ public class TextTransformHandlerTest
 
         var input = $"Test{NewLine}Test 2";
 
-        var result = await handler.ExecuteAsync(input, new TextTransformOptions
-        {
-            Expression = expression,
-            IgnoreCase = ignoreCase,
-            Mode = mode,
-            Value = "NewValue"
-        });
+        var result = await handler.ExecuteAsync(
+            input,
+            new TextTransformOptions
+            {
+                Expression = expression,
+                IgnoreCase = ignoreCase,
+                Mode = mode,
+                Value = "NewValue",
+            }
+        );
 
         await Assert.That(result).IsEqualTo(input);
     }
@@ -47,13 +50,16 @@ public class TextTransformHandlerTest
     {
         var handler = new TextTransformHandler();
 
-        var result = await handler.ExecuteAsync($"Test a{NewLine}test 2{NewLine}Test B", new TextTransformOptions
-        {
-            Expression = "Test\\s.",
-            Mode = TextTransformMode.RegEx,
-            Value = "Hello",
-            IgnoreCase = false
-        });
+        var result = await handler.ExecuteAsync(
+            $"Test a{NewLine}test 2{NewLine}Test B",
+            new TextTransformOptions
+            {
+                Expression = "Test\\s.",
+                Mode = TextTransformMode.RegEx,
+                Value = "Hello",
+                IgnoreCase = false,
+            }
+        );
 
         await Assert.That(result).IsEqualTo($"Hello{NewLine}test 2{NewLine}Hello");
     }
@@ -63,13 +69,16 @@ public class TextTransformHandlerTest
     {
         var handler = new TextTransformHandler();
 
-        var result = await handler.ExecuteAsync($"Test a{NewLine}test 2{NewLine}Test B", new TextTransformOptions
-        {
-            Expression = "test\\s[a-z]",
-            Mode = TextTransformMode.RegEx,
-            Value = "Hello",
-            IgnoreCase = true
-        });
+        var result = await handler.ExecuteAsync(
+            $"Test a{NewLine}test 2{NewLine}Test B",
+            new TextTransformOptions
+            {
+                Expression = "test\\s[a-z]",
+                Mode = TextTransformMode.RegEx,
+                Value = "Hello",
+                IgnoreCase = true,
+            }
+        );
 
         await Assert.That(result).IsEqualTo($"Hello{NewLine}test 2{NewLine}Hello");
     }
@@ -79,13 +88,16 @@ public class TextTransformHandlerTest
     {
         var handler = new TextTransformHandler();
 
-        var result = await handler.ExecuteAsync($"Test{NewLine}test 2", new TextTransformOptions
-        {
-            Expression = "Test",
-            Mode = TextTransformMode.Replace,
-            Value = "Hello",
-            IgnoreCase = false
-        });
+        var result = await handler.ExecuteAsync(
+            $"Test{NewLine}test 2",
+            new TextTransformOptions
+            {
+                Expression = "Test",
+                Mode = TextTransformMode.Replace,
+                Value = "Hello",
+                IgnoreCase = false,
+            }
+        );
 
         await Assert.That(result).IsEqualTo($"Hello{NewLine}test 2");
     }
@@ -95,13 +107,16 @@ public class TextTransformHandlerTest
     {
         var handler = new TextTransformHandler();
 
-        var result = await handler.ExecuteAsync($"Test{NewLine}test 2", new TextTransformOptions
-        {
-            Expression = "Test",
-            Mode = TextTransformMode.Replace,
-            Value = "Hello",
-            IgnoreCase = true
-        });
+        var result = await handler.ExecuteAsync(
+            $"Test{NewLine}test 2",
+            new TextTransformOptions
+            {
+                Expression = "Test",
+                Mode = TextTransformMode.Replace,
+                Value = "Hello",
+                IgnoreCase = true,
+            }
+        );
 
         await Assert.That(result).IsEqualTo($"Hello{NewLine}Hello 2");
     }

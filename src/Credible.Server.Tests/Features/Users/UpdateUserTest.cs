@@ -22,8 +22,12 @@ public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
     [Test]
     public async Task NonExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "test@email", false, null)))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert
+            .ThrowsAsync<ApiException>(() =>
+                Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "test@email", false, null))
+            )
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.NotFound);
     }
 
     [Test]
@@ -50,10 +54,18 @@ public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
     [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.Empty, "test@email", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "email", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "@email", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "email@", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateUserRequest(Guid.Empty, "test@email", false, null))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "email", false, null))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "@email", false, null))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "email@", false, null))
+        );
     }
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)

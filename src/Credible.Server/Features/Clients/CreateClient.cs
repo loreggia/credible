@@ -20,7 +20,10 @@ public static class CreateClient
             _validator = validator;
         }
 
-        public async Task<CreateClientResponse> HandleAsync(CreateClientRequest request, CancellationToken cancellationToken = default)
+        public async Task<CreateClientResponse> HandleAsync(
+            CreateClientRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
@@ -34,8 +37,8 @@ public static class CreateClient
                 {
                     OpenIddictConstants.Permissions.Endpoints.Token,
                     OpenIddictConstants.Permissions.GrantTypes.ClientCredentials,
-                    OpenIddictConstants.Permissions.Prefixes.Scope + SharedGlobals.Scopes.Api
-                }
+                    OpenIddictConstants.Permissions.Prefixes.Scope + SharedGlobals.Scopes.Api,
+                },
             };
             var appObject = await _applicationManager.CreateAsync(desc, cancellationToken);
             var name = await _applicationManager.GetDisplayNameAsync(appObject, cancellationToken);

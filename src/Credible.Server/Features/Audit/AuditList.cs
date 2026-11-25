@@ -20,13 +20,15 @@ public static class AuditList
             _validator = validator;
         }
 
-        public async Task<ListResponse<AuditListItem>> HandleAsync(AuditListRequest request, CancellationToken cancellationToken)
+        public async Task<ListResponse<AuditListItem>> HandleAsync(
+            AuditListRequest request,
+            CancellationToken cancellationToken
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var query = _dbContext
-                .Audit
-                .Where(a => a.Table != "OpenIddictTokens")
+                .Audit.Where(a => a.Table != "OpenIddictTokens")
                 .Filtered(request, f => x => x.UserId.Contains(f) || x.Table!.Contains(f) || x.Type.Contains(f));
 
             var totalCount = await query.CountAsync(cancellationToken);
@@ -34,7 +36,16 @@ public static class AuditList
             var items = await query
                 .OrderByDescending(x => x.Date)
                 .Paged(request)
-                .Select(x => new AuditListItem(x.Date, x.Type, x.UserId, x.Table, x.PrimaryKey, x.AffectedColumns, x.OldValues, x.NewValues))
+                .Select(x => new AuditListItem(
+                    x.Date,
+                    x.Type,
+                    x.UserId,
+                    x.Table,
+                    x.PrimaryKey,
+                    x.AffectedColumns,
+                    x.OldValues,
+                    x.NewValues
+                ))
                 .ToListAsync(cancellationToken);
 
             return new ListResponse<AuditListItem>(totalCount, items);

@@ -7,13 +7,21 @@ namespace Credible.Transforms.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddTransforms(this IServiceCollection services, Action<TransformOptions>? configureOptions = null)
+    public static IServiceCollection AddTransforms(
+        this IServiceCollection services,
+        Action<TransformOptions>? configureOptions = null
+    )
     {
-        services.AddOptions<TransformOptions>()
+        services
+            .AddOptions<TransformOptions>()
             .Configure(options =>
             {
-                options.Definitions.Add(new TransformHandlerDefinition(HandlerNames.Json, typeof(JsonTransformHandler)));
-                options.Definitions.Add(new TransformHandlerDefinition(HandlerNames.Text, typeof(TextTransformHandler)));
+                options.Definitions.Add(
+                    new TransformHandlerDefinition(HandlerNames.Json, typeof(JsonTransformHandler))
+                );
+                options.Definitions.Add(
+                    new TransformHandlerDefinition(HandlerNames.Text, typeof(TextTransformHandler))
+                );
                 configureOptions?.Invoke(options);
             })
             .ValidateDataAnnotations()

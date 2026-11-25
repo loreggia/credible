@@ -39,12 +39,26 @@ public partial class EditFolderDialog
             if (Folder.Uid == null)
             {
                 var request = new CreateFolderRequest(Folder.Name!, Folder.ParentUid, Folder.IconName);
-                response = await HttpClient.PostAsJsonAsync("Folders", request, GeneratedJsonContext.Web.CreateFolderRequest);
+                response = await HttpClient.PostAsJsonAsync(
+                    "Folders",
+                    request,
+                    GeneratedJsonContext.Web.CreateFolderRequest
+                );
             }
             else
             {
-                var request = new UpdateFolderRequest(Folder.Uid.Value, Folder.Name!, Folder.ParentUid, Folder.IconName, Folder.SortOrder);
-                response = await HttpClient.PutAsJsonAsync($"Folders/{Folder.Uid}", request, GeneratedJsonContext.Web.UpdateFolderRequest);
+                var request = new UpdateFolderRequest(
+                    Folder.Uid.Value,
+                    Folder.Name!,
+                    Folder.ParentUid,
+                    Folder.IconName,
+                    Folder.SortOrder
+                );
+                response = await HttpClient.PutAsJsonAsync(
+                    $"Folders/{Folder.Uid}",
+                    request,
+                    GeneratedJsonContext.Web.UpdateFolderRequest
+                );
             }
 
             if (!response.IsSuccessStatusCode)
@@ -55,7 +69,9 @@ public partial class EditFolderDialog
 
             if (Folder.Uid == null)
             {
-                var createResponse = await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Web.CreateFolderResponse);
+                var createResponse = await response.Content.ReadFromJsonAsync(
+                    GeneratedJsonContext.Web.CreateFolderResponse
+                );
                 if (createResponse != null)
                 {
                     Folder.Uid = createResponse.Uid;
@@ -64,11 +80,18 @@ public partial class EditFolderDialog
 
             if (Folder.Uid != null && Folder.Permissions != null)
             {
-                var permissions = Folder
-                    .Permissions
-                    .Select(p => new PermissionUpdateItem(p.Uid, p.ObjectUid, p.Type, p.Level));
+                var permissions = Folder.Permissions.Select(p => new PermissionUpdateItem(
+                    p.Uid,
+                    p.ObjectUid,
+                    p.Type,
+                    p.Level
+                ));
                 var permissionsRequest = new UpdateFolderPermissionsRequest(Folder.Uid.Value, permissions);
-                response = await HttpClient.PutAsJsonAsync($"Folders/{Folder.Uid}/Permissions", permissionsRequest, GeneratedJsonContext.Web.UpdateFolderPermissionsRequest);
+                response = await HttpClient.PutAsJsonAsync(
+                    $"Folders/{Folder.Uid}/Permissions",
+                    permissionsRequest,
+                    GeneratedJsonContext.Web.UpdateFolderPermissionsRequest
+                );
             }
 
             Snackbar.HandleResponse(response);

@@ -47,11 +47,14 @@ public class EnumerableExtensionsTest
 
         await Assert.ThrowsAsync<OperationCanceledException>(async () =>
         {
-            await source.WhereAsync(async (x, ct) =>
-            {
-                await Task.Delay(1000, ct);
-                return x == 5;
-            }, cts.Token);
+            await source.WhereAsync(
+                async (x, ct) =>
+                {
+                    await Task.Delay(1000, ct);
+                    return x == 5;
+                },
+                cts.Token
+            );
         });
     }
 
@@ -63,11 +66,14 @@ public class EnumerableExtensionsTest
 
         await Assert.ThrowsAsync<OperationCanceledException>(async () =>
         {
-            await source.WhereAsync(async x =>
-            {
-                await Task.Delay(1000, CancellationToken.None);
-                return x == 5;
-            }, cts.Token);
+            await source.WhereAsync(
+                async x =>
+                {
+                    await Task.Delay(1000, CancellationToken.None);
+                    return x == 5;
+                },
+                cts.Token
+            );
         });
     }
 }

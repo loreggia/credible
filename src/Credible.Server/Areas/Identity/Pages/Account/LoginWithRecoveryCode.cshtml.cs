@@ -12,7 +12,10 @@ namespace Credible.Server.Areas.Identity.Pages.Account
         private readonly ILogger<LoginWithRecoveryCodeModel> _logger;
         private readonly SignInManager<UserEntity> _signInManager;
 
-        public LoginWithRecoveryCodeModel(SignInManager<UserEntity> signInManager, ILogger<LoginWithRecoveryCodeModel> logger)
+        public LoginWithRecoveryCodeModel(
+            SignInManager<UserEntity> signInManager,
+            ILogger<LoginWithRecoveryCodeModel> logger
+        )
         {
             _signInManager = signInManager;
             _logger = logger;

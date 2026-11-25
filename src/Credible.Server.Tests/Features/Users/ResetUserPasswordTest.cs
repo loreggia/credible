@@ -8,8 +8,10 @@ public class ResetUserPasswordTest : FeatureTest<ResetUserPassword.Handler>
     [Test]
     public async Task NonExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new ResetUserPasswordRequest(Guid.NewGuid())))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new ResetUserPasswordRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.NotFound);
     }
 
     [Test]
@@ -29,6 +31,8 @@ public class ResetUserPasswordTest : FeatureTest<ResetUserPassword.Handler>
     [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new ResetUserPasswordRequest(Guid.Empty)));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new ResetUserPasswordRequest(Guid.Empty))
+        );
     }
 }

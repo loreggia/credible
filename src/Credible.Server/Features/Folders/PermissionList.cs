@@ -22,7 +22,10 @@ public static class PermissionList
             _validator = validator;
         }
 
-        public async Task<ListResponse<PermissionListItem>> HandleAsync(FolderPermissionListRequest request, CancellationToken cancellationToken = default)
+        public async Task<ListResponse<PermissionListItem>> HandleAsync(
+            FolderPermissionListRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
@@ -38,9 +41,13 @@ public static class PermissionList
 
             var totalCount = folder.Permissions.Count;
 
-            var filtered = folder.Permissions.Filtered(request, filter => x => x.ObjectName.Contains(filter, StringComparison.InvariantCultureIgnoreCase));
+            var filtered = folder.Permissions.Filtered(request, filter =>
+                x => x.ObjectName.Contains(filter, StringComparison.InvariantCultureIgnoreCase)
+            );
             var paged = filtered.OrderBy(x => x.ObjectName).Paged(request);
-            var items = paged.Select(p => new PermissionListItem(p.Uid, p.Type, p.ObjectUid, p.ObjectName, p.Level)).ToList();
+            var items = paged
+                .Select(p => new PermissionListItem(p.Uid, p.Type, p.ObjectUid, p.ObjectName, p.Level))
+                .ToList();
 
             return new ListResponse<PermissionListItem>(totalCount, items);
         }

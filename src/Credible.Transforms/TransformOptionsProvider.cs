@@ -14,9 +14,9 @@ public class TransformOptionsProvider : ITransformOptionsProvider
 
     public object? Create(string transformType, IDictionary<string, string?>? options)
     {
-        var definition = _handlerProvider
-            .Definitions
-            .FirstOrDefault(d => string.Equals(d.Name, transformType, StringComparison.InvariantCultureIgnoreCase));
+        var definition = _handlerProvider.Definitions.FirstOrDefault(d =>
+            string.Equals(d.Name, transformType, StringComparison.InvariantCultureIgnoreCase)
+        );
 
         if (definition == null)
         {

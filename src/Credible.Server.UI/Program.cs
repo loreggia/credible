@@ -13,7 +13,8 @@ var services = builder.Services;
 var baseAddress = builder.HostEnvironment.BaseAddress.TrimEnd('/');
 
 var apiBaseAddress = new Uri($"{baseAddress}/api/v1/");
-services.AddHttpClient("Default", options => options.BaseAddress = apiBaseAddress)
+services
+    .AddHttpClient("Default", options => options.BaseAddress = apiBaseAddress)
     .AddHttpMessageHandler<BaseAddressAuthorizationMessageHandler>();
 services.AddHttpClient("Unauthenticated", client => client.BaseAddress = apiBaseAddress);
 

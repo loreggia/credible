@@ -8,23 +8,23 @@ public sealed class SetEnvVarCommand : Command
     public static readonly Option<string> SecretOption = new("--secret", "-s")
     {
         Description = "The path/name of the secret in the form '<folder-name>/<subfolder-name>/<secret-name>'",
-        Required = true
+        Required = true,
     };
 
     public static readonly Option<bool> SystemOption = new("--system", "-sys")
     {
-        Description = "Sets the environment variable for system instead of the current process environment"
+        Description = "Sets the environment variable for system instead of the current process environment",
     };
 
     public static readonly Option<bool> UserOption = new("--user", "-u")
     {
-        Description = "Sets the environment variable for the current user instead of the current process environment"
+        Description = "Sets the environment variable for the current user instead of the current process environment",
     };
 
     public static readonly Option<string> VariableOption = new("--variable", "-var")
     {
         Description = "The name of the environment variable",
-        Required = true
+        Required = true,
     };
 
     public SetEnvVarCommand(IServiceProvider serviceProvider)
@@ -67,7 +67,12 @@ public sealed class SetEnvVarCommand : Command
             {
                 target = EnvironmentVariableTarget.Machine;
             }
-            _logger.LogInformation("Setting {target} environment variable {variable} to secret {name}.", target, variable, secret);
+            _logger.LogInformation(
+                "Setting {target} environment variable {variable} to secret {name}.",
+                target,
+                variable,
+                secret
+            );
 
             try
             {

@@ -19,24 +19,22 @@ public class UnhandledExceptionMiddleware : IMiddleware
         {
             await next(context);
         }
-        catch (ApiException ex)
-            when (LogApiException(ex))
+        catch (ApiException ex) when (LogApiException(ex))
         {
             var errorResponse = new ErrorResponse(ex.Message, ex.Errors.Select(e => new ErrorDetail(e)).ToArray());
             context.Response.StatusCode = (int)ex.StatusCode;
             await context.Response.WriteAsJsonAsync(errorResponse);
         }
-        catch (ValidationException ex)
-            when (LogValidationException(ex))
+        catch (ValidationException ex) when (LogValidationException(ex))
         {
             var errorResponse = new ErrorResponse(
                 "Invalid request",
-                ex.Errors.Select(e => new ErrorDetail(e.ErrorMessage, e.PropertyName)).ToArray());
+                ex.Errors.Select(e => new ErrorDetail(e.ErrorMessage, e.PropertyName)).ToArray()
+            );
             context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
             await context.Response.WriteAsJsonAsync(errorResponse);
         }
-        catch (Exception ex)
-            when (LogException(ex))
+        catch (Exception ex) when (LogException(ex))
         {
             var errorResponse = new ErrorResponse(ex.Message);
             context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;

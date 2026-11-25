@@ -26,7 +26,7 @@ public class RegisterClientStartupService : IHostedService
             authority + "/authentication/login-callback",
             // add swagger callback URL
             authority + "/docs/oauth-receiver.html",
-            authority + "/docs/"
+            authority + "/docs/",
         };
 
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
@@ -53,10 +53,10 @@ public class RegisterClientStartupService : IHostedService
                 Permissions.Scopes.Profile,
                 Permissions.Scopes.Roles,
                 Permissions.Prefixes.Scope + SharedGlobals.Scopes.Admin,
-                Permissions.Prefixes.Scope + SharedGlobals.Scopes.Api
+                Permissions.Prefixes.Scope + SharedGlobals.Scopes.Api,
             },
             ClientType = ClientTypes.Public,
-            ConsentType = ConsentTypes.Implicit
+            ConsentType = ConsentTypes.Implicit,
         };
 
         foreach (var url in uiRedirectUrls)

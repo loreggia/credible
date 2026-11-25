@@ -20,15 +20,17 @@ public static class UpdateTransform
             _validator = validator;
         }
 
-        public async Task<UpdateTransformResponse> HandleAsync(UpdateTransformRequest request, CancellationToken cancellationToken = default)
+        public async Task<UpdateTransformResponse> HandleAsync(
+            UpdateTransformRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var entity = await _dbContext
-                             .Transforms
-                             .Include(t => t.Steps)
-                             .FindByUidAsync(request.Uid, cancellationToken)
-                         ?? throw ApiException.NotFound();
+                .Transforms.Include(t => t.Steps)
+                .FindByUidAsync(request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
 
             entity.Name = request.Name;
 
@@ -49,12 +51,14 @@ public static class UpdateTransform
 
             foreach (var newStep in toAdd)
             {
-                entity.Steps.Add(new TransformStepEntity
-                {
-                    Name = newStep.Name,
-                    Type = newStep.Type,
-                    Options = Shared.SerializeOptions(newStep.Options)
-                });
+                entity.Steps.Add(
+                    new TransformStepEntity
+                    {
+                        Name = newStep.Name,
+                        Type = newStep.Type,
+                        Options = Shared.SerializeOptions(newStep.Options),
+                    }
+                );
             }
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);

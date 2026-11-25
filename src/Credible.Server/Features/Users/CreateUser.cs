@@ -24,29 +24,30 @@ public static class CreateUser
             _validator = validator;
         }
 
-        public async Task<CreateUserResponse> HandleAsync(CreateUserRequest request, CancellationToken cancellationToken = default)
+        public async Task<CreateUserResponse> HandleAsync(
+            CreateUserRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var user = new UserEntity
-            {
-                UserName = request.Email,
-                Email = request.Email
-            };
+            var user = new UserEntity { UserName = request.Email, Email = request.Email };
 
             var password = Guid.NewGuid().ToString();
             var result = await _userManager.CreateAsync(user, password);
 
             if (!result.Succeeded)
             {
-                throw ApiException.Error("Failed to create the user.", result.Errors.Select(e => e.Description).ToArray());
+                throw ApiException.Error(
+                    "Failed to create the user.",
+                    result.Errors.Select(e => e.Description).ToArray()
+                );
             }
 
             if (request.Groups != null)
             {
                 var groups = await _dbContext
-                    .UserGroups
-                    .Where(g => request.Groups.Contains(g.Uid))
+                    .UserGroups.Where(g => request.Groups.Contains(g.Uid))
                     .ToListAsync(CancellationToken.None);
 
                 user.Groups.AddRange(groups);

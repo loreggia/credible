@@ -49,10 +49,20 @@ public class CreateUserTest : FeatureTest<CreateUser.Handler>
     [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest("", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest(null!, false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest("email", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest("email@", false, null)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserRequest("@email", false, null)));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new CreateUserRequest("", false, null))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new CreateUserRequest(null!, false, null))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new CreateUserRequest("email", false, null))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new CreateUserRequest("email@", false, null))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new CreateUserRequest("@email", false, null))
+        );
     }
 }

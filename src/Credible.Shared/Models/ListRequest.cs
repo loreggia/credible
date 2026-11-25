@@ -2,9 +2,7 @@ namespace Credible.Shared.Models;
 
 public abstract record ListRequest<T> : IListRequest
 {
-    protected ListRequest()
-    {
-    }
+    protected ListRequest() { }
 
     protected ListRequest(int? pageIndex, int? pageSize, string? filter)
     {

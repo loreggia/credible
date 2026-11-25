@@ -12,7 +12,8 @@ public class TransformHandlerDefinition
 
     public TransformHandlerDefinition(string name, Type type)
     {
-        TypeName = type.AssemblyQualifiedName ?? throw new ArgumentException("Invalid handler type specified.", nameof(type));
+        TypeName = type.AssemblyQualifiedName
+            ?? throw new ArgumentException("Invalid handler type specified.", nameof(type));
 
         Name = name;
         Type = new Lazy<Type?>(() => type);
@@ -37,7 +38,9 @@ public class TransformHandlerDefinition
         }
 
         var genericHandlerInterface = typeof(ITransformHandler<>);
-        var handlerInterface = Array.Find(Type.Value.GetInterfaces(), i => i.GetGenericTypeDefinition() == genericHandlerInterface);
+        var handlerInterface = Array.Find(Type.Value.GetInterfaces(), i =>
+            i.GetGenericTypeDefinition() == genericHandlerInterface
+        );
 
         return handlerInterface?.GetGenericArguments()[0];
     }

@@ -1,5 +1,5 @@
 # Example for running the server together with a PostgreSQL database behind an nginx-proxy container
-version: '3.4'
+version: "3.4"
 
 services:
   credible:

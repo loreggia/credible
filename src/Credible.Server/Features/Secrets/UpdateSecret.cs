@@ -24,16 +24,15 @@ public static class UpdateSecret
         public async Task HandleAsync(UpdateSecretRequest request, CancellationToken cancellationToken = default)
         {
             var query = await _dbContext
-                             .Secrets
-                             .Select(s => new
-                             {
-                                 Secret = s,
-                                 FolderUid = s.Folder.Uid
-                             })
-                             .FirstOrDefaultAsync(x => x.Secret.Uid == request.Uid, cancellationToken)
+                .Secrets.Select(s => new { Secret = s, FolderUid = s.Folder.Uid })
+                .FirstOrDefaultAsync(x => x.Secret.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
-            await _permissionService.RequireFolderPermissionAsync(query.FolderUid, PermissionLevel.Write, cancellationToken);
+            await _permissionService.RequireFolderPermissionAsync(
+                query.FolderUid,
+                PermissionLevel.Write,
+                cancellationToken
+            );
 
             var secret = query.Secret;
 
@@ -45,12 +44,8 @@ public static class UpdateSecret
             {
                 var deletedFileUids = request.DeletedFiles.ToArray();
                 var deletedFiles = await _dbContext
-                    .SecretFiles
-                    .Where(f => deletedFileUids.Contains(f.Uid))
-                    .Select(f => new SecretFileEntity
-                    {
-                        Id = f.Id
-                    })
+                    .SecretFiles.Where(f => deletedFileUids.Contains(f.Uid))
+                    .Select(f => new SecretFileEntity { Id = f.Id })
                     .ToListAsync(cancellationToken);
                 _dbContext.RemoveRange(deletedFiles);
             }

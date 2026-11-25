@@ -19,9 +19,15 @@ public class DeleteFolderTest : FeatureTest<DeleteFolder.Handler>
 
         await Handler.HandleAsync(new DeleteFolderRequest(folder1.Uid));
 
-        var folder2Order = await DbContext.Folders.Where(f => f.Uid == folder2.Uid).Select(f => f.SortOrder).FirstOrDefaultAsync();
+        var folder2Order = await DbContext
+            .Folders.Where(f => f.Uid == folder2.Uid)
+            .Select(f => f.SortOrder)
+            .FirstOrDefaultAsync();
         await Assert.That(folder2Order).IsEqualTo(0);
-        var folder3Order = await DbContext.Folders.Where(f => f.Uid == folder3.Uid).Select(f => f.SortOrder).FirstOrDefaultAsync();
+        var folder3Order = await DbContext
+            .Folders.Where(f => f.Uid == folder3.Uid)
+            .Select(f => f.SortOrder)
+            .FirstOrDefaultAsync();
         await Assert.That(folder3Order).IsEqualTo(1);
     }
 
@@ -57,17 +63,23 @@ public class DeleteFolderTest : FeatureTest<DeleteFolder.Handler>
 
         UseNormalUser(Guid.NewGuid());
 
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteFolderRequest(folder.Uid)))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteFolderRequest(folder.Uid)))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.Forbidden);
     }
 
     [Test]
     public async Task DeleteFolder_NonExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteFolderRequest(Guid.Empty)))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteFolderRequest(Guid.Empty)))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.NotFound);
 
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteFolderRequest(Guid.NewGuid())))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteFolderRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.NotFound);
     }
 }

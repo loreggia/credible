@@ -20,13 +20,14 @@ public static class TransformList
             _validator = validator;
         }
 
-        public async Task<ListResponse<TransformListItem>> HandleAsync(TransformListRequest request, CancellationToken cancellationToken = default)
+        public async Task<ListResponse<TransformListItem>> HandleAsync(
+            TransformListRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var query = _dbContext
-                .Transforms
-                .Filtered(request, filter => t => t.Name.ToLower().Contains(filter));
+            var query = _dbContext.Transforms.Filtered(request, filter => t => t.Name.ToLower().Contains(filter));
 
             var totalCount = await query.LongCountAsync(cancellationToken);
 

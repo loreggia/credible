@@ -50,7 +50,8 @@ public partial class IconSelection : IAsyncDisposable
 
     private bool Filter(string name)
     {
-        return string.IsNullOrEmpty(_searchValue) || name.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase);
+        return string.IsNullOrEmpty(_searchValue)
+            || name.Contains(_searchValue, StringComparison.InvariantCultureIgnoreCase);
     }
 
     private ValueTask<ItemsProviderResult<ListItem>> ItemsProvider(ItemsProviderRequest request)
@@ -71,7 +72,12 @@ public partial class IconSelection : IAsyncDisposable
     {
         _isExpanded = value;
 
-        if (value && SelectedIcon != null && _jsModule != null && IconProvider.IconNames.TryFindIndex(n => n == SelectedIcon, out var index))
+        if (
+            value
+            && SelectedIcon != null
+            && _jsModule != null
+            && IconProvider.IconNames.TryFindIndex(n => n == SelectedIcon, out var index)
+        )
         {
             await _jsModule.InvokeVoidAsync("scrollBy", _id, index * ItemHeight);
         }

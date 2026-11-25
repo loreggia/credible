@@ -69,7 +69,7 @@ public partial class PermissionSelection
             PermissionType.Client => Icons.Material.Filled.Apps,
             PermissionType.User => Icons.Material.Filled.Person,
             PermissionType.UserGroup => Icons.Material.Filled.Group,
-            _ => Icons.Material.Filled.QuestionMark
+            _ => Icons.Material.Filled.QuestionMark,
         };
     }
 
@@ -87,7 +87,9 @@ public partial class PermissionSelection
         }
         else
         {
-            _permissions.Add(new Permission(null, _newPermission.Type, _newPermission.Uid, _newPermission.Name, _newPermissionLevel));
+            _permissions.Add(
+                new Permission(null, _newPermission.Type, _newPermission.Uid, _newPermission.Name, _newPermissionLevel)
+            );
             _permissions.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
         }
 
@@ -100,11 +102,12 @@ public partial class PermissionSelection
     {
         try
         {
-            var request = new ObjectListRequest
-            {
-                Filter = value
-            };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<ObjectListItem>>("Permissions/Objects", request, ct);
+            var request = new ObjectListRequest { Filter = value };
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<ObjectListItem>>(
+                "Permissions/Objects",
+                request,
+                ct
+            );
             if (response?.Items != null)
             {
                 return response.Items;
@@ -135,14 +138,16 @@ public partial class PermissionSelection
             StateHasChanged();
 
             var request = new FolderPermissionListRequest(FolderUid.Value);
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<PermissionListItem>>($"Folders/{FolderUid}/Permissions", request);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<PermissionListItem>>(
+                $"Folders/{FolderUid}/Permissions",
+                request
+            );
 
             if (response?.Items != null)
             {
                 _permissions.Clear();
-                _permissions.AddRange(response
-                    .Items
-                    .Select(p => new Permission(p.Uid, p.Type, p.ObjectUid, p.Name, p.Level))
+                _permissions.AddRange(
+                    response.Items.Select(p => new Permission(p.Uid, p.Type, p.ObjectUid, p.Name, p.Level))
                 );
                 UpdateFilteredPermissions();
             }

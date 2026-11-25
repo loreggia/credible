@@ -19,15 +19,16 @@ public static class ExecuteTransformPreview
             _logger = logger;
         }
 
-        public async Task<ExecuteTransformPreviewResponse> HandleAsync(ExecuteTransformPreviewRequest request, CancellationToken cancellationToken = default)
+        public async Task<ExecuteTransformPreviewResponse> HandleAsync(
+            ExecuteTransformPreviewRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             var transform = _factory.Create(
                 null,
                 null,
-                request
-                    .Steps
-                    .Select(s => new TransformStepDefinition(null, null, s.Type, s.Options))
-                );
+                request.Steps.Select(s => new TransformStepDefinition(null, null, s.Type, s.Options))
+            );
 
             try
             {

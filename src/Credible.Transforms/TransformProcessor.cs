@@ -14,7 +14,11 @@ public class TransformProcessor : ITransformProcessor
         _stopwatch = new Stopwatch();
     }
 
-    public async Task<string> ExecuteAsync(Transform transform, string input, CancellationToken cancellationToken = default)
+    public async Task<string> ExecuteAsync(
+        Transform transform,
+        string input,
+        CancellationToken cancellationToken = default
+    )
     {
         using var scope = _logger.BeginScope("Executing transform '{name}' ({uid})", transform.Name, transform.Uid);
 
@@ -30,7 +34,12 @@ public class TransformProcessor : ITransformProcessor
                 continue;
             }
 
-            _logger.LogDebug("Executing step '{name}' ({uid}) with handler {type}.", step.Name, step.Uid, step.Handler.GetType().AssemblyQualifiedName);
+            _logger.LogDebug(
+                "Executing step '{name}' ({uid}) with handler {type}.",
+                step.Name,
+                step.Uid,
+                step.Handler.GetType().AssemblyQualifiedName
+            );
             _stopwatch.Restart();
             content = await step.Handler.ExecuteAsync(content, step.Options, cancellationToken);
             _stopwatch.Stop();

@@ -15,7 +15,11 @@ public class AuthTransformer : IOpenApiDocumentTransformer
         _authOptions = authOptions;
     }
 
-    public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
+    public Task TransformAsync(
+        OpenApiDocument document,
+        OpenApiDocumentTransformerContext context,
+        CancellationToken cancellationToken
+    )
     {
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
@@ -26,10 +30,12 @@ public class AuthTransformer : IOpenApiDocumentTransformer
         };
 
         document.Security ??= new List<OpenApiSecurityRequirement>();
-        document.Security.Add(new OpenApiSecurityRequirement
-        {
-            [new OpenApiSecuritySchemeReference("oidc")] = [SharedGlobals.Scopes.Admin, SharedGlobals.Scopes.Api]
-        });
+        document.Security.Add(
+            new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("oidc")] = [SharedGlobals.Scopes.Admin, SharedGlobals.Scopes.Api],
+            }
+        );
 
         return Task.CompletedTask;
     }

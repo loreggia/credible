@@ -12,7 +12,9 @@ public static class EnumExtensions
             return value.ToString().ToLower();
         }
 
-        return Attribute.GetCustomAttributes(field, typeof(DescriptionAttribute), false) is DescriptionAttribute[] { Length: > 0 } attributes
+        return
+            Attribute.GetCustomAttributes(field, typeof(DescriptionAttribute), false)
+                is DescriptionAttribute[] { Length: > 0 } attributes
             ? attributes[0].Description
             : value.ToString().ToLower();
     }

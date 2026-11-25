@@ -23,7 +23,7 @@ public static class DeleteUserGroup
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var secret = await _dbContext.UserGroups.FindByUidAsync(request.Uid, cancellationToken)
-                         ?? throw ApiException.NotFound();
+                ?? throw ApiException.NotFound();
 
             _dbContext.UserGroups.Remove(secret);
             await _dbContext.SaveChangesAsync(CancellationToken.None);

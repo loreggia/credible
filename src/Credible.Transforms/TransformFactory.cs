@@ -17,7 +17,7 @@ public class TransformFactory : ITransformFactory
             .Select(s => new TransformStep(s.Uid, s.Name)
             {
                 Handler = _handlerProvider.Create(s.Type),
-                Options = _optionsProvider.Create(s.Type, s.Options)
+                Options = _optionsProvider.Create(s.Type, s.Options),
             })
             .ToArray();
 

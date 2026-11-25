@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.json",
-  "include": [ "wwwroot/src" ]
+  "include": ["wwwroot/src"]
 }

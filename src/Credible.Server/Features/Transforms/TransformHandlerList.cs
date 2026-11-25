@@ -12,7 +12,10 @@ namespace Credible.Server.Features.Transforms;
 
 public static class TransformHandlerList
 {
-    private static readonly ConcurrentDictionary<TransformHandlerDefinition, IEnumerable<TransformHandlerOption>?> _optionsCache = new();
+    private static readonly ConcurrentDictionary<
+        TransformHandlerDefinition,
+        IEnumerable<TransformHandlerOption>?
+    > _optionsCache = new();
 
     public sealed class Handler : IRequestHandler<TransformHandlerListRequest, ListResponse<TransformHandlerListItem>>
     {
@@ -27,7 +30,10 @@ public static class TransformHandlerList
             _validator = validator;
         }
 
-        public async Task<ListResponse<TransformHandlerListItem>> HandleAsync(TransformHandlerListRequest request, CancellationToken cancellationToken = default)
+        public async Task<ListResponse<TransformHandlerListItem>> HandleAsync(
+            TransformHandlerListRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
@@ -47,12 +53,10 @@ public static class TransformHandlerList
 
             var totalCount = items.Count;
 
-            var filtered = items
-                .Filtered(request, f => item => item.Name.Contains(f, StringComparison.InvariantCultureIgnoreCase));
-            var paged = filtered
-                .OrderBy(x => x.Name)
-                .Paged(request)
-                .ToList();
+            var filtered = items.Filtered(request, f =>
+                item => item.Name.Contains(f, StringComparison.InvariantCultureIgnoreCase)
+            );
+            var paged = filtered.OrderBy(x => x.Name).Paged(request).ToList();
 
             return new ListResponse<TransformHandlerListItem>(totalCount, paged);
         }
@@ -79,7 +83,12 @@ public static class TransformHandlerList
                 {
                     optionType = OptionType.String;
                 }
-                else if (propType == typeof(int) || propType == typeof(long) || propType == typeof(float) || propType == typeof(double))
+                else if (
+                    propType == typeof(int)
+                    || propType == typeof(long)
+                    || propType == typeof(float)
+                    || propType == typeof(double)
+                )
                 {
                     optionType = OptionType.Number;
                 }
@@ -99,7 +108,11 @@ public static class TransformHandlerList
 
                 if (optionType == null)
                 {
-                    _logger.LogInformation("Property '{property}' of type '{propertyType}' is not supported and will be ignored.", property.Name, propType);
+                    _logger.LogInformation(
+                        "Property '{property}' of type '{propertyType}' is not supported and will be ignored.",
+                        property.Name,
+                        propType
+                    );
                     continue;
                 }
 

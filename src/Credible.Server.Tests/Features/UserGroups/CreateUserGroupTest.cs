@@ -45,6 +45,8 @@ public class CreateUserGroupTest : FeatureTest<CreateUserGroup.Handler>
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserGroupRequest("", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateUserGroupRequest(null!, null)));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new CreateUserGroupRequest(null!, null))
+        );
     }
 }

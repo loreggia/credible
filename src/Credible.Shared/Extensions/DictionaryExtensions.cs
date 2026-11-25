@@ -2,7 +2,11 @@ namespace Credible.Shared.Extensions;
 
 public static class DictionaryExtensions
 {
-    public static TValue GetOrAdd<TKey, TValue>(this IDictionary<TKey, TValue> dictionary, TKey key, Func<TValue> factory)
+    public static TValue GetOrAdd<TKey, TValue>(
+        this IDictionary<TKey, TValue> dictionary,
+        TKey key,
+        Func<TValue> factory
+    )
     {
         if (dictionary.TryGetValue(key, out var value))
         {
@@ -14,7 +18,11 @@ public static class DictionaryExtensions
         return value;
     }
 
-    public static async Task<TValue> GetOrAddAsync<TKey, TValue>(this IDictionary<TKey, TValue> dictionary, TKey key, Func<Task<TValue>> factory)
+    public static async Task<TValue> GetOrAddAsync<TKey, TValue>(
+        this IDictionary<TKey, TValue> dictionary,
+        TKey key,
+        Func<Task<TValue>> factory
+    )
     {
         if (dictionary.TryGetValue(key, out var value))
         {

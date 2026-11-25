@@ -25,7 +25,8 @@ public class OneTimeTokenAuthenticationHandler : AuthenticationHandler<OneTimeTo
         UrlEncoder encoder,
         IOneTimeTokenService tokenService,
         SignInManager<UserEntity> signInManager,
-        ClientApplicationPrincipalFactory clientApplicationPrincipalFactory)
+        ClientApplicationPrincipalFactory clientApplicationPrincipalFactory
+    )
         : base(options, logger, encoder)
     {
         _tokenService = tokenService;
@@ -37,7 +38,9 @@ public class OneTimeTokenAuthenticationHandler : AuthenticationHandler<OneTimeTo
     {
         if (!Request.Query.TryGetValue(Options.ParameterName, out var token))
         {
-            return AuthenticateResult.Fail($"Expected token value in the {Options.ParameterName} query parameter was not found.");
+            return AuthenticateResult.Fail(
+                $"Expected token value in the {Options.ParameterName} query parameter was not found."
+            );
         }
 
         if (!Guid.TryParse(token, out var guid))
@@ -57,7 +60,9 @@ public class OneTimeTokenAuthenticationHandler : AuthenticationHandler<OneTimeTo
         switch (tokenModel.IdentityType)
         {
             case IdentityType.User:
-                var user = await _signInManager.UserManager.Users.FirstOrDefaultAsync(u => u.Uid == tokenModel.IdentityUid);
+                var user = await _signInManager.UserManager.Users.FirstOrDefaultAsync(u =>
+                    u.Uid == tokenModel.IdentityUid
+                );
 
                 if (user == null || user.LockoutEnd > DateTimeOffset.Now)
                 {
@@ -69,7 +74,10 @@ public class OneTimeTokenAuthenticationHandler : AuthenticationHandler<OneTimeTo
                 break;
 
             case IdentityType.Client:
-                principal = await _clientApplicationPrincipalFactory.CreatePrincipalAsync(tokenModel.IdentityUid.ToString(), tokenModel.Scopes);
+                principal = await _clientApplicationPrincipalFactory.CreatePrincipalAsync(
+                    tokenModel.IdentityUid.ToString(),
+                    tokenModel.Scopes
+                );
                 break;
 
             default:
@@ -77,7 +85,12 @@ public class OneTimeTokenAuthenticationHandler : AuthenticationHandler<OneTimeTo
         }
 
         // we need to recreate the identity to specify the correct authentication type
-        var identity = new ClaimsIdentity(principal.Claims, nameof(OneTimeTokenAuthenticationHandler), Claims.Name, Claims.Role);
+        var identity = new ClaimsIdentity(
+            principal.Claims,
+            nameof(OneTimeTokenAuthenticationHandler),
+            Claims.Name,
+            Claims.Role
+        );
         principal = new ClaimsPrincipal(identity);
 
         return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));

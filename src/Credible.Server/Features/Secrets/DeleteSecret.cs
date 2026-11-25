@@ -27,13 +27,14 @@ public static class DeleteSecret
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var secret = await _dbContext
-                             .Secrets
-                             .Include(s => s.Folder)
-                             .FindByUidAsync(request.Uid, cancellationToken)
-                         ?? throw ApiException.NotFound();
+            var secret = await _dbContext.Secrets.Include(s => s.Folder).FindByUidAsync(request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
 
-            await _permissionService.RequireFolderPermissionAsync(secret.Folder.Uid, PermissionLevel.Write, cancellationToken);
+            await _permissionService.RequireFolderPermissionAsync(
+                secret.Folder.Uid,
+                PermissionLevel.Write,
+                cancellationToken
+            );
 
             _dbContext.Secrets.Remove(secret);
             await _dbContext.SaveChangesAsync(CancellationToken.None);

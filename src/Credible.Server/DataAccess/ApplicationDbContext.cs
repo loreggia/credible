@@ -8,9 +8,7 @@ namespace Credible.Server.DataAccess;
 public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, long>
 {
     public ApplicationDbContext(DbContextOptions options)
-        : base(options)
-    {
-    }
+        : base(options) { }
 
     public DbSet<AuditEntity> Audit { get; set; } = null!;
 
@@ -50,10 +48,7 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
         {
             t.ToTable("Folder");
 
-            t.HasOne(f => f.Parent)
-                .WithMany(f => f.Children)
-                .OnDelete(DeleteBehavior.ClientCascade)
-                .IsRequired(false);
+            t.HasOne(f => f.Parent).WithMany(f => f.Children).OnDelete(DeleteBehavior.ClientCascade).IsRequired(false);
         });
 
         builder.Entity<OneTimeTokenEntity>(t =>
@@ -65,30 +60,21 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
         {
             t.ToTable("Permission");
 
-            t.HasOne(p => p.Folder)
-                .WithMany(f => f.Permissions)
-                .OnDelete(DeleteBehavior.Cascade)
-                .IsRequired();
+            t.HasOne(p => p.Folder).WithMany(f => f.Permissions).OnDelete(DeleteBehavior.Cascade).IsRequired();
         });
 
         builder.Entity<SecretEntity>(t =>
         {
             t.ToTable("Secret");
 
-            t.HasOne(s => s.Folder)
-                .WithMany(f => f.Secrets)
-                .OnDelete(DeleteBehavior.Cascade)
-                .IsRequired();
+            t.HasOne(s => s.Folder).WithMany(f => f.Secrets).OnDelete(DeleteBehavior.Cascade).IsRequired();
         });
 
         builder.Entity<SecretFileEntity>(t =>
         {
             t.ToTable("SecretFile");
 
-            t.HasOne(f => f.Secret)
-                .WithMany(s => s.Files)
-                .OnDelete(DeleteBehavior.Cascade)
-                .IsRequired();
+            t.HasOne(f => f.Secret).WithMany(s => s.Files).OnDelete(DeleteBehavior.Cascade).IsRequired();
         });
 
         builder.Entity<TransformEntity>(t =>
@@ -100,26 +86,19 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
         {
             t.ToTable("TransformSteps");
 
-            t.HasOne(s => s.Transform)
-                .WithMany(tr => tr.Steps)
-                .OnDelete(DeleteBehavior.Cascade)
-                .IsRequired();
+            t.HasOne(s => s.Transform).WithMany(tr => tr.Steps).OnDelete(DeleteBehavior.Cascade).IsRequired();
         });
 
         builder.Entity<UserGroupEntity>(t =>
         {
             t.ToTable("UserGroup");
 
-            t.HasMany(g => g.Users)
-                .WithMany(u => u.Groups)
-                .UsingEntity(e => e.ToTable("User_UserGroup"));
+            t.HasMany(g => g.Users).WithMany(u => u.Groups).UsingEntity(e => e.ToTable("User_UserGroup"));
         });
 
         builder.Entity<UserEntity>(t =>
         {
-            t.HasMany(u => u.Roles)
-                .WithMany(r => r.Users)
-                .UsingEntity<IdentityUserRole<long>>();
+            t.HasMany(u => u.Roles).WithMany(r => r.Users).UsingEntity<IdentityUserRole<long>>();
         });
     }
 }

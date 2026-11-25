@@ -16,7 +16,12 @@ public static class ExecuteTransform
         private readonly ILogger<Handler> _logger;
         private readonly ITransformProcessor _processor;
 
-        public Handler(ApplicationDbContext dbContext, ITransformFactory factory, ITransformProcessor processor, ILogger<Handler> logger)
+        public Handler(
+            ApplicationDbContext dbContext,
+            ITransformFactory factory,
+            ITransformProcessor processor,
+            ILogger<Handler> logger
+        )
         {
             _dbContext = dbContext;
             _factory = factory;
@@ -24,7 +29,10 @@ public static class ExecuteTransform
             _logger = logger;
         }
 
-        public async Task<ExecuteTransformResponse> HandleAsync(ExecuteTransformRequest request, CancellationToken cancellationToken = default)
+        public async Task<ExecuteTransformResponse> HandleAsync(
+            ExecuteTransformRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             var uid = Guid.TryParse(request.UidOrName, out var parsed) ? parsed : (Guid?)null;
 
@@ -33,15 +41,13 @@ public static class ExecuteTransform
             if (uid == null)
             {
                 entity = await _dbContext
-                    .Transforms
-                    .Include(t => t.Steps)
+                    .Transforms.Include(t => t.Steps)
                     .FirstOrDefaultAsync(t => t.Name == request.UidOrName, cancellationToken);
             }
             else
             {
                 entity = await _dbContext
-                    .Transforms
-                    .Include(t => t.Steps)
+                    .Transforms.Include(t => t.Steps)
                     .FirstOrDefaultAsync(t => t.Uid == uid, cancellationToken);
             }
 
@@ -53,13 +59,12 @@ public static class ExecuteTransform
             var transform = _factory.Create(
                 entity.Uid,
                 entity.Name,
-                entity.Steps
-                    .Select(s =>
-                    {
-                        var options = Shared.DeserializeOptions(s.Options);
-                        return new TransformStepDefinition(null, null, s.Type, options);
-                    })
-                );
+                entity.Steps.Select(s =>
+                {
+                    var options = Shared.DeserializeOptions(s.Options);
+                    return new TransformStepDefinition(null, null, s.Type, options);
+                })
+            );
 
             try
             {

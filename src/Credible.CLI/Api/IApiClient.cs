@@ -7,7 +7,10 @@ public interface IApiClient
 {
     Uri? BaseAddress { get; }
 
-    Task<ExecuteTransformResponse?> ExecuteTransformAsync(ExecuteTransformRequest request, CancellationToken cancellationToken = default);
+    Task<ExecuteTransformResponse?> ExecuteTransformAsync(
+        ExecuteTransformRequest request,
+        CancellationToken cancellationToken = default
+    );
 
     Task<GetSecretValueResponse?> GetSecretValueAsync(string path, CancellationToken cancellationToken = default);
 

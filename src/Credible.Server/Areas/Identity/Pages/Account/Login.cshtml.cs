@@ -16,7 +16,11 @@ public class LoginModel : PageModel
     private readonly ILogger<LoginModel> _logger;
     private readonly SignInManager<UserEntity> _signInManager;
 
-    public LoginModel(SignInManager<UserEntity> signInManager, IAdminTokenProvider adminTokenProvider, ILogger<LoginModel> logger)
+    public LoginModel(
+        SignInManager<UserEntity> signInManager,
+        IAdminTokenProvider adminTokenProvider,
+        ILogger<LoginModel> logger
+    )
     {
         _signInManager = signInManager;
         _adminTokenProvider = adminTokenProvider;
@@ -84,7 +88,7 @@ public class LoginModel : PageModel
                         Email = Input.Email,
                         UserName = Input.Email,
                         EmailConfirmed = true,
-                        LockoutEnabled = false
+                        LockoutEnabled = false,
                     };
                     var userPassword = RandomStringGenerator.GetString(16);
                     await _signInManager.UserManager.CreateAsync(user, userPassword);
@@ -103,7 +107,12 @@ public class LoginModel : PageModel
                 return LocalRedirect(returnUrl);
             }
             // This doesn't count login failures towards account lockout To enable password failures to trigger account lockout, set lockoutOnFailure: true
-            var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+            var result = await _signInManager.PasswordSignInAsync(
+                Input.Email,
+                Input.Password,
+                Input.RememberMe,
+                lockoutOnFailure: false
+            );
             if (result.Succeeded)
             {
                 _logger.LogInformation("User logged in.");

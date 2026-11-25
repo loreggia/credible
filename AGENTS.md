@@ -34,6 +34,7 @@ CI (`.github/workflows/ci.yml`) runs restore → build → test on ubuntu.
 ## Architecture
 
 ### Projects (`src/`)
+
 - **Credible.Server** – ASP.NET Core host. Serves the API (`api/v{version}/[controller]`), OpenIddict OIDC endpoints (`/connect/*`), Identity Razor Pages (`Areas/Identity`), Scalar API docs at `/docs/`, and the Blazor WASM UI as static files with `index.html` fallback. Applies EF migrations on startup.
 - **Credible.Server.UI** – Blazor WebAssembly admin UI (MudBlazor). Has its own `package.json` (TS + SCSS compiled by esbuild/sass during build).
 - **Credible.CLI** – System.CommandLine + Spectre.Console tool; authenticates via client credentials and calls the API. Publish profiles include AOT variants, so CLI code must stay trim/AOT-safe (JSON uses the source-generated `GeneratedJsonContext` in Shared).
@@ -43,20 +44,26 @@ CI (`.github/workflows/ci.yml`) runs restore → build → test on ubuntu.
 - Tests: `Credible.Server.Tests`, `Credible.CLI.Tests`, `Credible.Shared.Tests`, `Credible.Transforms.Tests`, with `Credible.Tests.Common` for shared mocks.
 
 ### Server feature pattern (vertical slices)
+
 Each feature lives in `Credible.Server/Features/<Area>/`. One static class per operation (e.g. `CreateSecret`) contains a nested `Handler` (implements `IRequestHandler<TReq,TRes>` or `ICommandHandler<TReq>` from `Infrastructure/IRequestHandler.cs`) and a nested FluentValidation `RequestValidator`. Handlers call `_validator.ValidateAndThrowAsync` and `IPermissionService` themselves. Controllers derive from `ApiController` and are thin: they inject the handler with `[FromServices]` and delegate. Handlers are auto-registered by `AddFeatureHandlers` (any class implementing `IRequestHandler`); validators by `AddValidatorsFromAssembly`. Request/response types belong in `Credible.Shared/Models/<Area>/`. Errors are thrown as `ApiException` (e.g. `ApiException.NotFound(...)`) and translated by `UnhandledExceptionMiddleware`. Multipart requests with files use `[FromMultipartJson]` + `IFormFileCollection`.
 
 ### Data access
+
 `ApplicationDbContext` is abstract over three provider subclasses in `DataAccess/ProviderContexts` (Sqlite, SqlServer, PostgreSql), chosen by `Credible:Database:Provider`. Each provider has its own migrations folder under `Migrations/`, so schema changes must be added for all three (use `scripts/New-Migration.ps1`). `EntityInterceptor` stamps `Creator`/`Modifier` on `IEntity` from the current principal; `AuditInterceptor` writes audit entries.
 
 ### Auth
+
 OpenIddict server (client credentials for CLI, auth code + PKCE for the UI, refresh tokens) with ASP.NET Identity users; optional Azure AD external login. API authorization uses scope-based policies (`ServerGlobals.Policies.ApiScope` / `AdminScope`) plus an `AdminRole` policy. Folder-level permissions (users/groups/clients, `PermissionLevel`) are enforced via `IPermissionService`. Secret file downloads use a separate one-time-token auth scheme (`OneTimeTokenAuthenticationHandler`), cleaned up by a Quartz job. An admin bootstrap token is logged at startup (`LogAdminTokenStartupService`).
 
 ### Configuration
+
 Server settings are under the `Credible` section (`Database`, `Authentication`, `Email` with Smtp/SendGrid providers) plus `ConnectionStrings:Database`/`Smtp`; options are validated on start and invalid config is printed and exits with code 1. Environment variable form: `Credible__Database__Provider`.
 
 ### Tests
+
 Server tests are handler-level, not HTTP-level: `DbContextTest` builds a DI container with an in-memory SQLite DB per test; `FeatureTest<THandler>` adds feature handlers and exposes `Handler`, with `UseAdminUser()` / `UseNormalUser()` to switch the current principal (`TestClaimsPrincipalAccessor`). Assertions use TUnit's `await Assert.That(...)`.
 
 ## Conventions
+
 - File-scoped namespaces, nullable enabled, implicit usings (`Directory.Build.props`); constants such as scopes, roles and policy names live in `SharedGlobals` / `ServerGlobals`.
 - Migrations are treated as generated code — don't hand-edit them.

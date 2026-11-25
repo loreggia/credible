@@ -15,7 +15,9 @@ public class GetSecretTest : FeatureTest<GetSecret.Handler>
         var createSecretHandler = ServiceProvider.GetRequiredService<CreateSecret.Handler>();
         var secret = await createSecretHandler.HandleAsync(new CreateSecretRequest(folder.Uid, "Secret", "Value"));
         var updateSecretHandler = ServiceProvider.GetRequiredService<UpdateSecret.Handler>();
-        await updateSecretHandler.HandleAsync(new UpdateSecretRequest(secret.Uid, secret.Name, "Value", null) { Files = Utils.CreateTestFileCollection() });
+        await updateSecretHandler.HandleAsync(
+            new UpdateSecretRequest(secret.Uid, secret.Name, "Value", null) { Files = Utils.CreateTestFileCollection() }
+        );
 
         var request = new GetSecretRequest(secret.Uid);
         var response = await Handler.HandleAsync(request);
@@ -31,8 +33,10 @@ public class GetSecretTest : FeatureTest<GetSecret.Handler>
     [Test]
     public async Task NonExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new GetSecretRequest(Guid.NewGuid())))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new GetSecretRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.NotFound);
     }
 
     [Test]

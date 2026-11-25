@@ -10,7 +10,5 @@ namespace Credible.Server.Infrastructure;
 public class FromMultipartJsonAttribute : ModelBinderAttribute
 {
     public FromMultipartJsonAttribute()
-        : base(typeof(MultipartJsonModelBinder))
-    {
-    }
+        : base(typeof(MultipartJsonModelBinder)) { }
 }

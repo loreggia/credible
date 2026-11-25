@@ -4,7 +4,12 @@ namespace Credible.Shared.Extensions;
 
 public static class EnumerableExtensions
 {
-    public static IEnumerable<T> Filtered<T>(this IEnumerable<T> source, IListRequest request, Func<string, Func<T, bool>> filter, bool toLower = true)
+    public static IEnumerable<T> Filtered<T>(
+        this IEnumerable<T> source,
+        IListRequest request,
+        Func<string, Func<T, bool>> filter,
+        bool toLower = true
+    )
     {
         if (!string.IsNullOrEmpty(request.Filter))
         {
@@ -30,7 +35,10 @@ public static class EnumerableExtensions
         return source;
     }
 
-    public static async Task<List<TResult>> SelectAsync<TSource, TResult>(this IEnumerable<TSource> source, Func<TSource, Task<TResult>> selector)
+    public static async Task<List<TResult>> SelectAsync<TSource, TResult>(
+        this IEnumerable<TSource> source,
+        Func<TSource, Task<TResult>> selector
+    )
     {
         var result = new List<TResult>();
 
@@ -60,12 +68,20 @@ public static class EnumerableExtensions
         return false;
     }
 
-    public static async Task<IEnumerable<T>> WhereAsync<T>(this IEnumerable<T> source, Func<T, Task<bool>> predicate, CancellationToken cancellationToken = default)
+    public static async Task<IEnumerable<T>> WhereAsync<T>(
+        this IEnumerable<T> source,
+        Func<T, Task<bool>> predicate,
+        CancellationToken cancellationToken = default
+    )
     {
         return await WhereAsync(source, async (item, _) => await predicate(item), cancellationToken);
     }
 
-    public static async Task<IEnumerable<T>> WhereAsync<T>(this IEnumerable<T> source, Func<T, CancellationToken, Task<bool>> predicate, CancellationToken cancellationToken = default)
+    public static async Task<IEnumerable<T>> WhereAsync<T>(
+        this IEnumerable<T> source,
+        Func<T, CancellationToken, Task<bool>> predicate,
+        CancellationToken cancellationToken = default
+    )
     {
         var result = new List<T>();
 

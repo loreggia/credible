@@ -28,28 +28,29 @@ public class Program
 
             services.AddLogging(logging =>
             {
-                logging.AddConfiguration(configurationManager.GetSection("Logging"))
-                    .AddCustomConsole();
+                logging.AddConfiguration(configurationManager.GetSection("Logging")).AddCustomConsole();
             });
 
-            services.AddOptions<ServerOptions>()
+            services
+                .AddOptions<ServerOptions>()
                 .BindConfiguration(ServerOptions.Section)
-                .Configure((ServerOptions options, IConfiguration configuration) =>
-                {
-                    if (configuration["services:credible-server:https:0"] is { Length: > 0 } aspireUrl)
+                .Configure(
+                    (ServerOptions options, IConfiguration configuration) =>
                     {
-                        options.Url = aspireUrl;
+                        if (configuration["services:credible-server:https:0"] is { Length: > 0 } aspireUrl)
+                        {
+                            options.Url = aspireUrl;
+                        }
                     }
-                });
+                );
 
-            services.AddOptions<AuthenticationOptions>()
-                .BindConfiguration(AuthenticationOptions.Section);
+            services.AddOptions<AuthenticationOptions>().BindConfiguration(AuthenticationOptions.Section);
 
             services.AddSingleton<IAuthenticationService, AuthenticationService>();
             services.AddSingleton<AuthenticatedMessageHandler>();
-            services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>()
-                .UseServerUrl();
-            services.AddHttpClient<IApiClient, ApiClient>()
+            services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>().UseServerUrl();
+            services
+                .AddHttpClient<IApiClient, ApiClient>()
                 .UseServerUrl()
                 .AddHttpMessageHandler<AuthenticatedMessageHandler>();
 
@@ -67,7 +68,7 @@ public class Program
                 new VerboseOption(serviceProvider),
                 new ServerOption(serviceProvider),
                 new ClientIdOption(serviceProvider),
-                new ClientSecretOption(serviceProvider)
+                new ClientSecretOption(serviceProvider),
             };
 
             rootCommand.SetAction(_ =>
@@ -119,10 +120,12 @@ internal static class Extensions
 {
     public static IHttpClientBuilder UseServerUrl(this IHttpClientBuilder builder)
     {
-        return builder.ConfigureHttpClient((sp, client) =>
-        {
-            var serverUrl = sp.GetRequiredService<IOptions<ServerOptions>>().Value.Url;
-            client.BaseAddress = new Uri(serverUrl);
-        });
+        return builder.ConfigureHttpClient(
+            (sp, client) =>
+            {
+                var serverUrl = sp.GetRequiredService<IOptions<ServerOptions>>().Value.Url;
+                client.BaseAddress = new Uri(serverUrl);
+            }
+        );
     }
 }

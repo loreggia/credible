@@ -3,7 +3,7 @@ namespace Credible.Server.Infrastructure.Email;
 public enum EmailProviderType
 {
     Smtp,
-    SendGrid
+    SendGrid,
 }
 
 public class EmailOptions

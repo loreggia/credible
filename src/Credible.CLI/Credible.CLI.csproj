@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
@@ -7,7 +6,7 @@
     <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
     <!--<VerifyReferenceAotCompatibility>true</VerifyReferenceAotCompatibility>-->
-    </PropertyGroup>
+  </PropertyGroup>
 
   <ItemGroup>
     <None Remove="appsettings.json" />
@@ -36,5 +35,4 @@
   <ItemGroup>
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
   </ItemGroup>
-
 </Project>

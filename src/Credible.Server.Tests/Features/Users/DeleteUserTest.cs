@@ -30,8 +30,10 @@ public class DeleteUserTest : FeatureTest<DeleteUser.Handler>
     [Test]
     public async Task NonExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteUserRequest(Guid.NewGuid())))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteUserRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.NotFound);
     }
 
     [Test]

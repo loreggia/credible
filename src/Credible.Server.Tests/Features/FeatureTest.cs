@@ -25,18 +25,21 @@ public abstract class FeatureTest : DbContextTest
 
     protected virtual void UseAdminUser(Guid? userUid = null)
     {
-        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)
+            ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
         claimsPrincipalAccessor.UseAdminUser(userUid);
     }
 
     protected virtual void UseNormalUser(Guid? userUid = null)
     {
-        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)
+            ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
         claimsPrincipalAccessor.UseNormalUser(userUid);
     }
 }
 
-public abstract class FeatureTest<THandler> : FeatureTest where THandler : notnull
+public abstract class FeatureTest<THandler> : FeatureTest
+    where THandler : notnull
 {
     protected THandler Handler { get; private set; } = default!;
 

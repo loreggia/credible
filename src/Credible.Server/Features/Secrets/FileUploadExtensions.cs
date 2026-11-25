@@ -6,7 +6,12 @@ namespace Credible.Server.Features.Secrets;
 
 public static class FileUploadExtensions
 {
-    public static async Task HandleSecretFileUpload(this IFileUploadRequest request, ApplicationDbContext dbContext, SecretEntity secret, CancellationToken cancellationToken)
+    public static async Task HandleSecretFileUpload(
+        this IFileUploadRequest request,
+        ApplicationDbContext dbContext,
+        SecretEntity secret,
+        CancellationToken cancellationToken
+    )
     {
         if (request.Files is not IFormFileCollection files)
         {
@@ -25,7 +30,7 @@ public static class FileUploadExtensions
                     Secret = secret,
                     Name = formFile.FileName,
                     ContentType = formFile.ContentType,
-                    Content = ms.ToArray()
+                    Content = ms.ToArray(),
                 };
                 await dbContext.SecretFiles.AddAsync(file, cancellationToken);
             }

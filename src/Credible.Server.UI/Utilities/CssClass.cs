@@ -48,9 +48,7 @@ public sealed class CssClass
             return this;
         }
 
-        _stringBuilder
-            .Append(' ')
-            .Append(value);
+        _stringBuilder.Append(' ').Append(value);
 
         return this;
     }

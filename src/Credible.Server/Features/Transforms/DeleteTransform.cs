@@ -23,7 +23,7 @@ public static class DeleteTransform
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var entity = await _dbContext.Transforms.FindByUidAsync(request.Uid, cancellationToken)
-                         ?? throw ApiException.NotFound();
+                ?? throw ApiException.NotFound();
 
             _dbContext.Transforms.Remove(entity);
             await _dbContext.SaveChangesAsync(CancellationToken.None);

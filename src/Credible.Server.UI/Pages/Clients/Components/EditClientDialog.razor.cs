@@ -39,7 +39,11 @@ public partial class EditClientDialog
             if (Client.Id == null)
             {
                 var request = new CreateClientRequest(Client.Name!);
-                response = await HttpClient.PostAsJsonAsync("Clients", request, GeneratedJsonContext.Web.CreateClientRequest);
+                response = await HttpClient.PostAsJsonAsync(
+                    "Clients",
+                    request,
+                    GeneratedJsonContext.Web.CreateClientRequest
+                );
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -49,7 +53,11 @@ public partial class EditClientDialog
             else
             {
                 var request = new UpdateClientRequest(Client.Id, Client.Name!);
-                response = await HttpClient.PutAsJsonAsync($"Clients/{Client.Id}", request, GeneratedJsonContext.Web.UpdateClientRequest);
+                response = await HttpClient.PutAsJsonAsync(
+                    $"Clients/{Client.Id}",
+                    request,
+                    GeneratedJsonContext.Web.UpdateClientRequest
+                );
             }
 
             Snackbar.HandleResponse(response);

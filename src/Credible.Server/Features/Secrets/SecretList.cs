@@ -24,18 +24,26 @@ public static class SecretList
             _validator = validator;
         }
 
-        public async Task<ListResponse<SecretListItem>> HandleAsync(SecretListRequest request, CancellationToken cancellationToken = default)
+        public async Task<ListResponse<SecretListItem>> HandleAsync(
+            SecretListRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            await _permissionService.RequireFolderPermissionAsync(request.FolderUid, PermissionLevel.Read, cancellationToken);
+            await _permissionService.RequireFolderPermissionAsync(
+                request.FolderUid,
+                PermissionLevel.Read,
+                cancellationToken
+            );
 
-            var folder = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.FolderUid, cancellationToken)
-                ?? throw ApiException.NotFound();
+            var folder = await _dbContext.Folders.FirstOrDefaultAsync(
+                f => f.Uid == request.FolderUid,
+                cancellationToken
+            ) ?? throw ApiException.NotFound();
 
             var query = _dbContext
-                .Secrets
-                .Where(s => s.FolderId == folder.Id)
+                .Secrets.Where(s => s.FolderId == folder.Id)
                 .Filtered(request, filter => s => s.Name.ToLower().Contains(filter));
 
             var totalCount = await query.CountAsync(cancellationToken);

@@ -17,13 +17,19 @@ public static class ClientList
         private readonly IOpenIddictApplicationManager _applicationManager;
         private readonly RequestValidator _validator;
 
-        public Handler(OpenIddictApplicationManager<OpenIddictEntityFrameworkCoreApplication> applicationManager, RequestValidator validator)
+        public Handler(
+            OpenIddictApplicationManager<OpenIddictEntityFrameworkCoreApplication> applicationManager,
+            RequestValidator validator
+        )
         {
             _applicationManager = applicationManager;
             _validator = validator;
         }
 
-        public async Task<ListResponse<ClientListItem>> HandleAsync(ClientListRequest request, CancellationToken cancellationToken = default)
+        public async Task<ListResponse<ClientListItem>> HandleAsync(
+            ClientListRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
@@ -35,7 +41,10 @@ public static class ClientList
             }
 
             var count = await _applicationManager.CountAsync(Filter, cancellationToken);
-            var list = _applicationManager.ListAsync(source => Filter(source).OrderBy(app => app.DisplayName).Paged(request), cancellationToken);
+            var list = _applicationManager.ListAsync(
+                source => Filter(source).OrderBy(app => app.DisplayName).Paged(request),
+                cancellationToken
+            );
 
             var items = new List<ClientListItem>(request.PageSize ?? 1);
 

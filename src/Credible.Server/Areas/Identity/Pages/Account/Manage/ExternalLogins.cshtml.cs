@@ -17,7 +17,8 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
         public ExternalLoginsModel(
             UserManager<UserEntity> userManager,
             SignInManager<UserEntity> signInManager,
-            IUserStore<UserEntity> userStore)
+            IUserStore<UserEntity> userStore
+        )
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -90,7 +91,8 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var result = await _userManager.AddLoginAsync(user, info);
             if (!result.Succeeded)
             {
-                StatusMessage = "The external login was not added. External logins can only be associated with one account.";
+                StatusMessage =
+                    "The external login was not added. External logins can only be associated with one account.";
                 return RedirectToPage();
             }
 
@@ -108,7 +110,11 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
 
             // Request a redirect to the external login provider to link a login for the current user
             var redirectUrl = Url.Page("./ExternalLogins", pageHandler: "LinkLoginCallback");
-            var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl, _userManager.GetUserId(User));
+            var properties = _signInManager.ConfigureExternalAuthenticationProperties(
+                provider,
+                redirectUrl,
+                _userManager.GetUserId(User)
+            );
             return new ChallengeResult(provider, properties);
         }
 

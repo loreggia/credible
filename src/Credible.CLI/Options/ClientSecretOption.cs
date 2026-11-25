@@ -13,7 +13,10 @@ public sealed class ClientSecretOption : Option<string>
 
         Validators.Add(result =>
         {
-            serviceProvider.UpdateConfiguration(result.GetValue(this), $"{AuthenticationOptions.Section}:{nameof(AuthenticationOptions.ClientSecret)}");
+            serviceProvider.UpdateConfiguration(
+                result.GetValue(this),
+                $"{AuthenticationOptions.Section}:{nameof(AuthenticationOptions.ClientSecret)}"
+            );
         });
     }
 }

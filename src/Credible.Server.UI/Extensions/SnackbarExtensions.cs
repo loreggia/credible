@@ -22,7 +22,9 @@ public static class SnackbarExtensions
         }
         else
         {
-            snackbar.Add($"Could not save data: {response.ReasonPhrase}", Severity.Error, options => options.RequireInteraction = true);
+            snackbar.Add($"Could not save data: {response.ReasonPhrase}", Severity.Error, options =>
+                options.RequireInteraction = true
+            );
         }
     }
 }

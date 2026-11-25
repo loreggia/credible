@@ -19,29 +19,41 @@ public static class GetTransform
             _validator = validator;
         }
 
-        public async Task<GetTransformResponse> HandleAsync(GetTransformRequest request, CancellationToken cancellationToken = default)
+        public async Task<GetTransformResponse> HandleAsync(
+            GetTransformRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var data = await _dbContext
-                           .Transforms
-                           .Where(t => t.Uid == request.Uid)
-                           .Select(t => new
-                           {
-                               t.Uid,
-                               t.Name,
-                               Steps = t.Steps.Select(s => new
-                               {
-                                   s.Uid,
-                                   s.Type,
-                                   s.Name,
-                                   s.Options
-                               })
-                           })
-                           .SingleOrDefaultAsync(cancellationToken)
-                       ?? throw ApiException.NotFound();
+                .Transforms.Where(t => t.Uid == request.Uid)
+                .Select(t => new
+                {
+                    t.Uid,
+                    t.Name,
+                    Steps = t.Steps.Select(s => new
+                    {
+                        s.Uid,
+                        s.Type,
+                        s.Name,
+                        s.Options,
+                    }),
+                })
+                .SingleOrDefaultAsync(cancellationToken)
+                ?? throw ApiException.NotFound();
 
-            return new GetTransformResponse(data.Uid, data.Name, data.Steps.Select(step => new GetTransformResponse.TransformStep(step.Uid, step.Type, step.Name, Shared.DeserializeOptions(step.Options))).ToList());
+            return new GetTransformResponse(
+                data.Uid,
+                data.Name,
+                data.Steps.Select(step => new GetTransformResponse.TransformStep(
+                        step.Uid,
+                        step.Type,
+                        step.Name,
+                        Shared.DeserializeOptions(step.Options)
+                    ))
+                    .ToList()
+            );
         }
     }
 

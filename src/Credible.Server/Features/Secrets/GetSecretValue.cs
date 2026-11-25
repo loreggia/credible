@@ -15,34 +15,42 @@ public static class GetSecretValue
         private readonly IFolderService _folderService;
         private readonly IPermissionService _permissionService;
 
-        public Handler(ApplicationDbContext dbContext, IFolderService folderService, IPermissionService permissionService)
+        public Handler(
+            ApplicationDbContext dbContext,
+            IFolderService folderService,
+            IPermissionService permissionService
+        )
         {
             _dbContext = dbContext;
             _folderService = folderService;
             _permissionService = permissionService;
         }
 
-        public async Task<GetSecretValueResponse> HandleAsync(GetSecretValueRequest request, CancellationToken cancellationToken = default)
+        public async Task<GetSecretValueResponse> HandleAsync(
+            GetSecretValueRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             var pathElements = request.Path.Split('/');
             var folderNames = pathElements[..^1];
             var secretName = pathElements[^1];
 
             var folder = await _folderService.GetFolderTreeAsync(default, cancellationToken)
-                         ?? throw ApiException.NotFound();
+                ?? throw ApiException.NotFound();
 
             foreach (var folderName in folderNames)
             {
-                folder = folder
-                    .Children
-                    .FirstOrDefault(f => string.Equals(f.Name, folderName, StringComparison.InvariantCultureIgnoreCase))
-                    ?? throw ApiException.NotFound($"The folder {folder.Name}/{folderName} does not exist.");
+                folder = folder.Children.FirstOrDefault(f =>
+                    string.Equals(f.Name, folderName, StringComparison.InvariantCultureIgnoreCase)
+                ) ?? throw ApiException.NotFound($"The folder {folder.Name}/{folderName} does not exist.");
             }
 
             await _permissionService.RequireFolderPermissionAsync(folder.Uid, PermissionLevel.Read, cancellationToken);
 
-            var secret = await _dbContext.Secrets.FirstOrDefaultAsync(s => s.FolderId == folder.Id && s.Name.ToLower().Contains(secretName), cancellationToken)
-                ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
+            var secret = await _dbContext.Secrets.FirstOrDefaultAsync(
+                s => s.FolderId == folder.Id && s.Name.ToLower().Contains(secretName),
+                cancellationToken
+            ) ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
 
             return new GetSecretValueResponse(secret.Uid, secret.Name, secret.Value);
         }

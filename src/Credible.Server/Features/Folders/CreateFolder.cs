@@ -21,7 +21,13 @@ public static class CreateFolder
         private readonly IPermissionService _permissionService;
         private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, IFolderService folderService, IPermissionService permissionService, IClaimsPrincipalAccessor claimsPrincipalAccessor, RequestValidator validator)
+        public Handler(
+            ApplicationDbContext dbContext,
+            IFolderService folderService,
+            IPermissionService permissionService,
+            IClaimsPrincipalAccessor claimsPrincipalAccessor,
+            RequestValidator validator
+        )
         {
             _dbContext = dbContext;
             _folderService = folderService;
@@ -30,7 +36,10 @@ public static class CreateFolder
             _validator = validator;
         }
 
-        public async Task<CreateFolderResponse> HandleAsync(CreateFolderRequest request, CancellationToken cancellationToken = default)
+        public async Task<CreateFolderResponse> HandleAsync(
+            CreateFolderRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
@@ -38,25 +47,34 @@ public static class CreateFolder
 
             if (request.ParentUid != null)
             {
-                parent = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.ParentUid.Value, cancellationToken);
+                parent = await _dbContext.Folders.FirstOrDefaultAsync(
+                    f => f.Uid == request.ParentUid.Value,
+                    cancellationToken
+                );
                 if (parent == null)
                 {
                     throw ApiException.BadRequest();
                 }
 
-                var parentPermission = await _permissionService.GetFolderPermissionAsync(request.ParentUid.Value, cancellationToken);
+                var parentPermission = await _permissionService.GetFolderPermissionAsync(
+                    request.ParentUid.Value,
+                    cancellationToken
+                );
                 if (parentPermission != PermissionLevel.Write)
                 {
                     throw ApiException.Forbidden();
                 }
             }
 
-            var sortOrder = parent != null
-                ? (await _dbContext
-                    .Folders
-                    .Where(f => f.ParentId == parent.Id)
-                    .MaxAsync(f => (int?)f.SortOrder, cancellationToken) ?? -1) + 1
-                : 0;
+            var sortOrder =
+                parent != null
+                    ? (
+                        await _dbContext
+                            .Folders.Where(f => f.ParentId == parent.Id)
+                            .MaxAsync(f => (int?)f.SortOrder, cancellationToken)
+                        ?? -1
+                    ) + 1
+                    : 0;
 
             var folder = new FolderEntity
             {
@@ -64,7 +82,7 @@ public static class CreateFolder
                 Name = request.Name,
                 Parent = parent,
                 Icon = request.Icon,
-                SortOrder = sortOrder
+                SortOrder = sortOrder,
             };
             await _dbContext.Folders.AddAsync(folder, cancellationToken);
 
@@ -75,7 +93,7 @@ public static class CreateFolder
                     Folder = folder,
                     ObjectUid = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid()!.Value,
                     Level = PermissionLevel.Write,
-                    Type = PermissionType.User
+                    Type = PermissionType.User,
                 };
                 await _dbContext.Permissions.AddAsync(permission, CancellationToken.None);
 

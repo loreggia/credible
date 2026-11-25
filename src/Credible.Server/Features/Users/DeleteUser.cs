@@ -23,7 +23,7 @@ public static class DeleteUser
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var entity = await _dbContext.Users.FindByUidAsync(request.Uid, cancellationToken)
-                         ?? throw ApiException.NotFound();
+                ?? throw ApiException.NotFound();
 
             _dbContext.Users.Remove(entity);
             await _dbContext.SaveChangesAsync(cancellationToken);

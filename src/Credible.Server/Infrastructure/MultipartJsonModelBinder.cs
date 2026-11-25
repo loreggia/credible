@@ -26,7 +26,8 @@ public class MultipartJsonModelBinder : IModelBinder
         _propertyBinders = propertyBinders;
     }
 
-    public static JsonSerializerOptions DefaultSerializerOptions { get; } = new() { PropertyNameCaseInsensitive = true };
+    public static JsonSerializerOptions DefaultSerializerOptions { get; } =
+        new() { PropertyNameCaseInsensitive = true };
 
     public async Task BindModelAsync(ModelBindingContext bindingContext)
     {
@@ -40,7 +41,11 @@ public class MultipartJsonModelBinder : IModelBinder
             var valueAsString = valueProviderResult.FirstValue;
             if (valueAsString != null)
             {
-                var result = JsonSerializer.Deserialize(valueAsString, bindingContext.ModelType, DefaultSerializerOptions);
+                var result = JsonSerializer.Deserialize(
+                    valueAsString,
+                    bindingContext.ModelType,
+                    DefaultSerializerOptions
+                );
                 if (result != null)
                 {
                     bindingContext.Model = result;
@@ -58,9 +63,7 @@ public class MultipartJsonModelBinder : IModelBinder
 
             var propertyBinder = _propertyBinders[property.Name!];
             object? propertyModel = null;
-            if (property.PropertyGetter != null &&
-                property.IsComplexType &&
-                !property.ModelType.IsArray)
+            if (property.PropertyGetter != null && property.IsComplexType && !property.ModelType.IsArray)
             {
                 if (!bindingContext.Result.IsModelSet)
                 {

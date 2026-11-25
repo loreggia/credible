@@ -7,7 +7,11 @@ namespace Credible.Server.Features.Permissions;
 public class PermissionsController : ApiController
 {
     [HttpGet("Objects")]
-    public async Task<ListResponse<ObjectListItem>> GetObjectsAsync([FromQuery] ObjectListRequest request, [FromServices] ObjectList.Handler handler, CancellationToken cancellationToken)
+    public async Task<ListResponse<ObjectListItem>> GetObjectsAsync(
+        [FromQuery] ObjectListRequest request,
+        [FromServices] ObjectList.Handler handler,
+        CancellationToken cancellationToken
+    )
     {
         return await handler.HandleAsync(request, cancellationToken);
     }

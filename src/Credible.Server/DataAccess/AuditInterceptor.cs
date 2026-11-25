@@ -28,7 +28,11 @@ public class AuditInterceptor : SaveChangesInterceptor
         return base.SavingChanges(eventData, result);
     }
 
-    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+        DbContextEventData eventData,
+        InterceptionResult<int> result,
+        CancellationToken cancellationToken = default
+    )
     {
         if (eventData.Context != null)
         {
@@ -43,8 +47,7 @@ public class AuditInterceptor : SaveChangesInterceptor
     {
         var userId = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid();
         var entries = dbContext
-            .ChangeTracker
-            .Entries()
+            .ChangeTracker.Entries()
             .Where(e => e.Entity is not AuditEntity && e.State is not (EntityState.Detached or EntityState.Unchanged))
             .ToList();
 
@@ -56,7 +59,7 @@ public class AuditInterceptor : SaveChangesInterceptor
                 EntityState.Added => AuditType.Create,
                 EntityState.Deleted => AuditType.Delete,
                 EntityState.Modified => AuditType.Update,
-                _ => AuditType.None
+                _ => AuditType.None,
             };
 
             var keyValues = new Dictionary<string, object?>();

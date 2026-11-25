@@ -13,7 +13,10 @@ public sealed class ClientIdOption : Option<string>
 
         Validators.Add(result =>
         {
-            serviceProvider.UpdateConfiguration(result.GetValue(this), $"{AuthenticationOptions.Section}:{nameof(AuthenticationOptions.ClientId)}");
+            serviceProvider.UpdateConfiguration(
+                result.GetValue(this),
+                $"{AuthenticationOptions.Section}:{nameof(AuthenticationOptions.ClientId)}"
+            );
         });
     }
 }

@@ -55,7 +55,7 @@ public class FolderServiceTest : DbContextTest
                     Folder = folder,
                     Level = PermissionLevel.Read,
                     Type = PermissionType.User,
-                    ObjectUid = Guid.NewGuid()
+                    ObjectUid = Guid.NewGuid(),
                 };
                 await dbContext.Permissions.AddAsync(permission);
             }
@@ -72,7 +72,9 @@ public class FolderServiceTest : DbContextTest
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
         base.ConfigureServices(services, config);
-        services.AddOpenIddict(options => options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>());
+        services.AddOpenIddict(options =>
+            options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>()
+        );
         services.AddScoped<FolderService>();
     }
 }

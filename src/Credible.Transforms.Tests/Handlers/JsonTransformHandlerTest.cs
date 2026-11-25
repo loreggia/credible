@@ -13,11 +13,10 @@ public class JsonTransformHandlerTest
 
         const string input = "{\"Property\":123}";
 
-        var result = await handler.ExecuteAsync(input, new JsonTransformOptions
-        {
-            Path = expression,
-            Value = "NewValue"
-        });
+        var result = await handler.ExecuteAsync(
+            input,
+            new JsonTransformOptions { Path = expression, Value = "NewValue" }
+        );
 
         await Assert.That(result).IsEqualTo(input);
     }
@@ -43,7 +42,7 @@ public class JsonTransformHandlerTest
             Path = "Property2",
             Value = "[true,{\"Property\":\"Value\"},10]",
             Type = JsonValueType.Array,
-            Indented = false
+            Indented = false,
         };
         var result = await handler.ExecuteAsync(input, options);
 
@@ -61,7 +60,7 @@ public class JsonTransformHandlerTest
             Path = "Property",
             Value = null,
             Type = JsonValueType.Array,
-            Indented = false
+            Indented = false,
         };
         var result = await handler.ExecuteAsync(input, options);
 
@@ -79,7 +78,7 @@ public class JsonTransformHandlerTest
             Path = "Property1",
             Value = "true",
             Type = JsonValueType.Boolean,
-            Indented = false
+            Indented = false,
         };
         var result = await handler.ExecuteAsync(input, options);
 
@@ -97,7 +96,7 @@ public class JsonTransformHandlerTest
             Path = "Property",
             Value = null,
             Type = JsonValueType.Boolean,
-            Indented = false
+            Indented = false,
         };
         var result = await handler.ExecuteAsync(input, options);
 
@@ -115,7 +114,7 @@ public class JsonTransformHandlerTest
             Path = "Property2",
             Value = "69.420",
             Type = JsonValueType.Number,
-            Indented = false
+            Indented = false,
         };
         var result = await handler.ExecuteAsync(input, options);
 
@@ -133,7 +132,7 @@ public class JsonTransformHandlerTest
             Path = "Property",
             Value = null,
             Type = JsonValueType.Number,
-            Indented = false
+            Indented = false,
         };
         var result = await handler.ExecuteAsync(input, options);
 
@@ -151,7 +150,7 @@ public class JsonTransformHandlerTest
             Path = "Property1",
             Value = "{\"ChildProperty\":\"ChildValue\"}",
             Type = JsonValueType.Object,
-            Indented = false
+            Indented = false,
         };
         var result = await handler.ExecuteAsync(input, options);
 
@@ -169,7 +168,7 @@ public class JsonTransformHandlerTest
             Path = "Property",
             Value = null,
             Type = JsonValueType.Object,
-            Indented = false
+            Indented = false,
         };
         var result = await handler.ExecuteAsync(input, options);
 
@@ -187,7 +186,7 @@ public class JsonTransformHandlerTest
             Path = "Property2",
             Value = "NewValue",
             Type = JsonValueType.String,
-            Indented = false
+            Indented = false,
         };
         var result = await handler.ExecuteAsync(input, options);
 
@@ -205,7 +204,7 @@ public class JsonTransformHandlerTest
             Path = "Property1",
             Value = null,
             Type = JsonValueType.String,
-            Indented = false
+            Indented = false,
         };
         var result = await handler.ExecuteAsync(input, options);
 

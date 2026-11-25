@@ -20,22 +20,28 @@ public static class GetSecretFile
             _permissionService = permissionService;
         }
 
-        public async Task<GetSecretFileResponse> HandleAsync(GetSecretFileRequest request, CancellationToken cancellationToken = default)
+        public async Task<GetSecretFileResponse> HandleAsync(
+            GetSecretFileRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             var file = await _dbContext
-                           .SecretFiles
-                           .Select(f => new
-                           {
-                               f.Uid,
-                               f.Name,
-                               f.ContentType,
-                               f.Content,
-                               FolderUid = f.Secret.Folder.Uid
-                           })
-                           .FirstOrDefaultAsync(f => f.Uid == request.Uid, cancellationToken)
-                       ?? throw ApiException.NotFound();
+                .SecretFiles.Select(f => new
+                {
+                    f.Uid,
+                    f.Name,
+                    f.ContentType,
+                    f.Content,
+                    FolderUid = f.Secret.Folder.Uid,
+                })
+                .FirstOrDefaultAsync(f => f.Uid == request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
 
-            await _permissionService.RequireFolderPermissionAsync(file.FolderUid, PermissionLevel.Read, cancellationToken);
+            await _permissionService.RequireFolderPermissionAsync(
+                file.FolderUid,
+                PermissionLevel.Read,
+                cancellationToken
+            );
 
             return new GetSecretFileResponse(file.Name, file.ContentType, new MemoryStream(file.Content));
         }

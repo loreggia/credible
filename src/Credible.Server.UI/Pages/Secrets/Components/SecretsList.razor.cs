@@ -44,8 +44,11 @@ public partial class SecretsList
 
     private async Task DeleteAsync(Secret secret)
     {
-        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
-            $"Are you sure you want to delete the secret '{secret.Name}'?", cancelText: "Cancel");
+        var confirmation = await DialogService.ShowMessageBoxAsync(
+            "Confirmation",
+            $"Are you sure you want to delete the secret '{secret.Name}'?",
+            cancelText: "Cancel"
+        );
 
         if (confirmation != true)
         {
@@ -79,10 +82,7 @@ public partial class SecretsList
 
     private async Task<TableData<Secret>> GetDataAsync(TableState tableState, CancellationToken ct)
     {
-        var result = new TableData<Secret>
-        {
-            Items = []
-        };
+        var result = new TableData<Secret> { Items = [] };
 
         if (FolderUid == null)
         {
@@ -95,7 +95,7 @@ public partial class SecretsList
             {
                 PageIndex = tableState.Page,
                 PageSize = tableState.PageSize,
-                Filter = _searchValue
+                Filter = _searchValue,
             };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request, ct);
 
@@ -129,7 +129,7 @@ public partial class SecretsList
         var parameters = new DialogParameters
         {
             { nameof(EditSecretDialog.SecretUid), secretUid },
-            { nameof(EditSecretDialog.FolderUid), FolderUid.Value }
+            { nameof(EditSecretDialog.FolderUid), FolderUid.Value },
         };
         var dialog = await DialogService.ShowAsync<EditSecretDialog>(title, parameters);
         await dialog.Result;

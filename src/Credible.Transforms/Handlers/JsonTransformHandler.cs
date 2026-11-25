@@ -5,7 +5,11 @@ namespace Credible.Transforms.Handlers;
 
 public class JsonTransformHandler : TransformHandler<JsonTransformOptions>
 {
-    public override Task<string> ExecuteAsync(string input, JsonTransformOptions? options, CancellationToken cancellationToken = default)
+    public override Task<string> ExecuteAsync(
+        string input,
+        JsonTransformOptions? options,
+        CancellationToken cancellationToken = default
+    )
     {
         if (string.IsNullOrEmpty(options?.Path))
         {
@@ -33,7 +37,7 @@ public class JsonTransformHandler : TransformHandler<JsonTransformOptions>
                     JsonValueType.Boolean => bool.Parse(options.Value),
                     JsonValueType.Array => JArray.Parse(options.Value),
                     JsonValueType.Object => JObject.Parse(options.Value),
-                    _ => throw new ArgumentOutOfRangeException(nameof(options), "Invalid type.")
+                    _ => throw new ArgumentOutOfRangeException(nameof(options), "Invalid type."),
                 };
             }
 
@@ -73,5 +77,5 @@ public enum JsonValueType
     Number = 1,
     Boolean = 2,
     Array = 3,
-    Object = 4
+    Object = 4,
 }

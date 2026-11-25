@@ -4,5 +4,5 @@ public enum PermissionType
 {
     User = 1,
     UserGroup = 2,
-    Client = 3
+    Client = 3,
 }

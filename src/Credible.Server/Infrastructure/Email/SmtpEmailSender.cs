@@ -13,7 +13,11 @@ public class SmtpEmailSender : IEmailSender
     private readonly ILogger<SmtpEmailSender> _logger;
     private readonly IOptions<EmailOptions> _options;
 
-    public SmtpEmailSender(IOptions<EmailOptions> options, IConfiguration configuration, ILogger<SmtpEmailSender> logger)
+    public SmtpEmailSender(
+        IOptions<EmailOptions> options,
+        IConfiguration configuration,
+        ILogger<SmtpEmailSender> logger
+    )
     {
         _options = options;
         _configuration = configuration;
@@ -25,9 +29,10 @@ public class SmtpEmailSender : IEmailSender
         var options = _options.Value;
         var connectionStringBuilder = new DbConnectionStringBuilder
         {
-            ConnectionString = _configuration.GetConnectionString("Smtp")
+            ConnectionString = _configuration.GetConnectionString("Smtp"),
         };
-        var endpoint = connectionStringBuilder["Endpoint"] ?? throw new InvalidOperationException("Invalid Smtp connection string.");
+        var endpoint = connectionStringBuilder["Endpoint"]
+            ?? throw new InvalidOperationException("Invalid Smtp connection string.");
         var endpointUri = new Uri(endpoint.ToString()!);
         var userInfo = endpointUri.UserInfo.Split(':');
         var userName = userInfo.Length > 0 ? userInfo[0] : null;
@@ -41,13 +46,10 @@ public class SmtpEmailSender : IEmailSender
             SubjectEncoding = Encoding.UTF8,
             Body = htmlMessage,
             BodyEncoding = Encoding.UTF8,
-            IsBodyHtml = true
+            IsBodyHtml = true,
         };
 
-        var client = new SmtpClient(endpointUri.Host, endpointUri.Port)
-        {
-            EnableSsl = options.Smtp.EnableSsl
-        };
+        var client = new SmtpClient(endpointUri.Host, endpointUri.Port) { EnableSsl = options.Smtp.EnableSsl };
 
         if (!string.IsNullOrEmpty(userName))
         {

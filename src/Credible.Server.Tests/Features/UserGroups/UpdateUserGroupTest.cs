@@ -12,8 +12,12 @@ public class UpdateUserGroupTest : FeatureTest<UpdateUserGroup.Handler>
     [Test]
     public async Task NonExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), "Test", null)))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert
+            .ThrowsAsync<ApiException>(() =>
+                Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), "Test", null))
+            )
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.NotFound);
     }
 
     [Test]
@@ -36,8 +40,14 @@ public class UpdateUserGroupTest : FeatureTest<UpdateUserGroup.Handler>
     [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.Empty, "test", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), "", null)));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), null!, null)));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateUserGroupRequest(Guid.Empty, "test", null))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), "", null))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateUserGroupRequest(Guid.NewGuid(), null!, null))
+        );
     }
 }

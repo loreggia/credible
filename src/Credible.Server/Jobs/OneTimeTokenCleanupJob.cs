@@ -18,8 +18,7 @@ public class OneTimeTokenCleanupJob : IJob
     public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         var expiredTokens = await _dbContext
-            .OneTimeTokens
-            .Where(t => t.ExpiresAt < DateTimeOffset.Now)
+            .OneTimeTokens.Where(t => t.ExpiresAt < DateTimeOffset.Now)
             .ToListAsync(cancellationToken);
 
         _dbContext.OneTimeTokens.RemoveRange(expiredTokens);

@@ -23,8 +23,10 @@ public class DeleteClientTest : FeatureTest<DeleteClient.Handler>
     [Test]
     public async Task DeleteNonExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteClientRequest("test")))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteClientRequest("test")))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.NotFound);
     }
 
     [Test]

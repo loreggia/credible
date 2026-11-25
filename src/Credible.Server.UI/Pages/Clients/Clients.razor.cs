@@ -29,17 +29,18 @@ public partial class Clients
 
         try
         {
-            var request = new ClientListRequest { Filter = _searchValue, PageIndex = state.Page, PageSize = state.PageSize };
+            var request = new ClientListRequest
+            {
+                Filter = _searchValue,
+                PageIndex = state.Page,
+                PageSize = state.PageSize,
+            };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>("Clients", request, ct);
 
             if (response != null)
             {
                 result.TotalItems = (int)response.TotalCount;
-                result.Items = response.Items.Select(i => new Client
-                {
-                    Name = i.Name,
-                    Id = i.Id
-                });
+                result.Items = response.Items.Select(i => new Client { Name = i.Name, Id = i.Id });
             }
         }
         catch (AccessTokenNotAvailableException exception)
@@ -66,7 +67,8 @@ public partial class Clients
         var confirmation = await DialogService.ShowMessageBoxAsync(
             "Confirm Delete",
             $"Are you sure you want to delete the client {client.Name}?",
-            cancelText: "Cancel");
+            cancelText: "Cancel"
+        );
 
         if (confirmation == true)
         {
@@ -88,9 +90,11 @@ public partial class Clients
             return;
         }
 
-        var confirmation = await DialogService.ShowMessageBoxAsync("Confirmation",
+        var confirmation = await DialogService.ShowMessageBoxAsync(
+            "Confirmation",
             "Are you sure you want to reset the secret? Applications using the old secret will no longer be able to authenticate.",
-            cancelText: "Cancel");
+            cancelText: "Cancel"
+        );
 
         if (confirmation != true)
         {
@@ -117,10 +121,7 @@ public partial class Clients
 
     private async Task<CreateClientResponse?> ShowEditDialogAsync(Client client, string title)
     {
-        var parameters = new DialogParameters
-        {
-            { nameof(EditClientDialog.Client), client },
-        };
+        var parameters = new DialogParameters { { nameof(EditClientDialog.Client), client } };
         var dialog = await DialogService.ShowAsync<EditClientDialog>(title, parameters);
         var dialogResult = await dialog.GetReturnValueAsync<CreateClientResponse?>();
         await _table.ReloadServerData();
@@ -131,8 +132,8 @@ public partial class Clients
     {
         var parameters = new DialogParameters
         {
-            {nameof(SecretDialog.ClientId), client.Id},
-            {nameof(SecretDialog.Secret), secret}
+            { nameof(SecretDialog.ClientId), client.Id },
+            { nameof(SecretDialog.Secret), secret },
         };
         var dialog = await DialogService.ShowAsync<SecretDialog>("Client Application Secret", parameters);
         await dialog.Result;

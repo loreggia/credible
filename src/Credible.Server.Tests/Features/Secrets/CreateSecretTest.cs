@@ -28,17 +28,17 @@ public class CreateSecretTest : FeatureTest<CreateSecret.Handler>
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
         var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", null, null));
 
-        var request = new CreateSecretRequest(folder.Uid, "Secret", "Value") { Files = Utils.CreateTestFileCollection() };
+        var request = new CreateSecretRequest(folder.Uid, "Secret", "Value")
+        {
+            Files = Utils.CreateTestFileCollection(),
+        };
         var response = await Handler.HandleAsync(request);
 
         Assert.NotNull(response);
         await Assert.That(response.Name).IsEqualTo("Secret");
         await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
 
-        var files = await DbContext
-            .SecretFiles
-            .Where(f => f.Secret.Uid == response.Uid)
-            .ToListAsync();
+        var files = await DbContext.SecretFiles.Where(f => f.Secret.Uid == response.Uid).ToListAsync();
 
         await Assert.That(files).IsNotEmpty();
     }
@@ -46,8 +46,14 @@ public class CreateSecretTest : FeatureTest<CreateSecret.Handler>
     [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateSecretRequest(Guid.Empty, "Test", "Value")));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateSecretRequest(Guid.NewGuid(), "", "Value")));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new CreateSecretRequest(Guid.NewGuid(), null!, "Value")));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new CreateSecretRequest(Guid.Empty, "Test", "Value"))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new CreateSecretRequest(Guid.NewGuid(), "", "Value"))
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new CreateSecretRequest(Guid.NewGuid(), null!, "Value"))
+        );
     }
 }

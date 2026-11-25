@@ -19,14 +19,14 @@ public static class CreateTransform
             _validator = validator;
         }
 
-        public async Task<CreateTransformResponse> HandleAsync(CreateTransformRequest request, CancellationToken cancellationToken = default)
+        public async Task<CreateTransformResponse> HandleAsync(
+            CreateTransformRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var entity = new TransformEntity
-            {
-                Name = request.Name
-            };
+            var entity = new TransformEntity { Name = request.Name };
 
             await _dbContext.Transforms.AddAsync(entity, cancellationToken);
             await _dbContext.SaveChangesAsync(cancellationToken);

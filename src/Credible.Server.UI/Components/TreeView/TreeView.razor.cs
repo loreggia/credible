@@ -181,7 +181,8 @@ public partial class TreeView<T> : MudComponentBase
 
     internal bool IsSelectable { get; private set; }
 
-    protected string Classname => new CssBuilder("mud-treeview")
+    protected string Classname =>
+        new CssBuilder("mud-treeview")
             .AddClass("mud-treeview-dense", Dense)
             .AddClass("mud-treeview-hover", Hover)
             .AddClass($"mud-treeview-selected-{Color.ToDescriptionString()}")
@@ -189,7 +190,8 @@ public partial class TreeView<T> : MudComponentBase
             .AddClass(Class)
             .Build();
 
-    protected string Stylename => new StyleBuilder()
+    protected string Stylename =>
+        new StyleBuilder()
             .AddStyle("width", Width, !string.IsNullOrWhiteSpace(Width))
             .AddStyle("height", Height, !string.IsNullOrWhiteSpace(Height))
             .AddStyle("max-height", MaxHeight, !string.IsNullOrWhiteSpace(MaxHeight))
@@ -233,8 +235,7 @@ public partial class TreeView<T> : MudComponentBase
 
     internal async Task UpdateSelected(TreeViewItem<T> item, bool requestedValue)
     {
-        if ((_selectedValue == item && requestedValue) ||
-            (_selectedValue != item && !requestedValue))
+        if ((_selectedValue == item && requestedValue) || (_selectedValue != item && !requestedValue))
             return;
 
         if (_selectedValue == item && !requestedValue)
@@ -269,7 +270,9 @@ public partial class TreeView<T> : MudComponentBase
             }
         }
 
-        return SelectedValuesChanged.InvokeAsync([.. _selectedValues.Where(i => i.Value != null).Select(i => i.Value!)]);
+        return SelectedValuesChanged.InvokeAsync([
+            .. _selectedValues.Where(i => i.Value != null).Select(i => i.Value!),
+        ]);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

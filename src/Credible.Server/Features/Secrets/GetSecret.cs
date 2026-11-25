@@ -23,30 +23,36 @@ public static class GetSecret
             _validator = validator;
         }
 
-        public async Task<GetSecretResponse> HandleAsync(GetSecretRequest request, CancellationToken cancellationToken = default)
+        public async Task<GetSecretResponse> HandleAsync(
+            GetSecretRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var secret = await _dbContext
-                             .Secrets
-                             .Select(s => new
-                             {
-                                 s.Uid,
-                                 s.Name,
-                                 s.Value,
-                                 FolderUid = s.Folder.Uid,
-                                 Files = s.Files.Select(f => new
-                                 {
-                                     f.Uid,
-                                     f.Name,
-                                     f.ContentType,
-                                     f.Created
-                                 })
-                             })
-                             .SingleOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
-                         ?? throw ApiException.NotFound();
+                .Secrets.Select(s => new
+                {
+                    s.Uid,
+                    s.Name,
+                    s.Value,
+                    FolderUid = s.Folder.Uid,
+                    Files = s.Files.Select(f => new
+                    {
+                        f.Uid,
+                        f.Name,
+                        f.ContentType,
+                        f.Created,
+                    }),
+                })
+                .SingleOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
 
-            await _permissionService.RequireFolderPermissionAsync(secret.FolderUid, PermissionLevel.Read, cancellationToken);
+            await _permissionService.RequireFolderPermissionAsync(
+                secret.FolderUid,
+                PermissionLevel.Read,
+                cancellationToken
+            );
 
             return new GetSecretResponse(
                 secret.Uid,

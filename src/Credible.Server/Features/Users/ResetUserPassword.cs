@@ -20,12 +20,15 @@ public static class ResetUserPassword
             _validator = validator;
         }
 
-        public async Task<ResetUserPasswordResponse> HandleAsync(ResetUserPasswordRequest request, CancellationToken cancellationToken = default)
+        public async Task<ResetUserPasswordResponse> HandleAsync(
+            ResetUserPasswordRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var user = await _userManager.Users.FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
-                       ?? throw ApiException.NotFound();
+                ?? throw ApiException.NotFound();
 
             var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
             var password = Guid.NewGuid().ToString();

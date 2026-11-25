@@ -13,7 +13,8 @@ public class PermissionServiceTest : DbContextTest
     public async Task GetFolderPermission_Admin()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)
+            ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
         claimsPrincipalAccessor.UseAdminUser();
         var folder = new FolderEntity { Name = "folder" };
         await dbContext.Folders.AddAsync(folder);
@@ -29,7 +30,8 @@ public class PermissionServiceTest : DbContextTest
     public async Task GetFolderPermission_Deny()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)
+            ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
         claimsPrincipalAccessor.UseNormalUser();
         var folder = new FolderEntity { Name = "folder" };
         await dbContext.Folders.AddAsync(folder);
@@ -45,7 +47,8 @@ public class PermissionServiceTest : DbContextTest
     public async Task GetFolderPermission_User()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)
+            ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
         claimsPrincipalAccessor.UseNormalUser();
         var user = new UserEntity { Email = "user@test", Uid = claimsPrincipalAccessor.UserUid };
         var folder = new FolderEntity
@@ -53,8 +56,13 @@ public class PermissionServiceTest : DbContextTest
             Name = "folder",
             Permissions =
             {
-                new PermissionEntity{ ObjectUid = user.Uid, Type = PermissionType.User, Level = PermissionLevel.Read }
-            }
+                new PermissionEntity
+                {
+                    ObjectUid = user.Uid,
+                    Type = PermissionType.User,
+                    Level = PermissionLevel.Read,
+                },
+            },
         };
         await dbContext.Folders.AddAsync(folder);
         await dbContext.SaveChangesAsync();
@@ -69,7 +77,8 @@ public class PermissionServiceTest : DbContextTest
     public async Task GetFolderPermission_UserGroup()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)
+            ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
         claimsPrincipalAccessor.UseNormalUser();
         var user = new UserEntity { Email = "user@test", Uid = claimsPrincipalAccessor.UserUid };
         await dbContext.Users.AddAsync(user);
@@ -80,8 +89,13 @@ public class PermissionServiceTest : DbContextTest
             Name = "folder",
             Permissions =
             {
-                new PermissionEntity{ ObjectUid = userGroup.Uid, Type = PermissionType.UserGroup, Level = PermissionLevel.Write }
-            }
+                new PermissionEntity
+                {
+                    ObjectUid = userGroup.Uid,
+                    Type = PermissionType.UserGroup,
+                    Level = PermissionLevel.Write,
+                },
+            },
         };
         await dbContext.Folders.AddAsync(folder);
         await dbContext.SaveChangesAsync();
@@ -96,7 +110,8 @@ public class PermissionServiceTest : DbContextTest
     public async Task GetFolderPermission_UserUserGroup()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
+        var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)
+            ServiceProvider.GetRequiredService<IClaimsPrincipalAccessor>();
         claimsPrincipalAccessor.UseNormalUser();
         var user = new UserEntity { Email = "user@test", Uid = claimsPrincipalAccessor.UserUid };
         await dbContext.Users.AddAsync(user);
@@ -107,9 +122,19 @@ public class PermissionServiceTest : DbContextTest
             Name = "folder",
             Permissions =
             {
-                new PermissionEntity{ ObjectUid = user.Uid, Type = PermissionType.User, Level = PermissionLevel.Read },
-                new PermissionEntity{ ObjectUid = userGroup.Uid, Type = PermissionType.UserGroup, Level = PermissionLevel.Write }
-            }
+                new PermissionEntity
+                {
+                    ObjectUid = user.Uid,
+                    Type = PermissionType.User,
+                    Level = PermissionLevel.Read,
+                },
+                new PermissionEntity
+                {
+                    ObjectUid = userGroup.Uid,
+                    Type = PermissionType.UserGroup,
+                    Level = PermissionLevel.Write,
+                },
+            },
         };
         await dbContext.Folders.AddAsync(folder);
         await dbContext.SaveChangesAsync();
@@ -123,7 +148,9 @@ public class PermissionServiceTest : DbContextTest
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
         base.ConfigureServices(services, config);
-        services.AddOpenIddict(options => options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>());
+        services.AddOpenIddict(options =>
+            options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>()
+        );
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
     }

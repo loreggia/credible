@@ -19,7 +19,10 @@ public static class ResetClientSecret
             _validator = validator;
         }
 
-        public async Task<ResetClientSecretResponse> HandleAsync(ResetClientSecretRequest request, CancellationToken cancellationToken = default)
+        public async Task<ResetClientSecretResponse> HandleAsync(
+            ResetClientSecretRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 

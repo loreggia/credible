@@ -25,14 +25,13 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddCredibleDatabase(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<DbOptions>()
+        services
+            .AddOptions<DbOptions>()
             .BindConfiguration(DbOptions.Section)
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        var dbOptions = configuration
-            .GetRequiredSection(DbOptions.Section)
-            .Get<DbOptions>()
+        var dbOptions = configuration.GetRequiredSection(DbOptions.Section).Get<DbOptions>()
             ?? throw new OptionsValidationException(DbOptions.Section, typeof(DbOptions), ["Missing section."]);
 
         services.AddScoped<AuditInterceptor>();
@@ -70,14 +69,13 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddCredibleIdentity(this IServiceCollection services, IConfiguration configuration)
     {
         // register email services
-        services.AddOptions<EmailOptions>()
+        services
+            .AddOptions<EmailOptions>()
             .BindConfiguration(EmailOptions.Section)
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        var emailOptions = configuration
-            .GetRequiredSection(EmailOptions.Section)
-            .Get<EmailOptions>()
+        var emailOptions = configuration.GetRequiredSection(EmailOptions.Section).Get<EmailOptions>()
             ?? throw new OptionsValidationException(EmailOptions.Section, typeof(EmailOptions), ["Missing section."]);
 
         switch (emailOptions.Provider)
@@ -97,7 +95,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IIdentityEmailService, IdentityEmailService>();
 
         // add asp.net identity
-        services.AddDefaultIdentity<UserEntity>(options => options.ConfigureDefaults())
+        services
+            .AddDefaultIdentity<UserEntity>(options => options.ConfigureDefaults())
             .AddRoles<RoleEntity>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
 
@@ -107,7 +106,8 @@ public static class ServiceCollectionExtensions
             options.UseSimpleTypeLoader();
             options.UseInMemoryStore();
 
-            options.AddJob<OneTimeTokenCleanupJob>(j => j.WithIdentity(OneTimeTokenCleanupJob.Key))
+            options
+                .AddJob<OneTimeTokenCleanupJob>(j => j.WithIdentity(OneTimeTokenCleanupJob.Key))
                 .AddTrigger(t =>
                 {
                     t.ForJob(OneTimeTokenCleanupJob.Key)
@@ -117,18 +117,19 @@ public static class ServiceCollectionExtensions
         });
 
         // add OpenIddict
-        services.AddOpenIddict()
+        services
+            .AddOpenIddict()
             .AddCore(options =>
             {
-                options.UseEntityFrameworkCore()
-                    .UseDbContext<ApplicationDbContext>();
+                options.UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>();
 
                 // Enable Quartz.NET integration.
                 options.UseQuartz();
             })
             .AddServer(options =>
             {
-                options.SetAuthorizationEndpointUris("/connect/authorize")
+                options
+                    .SetAuthorizationEndpointUris("/connect/authorize")
                     .SetEndSessionEndpointUris("/connect/logout")
                     .SetTokenEndpointUris("/connect/token")
                     .SetUserInfoEndpointUris("/connect/userinfo");
@@ -139,16 +140,21 @@ public static class ServiceCollectionExtensions
                     .RequireProofKeyForCodeExchange()
                     .AllowRefreshTokenFlow();
 
-                options
-                    .AddDevelopmentEncryptionCertificate()
-                    .AddDevelopmentSigningCertificate();
+                options.AddDevelopmentEncryptionCertificate().AddDevelopmentSigningCertificate();
                 //options.AddSigningCertificate(signingThumbprint);
                 //options.AddEncryptionCertificate(encryptionThumbprint);
                 //options.DisableAccessTokenEncryption();
 
-                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, SharedGlobals.Scopes.Api, SharedGlobals.Scopes.Admin);
+                options.RegisterScopes(
+                    Scopes.Email,
+                    Scopes.Profile,
+                    Scopes.Roles,
+                    SharedGlobals.Scopes.Api,
+                    SharedGlobals.Scopes.Admin
+                );
 
-                options.UseAspNetCore()
+                options
+                    .UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
                     .EnableEndSessionEndpointPassthrough()
                     .EnableStatusCodePagesIntegration()
@@ -162,32 +168,37 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<RegisterClientStartupService>();
 
         // add authentication
-        services.AddOptions<AuthenticationOptions>()
+        services
+            .AddOptions<AuthenticationOptions>()
             .BindConfiguration(AuthenticationOptions.Section)
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        var authOptions = configuration
-            .GetRequiredSection(AuthenticationOptions.Section)
-            .Get<AuthenticationOptions>()
-            ?? throw new OptionsValidationException(AuthenticationOptions.Section, typeof(AuthenticationOptions),
-                ["Missing section."]);
+        var authOptions = configuration.GetRequiredSection(AuthenticationOptions.Section).Get<AuthenticationOptions>()
+            ?? throw new OptionsValidationException(
+                AuthenticationOptions.Section,
+                typeof(AuthenticationOptions),
+                ["Missing section."]
+            );
 
         // OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
-        var authBuilder = services.AddAuthentication()
-            .AddScheme<OneTimeTokenAuthenticationOptions, OneTimeTokenAuthenticationHandler>(OneTimeTokenAuthenticationHandler.DefaultScheme, null);
+        var authBuilder = services
+            .AddAuthentication()
+            .AddScheme<OneTimeTokenAuthenticationOptions, OneTimeTokenAuthenticationHandler>(
+                OneTimeTokenAuthenticationHandler.DefaultScheme,
+                null
+            );
 
         if (authOptions.AzureAd.IsEnabled)
         {
-            authBuilder.AddOpenIdConnect("AzureAD", "Azure AD",
-                options =>
-                {
-                    options.ClientId = authOptions.AzureAd.ApplicationId;
-                    options.Authority = $"{authOptions.AzureAd.Instance.TrimEnd('/')}/{authOptions.AzureAd.TenantId}";
-                    options.SignInScheme = IdentityConstants.ExternalScheme;
-                    options.UseTokenLifetime = true;
-                    options.RequireHttpsMetadata = false;
-                });
+            authBuilder.AddOpenIdConnect("AzureAD", "Azure AD", options =>
+            {
+                options.ClientId = authOptions.AzureAd.ApplicationId;
+                options.Authority = $"{authOptions.AzureAd.Instance.TrimEnd('/')}/{authOptions.AzureAd.TenantId}";
+                options.SignInScheme = IdentityConstants.ExternalScheme;
+                options.UseTokenLifetime = true;
+                options.RequireHttpsMetadata = false;
+            });
         }
 
         // add authorization
@@ -221,7 +232,10 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddFeatureHandlers(this IServiceCollection services, params IEnumerable<Assembly> assemblies)
+    public static IServiceCollection AddFeatureHandlers(
+        this IServiceCollection services,
+        params IEnumerable<Assembly> assemblies
+    )
     {
         var requestHandlerType = typeof(IRequestHandler);
 

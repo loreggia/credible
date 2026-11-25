@@ -5,12 +5,13 @@ namespace Credible.Server.Features.Folders;
 
 public static class FolderExtensions
 {
-    public static async Task UpdateFolderSortOrder(this ApplicationDbContext dbContext, long? parentId, CancellationToken cancellationToken = default)
+    public static async Task UpdateFolderSortOrder(
+        this ApplicationDbContext dbContext,
+        long? parentId,
+        CancellationToken cancellationToken = default
+    )
     {
-        var folders = await dbContext
-            .Folders
-            .Where(f => f.ParentId == parentId)
-            .ToListAsync(cancellationToken);
+        var folders = await dbContext.Folders.Where(f => f.ParentId == parentId).ToListAsync(cancellationToken);
 
         for (var i = 0; i < folders.Count; i++)
         {

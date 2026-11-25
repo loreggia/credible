@@ -5,7 +5,9 @@ namespace Credible.CLI.Infrastructure;
 
 public static class ServiceProviderExtensions
 {
-    public static Func<ParseResult, CancellationToken, Task<int>> GetCommandAction<TAction>(this IServiceProvider serviceProvider)
+    public static Func<ParseResult, CancellationToken, Task<int>> GetCommandAction<TAction>(
+        this IServiceProvider serviceProvider
+    )
         where TAction : AsynchronousCommandLineAction
     {
         return (parseResult, ct) =>

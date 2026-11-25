@@ -17,7 +17,10 @@ public class HttpMessageHandlerMock : HttpMessageHandler
     public string? RequestContent { get; set; }
     public Uri? RequestUri { get; set; }
 
-    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken
+    )
     {
         CallCount++;
         RequestUri = request.RequestUri;
@@ -27,9 +30,6 @@ public class HttpMessageHandlerMock : HttpMessageHandler
             RequestContent = await request.Content.ReadAsStringAsync(cancellationToken);
         }
 
-        return new HttpResponseMessage(_statusCode)
-        {
-            Content = new StringContent(_responseContent)
-        };
+        return new HttpResponseMessage(_statusCode) { Content = new StringContent(_responseContent) };
     }
 }

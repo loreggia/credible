@@ -29,13 +29,17 @@ public class DeleteUserGroupTest : FeatureTest<DeleteUserGroup.Handler>
     [Test]
     public async Task NonExisting()
     {
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteUserGroupRequest(Guid.NewGuid())))
-            .And.HasProperty(ex => ex.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new DeleteUserGroupRequest(Guid.NewGuid())))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.NotFound);
     }
 
     [Test]
     public async Task Validate()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new DeleteUserGroupRequest(Guid.Empty)));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new DeleteUserGroupRequest(Guid.Empty))
+        );
     }
 }

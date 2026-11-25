@@ -26,7 +26,8 @@ public class RegisterModel : PageModel
         IUserStore<UserEntity> userStore,
         SignInManager<UserEntity> signInManager,
         ILogger<RegisterModel> logger,
-        IIdentityEmailService emailService)
+        IIdentityEmailService emailService
+    )
     {
         _userManager = userManager;
         _userStore = userStore;
@@ -121,9 +122,11 @@ public class RegisterModel : PageModel
         }
         catch
         {
-            throw new InvalidOperationException($"Can't create an instance of '{nameof(UserEntity)}'. " +
-                                                $"Ensure that '{nameof(UserEntity)}' is not an abstract class and has a parameterless constructor, or alternatively " +
-                                                "override the register page in /Areas/Identity/Pages/Account/Register.cshtml");
+            throw new InvalidOperationException(
+                $"Can't create an instance of '{nameof(UserEntity)}'. "
+                    + $"Ensure that '{nameof(UserEntity)}' is not an abstract class and has a parameterless constructor, or alternatively "
+                    + "override the register page in /Areas/Identity/Pages/Account/Register.cshtml"
+            );
         }
     }
 
@@ -165,7 +168,11 @@ public class RegisterModel : PageModel
         ///     directly from your code. This API may change or be removed in future releases.
         /// </summary>
         [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [StringLength(
+            100,
+            ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.",
+            MinimumLength = 6
+        )]
         [DataType(DataType.Password)]
         [Display(Name = "Password")]
         public string Password { get; set; }

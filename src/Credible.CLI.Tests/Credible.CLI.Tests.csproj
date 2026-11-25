@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
@@ -19,5 +18,4 @@
     <ProjectReference Include="..\Credible.CLI\Credible.CLI.csproj" />
     <ProjectReference Include="..\Credible.Tests.Common\Credible.Tests.Common.csproj" />
   </ItemGroup>
-
 </Project>

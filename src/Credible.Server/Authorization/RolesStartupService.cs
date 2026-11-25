@@ -22,10 +22,7 @@ public class RolesStartupService : IHostedService
 
         if (adminRole == null)
         {
-            adminRole = new RoleEntity
-            {
-                Name = SharedGlobals.Roles.Admin
-            };
+            adminRole = new RoleEntity { Name = SharedGlobals.Roles.Admin };
             await roleManager.CreateAsync(adminRole);
         }
     }

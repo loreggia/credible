@@ -19,7 +19,12 @@ public static class UpdateUser
         private readonly UserManager<UserEntity> _userManager;
         private readonly RequestValidator _validator;
 
-        public Handler(UserManager<UserEntity> userManager, IIdentityEmailService emailService, ApplicationDbContext dbContext, RequestValidator validator)
+        public Handler(
+            UserManager<UserEntity> userManager,
+            IIdentityEmailService emailService,
+            ApplicationDbContext dbContext,
+            RequestValidator validator
+        )
         {
             _userManager = userManager;
             _emailService = emailService;
@@ -32,10 +37,9 @@ public static class UpdateUser
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var user = await _userManager
-                           .Users
-                           .Include(u => u.Groups)
-                           .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
-                       ?? throw ApiException.NotFound();
+                .Users.Include(u => u.Groups)
+                .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
 
             if (user.Email != request.Email)
             {
@@ -47,7 +51,10 @@ public static class UpdateUser
 
                 if (!result.Succeeded)
                 {
-                    throw ApiException.Error("Failed to update the user.", result.Errors.Select(e => e.Description).ToArray());
+                    throw ApiException.Error(
+                        "Failed to update the user.",
+                        result.Errors.Select(e => e.Description).ToArray()
+                    );
                 }
 
                 await _emailService.SendEmailVerificationMessage(user);
@@ -56,8 +63,7 @@ public static class UpdateUser
             if (request.Groups != null)
             {
                 var groups = await _dbContext
-                    .UserGroups
-                    .Where(g => request.Groups.Contains(g.Uid))
+                    .UserGroups.Where(g => request.Groups.Contains(g.Uid))
                     .ToListAsync(cancellationToken);
 
                 user.Groups.Clear();

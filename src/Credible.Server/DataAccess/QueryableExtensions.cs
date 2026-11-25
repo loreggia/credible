@@ -7,7 +7,12 @@ namespace Credible.Server.DataAccess;
 
 public static class QueryableExtensions
 {
-    public static IQueryable<T> Filtered<T>(this IQueryable<T> source, IListRequest request, Func<string, Expression<Func<T, bool>>> filter, bool toLower = true)
+    public static IQueryable<T> Filtered<T>(
+        this IQueryable<T> source,
+        IListRequest request,
+        Func<string, Expression<Func<T, bool>>> filter,
+        bool toLower = true
+    )
     {
         if (!string.IsNullOrEmpty(request.Filter))
         {
@@ -18,7 +23,11 @@ public static class QueryableExtensions
         return source;
     }
 
-    public static async Task<T?> FindByUidAsync<T>(this IQueryable<T> source, Guid id, CancellationToken cancellationToken = default)
+    public static async Task<T?> FindByUidAsync<T>(
+        this IQueryable<T> source,
+        Guid id,
+        CancellationToken cancellationToken = default
+    )
         where T : IIdentifiable
     {
         return await source.SingleOrDefaultAsync(x => x.Uid == id, cancellationToken);

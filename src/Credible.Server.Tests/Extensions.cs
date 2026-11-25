@@ -12,11 +12,14 @@ public static class Extensions
     {
         services.AddScoped<IIdentityEmailService, IdentityEmailService>();
 
-        services.AddIdentity<UserEntity, RoleEntity>(options => options.ConfigureDefaults())
+        services
+            .AddIdentity<UserEntity, RoleEntity>(options => options.ConfigureDefaults())
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
-        services.AddOpenIddict(options => options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>());
+        services.AddOpenIddict(options =>
+            options.AddCore().UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>()
+        );
 
         return services;
     }

@@ -5,30 +5,54 @@ namespace Credible.Server.Tests;
 
 public class TestLinkGenerator : LinkGenerator
 {
-    public override string GetPathByAddress<TAddress>(HttpContext httpContext, TAddress address, RouteValueDictionary values,
-        RouteValueDictionary? ambientValues = null, PathString? pathBase = null,
-        FragmentString fragment = default, LinkOptions? options = null)
+    public override string GetPathByAddress<TAddress>(
+        HttpContext httpContext,
+        TAddress address,
+        RouteValueDictionary values,
+        RouteValueDictionary? ambientValues = null,
+        PathString? pathBase = null,
+        FragmentString fragment = default,
+        LinkOptions? options = null
+    )
     {
         return "/test";
     }
 
-    public override string GetPathByAddress<TAddress>(TAddress address, RouteValueDictionary values,
-        PathString pathBase = default, FragmentString fragment = default,
-        LinkOptions? options = null)
+    public override string GetPathByAddress<TAddress>(
+        TAddress address,
+        RouteValueDictionary values,
+        PathString pathBase = default,
+        FragmentString fragment = default,
+        LinkOptions? options = null
+    )
     {
         return "/test";
     }
 
-    public override string GetUriByAddress<TAddress>(HttpContext httpContext, TAddress address, RouteValueDictionary values,
-        RouteValueDictionary? ambientValues = null, string? scheme = null, HostString? host = null,
-        PathString? pathBase = null, FragmentString fragment = default, LinkOptions? options = null)
+    public override string GetUriByAddress<TAddress>(
+        HttpContext httpContext,
+        TAddress address,
+        RouteValueDictionary values,
+        RouteValueDictionary? ambientValues = null,
+        string? scheme = null,
+        HostString? host = null,
+        PathString? pathBase = null,
+        FragmentString fragment = default,
+        LinkOptions? options = null
+    )
     {
         return "http://test";
     }
 
-    public override string GetUriByAddress<TAddress>(TAddress address, RouteValueDictionary values, string scheme, HostString host,
-        PathString pathBase = default, FragmentString fragment = default,
-        LinkOptions? options = null)
+    public override string GetUriByAddress<TAddress>(
+        TAddress address,
+        RouteValueDictionary values,
+        string scheme,
+        HostString host,
+        PathString pathBase = default,
+        FragmentString fragment = default,
+        LinkOptions? options = null
+    )
     {
         return "http://test";
     }

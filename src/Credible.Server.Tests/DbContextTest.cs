@@ -32,13 +32,12 @@ public abstract class DbContextTest : IAsyncInitializer, IAsyncDisposable
         {
             DataSource = Guid.NewGuid().ToString(),
             Mode = SqliteOpenMode.Memory,
-            Cache = SqliteCacheMode.Private
+            Cache = SqliteCacheMode.Private,
         };
         _connection = new SqliteConnection(csBuilder.ConnectionString);
         await _connection.OpenAsync();
 
-        var configBuilder = new ConfigurationBuilder()
-            .AddJsonFile("appsettings.test.json", false, true);
+        var configBuilder = new ConfigurationBuilder().AddJsonFile("appsettings.test.json", false, true);
         var configuration = configBuilder.Build();
 
         var services = new ServiceCollection();
@@ -59,11 +58,13 @@ public abstract class DbContextTest : IAsyncInitializer, IAsyncDisposable
             options.AddConfiguration(config.GetSection("Logging"));
             options.AddConsole();
         });
-        services.AddDbContext<ApplicationDbContext>((sp, options) =>
-        {
-            options.UseSqlite(_connection);
-            options.AddInterceptors(sp.GetRequiredService<EntityInterceptor>());
-        });
+        services.AddDbContext<ApplicationDbContext>(
+            (sp, options) =>
+            {
+                options.UseSqlite(_connection);
+                options.AddInterceptors(sp.GetRequiredService<EntityInterceptor>());
+            }
+        );
         services.AddRouting();
         services.AddSingleton<EntityInterceptor>();
         services.AddScoped<IClaimsPrincipalAccessor, TestClaimsPrincipalAccessor>();

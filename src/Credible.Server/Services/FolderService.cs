@@ -18,7 +18,12 @@ public class FolderService : IFolderService
     private readonly ApplicationDbContext _dbContext;
     private readonly ILogger<FolderService> _logger;
 
-    public FolderService(ApplicationDbContext dbContext, IOpenIddictApplicationManager clientApplicationManager, IMemoryCache cache, ILogger<FolderService> logger)
+    public FolderService(
+        ApplicationDbContext dbContext,
+        IOpenIddictApplicationManager clientApplicationManager,
+        IMemoryCache cache,
+        ILogger<FolderService> logger
+    )
     {
         _dbContext = dbContext;
         _clientApplicationManager = clientApplicationManager;
@@ -26,7 +31,10 @@ public class FolderService : IFolderService
         _logger = logger;
     }
 
-    public async Task<Folder?> GetFolderTreeAsync(Guid parentUid = default, CancellationToken cancellationToken = default)
+    public async Task<Folder?> GetFolderTreeAsync(
+        Guid parentUid = default,
+        CancellationToken cancellationToken = default
+    )
     {
         _logger.LogDebug("Get folder tree");
 
@@ -83,7 +91,7 @@ public class FolderService : IFolderService
             PermissionType.User => (await _dbContext.Users.FindByUidAsync(permission.ObjectUid))?.Email,
             PermissionType.UserGroup => (await _dbContext.UserGroups.FindByUidAsync(permission.ObjectUid))?.Name,
             PermissionType.Client => await GetClientName(),
-            _ => null
+            _ => null,
         } ?? permission.ObjectUid.ToString("D");
 
         async Task<string?> GetClientName()
@@ -103,8 +111,7 @@ public class FolderService : IFolderService
         if (permission.Type == PermissionType.UserGroup)
         {
             var query = _dbContext
-                .UserGroups
-                .Where(g => g.Uid == permission.ObjectUid)
+                .UserGroups.Where(g => g.Uid == permission.ObjectUid)
                 .SelectMany(g => g.Users.Select(u => u.Uid));
             return await query.ToArrayAsync();
         }
@@ -116,11 +123,7 @@ public class FolderService : IFolderService
     {
         _logger.LogInformation("Loading folder cache");
 
-        var query = _dbContext
-            .Folders
-            .Include(f => f.Permissions)
-            .OrderBy(f => f.SortOrder)
-            .AsNoTracking();
+        var query = _dbContext.Folders.Include(f => f.Permissions).OrderBy(f => f.SortOrder).AsNoTracking();
         var data = await query.ToListAsync();
 
         var folders = new Dictionary<long, Folder>();
@@ -129,15 +132,21 @@ public class FolderService : IFolderService
         {
             if (!folders.TryGetValue(folderEntity.Id, out var folder))
             {
-                folder = new Folder(folderEntity.Id, folderEntity.Uid, folderEntity.Name, folderEntity.ParentId, folderEntity.SortOrder);
+                folder = new Folder(
+                    folderEntity.Id,
+                    folderEntity.Uid,
+                    folderEntity.Name,
+                    folderEntity.ParentId,
+                    folderEntity.SortOrder
+                );
                 folders.Add(folderEntity.Id, folder);
             }
 
             foreach (var permissionEntity in folderEntity.Permissions)
             {
-                var name = await nameCache.GetOrAddAsync(
-                    permissionEntity.ObjectUid,
-                    async () => await GetPermissionNameAsync(permissionEntity));
+                var name = await nameCache.GetOrAddAsync(permissionEntity.ObjectUid, async () =>
+                    await GetPermissionNameAsync(permissionEntity)
+                );
 
                 var userUids = await GetPermissionUserUidsAsync(permissionEntity);
 
@@ -147,7 +156,8 @@ public class FolderService : IFolderService
                     permissionEntity.Type,
                     permissionEntity.ObjectUid,
                     name,
-                    userUids);
+                    userUids
+                );
 
                 folder.AddPermission(permission);
             }
@@ -159,9 +169,7 @@ public class FolderService : IFolderService
         // link hierarchy
         foreach (var folder in folders.Values)
         {
-            var parent = folder.ParentId != null
-                ? folders[folder.ParentId.Value]
-                : rootFolder;
+            var parent = folder.ParentId != null ? folders[folder.ParentId.Value] : rootFolder;
 
             folder.SetParent(parent);
 

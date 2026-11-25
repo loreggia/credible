@@ -20,22 +20,21 @@ public static class CreateUserGroup
             _validator = validator;
         }
 
-        public async Task<CreateUserGroupResponse> HandleAsync(CreateUserGroupRequest request, CancellationToken cancellationToken = default)
+        public async Task<CreateUserGroupResponse> HandleAsync(
+            CreateUserGroupRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var entity = new UserGroupEntity
-            {
-                Name = request.Name
-            };
+            var entity = new UserGroupEntity { Name = request.Name };
 
             await _dbContext.UserGroups.AddAsync(entity, cancellationToken);
 
             if (request.Users != null)
             {
                 var users = await _dbContext
-                    .Users
-                    .Where(u => request.Users.Contains(u.Uid))
+                    .Users.Where(u => request.Users.Contains(u.Uid))
                     .ToListAsync(CancellationToken.None);
 
                 entity.Users.AddRange(users);

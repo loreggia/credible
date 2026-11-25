@@ -32,8 +32,7 @@ public class SqliteDbContext : ApplicationDbContext
         foreach (var entityType in builder.Model.GetEntityTypes())
         {
             var properties = entityType
-                .ClrType
-                .GetProperties()
+                .ClrType.GetProperties()
                 .Where(p => p.PropertyType == typeof(DateTimeOffset) || p.PropertyType == typeof(DateTimeOffset?));
 
             foreach (var property in properties)

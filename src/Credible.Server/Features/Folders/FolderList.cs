@@ -25,14 +25,23 @@ public static class FolderList
             _validator = validator;
         }
 
-        public async Task<ListResponse<FolderListItem>> HandleAsync(FolderListRequest request, CancellationToken cancellationToken = default)
+        public async Task<ListResponse<FolderListItem>> HandleAsync(
+            FolderListRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var data = await _dbContext
-                .Folders
-                .Filtered(request, filter => f => f.Name.ToLower().Contains(filter))
-                .Select(f => new { f.Uid, f.Name, f.Icon, ParentUid = (Guid?)f.Parent!.Uid, f.SortOrder })
+                .Folders.Filtered(request, filter => f => f.Name.ToLower().Contains(filter))
+                .Select(f => new
+                {
+                    f.Uid,
+                    f.Name,
+                    f.Icon,
+                    ParentUid = (Guid?)f.Parent!.Uid,
+                    f.SortOrder,
+                })
                 .OrderBy(f => f.Name)
                 .ToListAsync(cancellationToken);
 
@@ -43,15 +52,11 @@ public static class FolderList
                     ? new FolderListItem(x.Uid, x.Name, x.ParentUid, x.Icon, x.SortOrder, permission)
                     : null;
             });
-            var permitted = items
-                .OfType<FolderListItem>()
-                .ToList();
+            var permitted = items.OfType<FolderListItem>().ToList();
 
             var totalItems = permitted.Count;
 
-            var paged = permitted
-                .Paged(request)
-                .ToList();
+            var paged = permitted.Paged(request).ToList();
 
             return new ListResponse<FolderListItem>(totalItems, paged);
         }

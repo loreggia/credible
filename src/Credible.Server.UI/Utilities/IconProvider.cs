@@ -10,10 +10,7 @@ public class IconProvider
 
     public IconProvider([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] Type iconsType)
     {
-        var fields = iconsType
-            .GetFields(BindingFlags.Static | BindingFlags.Public)
-            .OrderBy(p => p.Name)
-            .ToArray();
+        var fields = iconsType.GetFields(BindingFlags.Static | BindingFlags.Public).OrderBy(p => p.Name).ToArray();
         _iconNames = fields.Select(NameSelector).ToArray();
         _iconFields = fields.ToDictionary(NameSelector);
     }
@@ -22,9 +19,7 @@ public class IconProvider
 
     public string? GetIcon(string? name)
     {
-        return name != null && _iconFields.TryGetValue(name, out var field)
-            ? field.GetValue(null) as string
-            : null;
+        return name != null && _iconFields.TryGetValue(name, out var field) ? field.GetValue(null) as string : null;
     }
 
     private static string NameSelector(FieldInfo field)

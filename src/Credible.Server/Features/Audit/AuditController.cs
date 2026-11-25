@@ -11,7 +11,11 @@ public class AuditController : ApiController
     [HttpGet("")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ListResponse<AuditListItem>> GetListAsync([FromQuery] AuditListRequest request, [FromServices] AuditList.Handler handler, CancellationToken cancellationToken)
+    public async Task<ListResponse<AuditListItem>> GetListAsync(
+        [FromQuery] AuditListRequest request,
+        [FromServices] AuditList.Handler handler,
+        CancellationToken cancellationToken
+    )
     {
         return await handler.HandleAsync(request, cancellationToken);
     }

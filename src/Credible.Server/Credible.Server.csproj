@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <UserSecretsId>0245ceaa-9a52-40f4-82e8-89f48bdef5d8</UserSecretsId>
@@ -21,12 +20,28 @@
   <ItemGroup>
     <ContainerPort Include="80" Type="tcp" />
     <ContainerPort Include="443" Type="tcp" />
-    <ContainerEnvironmentVariable Include="ASPNETCORE_ENVIRONMENT" Value="Development" Condition="'$(Configuration)' == 'Debug'" />
-    <ContainerEnvironmentVariable Include="ASPNETCORE_ENVIRONMENT" Value="Production" Condition="'$(Configuration)' != 'Debug'" />
+    <ContainerEnvironmentVariable
+      Include="ASPNETCORE_ENVIRONMENT"
+      Value="Development"
+      Condition="'$(Configuration)' == 'Debug'"
+    />
+    <ContainerEnvironmentVariable
+      Include="ASPNETCORE_ENVIRONMENT"
+      Value="Production"
+      Condition="'$(Configuration)' != 'Debug'"
+    />
     <ContainerEnvironmentVariable Include="ASPNETCORE_FORWARDEDHEADERS_ENABLED" Value="True" />
     <ContainerEnvironmentVariable Include="ASPNETCORE_HTTPS_PORT" Value="443" />
-    <ContainerEnvironmentVariable Include="ASPNETCORE_URLS" Value="https://+:443;http://+:80" Condition="'$(Configuration)' != 'Debug'" />
-    <ContainerEnvironmentVariable Include="ASPNETCORE_URLS" Value="https://+:5000;http://+:5001" Condition="'$(Configuration)' == 'Debug'" />
+    <ContainerEnvironmentVariable
+      Include="ASPNETCORE_URLS"
+      Value="https://+:443;http://+:80"
+      Condition="'$(Configuration)' != 'Debug'"
+    />
+    <ContainerEnvironmentVariable
+      Include="ASPNETCORE_URLS"
+      Value="https://+:5000;http://+:5001"
+      Condition="'$(Configuration)' == 'Debug'"
+    />
   </ItemGroup>
 
   <ItemGroup>
@@ -75,5 +90,4 @@
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
     <ProjectReference Include="..\Credible.Transforms\Credible.Transforms.csproj" />
   </ItemGroup>
-
 </Project>

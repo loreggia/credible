@@ -25,7 +25,7 @@ public class UserGroupListTest : FeatureTest<UserGroupList.Handler>
         {
             new UserGroupListItem(user1.Uid, user1.Name),
             new UserGroupListItem(user2.Uid, user2.Name),
-            new UserGroupListItem(user3.Uid, user3.Name)
+            new UserGroupListItem(user3.Uid, user3.Name),
         };
         await Assert.That(response.Items).IsEquivalentTo(expected);
     }
@@ -44,17 +44,25 @@ public class UserGroupListTest : FeatureTest<UserGroupList.Handler>
 
         Assert.NotNull(response);
         await Assert.That(response.TotalCount).IsEqualTo(4);
-        await Assert.That(response.Items).IsEquivalentTo([
-            new UserGroupListItem(group3.Uid, group3.Name),
-            new UserGroupListItem(groupTest.Uid, groupTest.Name)
-        ]);
+        await Assert
+            .That(response.Items)
+            .IsEquivalentTo([
+                new UserGroupListItem(group3.Uid, group3.Name),
+                new UserGroupListItem(groupTest.Uid, groupTest.Name),
+            ]);
     }
 
     [Test]
     public async Task Validation()
     {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserGroupListRequest { PageIndex = -1 }));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserGroupListRequest { PageSize = -1 }));
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(new UserGroupListRequest { PageIndex = -1, PageSize = -1 }));
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UserGroupListRequest { PageIndex = -1 })
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UserGroupListRequest { PageSize = -1 })
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UserGroupListRequest { PageIndex = -1, PageSize = -1 })
+        );
     }
 }

@@ -7,9 +7,7 @@ public class DefaultValueDictionary<TKey, TValue> : IDictionary<TKey, TValue?>
 {
     private readonly Dictionary<TKey, TValue?> _dictionary = new();
 
-    public DefaultValueDictionary()
-    {
-    }
+    public DefaultValueDictionary() { }
 
     public DefaultValueDictionary(IReadOnlyDictionary<TKey, TValue>? source)
     {

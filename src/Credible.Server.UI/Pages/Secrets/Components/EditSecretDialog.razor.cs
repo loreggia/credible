@@ -116,7 +116,10 @@ public partial class EditSecretDialog : IAsyncDisposable
             _isLoading = true;
             StateHasChanged();
 
-            var response = await HttpClient.GetFromJsonAsync($"Secrets/{SecretUid}", GeneratedJsonContext.Web.GetSecretResponse);
+            var response = await HttpClient.GetFromJsonAsync(
+                $"Secrets/{SecretUid}",
+                GeneratedJsonContext.Web.GetSecretResponse
+            );
             if (response != null)
             {
                 _secret = new Secret(
@@ -163,7 +166,7 @@ public partial class EditSecretDialog : IAsyncDisposable
             {
                 var fileContent = new StreamContent(file.FileUpload!.OpenReadStream(1024 * 1024 * 5))
                 {
-                    Headers = { ContentType = new MediaTypeHeaderValue(file.ContentType) }
+                    Headers = { ContentType = new MediaTypeHeaderValue(file.ContentType) },
                 };
                 content.Add(fileContent, nameof(CreateSecretRequest.Files), file.Name);
             }
@@ -207,8 +210,7 @@ public partial class EditSecretDialog : IAsyncDisposable
             return;
         }
 
-        var files = e.GetMultipleFiles()
-            .Select(f => new SecretFile(f));
+        var files = e.GetMultipleFiles().Select(f => new SecretFile(f));
         _secret.Files.AddRange(files);
     }
 }

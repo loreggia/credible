@@ -24,18 +24,24 @@ public static class UpdatePermissions
             _validator = validator;
         }
 
-        public async Task HandleAsync(UpdateFolderPermissionsRequest request, CancellationToken cancellationToken = default)
+        public async Task HandleAsync(
+            UpdateFolderPermissionsRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            await _permissionService.RequireFolderPermissionAsync(request.Uid, PermissionLevel.Write, cancellationToken);
+            await _permissionService.RequireFolderPermissionAsync(
+                request.Uid,
+                PermissionLevel.Write,
+                cancellationToken
+            );
 
             var folder = await _dbContext.Folders.FindByUidAsync(request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
             var existingPermissions = await _dbContext
-                .Permissions
-                .Where(p => p.FolderId == folder.Id)
+                .Permissions.Where(p => p.FolderId == folder.Id)
                 .ToListAsync(cancellationToken);
 
             foreach (var permissionItem in request.Permissions)
@@ -48,7 +54,7 @@ public static class UpdatePermissions
                     {
                         Folder = folder,
                         Type = permissionItem.Type,
-                        ObjectUid = permissionItem.ObjectUid
+                        ObjectUid = permissionItem.ObjectUid,
                     };
                     await _dbContext.Permissions.AddAsync(entity, CancellationToken.None);
                 }

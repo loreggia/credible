@@ -29,8 +29,14 @@ try
     services.AddControllersWithViews(x => x.ModelBinderProviders.Insert(0, new MultipartJsonModelBinderProvider()));
     services.AddRazorPages();
 
-    services.AddOptions<HttpOptions>().BindConfiguration(HttpOptions.Section).ValidateDataAnnotations().ValidateOnStart();
-    services.Configure<ForwardedHeadersOptions>(x => x.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+    services
+        .AddOptions<HttpOptions>()
+        .BindConfiguration(HttpOptions.Section)
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
+    services.Configure<ForwardedHeadersOptions>(x =>
+        x.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+    );
 
     services.AddCredibleOpenApi();
 
@@ -102,7 +108,8 @@ try
     app.MapOpenApi();
     app.MapScalarApiReference("/docs/", options =>
     {
-        options.AddPreferredSecuritySchemes("oidc")
+        options
+            .AddPreferredSecuritySchemes("oidc")
             .AddDefaultScopes("oidc", SharedGlobals.Scopes.Admin, SharedGlobals.Scopes.Api);
     });
 
@@ -110,8 +117,7 @@ try
 
     return 0;
 }
-catch (AggregateException ex)
-    when (ex.InnerExceptions.All(iex => iex is OptionsValidationException))
+catch (AggregateException ex) when (ex.InnerExceptions.All(iex => iex is OptionsValidationException))
 {
     foreach (var iex in ex.InnerExceptions)
     {

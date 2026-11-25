@@ -24,20 +24,29 @@ public static class CreateSecret
             _validator = validator;
         }
 
-        public async Task<CreateSecretResponse> HandleAsync(CreateSecretRequest request, CancellationToken cancellationToken = default)
+        public async Task<CreateSecretResponse> HandleAsync(
+            CreateSecretRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            await _permissionService.RequireFolderPermissionAsync(request.FolderUid, PermissionLevel.Write, cancellationToken);
+            await _permissionService.RequireFolderPermissionAsync(
+                request.FolderUid,
+                PermissionLevel.Write,
+                cancellationToken
+            );
 
-            var folder = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == request.FolderUid, cancellationToken)
-                ?? throw ApiException.NotFound($"Folder {request.FolderUid} not found.");
+            var folder = await _dbContext.Folders.FirstOrDefaultAsync(
+                f => f.Uid == request.FolderUid,
+                cancellationToken
+            ) ?? throw ApiException.NotFound($"Folder {request.FolderUid} not found.");
 
             var secret = new SecretEntity
             {
                 Folder = folder,
                 Name = request.Name,
-                Value = request.Value
+                Value = request.Value,
             };
             await _dbContext.Secrets.AddAsync(secret, cancellationToken);
 

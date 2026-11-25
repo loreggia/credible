@@ -20,21 +20,23 @@ public static class UserDetail
             _validator = validator;
         }
 
-        public async Task<UserDetailResponse> HandleAsync(UserDetailRequest request, CancellationToken cancellationToken = default)
+        public async Task<UserDetailResponse> HandleAsync(
+            UserDetailRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var user = await _dbContext
-                           .Users
-                           .Select(u => new
-                           {
-                               u.Uid,
-                               u.Email,
-                               Groups = u.Groups.Select(g => g.Uid),
-                               IsAdmin = u.Roles.Any(r => r.Name == SharedGlobals.Roles.Admin),
-                           })
-                           .FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
-                       ?? throw ApiException.NotFound();
+                .Users.Select(u => new
+                {
+                    u.Uid,
+                    u.Email,
+                    Groups = u.Groups.Select(g => g.Uid),
+                    IsAdmin = u.Roles.Any(r => r.Name == SharedGlobals.Roles.Admin),
+                })
+                .FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
 
             return new UserDetailResponse(user.Uid, user.Email!, user.IsAdmin, user.Groups.ToList());
         }

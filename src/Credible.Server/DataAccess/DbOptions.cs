@@ -4,7 +4,7 @@ public enum DbProviderType
 {
     Sqlite,
     SqlServer,
-    PostgreSql
+    PostgreSql,
 }
 
 public class DbOptions

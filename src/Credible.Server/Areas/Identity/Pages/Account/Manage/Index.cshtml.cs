@@ -12,9 +12,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
         private readonly SignInManager<UserEntity> _signInManager;
         private readonly UserManager<UserEntity> _userManager;
 
-        public IndexModel(
-            UserManager<UserEntity> userManager,
-            SignInManager<UserEntity> signInManager)
+        public IndexModel(UserManager<UserEntity> userManager, SignInManager<UserEntity> signInManager)
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -89,10 +87,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
 
             Username = userName;
 
-            Input = new InputModel
-            {
-                PhoneNumber = phoneNumber
-            };
+            Input = new InputModel { PhoneNumber = phoneNumber };
         }
 
         /// <summary>

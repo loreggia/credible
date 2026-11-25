@@ -19,20 +19,22 @@ public static class UserGroupDetail
             _validator = validator;
         }
 
-        public async Task<UserGroupDetailResponse> HandleAsync(UserGroupDetailRequest request, CancellationToken cancellationToken = default)
+        public async Task<UserGroupDetailResponse> HandleAsync(
+            UserGroupDetailRequest request,
+            CancellationToken cancellationToken = default
+        )
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var group = await _dbContext
-                            .UserGroups
-                            .Select(g => new
-                            {
-                                g.Uid,
-                                g.Name,
-                                Users = g.Users.Select(u => u.Uid)
-                            })
-                            .FirstOrDefaultAsync(g => g.Uid == request.Uid, cancellationToken)
-                        ?? throw ApiException.NotFound();
+                .UserGroups.Select(g => new
+                {
+                    g.Uid,
+                    g.Name,
+                    Users = g.Users.Select(u => u.Uid),
+                })
+                .FirstOrDefaultAsync(g => g.Uid == request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
 
             return new UserGroupDetailResponse(group.Uid, group.Name, group.Users.ToList());
         }

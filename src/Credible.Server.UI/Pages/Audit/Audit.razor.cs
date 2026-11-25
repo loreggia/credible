@@ -36,7 +36,12 @@ public partial class Audit
 
         try
         {
-            var request = new AuditListRequest { Filter = _searchValue, PageIndex = state.Page, PageSize = state.PageSize };
+            var request = new AuditListRequest
+            {
+                Filter = _searchValue,
+                PageIndex = state.Page,
+                PageSize = state.PageSize,
+            };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<AuditListItem>>("Audit", request, ct);
 
             if (response != null)

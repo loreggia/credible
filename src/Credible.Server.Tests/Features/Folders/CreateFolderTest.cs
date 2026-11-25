@@ -59,8 +59,10 @@ public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
     public async Task CreateFolder_InvalidParent()
     {
         var request = new CreateFolderRequest("asdf", Guid.NewGuid(), null);
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request))
-            .And.HasProperty(x => x.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(request))
+            .And.HasProperty(x => x.StatusCode)
+            .IsEqualTo(HttpStatusCode.BadRequest);
     }
 
     [Test]
@@ -136,7 +138,9 @@ public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
         UseNormalUser(userUid2);
 
         request = new CreateFolderRequest("Child", parent.Uid, null);
-        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(request))
-            .And.HasProperty(x => x.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(request))
+            .And.HasProperty(x => x.StatusCode)
+            .IsEqualTo(HttpStatusCode.Forbidden);
     }
 }
