@@ -14,6 +14,7 @@ Today: `secret set-env-var`, `transform`, `test-connection`, plus global `--serv
 - **Hard-coded client id/secret in `appsettings.json`** (checked in) – replace with empty defaults; `appsettings.json` is required (`AddJsonFile` not optional) so a missing file crashes the CLI.
 - No list/browse commands (folders, secrets, transforms); no osx-arm64 / linux-arm64 publish profiles.
 - **Zero tests**: `Credible.CLI.Tests/UnitTest1.cs` is an empty placeholder.
+- **`transform` loses the file's encoding and line endings**: the output is always written as UTF-8 with BOM, and line endings are whatever the handlers produce (the JSON handler always writes LF). Keep the input's encoding and line endings; default to UTF-8 without BOM.
 
 ## 2. Transforms
 
@@ -62,3 +63,4 @@ Missing handler tests for: all **Transforms** features, **Audit** list, Secrets 
 - #291 Tests: cover transforms, audit, secret reads, one-time tokens
 - #292 Docs: configuration/usage docs and README badges
 - #293 UI: improve home page
+- #318 CLI: keep the input file's encoding and line endings in transform
