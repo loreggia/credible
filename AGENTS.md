@@ -40,7 +40,7 @@ CI (`.github/workflows/ci.yml`) runs restore → build → test on ubuntu.
 - **Credible.CLI** – System.CommandLine + Spectre.Console tool; authenticates via client credentials and calls the API. Publish profiles include AOT variants, so CLI code must stay trim/AOT-safe (JSON uses the source-generated `GeneratedJsonContext` in Shared).
 - **Credible.Shared** – request/response DTOs (`Models/<Feature>/`), shared between server, UI, and CLI, plus generic extensions.
 - **Credible.Transforms** – pluggable transform pipeline (`ITransformHandler`, `TransformProcessor`; JSON and Text handlers) used to inject secrets into files/text.
-- **Credible.AppHost / Credible.ServiceDefaults** – .NET Aspire orchestration and shared telemetry/health defaults.
+- **Credible.AppHost / Credible.ServiceDefaults** – .NET Aspire orchestration and shared telemetry/health defaults. The CLI resource gets its client credentials from the AppHost parameters `cli-client-id` / `cli-client-secret` (AppHost user secrets `Parameters:cli-client-id` / `Parameters:cli-client-secret`, or entered in the dashboard); no credentials are committed.
 - Tests: `Credible.Server.Tests`, `Credible.CLI.Tests`, `Credible.Shared.Tests`, `Credible.Transforms.Tests`, with `Credible.Tests.Common` for shared mocks.
 
 ### Server feature pattern (vertical slices)

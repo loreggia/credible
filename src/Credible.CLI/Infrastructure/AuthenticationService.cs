@@ -23,6 +23,17 @@ public class AuthenticationService : IAuthenticationService
 
     public async Task<string> GetAccessTokenAsync()
     {
+        if (string.IsNullOrEmpty(_options.Value.ClientId) || string.IsNullOrEmpty(_options.Value.ClientSecret))
+        {
+            _logger.LogError(
+                "No client credentials configured: pass {clientId} and {clientSecret}, or set the environment variables "
+                    + "Credible__Authentication__ClientId and Credible__Authentication__ClientSecret.",
+                Globals.GlobalOptions.ClientId,
+                Globals.GlobalOptions.ClientSecret
+            );
+            throw new CliException(Globals.ExitCodes.InvalidArgument);
+        }
+
         var discoveryResponse = await _apiClient.GetDiscoveryDocumentAsync();
         if (discoveryResponse.IsError)
         {

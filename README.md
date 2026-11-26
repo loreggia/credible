@@ -22,6 +22,17 @@ You can also run the server directly. Download the server package from the [Rele
 Download the CLI package from the [Releases](https://github.com/loreggia/credible/releases) page and run it using
 `./Credible.CLI`
 
+### Configuration
+
+The CLI authenticates as a client created in the admin UI. Pass the server and the client's credentials as options,
+or as environment variables (e.g. pipeline secrets), or in an `appsettings.json` next to the executable:
+
+| Option            | Environment variable                     |
+| ----------------- | ---------------------------------------- |
+| `--server`        | `Credible__Server__Url`                  |
+| `--client-id`     | `Credible__Authentication__ClientId`     |
+| `--client-secret` | `Credible__Authentication__ClientSecret` |
+
 ### Exit codes
 
 Errors are written to stderr, and the exit code tells a pipeline what went wrong:

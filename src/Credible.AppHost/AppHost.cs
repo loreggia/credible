@@ -22,6 +22,11 @@ var server = builder
 
 var cliArgs = builder.AddParameter("cli-args", "tc").ExcludeFromManifest();
 
+// the CLI's client credentials: a client created in the local server, set in the AppHost's user secrets
+// (Parameters:cli-client-id / Parameters:cli-client-secret) or entered in the dashboard when missing
+var cliClientId = builder.AddParameter("cli-client-id").ExcludeFromManifest();
+var cliClientSecret = builder.AddParameter("cli-client-secret", secret: true).ExcludeFromManifest();
+
 var cli = builder
     .AddDotnetProject("credible-cli", "../Credible.CLI/Credible.CLI.csproj", options =>
         options.ExcludeLaunchProfile = true
@@ -30,6 +35,8 @@ var cli = builder
     .ExcludeFromManifest()
     .WithReference(server)
     .WaitFor(server)
+    .WithEnvironment("Credible__Authentication__ClientId", cliClientId)
+    .WithEnvironment("Credible__Authentication__ClientSecret", cliClientSecret)
     .WithArgs(cliArgs);
 
 builder.Build().Run();
