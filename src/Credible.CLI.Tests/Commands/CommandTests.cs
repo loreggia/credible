@@ -224,6 +224,39 @@ public class CommandTests
     }
 
     [Test]
+    public async Task Transform_KeepsEncodingLineEndingsAndTrailingNewLine()
+    {
+        // the transform (e.g. the JSON handler) returns LF and no trailing newline
+        _host.Api.Transforms["t"] = new ExecuteTransformResponse(true, "{\n  \"a\": \"ä\"\n}");
+        var file = _host.PathIn("in.json");
+        var encoding = new UnicodeEncoding(bigEndian: false, byteOrderMark: true);
+        await File.WriteAllTextAsync(file, "{\r\n  \"a\": \"\"\r\n}\r\n", encoding);
+
+        var exitCode = await _host.RunAsync("transform", "-t", "t", "-f", file);
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Api.TransformRequests.Single().Input).IsEqualTo("{\r\n  \"a\": \"\"\r\n}\r\n");
+        var expected = encoding.GetPreamble().Concat(encoding.GetBytes("{\r\n  \"a\": \"ä\"\r\n}\r\n"));
+        await Assert
+            .That(Convert.ToHexString(await File.ReadAllBytesAsync(file)))
+            .IsEqualTo(Convert.ToHexString(expected.ToArray()));
+    }
+
+    [Test]
+    public async Task Transform_WithoutBom_WritesNoBom()
+    {
+        _host.Api.Transforms["t"] = new ExecuteTransformResponse(true, "output");
+        var file = _host.PathIn("in.txt");
+        await File.WriteAllBytesAsync(file, Encoding.UTF8.GetBytes("input"));
+
+        await _host.RunAsync("transform", "-t", "t", "-f", file);
+
+        await Assert
+            .That(Convert.ToHexString(await File.ReadAllBytesAsync(file)))
+            .IsEqualTo(Convert.ToHexString(Encoding.UTF8.GetBytes("output")));
+    }
+
+    [Test]
     public async Task Transform_KeepVariables_IsSent()
     {
         _host.Api.Transforms["t"] = new ExecuteTransformResponse(true, "output");
