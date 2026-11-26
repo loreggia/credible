@@ -15,7 +15,12 @@ public class SqliteDbContext : ApplicationDbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite(_configuration.GetConnectionString("Database"));
+        // tests pass their own (in-memory) connection
+        if (!optionsBuilder.IsConfigured)
+        {
+            optionsBuilder.UseSqlite(_configuration.GetConnectionString("Database"));
+        }
+
         base.OnConfiguring(optionsBuilder);
     }
 

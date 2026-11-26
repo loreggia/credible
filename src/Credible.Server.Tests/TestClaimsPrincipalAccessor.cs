@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Credible.Server.Authentication;
 using Credible.Shared;
+using Credible.Shared.Models.Authentication;
 
 namespace Credible.Server.Tests;
 
@@ -24,6 +25,7 @@ internal sealed class TestClaimsPrincipalAccessor : IClaimsPrincipalAccessor
         var adminClaims = new[]
         {
             new Claim(SharedGlobals.ClaimTypes.Uid, userUid.Value.ToString("D")),
+            new Claim(SharedGlobals.ClaimTypes.IdentityType, IdentityType.User.ToString("D")),
             new Claim(ClaimTypes.Role, SharedGlobals.Roles.Admin),
         };
         var adminPrincipal = new ClaimsPrincipal(new ClaimsIdentity(adminClaims));
@@ -35,7 +37,11 @@ internal sealed class TestClaimsPrincipalAccessor : IClaimsPrincipalAccessor
     {
         userUid ??= _defaultUserUid;
 
-        var normalClaims = new[] { new Claim(SharedGlobals.ClaimTypes.Uid, userUid.Value.ToString("D")) };
+        var normalClaims = new[]
+        {
+            new Claim(SharedGlobals.ClaimTypes.Uid, userUid.Value.ToString("D")),
+            new Claim(SharedGlobals.ClaimTypes.IdentityType, IdentityType.User.ToString("D")),
+        };
         var normalPrincipal = new ClaimsPrincipal(new ClaimsIdentity(normalClaims));
 
         ClaimsPrincipal = normalPrincipal;

@@ -17,9 +17,10 @@ public class OneTimeTokenCleanupJob : IJob
 
     public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
-        var expiredTokens = await _dbContext
-            .OneTimeTokens.Where(t => t.ExpiresAt < DateTimeOffset.Now)
-            .ToListAsync(cancellationToken);
+        // a parameter instead of DateTimeOffset.Now in the query: SQLite stores DateTimeOffset converted to a number
+        // and can't translate the function call
+        var now = DateTimeOffset.Now;
+        var expiredTokens = await _dbContext.OneTimeTokens.Where(t => t.ExpiresAt < now).ToListAsync(cancellationToken);
 
         _dbContext.OneTimeTokens.RemoveRange(expiredTokens);
         await _dbContext.SaveChangesAsync(cancellationToken);

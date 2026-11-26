@@ -29,7 +29,12 @@ public static class AuditList
 
             var query = _dbContext
                 .Audit.Where(a => a.Table != "OpenIddictTokens")
-                .Filtered(request, f => x => x.UserId.Contains(f) || x.Table!.Contains(f) || x.Type.Contains(f));
+                .Filtered(request, f =>
+                    x =>
+                        x.UserId.ToLower().Contains(f)
+                        || (x.Table != null && x.Table.ToLower().Contains(f))
+                        || x.Type.ToLower().Contains(f)
+                );
 
             var totalCount = await query.CountAsync(cancellationToken);
 
