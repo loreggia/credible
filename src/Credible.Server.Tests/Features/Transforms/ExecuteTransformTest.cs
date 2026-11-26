@@ -32,6 +32,42 @@ public class ExecuteTransformTest : FeatureTest<ExecuteTransform.Handler>
     }
 
     [Test]
+    public async Task Execute_RunsTheStepsInTheirSavedOrder()
+    {
+        // a -> b -> c, reordered to b -> c first: "a" only becomes "b"
+        var created = await ServiceProvider.CreateTransformAsync(
+            "t",
+            TransformTestData.TextStep("a to b", "a", "b"),
+            TransformTestData.TextStep("b to c", "b", "c")
+        );
+        await Assert.That((await Handler.HandleAsync(new ExecuteTransformRequest("t", "a"))).Output).IsEqualTo("c");
+
+        var steps = (
+            await ServiceProvider
+                .GetRequiredService<GetTransform.Handler>()
+                .HandleAsync(new GetTransformRequest(created.Uid))
+        ).Steps;
+        await ServiceProvider
+            .GetRequiredService<UpdateTransform.Handler>()
+            .HandleAsync(
+                new UpdateTransformRequest(
+                    created.Uid,
+                    "t",
+                    steps
+                        .Reverse()
+                        .Select(s => new UpdateTransformRequest.TransformStep(
+                            s.Uid,
+                            s.Name!,
+                            s.Type,
+                            s.Options?.ToDictionary()
+                        ))
+                )
+            );
+
+        await Assert.That((await Handler.HandleAsync(new ExecuteTransformRequest("t", "a"))).Output).IsEqualTo("b");
+    }
+
+    [Test]
     public async Task Execute_Missing_IsNotFound()
     {
         var exception = await Assert.ThrowsAsync<ApiException>(() =>

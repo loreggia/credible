@@ -28,12 +28,16 @@ public static class CreateTransform
 
             var entity = new TransformEntity { Name = request.Name };
             entity.Steps.AddRange(
-                request.Steps.Select(s => new TransformStepEntity
-                {
-                    Name = s.Name,
-                    Type = s.Type,
-                    Options = Shared.SerializeOptions(s.Options),
-                })
+                request.Steps.Select(
+                    (s, index) =>
+                        new TransformStepEntity
+                        {
+                            Name = s.Name,
+                            Type = s.Type,
+                            Options = Shared.SerializeOptions(s.Options),
+                            Order = index,
+                        }
+                )
             );
 
             await _dbContext.Transforms.AddAsync(entity, cancellationToken);

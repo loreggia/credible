@@ -150,11 +150,13 @@ public partial class EditTransformDialog
 
             if (_transform.Uid == null)
             {
-                var steps = _transform.Steps.Select(s => new CreateTransformRequest.TransformStep(
-                    s.Name!,
-                    s.Type!,
-                    s.Options.ToDictionary(x => x.Key, x => x.Value)
-                ));
+                var steps = _transform
+                    .Steps.OrderBy(s => s.Order)
+                    .Select(s => new CreateTransformRequest.TransformStep(
+                        s.Name!,
+                        s.Type!,
+                        s.Options.ToDictionary(x => x.Key, x => x.Value)
+                    ));
                 var request = new CreateTransformRequest(_transform.Name!, steps);
                 response = await HttpClient.PostAsJsonAsync(
                     "Transforms",
@@ -164,12 +166,14 @@ public partial class EditTransformDialog
             }
             else
             {
-                var steps = _transform.Steps.Select(s => new UpdateTransformRequest.TransformStep(
-                    s.Uid,
-                    s.Name!,
-                    s.Type!,
-                    s.Options.ToDictionary(x => x.Key, x => x.Value)
-                ));
+                var steps = _transform
+                    .Steps.OrderBy(s => s.Order)
+                    .Select(s => new UpdateTransformRequest.TransformStep(
+                        s.Uid,
+                        s.Name!,
+                        s.Type!,
+                        s.Options.ToDictionary(x => x.Key, x => x.Value)
+                    ));
                 var request = new UpdateTransformRequest(_transform.Uid.Value, _transform.Name!, steps);
                 response = await HttpClient.PutAsJsonAsync(
                     $"Transforms/{_transform.Uid}",
@@ -208,6 +212,7 @@ public partial class EditTransformDialog
         {
             var steps = _transform
                 .Steps.Where(s => !string.IsNullOrEmpty(s.Type))
+                .OrderBy(s => s.Order)
                 .Select(s => new ExecuteTransformPreviewRequest.TransformPreviewStep(
                     s.Type!,
                     s.Options.ToDictionary(x => x.Key, x => x.Value)
