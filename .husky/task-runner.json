@@ -26,30 +26,6 @@
         "**/*.yaml",
         "**/*.html"
       ]
-    },
-    {
-      "name": "restage",
-      "group": "pre-commit",
-      "command": "git",
-      "args": ["add", "${staged}"],
-      "include": [
-        "**/*.cs",
-        "**/*.csproj",
-        "**/*.props",
-        "**/*.targets",
-        "**/*.config",
-        "**/*.ts",
-        "**/*.js",
-        "**/*.mjs",
-        "**/*.scss",
-        "**/*.css",
-        "**/*.json",
-        "**/*.md",
-        "**/*.yml",
-        "**/*.yaml",
-        "**/*.html"
-      ],
-      "exclude": ["**/Migrations/**"]
     }
   ]
 }
