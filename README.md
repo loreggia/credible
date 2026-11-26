@@ -47,6 +47,8 @@ secret values, both in the file and in the values of the transform steps. Values
 folders; if a secret can't be read the transform fails and the file is left unchanged. Pass `--keep-variables` to
 leave the placeholders as they are.
 
+Clients can list and run transforms. Creating, viewing and editing them is done in the admin UI.
+
 ### Exit codes
 
 Errors are written to stderr, and the exit code tells a pipeline what went wrong:
