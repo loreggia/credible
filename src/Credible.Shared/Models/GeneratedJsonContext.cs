@@ -57,7 +57,6 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(UpdateUserRequest))]
 [JsonSerializable(typeof(ListResponse<UserGroupListItem>))]
 [JsonSerializable(typeof(UserDetailResponse))]
-public partial class GeneratedJsonContext : JsonSerializerContext
-{
-    public static GeneratedJsonContext Web { get; } = new(new JsonSerializerOptions(JsonSerializerDefaults.Web));
-}
+// the same defaults as ASP.NET Core (camelCase, case-insensitive), so Default matches the API's JSON
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+public partial class GeneratedJsonContext : JsonSerializerContext;

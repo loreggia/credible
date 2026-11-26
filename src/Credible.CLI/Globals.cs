@@ -1,7 +1,6 @@
 global using System;
 global using System.CommandLine;
 global using System.CommandLine.Invocation;
-global using System.ComponentModel.DataAnnotations;
 global using System.Net.Http.Json;
 global using Credible.CLI.Infrastructure;
 global using Credible.CLI.Options;
@@ -15,6 +14,7 @@ public static class Globals
 {
     public static class Commands
     {
+        public const string GetSecret = "get";
         public const string Secret = "secret";
         public const string SecretAlias = "s";
         public const string SetEnvVar = "set-env-var";
@@ -31,6 +31,7 @@ public static class Globals
         public const int ConnectionFailed = 10;
         public const int FileNotFound = 20;
         public const int InvalidArgument = 2;
+        public const int SecretNotFound = 30;
         public const int Success = 0;
         public const int TransformFailed = 21;
         public const int UnknownError = 1;

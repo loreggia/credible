@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Users.Models;
 using Credible.Shared.Models;
@@ -47,7 +46,7 @@ public partial class EditUserDialog
                 response = await HttpClient.PostAsJsonAsync(
                     "Users",
                     createRequest,
-                    GeneratedJsonContext.Web.CreateUserRequest
+                    GeneratedJsonContext.Default.CreateUserRequest
                 );
             }
             else
@@ -56,7 +55,7 @@ public partial class EditUserDialog
                 response = await HttpClient.PutAsJsonAsync(
                     $"Users/{User.Uid}",
                     updateRequest,
-                    GeneratedJsonContext.Web.UpdateUserRequest
+                    GeneratedJsonContext.Default.UpdateUserRequest
                 );
             }
 

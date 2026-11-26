@@ -54,6 +54,7 @@ public class Program
                 .UseServerUrl()
                 .AddHttpMessageHandler<AuthenticatedMessageHandler>();
 
+            services.AddSingleton<GetSecretCommand.GetSecretAction>();
             services.AddSingleton<SetEnvVarCommand.SetEnvVarAction>();
             services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
             services.AddSingleton<TransformCommand.TransformAction>();
@@ -85,7 +86,8 @@ public class Program
 
             var parseResult = rootCommand.Parse(args);
 
-            if (parseResult.Errors.Count > 0)
+            // --help shows the help even when the rest of the command line is incomplete
+            if (parseResult.Errors.Count > 0 && parseResult.Action is not CustomHelpAction)
             {
                 foreach (var parseError in parseResult.Errors)
                 {

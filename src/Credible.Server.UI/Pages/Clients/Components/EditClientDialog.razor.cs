@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Clients.Models;
 using Credible.Shared.Models;
@@ -41,12 +40,14 @@ public partial class EditClientDialog
                 response = await HttpClient.PostAsJsonAsync(
                     "Clients",
                     request,
-                    GeneratedJsonContext.Web.CreateClientRequest
+                    GeneratedJsonContext.Default.CreateClientRequest
                 );
 
                 if (response.IsSuccessStatusCode)
                 {
-                    result = await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Web.CreateClientResponse);
+                    result = await response.Content.ReadFromJsonAsync(
+                        GeneratedJsonContext.Default.CreateClientResponse
+                    );
                 }
             }
             else
@@ -55,7 +56,7 @@ public partial class EditClientDialog
                 response = await HttpClient.PutAsJsonAsync(
                     $"Clients/{Client.Id}",
                     request,
-                    GeneratedJsonContext.Web.UpdateClientRequest
+                    GeneratedJsonContext.Default.UpdateClientRequest
                 );
             }
 

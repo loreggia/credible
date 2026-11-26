@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Credible.Shared.Models;
 
 namespace Credible.Server.UI.Extensions;
@@ -14,7 +13,7 @@ public static class HttpResponseMessageExtensions
 
         try
         {
-            return await message.Content.ReadFromJsonAsync(GeneratedJsonContext.Web.ErrorResponse);
+            return await message.Content.ReadFromJsonAsync(GeneratedJsonContext.Default.ErrorResponse);
         }
         catch
         {

@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Clients.Components;
 using Credible.Server.UI.Pages.Clients.Models;
@@ -104,7 +103,9 @@ public partial class Clients
         using var response = await HttpClient.PutAsync($"Clients/{client.Id}/ResetSecret", null);
         if (response.IsSuccessStatusCode)
         {
-            var result = await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Web.ResetClientSecretResponse);
+            var result = await response.Content.ReadFromJsonAsync(
+                GeneratedJsonContext.Default.ResetClientSecretResponse
+            );
             await ShowSecretDialogAsync(client, result?.Secret ?? "Failed to fetch secret.");
         }
         else

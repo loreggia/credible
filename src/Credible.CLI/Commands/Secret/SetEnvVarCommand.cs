@@ -1,5 +1,4 @@
 using Credible.CLI.Api;
-using Credible.Shared.Models.Secrets;
 
 namespace Credible.CLI.Commands.Secret;
 
@@ -28,7 +27,10 @@ public sealed class SetEnvVarCommand : Command
     };
 
     public SetEnvVarCommand(IServiceProvider serviceProvider)
-        : base(Globals.Commands.SetEnvVar, "Sets a secret as the value of an environment variable")
+        : base(
+            Globals.Commands.SetEnvVar,
+            "Sets a secret as the value of an environment variable (only --user/--system outlive the CLI process, and only on Windows; in a pipeline use 'secret get')"
+        )
     {
         Aliases.Add(Globals.Commands.SetEnvVarAlias);
 
@@ -51,7 +53,7 @@ public sealed class SetEnvVarCommand : Command
             _logger = logger;
         }
 
-        public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken ct)
+        public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken ct = default)
         {
             var secret = parseResult.GetRequiredValue(SecretOption);
             var system = parseResult.GetValue(SystemOption);
