@@ -24,67 +24,13 @@ public class Program
             // optional: everything can also come from environment variables or the command line
             configurationManager.AddJsonFile("appsettings.json", optional: true);
             configurationManager.AddEnvironmentVariables();
-            services.AddSingleton<IConfigurationManager>(configurationManager);
-            services.AddSingleton<IConfiguration>(sp => sp.GetRequiredService<IConfigurationManager>());
 
-            services.AddLogging(logging =>
-            {
-                // the same defaults as appsettings.json, which can override them (and is optional)
-                logging
-                    .SetMinimumLevel(LogLevel.Warning)
-                    .AddFilter("Credible", LogLevel.Information)
-                    .AddConfiguration(configurationManager.GetSection("Logging"))
-                    .AddCustomConsole();
-            });
-
-            services
-                .AddOptions<ServerOptions>()
-                .BindConfiguration(ServerOptions.Section)
-                .Configure(
-                    (ServerOptions options, IConfiguration configuration) =>
-                    {
-                        if (configuration["services:credible-server:https:0"] is { Length: > 0 } aspireUrl)
-                        {
-                            options.Url = aspireUrl;
-                        }
-                    }
-                );
-
-            services.AddOptions<AuthenticationOptions>().BindConfiguration(AuthenticationOptions.Section);
-
-            services.AddSingleton<IAuthenticationService, AuthenticationService>();
-            services.AddSingleton<AuthenticatedMessageHandler>();
-            services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>().UseServerUrl();
-            services
-                .AddHttpClient<IApiClient, ApiClient>()
-                .UseServerUrl()
-                .AddHttpMessageHandler<AuthenticatedMessageHandler>();
-
-            services.AddSingleton<GetSecretCommand.GetSecretAction>();
-            services.AddSingleton<GetSecretFileCommand.GetSecretFileAction>();
-            services.AddSingleton<SetEnvVarCommand.SetEnvVarAction>();
-            services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
-            services.AddSingleton<TransformCommand.TransformAction>();
+            ConfigureServices(services, configurationManager);
 
             // disposing flushes the console logger, which writes from a background queue
             await using var serviceProvider = services.BuildServiceProvider(true);
 
-            var rootCommand = CreateRootCommand(serviceProvider);
-
-            var parseResult = rootCommand.Parse(args);
-
-            // --help shows the help even when the rest of the command line is incomplete
-            if (parseResult.Errors.Count > 0 && parseResult.Action is not CustomHelpAction)
-            {
-                foreach (var parseError in parseResult.Errors)
-                {
-                    await Console.Error.WriteLineAsync(parseError.Message);
-                }
-
-                return Globals.ExitCodes.InvalidArgument;
-            }
-
-            result = await parseResult.InvokeAsync();
+            result = await InvokeAsync(CreateRootCommand(serviceProvider), args, Console.Error);
         }
         catch (CliException ex)
         {
@@ -96,12 +42,78 @@ public class Program
             result = Globals.ExitCodes.UnknownError;
         }
 
-        //if (Debugger.IsAttached)
-        //{
-        //    Console.ReadLine();
-        //}
-
         return result;
+    }
+
+    /// <summary>
+    /// Parses the arguments and runs the command; parse errors are written to <paramref name="error"/>.
+    /// </summary>
+    public static async Task<int> InvokeAsync(RootCommand rootCommand, string[] args, TextWriter error)
+    {
+        var parseResult = rootCommand.Parse(args);
+
+        // --help shows the help even when the rest of the command line is incomplete
+        if (parseResult.Errors.Count > 0 && parseResult.Action is not CustomHelpAction)
+        {
+            foreach (var parseError in parseResult.Errors)
+            {
+                await error.WriteLineAsync(parseError.Message);
+            }
+
+            return Globals.ExitCodes.InvalidArgument;
+        }
+
+        return await parseResult.InvokeAsync();
+    }
+
+    /// <summary>
+    /// Registers the CLI's services; tests replace single services (e.g. <see cref="IApiClient"/>) afterwards.
+    /// </summary>
+    public static void ConfigureServices(IServiceCollection services, IConfigurationManager configurationManager)
+    {
+        services.AddSingleton<IConfigurationManager>(configurationManager);
+        services.AddSingleton<IConfiguration>(sp => sp.GetRequiredService<IConfigurationManager>());
+
+        services.AddLogging(logging =>
+        {
+            // the same defaults as appsettings.json, which can override them (and is optional)
+            logging
+                .SetMinimumLevel(LogLevel.Warning)
+                .AddFilter("Credible", LogLevel.Information)
+                .AddConfiguration(configurationManager.GetSection("Logging"))
+                .AddCustomConsole();
+        });
+
+        services
+            .AddOptions<ServerOptions>()
+            .BindConfiguration(ServerOptions.Section)
+            .Configure(
+                (ServerOptions options, IConfiguration configuration) =>
+                {
+                    if (configuration["services:credible-server:https:0"] is { Length: > 0 } aspireUrl)
+                    {
+                        options.Url = aspireUrl;
+                    }
+                }
+            );
+
+        services.AddOptions<AuthenticationOptions>().BindConfiguration(AuthenticationOptions.Section);
+
+        services.AddSingleton<IAuthenticationService, AuthenticationService>();
+        services.AddSingleton<AuthenticatedMessageHandler>();
+        services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>().UseServerUrl();
+        services
+            .AddHttpClient<IApiClient, ApiClient>()
+            .UseServerUrl()
+            .AddHttpMessageHandler<AuthenticatedMessageHandler>();
+
+        services.AddSingleton<ICliEnvironment, CliEnvironment>();
+
+        services.AddSingleton<GetSecretCommand.GetSecretAction>();
+        services.AddSingleton<GetSecretFileCommand.GetSecretFileAction>();
+        services.AddSingleton<SetEnvVarCommand.SetEnvVarAction>();
+        services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
+        services.AddSingleton<TransformCommand.TransformAction>();
     }
 
     public static RootCommand CreateRootCommand(IServiceProvider serviceProvider)

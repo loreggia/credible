@@ -45,12 +45,14 @@ public sealed class SetEnvVarCommand : Command
     public class SetEnvVarAction : CliCommandAction
     {
         private readonly IApiClient _apiClient;
+        private readonly ICliEnvironment _environment;
         private readonly ILogger<SetEnvVarAction> _logger;
 
-        public SetEnvVarAction(IApiClient apiClient, ILogger<SetEnvVarAction> logger)
+        public SetEnvVarAction(IApiClient apiClient, ICliEnvironment environment, ILogger<SetEnvVarAction> logger)
             : base(logger)
         {
             _apiClient = apiClient;
+            _environment = environment;
             _logger = logger;
         }
 
@@ -80,7 +82,7 @@ public sealed class SetEnvVarCommand : Command
             );
 
             var result = await _apiClient.GetSecretValueAsync(secret, ct);
-            Environment.SetEnvironmentVariable(variable, result.Value, target);
+            _environment.SetEnvironmentVariable(variable, result.Value, target);
             _logger.LogInformation("Done.");
 
             return Globals.ExitCodes.Success;

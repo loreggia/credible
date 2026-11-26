@@ -66,12 +66,14 @@ public sealed class GetSecretCommand : Command
     public class GetSecretAction : CliCommandAction
     {
         private readonly IApiClient _apiClient;
+        private readonly ICliEnvironment _environment;
         private readonly ILogger<GetSecretAction> _logger;
 
-        public GetSecretAction(IApiClient apiClient, ILogger<GetSecretAction> logger)
+        public GetSecretAction(IApiClient apiClient, ICliEnvironment environment, ILogger<GetSecretAction> logger)
             : base(logger)
         {
             _apiClient = apiClient;
+            _environment = environment;
             _logger = logger;
         }
 
@@ -83,7 +85,7 @@ public sealed class GetSecretCommand : Command
             var format = parseResult.GetRequiredValue(FormatOption);
             var variable = parseResult.GetValue(VariableOption) ?? string.Empty;
 
-            var gitHubEnvFile = Environment.GetEnvironmentVariable("GITHUB_ENV");
+            var gitHubEnvFile = _environment.GetEnvironmentVariable("GITHUB_ENV");
             if (format == SecretOutput.GitHub && string.IsNullOrEmpty(gitHubEnvFile))
             {
                 _logger.LogError("GITHUB_ENV is not set, the format 'github' only works in a GitHub Actions job.");
@@ -96,7 +98,7 @@ public sealed class GetSecretCommand : Command
             var value = result.Value ?? string.Empty;
 
             // stdout is for the secret only (logs go to stderr), always UTF-8 and without a BOM, so it can be piped
-            await using var stdout = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false));
+            await using var stdout = new StreamWriter(_environment.OpenStandardOutput(), new UTF8Encoding(false));
 
             switch (format)
             {
