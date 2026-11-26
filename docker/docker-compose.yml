@@ -9,10 +9,13 @@ services:
       - ASPNETCORE_URLS=http://+:80
       - Credible__Authentication__Authority=https://${HOSTNAME}
       - Credible__Database__Provider=PostgreSql
-      - Credible__Database__ConnectionString=Host=database;Database=credible;Username=credible;Password=changeme;
+      - ConnectionStrings__Database=Host=database;Database=credible;Username=credible;Password=changeme;
       - Credible__Email__FromAddress=credible@${HOSTNAME}
       - Credible__Email__Provider=Smtp
-      - Credible__Email__Smtp__Host=${HOSTNAME}
+      - ConnectionStrings__Smtp=Endpoint=smtp://${HOSTNAME}:25
+      # TLS is terminated by the proxy: trust its X-Forwarded-* headers and let it redirect to HTTPS
+      - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+      - Credible__Http__EnableHttpsRedirection=false
       # nginx-proxy configuration:
       - ENABLE_IPV6=true
       - VIRTUAL_HOST=${HOSTNAME}
