@@ -1,0 +1,221 @@
+using System.Collections.Concurrent;
+using System.Net;
+using System.Text;
+using Credible.CLI.Api;
+using Credible.CLI.Infrastructure;
+using Credible.Shared.Models.Secrets;
+using Credible.Shared.Models.Transforms;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Credible.CLI.Tests;
+
+/// <summary>
+/// Runs the CLI like <see cref="Program.Main"/> does (same services, commands and parsing), with a fake API client,
+/// a fake process environment and captured logs.
+/// </summary>
+public sealed class CliTestHost : IDisposable
+{
+    public CliTestHost()
+    {
+        Environment = new FakeEnvironment(Directory.CreateTempSubdirectory("credible-cli-tests").FullName);
+    }
+
+    public FakeApiClient Api { get; } = new();
+
+    public FakeEnvironment Environment { get; }
+
+    public LogCollector Logs { get; } = new();
+
+    public StringWriter ParseErrors { get; } = new();
+
+    /// <summary>
+    /// Configuration that would come from appsettings.json or environment variables.
+    /// </summary>
+    public Dictionary<string, string?> Configuration { get; } =
+        new()
+        {
+            ["Credible:Server:Url"] = "https://credible.test",
+            ["Credible:Authentication:ClientId"] = "client",
+            ["Credible:Authentication:ClientSecret"] = "secret",
+        };
+
+    public IServiceProvider? Services { get; private set; }
+
+    public string Stdout => Encoding.UTF8.GetString(Environment.Stdout.ToArray());
+
+    public async Task<int> RunAsync(params string[] args)
+    {
+        var configurationManager = new ConfigurationManager();
+        configurationManager.AddInMemoryCollection(Configuration);
+
+        var services = new ServiceCollection();
+        Program.ConfigureServices(services, configurationManager);
+        services.AddLogging(logging => logging.ClearProviders().AddProvider(Logs));
+        services.AddSingleton<IApiClient>(Api);
+        services.AddSingleton<ICliEnvironment>(Environment);
+
+        var serviceProvider = services.BuildServiceProvider(true);
+        Services = serviceProvider;
+
+        return await Program.InvokeAsync(Program.CreateRootCommand(serviceProvider), args, ParseErrors);
+    }
+
+    public string PathIn(string relativePath) => Path.Combine(Environment.CurrentDirectory, relativePath);
+
+    public void Dispose()
+    {
+        (Services as IDisposable)?.Dispose();
+        Directory.Delete(Environment.CurrentDirectory, recursive: true);
+    }
+
+    public sealed class FakeEnvironment(string currentDirectory) : ICliEnvironment
+    {
+        public string CurrentDirectory { get; } = currentDirectory;
+
+        public Dictionary<string, string?> Variables { get; } = new();
+
+        public List<(string Name, string? Value, EnvironmentVariableTarget Target)> SetVariables { get; } = [];
+
+        /// <summary>
+        /// Everything written to stdout; <see cref="MemoryStream.ToArray"/> still works after the command closed it.
+        /// </summary>
+        public MemoryStream Stdout { get; } = new();
+
+        public string? GetEnvironmentVariable(string name) => Variables.GetValueOrDefault(name);
+
+        public Stream OpenStandardOutput() => Stdout;
+
+        public void SetEnvironmentVariable(string name, string? value, EnvironmentVariableTarget target) =>
+            SetVariables.Add((name, value, target));
+    }
+
+    public sealed class FakeApiClient : IApiClient
+    {
+        public Dictionary<string, GetSecretResponse> Secrets { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        public Dictionary<Guid, byte[]> Files { get; } = new();
+
+        public Dictionary<string, ExecuteTransformResponse> Transforms { get; } = new();
+
+        public List<ExecuteTransformRequest> TransformRequests { get; } = [];
+
+        /// <summary>
+        /// Thrown by every call when set, e.g. to simulate a failed connection.
+        /// </summary>
+        public Exception? Error { get; set; }
+
+        /// <summary>
+        /// When set, downloads write this many bytes and then fail.
+        /// </summary>
+        public int? FailDownloadAfterBytes { get; set; }
+
+        public bool ConnectionResult { get; set; } = true;
+
+        public Uri? BaseAddress => new("https://credible.test");
+
+        public GetSecretResponse AddSecret(string path, string? value, params (string Name, byte[] Content)[] files)
+        {
+            var secretFiles = files
+                .Select(f =>
+                {
+                    var uid = Guid.NewGuid();
+                    Files[uid] = f.Content;
+                    return new SecretFile(uid, f.Name, "application/octet-stream", DateTimeOffset.Now);
+                })
+                .ToList();
+
+            var secret = new GetSecretResponse(Guid.NewGuid(), Guid.NewGuid(), path.Split('/')[^1], value, secretFiles);
+            Secrets[path] = secret;
+            return secret;
+        }
+
+        public async Task DownloadSecretFileAsync(Guid fileUid, Stream destination, CancellationToken ct = default)
+        {
+            ThrowIfError();
+            var content = Files.GetValueOrDefault(fileUid) ?? throw NotFound("The file does not exist.");
+
+            if (FailDownloadAfterBytes is { } bytes)
+            {
+                await destination.WriteAsync(content.AsMemory(0, bytes), ct);
+                throw new HttpRequestException("The connection was reset.");
+            }
+
+            await destination.WriteAsync(content, ct);
+        }
+
+        public Task<ExecuteTransformResponse> ExecuteTransformAsync(
+            ExecuteTransformRequest request,
+            CancellationToken ct = default
+        )
+        {
+            ThrowIfError();
+            TransformRequests.Add(request);
+            return Task.FromResult(
+                Transforms.GetValueOrDefault(request.UidOrName)
+                    ?? throw NotFound($"The transform {request.UidOrName} does not exist.")
+            );
+        }
+
+        public Task<GetSecretResponse> GetSecretAsync(Guid uid, CancellationToken ct = default)
+        {
+            ThrowIfError();
+            return Task.FromResult(
+                Secrets.Values.FirstOrDefault(s => s.Uid == uid) ?? throw NotFound("The secret does not exist.")
+            );
+        }
+
+        public Task<GetSecretValueResponse> GetSecretValueAsync(string path, CancellationToken ct = default)
+        {
+            ThrowIfError();
+            var secret = Secrets.GetValueOrDefault(path) ?? throw NotFound($"The secret {path} does not exist.");
+            return Task.FromResult(new GetSecretValueResponse(secret.Uid, secret.Name, secret.Value));
+        }
+
+        public Task<bool> TestConnectionAsync(CancellationToken ct = default)
+        {
+            ThrowIfError();
+            return Task.FromResult(ConnectionResult);
+        }
+
+        private static ApiRequestException NotFound(string message) => new(HttpStatusCode.NotFound, message);
+
+        private void ThrowIfError()
+        {
+            if (Error is not null)
+            {
+                throw Error;
+            }
+        }
+    }
+
+    public sealed class LogCollector : ILoggerProvider
+    {
+        private readonly ConcurrentQueue<(LogLevel Level, string Message)> _entries = new();
+
+        public IReadOnlyList<(LogLevel Level, string Message)> Entries => _entries.ToList();
+
+        public IEnumerable<string> Errors => Entries.Where(e => e.Level >= LogLevel.Error).Select(e => e.Message);
+
+        public ILogger CreateLogger(string categoryName) => new Logger(_entries);
+
+        public void Dispose() { }
+
+        private sealed class Logger(ConcurrentQueue<(LogLevel, string)> entries) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state)
+                where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(
+                LogLevel logLevel,
+                EventId eventId,
+                TState state,
+                Exception? exception,
+                Func<TState, Exception?, string> formatter
+            ) => entries.Enqueue((logLevel, formatter(state, exception)));
+        }
+    }
+}

@@ -29,12 +29,18 @@ public sealed class GetSecretFileCommand : Command
     public class GetSecretFileAction : CliCommandAction
     {
         private readonly IApiClient _apiClient;
+        private readonly ICliEnvironment _environment;
         private readonly ILogger<GetSecretFileAction> _logger;
 
-        public GetSecretFileAction(IApiClient apiClient, ILogger<GetSecretFileAction> logger)
+        public GetSecretFileAction(
+            IApiClient apiClient,
+            ICliEnvironment environment,
+            ILogger<GetSecretFileAction> logger
+        )
             : base(logger)
         {
             _apiClient = apiClient;
+            _environment = environment;
             _logger = logger;
         }
 
@@ -61,12 +67,12 @@ public sealed class GetSecretFileCommand : Command
             if (outPath == SecretFileTarget.StandardOutput)
             {
                 _logger.LogDebug("Writing file {file} of secret {name} to stdout.", file.Name, secretPath);
-                await using var stdout = Console.OpenStandardOutput();
+                await using var stdout = _environment.OpenStandardOutput();
                 await _apiClient.DownloadSecretFileAsync(file.Uid, stdout, ct);
                 return Globals.ExitCodes.Success;
             }
 
-            var targetPath = SecretFileTarget.GetOutputPath(file.Name, outPath, Environment.CurrentDirectory);
+            var targetPath = SecretFileTarget.GetOutputPath(file.Name, outPath, _environment.CurrentDirectory);
             Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
 
             // download next to the target first, so a failed download doesn't leave a broken or truncated file
