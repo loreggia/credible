@@ -60,30 +60,10 @@ public class Program
             services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
             services.AddSingleton<TransformCommand.TransformAction>();
 
-            var serviceProvider = services.BuildServiceProvider(true);
+            // disposing flushes the console logger, which writes from a background queue
+            await using var serviceProvider = services.BuildServiceProvider(true);
 
-            var rootCommand = new RootCommand("Credible CLI")
-            {
-                new SecretCommand(serviceProvider),
-                new TransformCommand(serviceProvider),
-                new TestConnectionCommand(serviceProvider),
-                new VerboseOption(serviceProvider),
-                new ServerOption(serviceProvider),
-                new ClientIdOption(serviceProvider),
-                new ClientSecretOption(serviceProvider),
-            };
-
-            rootCommand.SetAction(_ =>
-            {
-                AnsiConsole.Write(new FigletText("Credible CLI").Color(Color.Green));
-                Console.WriteLine("Pass --help for usage information.");
-            });
-
-            // customize help
-            foreach (var helpOption in rootCommand.Options.OfType<HelpOption>())
-            {
-                helpOption.Action = new CustomHelpAction((HelpAction)helpOption.Action!);
-            }
+            var rootCommand = CreateRootCommand(serviceProvider);
 
             var parseResult = rootCommand.Parse(args);
 
@@ -116,6 +96,34 @@ public class Program
         //}
 
         return result;
+    }
+
+    public static RootCommand CreateRootCommand(IServiceProvider serviceProvider)
+    {
+        var rootCommand = new RootCommand("Credible CLI")
+        {
+            new SecretCommand(serviceProvider),
+            new TransformCommand(serviceProvider),
+            new TestConnectionCommand(serviceProvider),
+            new VerboseOption(serviceProvider),
+            new ServerOption(serviceProvider),
+            new ClientIdOption(serviceProvider),
+            new ClientSecretOption(serviceProvider),
+        };
+
+        rootCommand.SetAction(_ =>
+        {
+            AnsiConsole.Write(new FigletText("Credible CLI").Color(Color.Green));
+            Console.WriteLine("Pass --help for usage information.");
+        });
+
+        // customize help
+        foreach (var helpOption in rootCommand.Options.OfType<HelpOption>())
+        {
+            helpOption.Action = new CustomHelpAction((HelpAction)helpOption.Action!);
+        }
+
+        return rootCommand;
     }
 }
 

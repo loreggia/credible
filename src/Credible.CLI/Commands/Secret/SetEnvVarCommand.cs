@@ -4,7 +4,7 @@ namespace Credible.CLI.Commands.Secret;
 
 public sealed class SetEnvVarCommand : Command
 {
-    public static readonly Option<string> SecretOption = new("--secret", "-s")
+    public static readonly Option<string> SecretOption = new("--secret")
     {
         Description = "The path/name of the secret in the form '<folder-name>/<subfolder-name>/<secret-name>'",
         Required = true,
