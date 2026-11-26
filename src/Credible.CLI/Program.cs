@@ -55,6 +55,7 @@ public class Program
                 .AddHttpMessageHandler<AuthenticatedMessageHandler>();
 
             services.AddSingleton<GetSecretCommand.GetSecretAction>();
+            services.AddSingleton<GetSecretFileCommand.GetSecretFileAction>();
             services.AddSingleton<SetEnvVarCommand.SetEnvVarAction>();
             services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
             services.AddSingleton<TransformCommand.TransformAction>();

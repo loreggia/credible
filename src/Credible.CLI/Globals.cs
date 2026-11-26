@@ -15,6 +15,7 @@ public static class Globals
     public static class Commands
     {
         public const string GetSecret = "get";
+        public const string GetSecretFile = "get-file";
         public const string Secret = "secret";
         public const string SecretAlias = "s";
         public const string SetEnvVar = "set-env-var";
