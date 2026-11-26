@@ -4,10 +4,9 @@
 
 @* a plain element, so that the ::deep rules of Home.razor.scss apply to the MudBlazor components *@
 <div class="home">
-<MudGrid>
+<div class="home-tiles mb-6">
     @foreach (var tile in _tiles)
     {
-        <MudItem xs="6" sm="4" md="2">
             <MudPaper Class="home-tile pa-4" Outlined>
                 <MudLink Href="@tile.Href" Underline="Underline.None" Color="Color.Inherit" Class="d-flex flex-column gap-1">
                     <MudIcon Icon="@tile.Icon" Color="Color.Primary" />
@@ -22,10 +21,12 @@
                     <MudText Typo="Typo.body2">@tile.Label</MudText>
                 </MudLink>
             </MudPaper>
-        </MudItem>
     }
+</div>
 
-    <MudItem xs="12" md="6">
+<MudGrid>
+    @* full width when there's no recent changes panel next to it *@
+    <MudItem xs="12" md="@(_isAdmin ? 6 : 12)">
         <MudPaper Class="pa-4" Outlined>
             <MudText Typo="Typo.h6" Class="mb-2">Getting started</MudText>
             <ol class="home-steps">

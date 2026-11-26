@@ -26,6 +26,7 @@ public partial class Home
     /// </summary>
     private const string SignInAuditTable = "OpenIddictAuthorizations";
 
+    private bool _isAdmin;
     private IReadOnlyList<AuditListItem>? _recentAudit;
     private List<CountTile> _tiles = [];
 
@@ -53,7 +54,7 @@ public partial class Home
     protected override async Task OnInitializedAsync()
     {
         var user = (await AuthenticationState).User;
-        var isAdmin = user.IsInRole(SharedGlobals.Roles.Admin);
+        _isAdmin = user.IsInRole(SharedGlobals.Roles.Admin);
 
         _tiles =
         [
@@ -66,7 +67,7 @@ public partial class Home
             ),
         ];
 
-        if (isAdmin)
+        if (_isAdmin)
         {
             _tiles.Add(new("Users", Icons.Material.Filled.Person, "/users", () => CountAsync<UserListItem>("Users")));
             _tiles.Add(
@@ -78,7 +79,7 @@ public partial class Home
 
         // the tiles and the audit list load independently, so one failing request doesn't hide the others
         var loads = _tiles.Select(LoadTileAsync).ToList();
-        if (isAdmin)
+        if (_isAdmin)
         {
             loads.Add(LoadRecentAuditAsync());
         }

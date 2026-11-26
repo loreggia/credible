@@ -1,3 +1,10 @@
+.home-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 1rem;
+    max-width: 60rem;
+}
+
 ::deep .home-tile {
     height: 100%;
 
