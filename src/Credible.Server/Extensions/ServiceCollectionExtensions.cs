@@ -224,6 +224,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ClientApplicationPrincipalFactory>();
 
         services.AddSingleton<IAdminTokenProvider, AdminTokenProvider>();
+        services.AddScoped<AdminUserService>();
 
         services.AddHostedService<LogAdminTokenStartupService>();
         services.AddHostedService<RolesStartupService>();

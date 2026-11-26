@@ -114,7 +114,8 @@ Token for administrative access (use as password): <token>
 ```
 
 Sign in to the admin UI with any email address and this token as the password. If there's no user with that address,
-it's created, and the user is made an administrator. Then create the users, user groups and clients, and give them
+it's created without a password, and the user is made an administrator. Set a password under your account's
+"Password" page (or use "Forgot your password?"), since the token changes on every restart. Then create the users, user groups and clients, and give them
 permissions on the folders. Keep the server's output private: anyone with the token can sign in as an administrator
 until the server restarts.
 
