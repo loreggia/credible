@@ -23,6 +23,7 @@ Today: `secret set-env-var`, `transform`, `test-connection`, plus global `--serv
 - Regex in `TextTransformHandler` has no timeout (ReDoS risk with user-supplied patterns).
 - `TODO dynamic registrations` in `Transforms/Extensions/ServiceCollectionExtensions.cs:22` – handlers hard-registered, `TransformOptions.Definitions` not used to register.
 - Only two handler types (JSON, Text); candidates: YAML, XML, env/.properties.
+- **Step order isn't saved**: the editor reorders steps by drag and drop, but the UI sends them in list order and `TransformStepEntity` has no order column, so the server reads them back unordered.
 
 ## 3. Server tests coverage gaps (`Credible.Server.Tests`)
 
@@ -64,3 +65,4 @@ Missing handler tests for: all **Transforms** features, **Audit** list, Secrets 
 - #292 Docs: configuration/usage docs and README badges
 - #293 UI: improve home page
 - #318 CLI: keep the input file's encoding and line endings in transform
+- #323 Transforms: the order of steps isn't saved
