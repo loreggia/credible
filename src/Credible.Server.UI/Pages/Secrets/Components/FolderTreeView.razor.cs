@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Credible.Server.UI.Components.TreeView;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
@@ -86,7 +85,7 @@ public partial class FolderTreeView
         {
             var response = await HttpClient.GetFromJsonAsync(
                 "folders",
-                GeneratedJsonContext.Web.ListResponseFolderListItem
+                GeneratedJsonContext.Default.ListResponseFolderListItem
             );
 
             if (response?.Items != null)

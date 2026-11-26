@@ -56,7 +56,7 @@ public class ApiClient : IApiClient
     public async Task<GetSecretValueResponse?> GetSecretValueAsync(string path, CancellationToken ct = default)
     {
         return await _httpClient.GetFromJsonAsync(
-            $"/api/v1/Secrets/{path}",
+            $"/api/v1/Secrets/{string.Join('/', path.Split('/').Select(Uri.EscapeDataString))}",
             GeneratedJsonContext.Default.GetSecretValueResponse,
             ct
         );

@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.UserGroups.Models;
 using Credible.Shared.Models;
@@ -47,7 +46,7 @@ public partial class EditUserGroupDialog
                 response = await HttpClient.PostAsJsonAsync(
                     "UserGroups",
                     createRequest,
-                    GeneratedJsonContext.Web.CreateUserGroupRequest
+                    GeneratedJsonContext.Default.CreateUserGroupRequest
                 );
             }
             else
@@ -56,7 +55,7 @@ public partial class EditUserGroupDialog
                 response = await HttpClient.PutAsJsonAsync(
                     $"UserGroups/{UserGroup.Uid}",
                     updateRequest,
-                    GeneratedJsonContext.Web.UpdateUserGroupRequest
+                    GeneratedJsonContext.Default.UpdateUserGroupRequest
                 );
             }
 

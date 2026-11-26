@@ -35,7 +35,7 @@ public static class GetSecretValue
             var folderNames = pathElements[..^1];
             var secretName = pathElements[^1];
 
-            var folder = await _folderService.GetFolderTreeAsync(default, cancellationToken)
+            var folder = await _folderService.GetFolderTreeAsync(Guid.Empty, cancellationToken)
                 ?? throw ApiException.NotFound();
 
             foreach (var folderName in folderNames)
@@ -48,7 +48,7 @@ public static class GetSecretValue
             await _permissionService.RequireFolderPermissionAsync(folder.Uid, PermissionLevel.Read, cancellationToken);
 
             var secret = await _dbContext.Secrets.FirstOrDefaultAsync(
-                s => s.FolderId == folder.Id && s.Name.ToLower().Contains(secretName),
+                s => s.FolderId == folder.Id && s.Name.ToLower() == secretName.ToLower(),
                 cancellationToken
             ) ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
 

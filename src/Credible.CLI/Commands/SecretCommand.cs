@@ -8,6 +8,7 @@ public class SecretCommand : Command
         : base(Globals.Commands.Secret, "Secret value handling")
     {
         Aliases.Add(Globals.Commands.SecretAlias);
+        Add(new GetSecretCommand(serviceProvider));
         Add(new SetEnvVarCommand(serviceProvider));
     }
 }

@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.UserGroups.Components;
 using Credible.Server.UI.Pages.UserGroups.Models;
@@ -111,7 +110,7 @@ public partial class UserGroups
         {
             var response = await HttpClient.GetFromJsonAsync(
                 "Users",
-                GeneratedJsonContext.Web.ListResponseUserListItem
+                GeneratedJsonContext.Default.ListResponseUserListItem
             );
             if (response?.Items != null)
             {
@@ -136,7 +135,7 @@ public partial class UserGroups
         {
             var detailResponse = await HttpClient.GetFromJsonAsync(
                 $"UserGroups/{userGroup.Uid}",
-                GeneratedJsonContext.Web.UserGroupDetailResponse
+                GeneratedJsonContext.Default.UserGroupDetailResponse
             );
             if (detailResponse != null)
             {

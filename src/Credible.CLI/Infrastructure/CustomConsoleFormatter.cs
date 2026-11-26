@@ -75,6 +75,8 @@ public static class LoggingBuilderExtensions
             .AddConsole(console =>
             {
                 console.FormatterName = CustomConsoleFormatter.FormatterName;
+                // stdout is reserved for command output, e.g. the value of `secret get`
+                console.LogToStandardErrorThreshold = LogLevel.Trace;
             })
             .AddConsoleFormatter<CustomConsoleFormatter, ConsoleFormatterOptions>();
     }

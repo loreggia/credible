@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Transforms.Models;
 using Credible.Shared.Models;
@@ -96,7 +95,7 @@ public partial class EditTransformDialog
     {
         var response = await HttpClient.GetFromJsonAsync(
             "Transforms/Handlers",
-            GeneratedJsonContext.Web.ListResponseTransformHandlerListItem
+            GeneratedJsonContext.Default.ListResponseTransformHandlerListItem
         );
         if (response?.Items != null)
         {
@@ -119,7 +118,7 @@ public partial class EditTransformDialog
 
         var response = await HttpClient.GetFromJsonAsync(
             $"Transforms/{TransformUid}",
-            GeneratedJsonContext.Web.GetTransformResponse
+            GeneratedJsonContext.Default.GetTransformResponse
         );
         if (response != null)
         {
@@ -160,7 +159,7 @@ public partial class EditTransformDialog
                 response = await HttpClient.PostAsJsonAsync(
                     "Transforms",
                     request,
-                    GeneratedJsonContext.Web.CreateTransformRequest
+                    GeneratedJsonContext.Default.CreateTransformRequest
                 );
             }
             else
@@ -175,7 +174,7 @@ public partial class EditTransformDialog
                 response = await HttpClient.PutAsJsonAsync(
                     $"Transforms/{_transform.Uid}",
                     request,
-                    GeneratedJsonContext.Web.UpdateTransformRequest
+                    GeneratedJsonContext.Default.UpdateTransformRequest
                 );
             }
 
@@ -217,10 +216,10 @@ public partial class EditTransformDialog
             var httpResponse = await HttpClient.PostAsJsonAsync(
                 "Transforms/ExecutePreview",
                 request,
-                GeneratedJsonContext.Web.ExecuteTransformPreviewRequest
+                GeneratedJsonContext.Default.ExecuteTransformPreviewRequest
             );
             var response = await httpResponse.Content.ReadFromJsonAsync(
-                GeneratedJsonContext.Web.ExecuteTransformResponse
+                GeneratedJsonContext.Default.ExecuteTransformResponse
             );
             if (response?.Success == true)
             {

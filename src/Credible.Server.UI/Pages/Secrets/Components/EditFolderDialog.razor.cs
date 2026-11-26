@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Net.Http.Json;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Models;
@@ -41,7 +40,7 @@ public partial class EditFolderDialog
                 response = await HttpClient.PostAsJsonAsync(
                     "Folders",
                     request,
-                    GeneratedJsonContext.Web.CreateFolderRequest
+                    GeneratedJsonContext.Default.CreateFolderRequest
                 );
             }
             else
@@ -56,7 +55,7 @@ public partial class EditFolderDialog
                 response = await HttpClient.PutAsJsonAsync(
                     $"Folders/{Folder.Uid}",
                     request,
-                    GeneratedJsonContext.Web.UpdateFolderRequest
+                    GeneratedJsonContext.Default.UpdateFolderRequest
                 );
             }
 
@@ -69,7 +68,7 @@ public partial class EditFolderDialog
             if (Folder.Uid == null)
             {
                 var createResponse = await response.Content.ReadFromJsonAsync(
-                    GeneratedJsonContext.Web.CreateFolderResponse
+                    GeneratedJsonContext.Default.CreateFolderResponse
                 );
                 if (createResponse != null)
                 {
@@ -89,7 +88,7 @@ public partial class EditFolderDialog
                 response = await HttpClient.PutAsJsonAsync(
                     $"Folders/{Folder.Uid}/Permissions",
                     permissionsRequest,
-                    GeneratedJsonContext.Web.UpdateFolderPermissionsRequest
+                    GeneratedJsonContext.Default.UpdateFolderPermissionsRequest
                 );
             }
 
