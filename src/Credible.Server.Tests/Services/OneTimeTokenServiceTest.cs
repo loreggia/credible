@@ -23,7 +23,8 @@ public class OneTimeTokenServiceTest : DbContextTest
     public async Task Token_IsValidOnce_ForTheCreatingIdentity()
     {
         var userUid = (
-            (TestClaimsPrincipalAccessor)ServiceProvider.GetRequiredService<Authentication.IClaimsPrincipalAccessor>()
+            (TestClaimsPrincipalAccessor)
+                ServiceProvider.GetRequiredService<Server.Authentication.IClaimsPrincipalAccessor>()
         ).UserUid;
 
         var token = await Service.CreateTokenAsync(DateTimeOffset.Now.AddMinutes(1), "file", "download");
