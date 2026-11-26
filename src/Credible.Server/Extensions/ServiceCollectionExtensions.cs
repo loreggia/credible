@@ -116,6 +116,20 @@ public static class ServiceCollectionExtensions
                 });
         });
 
+        // authentication options, also used by OpenIddict
+        services
+            .AddOptions<AuthenticationOptions>()
+            .BindConfiguration(AuthenticationOptions.Section)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        var authOptions = configuration.GetRequiredSection(AuthenticationOptions.Section).Get<AuthenticationOptions>()
+            ?? throw new OptionsValidationException(
+                AuthenticationOptions.Section,
+                typeof(AuthenticationOptions),
+                ["Missing section."]
+            );
+
         // add OpenIddict
         services
             .AddOpenIddict()
@@ -140,10 +154,7 @@ public static class ServiceCollectionExtensions
                     .RequireProofKeyForCodeExchange()
                     .AllowRefreshTokenFlow();
 
-                options.AddDevelopmentEncryptionCertificate().AddDevelopmentSigningCertificate();
-                //options.AddSigningCertificate(signingThumbprint);
-                //options.AddEncryptionCertificate(encryptionThumbprint);
-                //options.DisableAccessTokenEncryption();
+                AddCertificates(options, authOptions);
 
                 options.RegisterScopes(
                     Scopes.Email,
@@ -166,21 +177,9 @@ public static class ServiceCollectionExtensions
                 options.UseAspNetCore();
             });
         services.AddHostedService<RegisterClientStartupService>();
+        services.AddHostedService<DevelopmentCertificateWarningStartupService>();
 
         // add authentication
-        services
-            .AddOptions<AuthenticationOptions>()
-            .BindConfiguration(AuthenticationOptions.Section)
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
-        var authOptions = configuration.GetRequiredSection(AuthenticationOptions.Section).Get<AuthenticationOptions>()
-            ?? throw new OptionsValidationException(
-                AuthenticationOptions.Section,
-                typeof(AuthenticationOptions),
-                ["Missing section."]
-            );
-
         // OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
         var authBuilder = services
             .AddAuthentication()
@@ -265,5 +264,32 @@ public static class ServiceCollectionExtensions
         options.ClaimsIdentity.UserNameClaimType = Claims.Name;
         options.ClaimsIdentity.UserIdClaimType = Claims.Subject;
         options.ClaimsIdentity.RoleClaimType = Claims.Role;
+    }
+
+    private static void AddCertificates(OpenIddictServerBuilder options, AuthenticationOptions authOptions)
+    {
+        const string section = AuthenticationOptions.Section;
+
+        if (authOptions.EncryptionCertificate.IsConfigured)
+        {
+            options.AddEncryptionCertificate(
+                CertificateLoader.Load(authOptions.EncryptionCertificate, $"{section}:EncryptionCertificate")
+            );
+        }
+        else
+        {
+            options.AddDevelopmentEncryptionCertificate();
+        }
+
+        if (authOptions.SigningCertificate.IsConfigured)
+        {
+            options.AddSigningCertificate(
+                CertificateLoader.Load(authOptions.SigningCertificate, $"{section}:SigningCertificate")
+            );
+        }
+        else
+        {
+            options.AddDevelopmentSigningCertificate();
+        }
     }
 }

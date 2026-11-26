@@ -13,8 +13,16 @@ docker run -d -p 8080:8080 \
   -e Credible__Authentication__Authority=https://credible.example.com \
   -e Credible__Email__FromAddress=credible@example.com \
   -e ConnectionStrings__Smtp="Endpoint=smtp://user:password@smtp.example.com:587" \
+  -v /path/to/certs:/certs:ro \
+  -e Credible__Authentication__SigningCertificate__Path=/certs/signing.pfx \
+  -e Credible__Authentication__SigningCertificate__Password=... \
+  -e Credible__Authentication__EncryptionCertificate__Path=/certs/encryption.pfx \
+  -e Credible__Authentication__EncryptionCertificate__Password=... \
   loreggia/credible
 ```
+
+The signing and encryption certificates keep the issued tokens valid when the container is recreated, see
+[Token certificates](https://github.com/loreggia/credible#token-certificates) for creating them.
 
 On every start the server writes an admin token to its output (`docker logs`); sign in to the admin UI with any email
 address and the token as the password.

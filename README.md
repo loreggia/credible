@@ -34,24 +34,29 @@ The settings are read from `appsettings.json` and from environment variables, wh
 `Credible:Database:Provider` is `Credible__Database__Provider`. They are checked on startup; if one is missing or
 invalid, the server prints `Invalid configuration: ...` and exits with code 1.
 
-| Setting                                         | Default                              | Description                                                                       |
-| ----------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------- |
-| `Credible:Database:Provider`                    | `Sqlite`                             | `Sqlite`, `SqlServer` or `PostgreSql`                                             |
-| `ConnectionStrings:Database`                    | `Data Source=credible.db`            | The connection string for the provider                                            |
-| `Credible:Authentication:Authority`             | **required**                         | The public URL of the server, e.g. `https://credible.example.com`                 |
-| `Credible:Authentication:UiRedirectUrls`        |                                      | Additional redirect URLs for the admin UI's OAuth client, e.g. for an API tool    |
-| `Credible:Authentication:AzureAd:IsEnabled`     | `false`                              | Allow signing in with Microsoft Entra ID (Azure AD)                               |
-| `Credible:Authentication:AzureAd:TenantId`      |                                      | The directory (tenant) ID                                                         |
-| `Credible:Authentication:AzureAd:ApplicationId` |                                      | The application (client) ID of the app registration                               |
-| `Credible:Authentication:AzureAd:Instance`      | `https://login.microsoftonline.com/` | The sign-in authority                                                             |
-| `Credible:Email:Provider`                       | `Smtp`                               | `Smtp` or `SendGrid`, for the account emails (e.g. password reset)                |
-| `Credible:Email:FromAddress`                    | **required**                         | The sender address                                                                |
-| `Credible:Email:FromName`                       |                                      | The sender name                                                                   |
-| `ConnectionStrings:Smtp`                        |                                      | `Endpoint=smtp://<user>:<password>@<host>:<port>`; user and password are optional |
-| `Credible:Email:Smtp:EnableSsl`                 | `true`                               | Use TLS for SMTP                                                                  |
-| `Credible:Email:SendGrid:ApiKey`                |                                      | The SendGrid API key                                                              |
-| `Credible:Http:EnableHttpsRedirection`          | `true`                               | Redirect HTTP requests to HTTPS                                                   |
-| `Credible:Http:EnableHsts`                      | `true`                               | Send HSTS headers (not in the Development environment)                            |
+| Setting                                                    | Default                              | Description                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `Credible:Database:Provider`                               | `Sqlite`                             | `Sqlite`, `SqlServer` or `PostgreSql`                                                       |
+| `ConnectionStrings:Database`                               | `Data Source=credible.db`            | The connection string for the provider                                                      |
+| `Credible:Authentication:Authority`                        | **required**                         | The public URL of the server, e.g. `https://credible.example.com`                           |
+| `Credible:Authentication:UiRedirectUrls`                   |                                      | Additional redirect URLs for the admin UI's OAuth client, e.g. for an API tool              |
+| `Credible:Authentication:SigningCertificate:Path`          |                                      | A PFX file for signing the issued tokens, see [Token certificates](#token-certificates)     |
+| `Credible:Authentication:SigningCertificate:Password`      |                                      | The password of the PFX file                                                                |
+| `Credible:Authentication:SigningCertificate:Thumbprint`    |                                      | Instead of `Path`: the thumbprint of a certificate in the personal ("My") certificate store |
+| `Credible:Authentication:SigningCertificate:StoreLocation` | `CurrentUser`                        | The store for `Thumbprint`: `CurrentUser` or `LocalMachine`                                 |
+| `Credible:Authentication:EncryptionCertificate:...`        |                                      | The same for the certificate that encrypts the issued tokens                                |
+| `Credible:Authentication:AzureAd:IsEnabled`                | `false`                              | Allow signing in with Microsoft Entra ID (Azure AD)                                         |
+| `Credible:Authentication:AzureAd:TenantId`                 |                                      | The directory (tenant) ID                                                                   |
+| `Credible:Authentication:AzureAd:ApplicationId`            |                                      | The application (client) ID of the app registration                                         |
+| `Credible:Authentication:AzureAd:Instance`                 | `https://login.microsoftonline.com/` | The sign-in authority                                                                       |
+| `Credible:Email:Provider`                                  | `Smtp`                               | `Smtp` or `SendGrid`, for the account emails (e.g. password reset)                          |
+| `Credible:Email:FromAddress`                               | **required**                         | The sender address                                                                          |
+| `Credible:Email:FromName`                                  |                                      | The sender name                                                                             |
+| `ConnectionStrings:Smtp`                                   |                                      | `Endpoint=smtp://<user>:<password>@<host>:<port>`; user and password are optional           |
+| `Credible:Email:Smtp:EnableSsl`                            | `true`                               | Use TLS for SMTP                                                                            |
+| `Credible:Email:SendGrid:ApiKey`                           |                                      | The SendGrid API key                                                                        |
+| `Credible:Http:EnableHttpsRedirection`                     | `true`                               | Redirect HTTP requests to HTTPS                                                             |
+| `Credible:Http:EnableHsts`                                 | `true`                               | Send HSTS headers (not in the Development environment)                                      |
 
 For example, with PostgreSQL:
 
@@ -68,6 +73,37 @@ For Azure AD, add `<Authority>/signin-oidc` as a web redirect URI of the app reg
 Behind a reverse proxy that terminates TLS, set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` so that the server uses
 the proxy's `X-Forwarded-Proto` and `X-Forwarded-For` headers (by default they're only accepted from localhost), and
 `Credible__Http__EnableHttpsRedirection=false` if the proxy already redirects to HTTPS.
+
+### Token certificates
+
+The server signs and encrypts the tokens it issues (for the admin UI and the CLI) with two certificates. Without
+configured certificates it generates development certificates and stores them in the current user's certificate store,
+and outside the Development environment it warns about that on startup. Configure your own certificates when the store
+doesn't survive, e.g. in a container that's recreated on every update, or when you run several instances: otherwise
+all issued tokens become invalid, and users and pipelines have to sign in or request a token again.
+
+Each certificate needs an RSA key; create them e.g. with OpenSSL:
+
+```sh
+openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 3650 -subj "/CN=Credible Signing" \
+  -addext "keyUsage=critical,digitalSignature" -keyout signing.key -out signing.crt
+openssl pkcs12 -export -in signing.crt -inkey signing.key -out signing.pfx
+
+openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 3650 -subj "/CN=Credible Encryption" \
+  -addext "keyUsage=critical,keyEncipherment" -keyout encryption.key -out encryption.crt
+openssl pkcs12 -export -in encryption.crt -inkey encryption.key -out encryption.pfx
+```
+
+```sh
+Credible__Authentication__SigningCertificate__Path=/certs/signing.pfx
+Credible__Authentication__SigningCertificate__Password=...
+Credible__Authentication__EncryptionCertificate__Path=/certs/encryption.pfx
+Credible__Authentication__EncryptionCertificate__Password=...
+```
+
+In the Docker image the server runs as the user `app` (UID 1654), which needs to be able to read the mounted files.
+Keep the PFX files and their passwords as secret as the database: anyone with the signing certificate can issue valid
+tokens. Replacing a certificate invalidates the tokens issued with the old one.
 
 ### First sign-in
 
