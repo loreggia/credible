@@ -4,6 +4,26 @@ namespace Credible.Transforms.Handlers;
 
 public class TextTransformHandler : TransformHandler<TextTransformOptions>
 {
+    /// <summary>
+    /// How long a regular expression may run on one input before it's stopped. The expressions come from transform
+    /// definitions, so this stops a pattern with catastrophic backtracking (ReDoS) from blocking a server thread.
+    /// </summary>
+    public static readonly TimeSpan DefaultMatchTimeout = TimeSpan.FromSeconds(2);
+
+    private readonly TimeSpan _matchTimeout;
+
+    public TextTransformHandler()
+        : this(DefaultMatchTimeout) { }
+
+    /// <summary>
+    /// Creates a handler with a different regular expression timeout than <see cref="DefaultMatchTimeout"/>.
+    /// </summary>
+    /// <param name="matchTimeout">How long a regular expression may run before it's stopped.</param>
+    public TextTransformHandler(TimeSpan matchTimeout)
+    {
+        _matchTimeout = matchTimeout;
+    }
+
     public override Task<string> ExecuteAsync(
         string input,
         TextTransformOptions? options,
@@ -27,8 +47,18 @@ public class TextTransformHandler : TransformHandler<TextTransformOptions>
         else if (options.Mode == TextTransformMode.RegEx)
         {
             var regexOptions = options.IgnoreCase ? RegexOptions.IgnoreCase : RegexOptions.None;
-            var regex = new Regex(options.Expression, regexOptions);
-            result = regex.Replace(input, options.Value ?? string.Empty);
+            var regex = new Regex(options.Expression, regexOptions, _matchTimeout);
+            try
+            {
+                result = regex.Replace(input, options.Value ?? string.Empty);
+            }
+            catch (RegexMatchTimeoutException ex)
+            {
+                throw new InvalidOperationException(
+                    $"The regular expression '{options.Expression}' took longer than {_matchTimeout.TotalSeconds:0.###}s and was stopped.",
+                    ex
+                );
+            }
         }
 
         return Task.FromResult(result);

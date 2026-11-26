@@ -120,4 +120,23 @@ public class TextTransformHandlerTest
 
         await Assert.That(result).IsEqualTo($"Hello{NewLine}Hello 2");
     }
+
+    [Test]
+    public async Task RegEx_CatastrophicBacktracking_IsStopped()
+    {
+        var handler = new TextTransformHandler(TimeSpan.FromMilliseconds(100));
+        var options = new TextTransformOptions
+        {
+            Expression = "^(a+)+$",
+            Mode = TextTransformMode.RegEx,
+            Value = "x",
+        };
+
+        // without a timeout this takes far longer than the test
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            handler.ExecuteAsync(new string('a', 40) + "!", options)
+        );
+
+        await Assert.That(exception!.Message).Contains("took longer than 0.1s");
+    }
 }
