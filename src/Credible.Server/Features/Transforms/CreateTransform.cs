@@ -27,6 +27,14 @@ public static class CreateTransform
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var entity = new TransformEntity { Name = request.Name };
+            entity.Steps.AddRange(
+                request.Steps.Select(s => new TransformStepEntity
+                {
+                    Name = s.Name,
+                    Type = s.Type,
+                    Options = Shared.SerializeOptions(s.Options),
+                })
+            );
 
             await _dbContext.Transforms.AddAsync(entity, cancellationToken);
             await _dbContext.SaveChangesAsync(cancellationToken);

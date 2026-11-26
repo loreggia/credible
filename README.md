@@ -1,4 +1,4 @@
-﻿# Credible
+# Credible
 
 Credible is a secret/password manager server aimed for usage in CI/CD pipelines through its CLI access tool.
 
@@ -37,6 +37,15 @@ or as environment variables (e.g. pipeline secrets), or in an `appsettings.json`
 
 `folder list`, `secret list [--folder <path>]` and `transform list` write one path or name per line, e.g. `Apps/Web/ConnectionString`,
 which can be passed to `secret get --secret`. Only folders and secrets the client can read are listed.
+
+### Transforms
+
+`transform -t <transform> -f <file> [-o <out-file>]` runs a transform defined in the admin UI on a file. Secret
+placeholders `${secret:<folder>/<secret>}`, e.g. `${secret:Apps/Web/ConnectionString}`, are replaced with the
+secret values, both in the file and in the values of the transform steps. Values set by a step are escaped by it
+(e.g. as a JSON string), values in the file are inserted as they are. The client needs read permission on the
+folders; if a secret can't be read the transform fails and the file is left unchanged. Pass `--keep-variables` to
+leave the placeholders as they are.
 
 ### Exit codes
 

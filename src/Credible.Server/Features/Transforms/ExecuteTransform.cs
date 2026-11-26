@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
@@ -13,6 +14,7 @@ public static class ExecuteTransform
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly ITransformFactory _factory;
+        private readonly GetSecretValue.Handler _getSecretValue;
         private readonly ILogger<Handler> _logger;
         private readonly ITransformProcessor _processor;
 
@@ -20,11 +22,13 @@ public static class ExecuteTransform
             ApplicationDbContext dbContext,
             ITransformFactory factory,
             ITransformProcessor processor,
+            GetSecretValue.Handler getSecretValue,
             ILogger<Handler> logger
         )
         {
             _dbContext = dbContext;
             _factory = factory;
+            _getSecretValue = getSecretValue;
             _processor = processor;
             _logger = logger;
         }
@@ -56,19 +60,40 @@ public static class ExecuteTransform
                 throw ApiException.NotFound($"The transform {request.UidOrName} does not exist.");
             }
 
+            var input = request.Input;
+            var steps = entity.Steps.Select(s => (s.Type, Options: Shared.DeserializeOptions(s.Options))).ToList();
+
+            if (!request.KeepVariables)
+            {
+                // placeholders can be in the input or in the step values; the latter are replaced before the
+                // steps run so that the handlers escape the secret values (e.g. JSON strings)
+                var placeholders = new SecretPlaceholders(_getSecretValue);
+                try
+                {
+                    input = await placeholders.ReplaceAsync(input, cancellationToken);
+                    foreach (var options in steps.Select(s => s.Options).OfType<Dictionary<string, string?>>())
+                    {
+                        foreach (var (key, value) in options.Where(o => o.Value != null).ToList())
+                        {
+                            options[key] = await placeholders.ReplaceAsync(value!, cancellationToken);
+                        }
+                    }
+                }
+                catch (SecretPlaceholderException ex)
+                {
+                    return new ExecuteTransformResponse(false, ex.Message);
+                }
+            }
+
             var transform = _factory.Create(
                 entity.Uid,
                 entity.Name,
-                entity.Steps.Select(s =>
-                {
-                    var options = Shared.DeserializeOptions(s.Options);
-                    return new TransformStepDefinition(null, null, s.Type, options);
-                })
+                steps.Select(s => new TransformStepDefinition(null, null, s.Type, s.Options))
             );
 
             try
             {
-                var output = await _processor.ExecuteAsync(transform, request.Input, cancellationToken);
+                var output = await _processor.ExecuteAsync(transform, input, cancellationToken);
                 return new ExecuteTransformResponse(true, output);
             }
             catch (Exception ex)

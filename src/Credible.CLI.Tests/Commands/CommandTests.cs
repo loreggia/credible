@@ -219,7 +219,21 @@ public class CommandTests
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
         await Assert.That(_host.Api.TransformRequests.Single().Input).IsEqualTo("input");
+        await Assert.That(_host.Api.TransformRequests.Single().KeepVariables).IsFalse();
         await Assert.That(await File.ReadAllTextAsync(file, Encoding.UTF8)).IsEqualTo("output");
+    }
+
+    [Test]
+    public async Task Transform_KeepVariables_IsSent()
+    {
+        _host.Api.Transforms["t"] = new ExecuteTransformResponse(true, "output");
+        var file = _host.PathIn("in.json");
+        await File.WriteAllTextAsync(file, "input");
+
+        var exitCode = await _host.RunAsync("transform", "-t", "t", "-f", file, "--keep-variables");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Api.TransformRequests.Single().KeepVariables).IsTrue();
     }
 
     [Test]
