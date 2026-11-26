@@ -51,11 +51,10 @@ public static class TransformHandlerList
                 items.Add(new TransformHandlerListItem(definition.Name, options));
             }
 
-            var totalCount = items.Count;
-
-            var filtered = items.Filtered(request, f =>
-                item => item.Name.Contains(f, StringComparison.InvariantCultureIgnoreCase)
-            );
+            var filtered = items
+                .Filtered(request, f => item => item.Name.Contains(f, StringComparison.InvariantCultureIgnoreCase))
+                .ToList();
+            var totalCount = filtered.Count;
             var paged = filtered.OrderBy(x => x.Name).Paged(request).ToList();
 
             return new ListResponse<TransformHandlerListItem>(totalCount, paged);

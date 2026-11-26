@@ -1,5 +1,6 @@
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
+using Credible.Server.DataAccess.ProviderContexts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -58,7 +59,8 @@ public abstract class DbContextTest : IAsyncInitializer, IAsyncDisposable
             options.AddConfiguration(config.GetSection("Logging"));
             options.AddConsole();
         });
-        services.AddDbContext<ApplicationDbContext>(
+        // the provider context used in production, with its SQLite specific model configuration
+        services.AddDbContext<ApplicationDbContext, SqliteDbContext>(
             (sp, options) =>
             {
                 options.UseSqlite(_connection);

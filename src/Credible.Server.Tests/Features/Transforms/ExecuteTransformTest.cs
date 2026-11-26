@@ -21,6 +21,27 @@ public class ExecuteTransformTest : FeatureTest<ExecuteTransform.Handler>
     }
 
     [Test]
+    public async Task Execute_ByUid()
+    {
+        var created = await ServiceProvider.CreateTransformAsync("t", TextStep("a", "b"));
+
+        var response = await Handler.HandleAsync(new ExecuteTransformRequest(created.Uid.ToString(), "aa"));
+
+        await Assert.That(response.Success).IsTrue();
+        await Assert.That(response.Output).IsEqualTo("bb");
+    }
+
+    [Test]
+    public async Task Execute_Missing_IsNotFound()
+    {
+        var exception = await Assert.ThrowsAsync<ApiException>(() =>
+            Handler.HandleAsync(new ExecuteTransformRequest("missing", "input"))
+        );
+
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+    }
+
+    [Test]
     public async Task Execute_ReplacesPlaceholdersInInput()
     {
         await CreateSecretAsync("p@ss");

@@ -63,10 +63,11 @@ public static class ObjectList
                 list.Add(new ObjectListItem(PermissionType.Client, clientUid, name));
             }
 
-            var totalCount = list.Count;
             var filtered = list.Filtered(request, filter =>
-                x => x.Name.Contains(filter, StringComparison.InvariantCultureIgnoreCase)
-            );
+                    x => x.Name.Contains(filter, StringComparison.InvariantCultureIgnoreCase)
+                )
+                .ToList();
+            var totalCount = filtered.Count;
             var paged = filtered.OrderBy(x => x.Name).Paged(request).ToList();
 
             return new ListResponse<ObjectListItem>(totalCount, paged);

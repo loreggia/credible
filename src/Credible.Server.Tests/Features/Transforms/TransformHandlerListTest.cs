@@ -31,4 +31,13 @@ public class TransformHandlerListTest : FeatureTest<TransformHandlerList.Handler
         var xmlOptions = handlers["XML"].Options!.Select(o => o.Name);
         await Assert.That(xmlOptions).IsEquivalentTo(["IgnoreInvalidPath", "Path", "Value"]);
     }
+
+    [Test]
+    public async Task List_Filtered_TotalCountIsFiltered()
+    {
+        var response = await Handler.HandleAsync(new TransformHandlerListRequest { Filter = "x" });
+
+        await Assert.That(response.Items.Select(h => h.Name)).IsEquivalentTo(["XML", "Text"]);
+        await Assert.That(response.TotalCount).IsEqualTo(2);
+    }
 }
