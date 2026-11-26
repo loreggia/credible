@@ -3,7 +3,6 @@
 
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
-using Credible.Shared;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -13,15 +12,18 @@ namespace Credible.Server.Areas.Identity.Pages.Account;
 public class LoginModel : PageModel
 {
     private readonly IAdminTokenProvider _adminTokenProvider;
+    private readonly AdminUserService _adminUserService;
     private readonly ILogger<LoginModel> _logger;
     private readonly SignInManager<UserEntity> _signInManager;
 
     public LoginModel(
         SignInManager<UserEntity> signInManager,
         IAdminTokenProvider adminTokenProvider,
+        AdminUserService adminUserService,
         ILogger<LoginModel> logger
     )
     {
+        _adminUserService = adminUserService;
         _signInManager = signInManager;
         _adminTokenProvider = adminTokenProvider;
         _logger = logger;
@@ -80,26 +82,15 @@ public class LoginModel : PageModel
         {
             if (Input.Password == _adminTokenProvider.Token)
             {
-                var user = await _signInManager.UserManager.FindByNameAsync(Input.Email);
+                var (user, adminResult) = await _adminUserService.GetOrCreateAdminAsync(Input.Email);
                 if (user == null)
                 {
-                    user = new UserEntity
+                    foreach (var error in adminResult.Errors)
                     {
-                        Email = Input.Email,
-                        UserName = Input.Email,
-                        EmailConfirmed = true,
-                        LockoutEnabled = false,
-                    };
-                    var userPassword = RandomStringGenerator.GetString(16);
-                    await _signInManager.UserManager.CreateAsync(user, userPassword);
-                    _logger.LogInformation("New admin user created with password: {userPassword}", userPassword);
-                }
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
 
-                await _signInManager.UserManager.SetLockoutEnabledAsync(user, false);
-
-                if (!await _signInManager.UserManager.IsInRoleAsync(user, SharedGlobals.Roles.Admin))
-                {
-                    await _signInManager.UserManager.AddToRoleAsync(user, SharedGlobals.Roles.Admin);
+                    return Page();
                 }
 
                 await _signInManager.SignInAsync(user, false);
