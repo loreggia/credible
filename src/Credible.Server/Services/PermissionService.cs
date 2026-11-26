@@ -59,7 +59,7 @@ public class PermissionService : IPermissionService
 
         if (permission < level)
         {
-            throw ApiException.Forbidden();
+            throw ApiException.Forbidden($"This needs {level} permission on the folder.");
         }
     }
 }

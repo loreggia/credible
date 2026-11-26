@@ -46,7 +46,7 @@ public static class GetSecret
                     }),
                 })
                 .SingleOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
-                ?? throw ApiException.NotFound();
+                ?? throw ApiException.NotFound("The secret does not exist.");
 
             await _permissionService.RequireFolderPermissionAsync(
                 secret.FolderUid,

@@ -35,21 +35,21 @@ public class TransformCommand : Command
         SetAction(serviceProvider.GetCommandAction<TransformAction>());
     }
 
-    public class TransformAction : AsynchronousCommandLineAction
+    public class TransformAction : CliCommandAction
     {
         private readonly IApiClient _apiClient;
         private readonly ILogger<TransformAction> _logger;
 
         public TransformAction(IApiClient apiClient, ILogger<TransformAction> logger)
+            : base(logger)
         {
             _apiClient = apiClient;
             _logger = logger;
         }
 
-        public override async Task<int> InvokeAsync(
-            ParseResult parseResult,
-            CancellationToken cancellationToken = default
-        )
+        protected override int NotFoundExitCode => Globals.ExitCodes.TransformNotFound;
+
+        protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken cancellationToken)
         {
             var transform = parseResult.GetRequiredValue(TransformOption);
             var file = parseResult.GetRequiredValue(FileOption);
@@ -61,46 +61,29 @@ public class TransformCommand : Command
                 return Globals.ExitCodes.FileNotFound;
             }
 
-            try
+            _logger.LogInformation(
+                "Executing transform {transform}: '{file}' -> '{outFile}'.",
+                transform,
+                file,
+                outFile ?? file
+            );
+
+            var input = await File.ReadAllTextAsync(file.FullName, cancellationToken);
+
+            var request = new ExecuteTransformRequest(transform, input);
+            var response = await _apiClient.ExecuteTransformAsync(request, cancellationToken);
+
+            if (!response.Success)
             {
-                _logger.LogInformation(
-                    "Executing transform {transform}: '{file}' -> '{outFile}'.",
-                    transform,
-                    file,
-                    outFile
-                );
-
-                var input = await File.ReadAllTextAsync(file.FullName, cancellationToken);
-
-                var request = new ExecuteTransformRequest(transform, input);
-                var response = await _apiClient.ExecuteTransformAsync(request, cancellationToken);
-
-                if (response == null || !response.Success)
-                {
-                    _logger.LogError(
-                        "The transform {transform} could not be executed: {error}",
-                        transform,
-                        response?.Output ?? "Empty response"
-                    );
-                    return Globals.ExitCodes.TransformFailed;
-                }
-
-                await File.WriteAllTextAsync(
-                    (outFile ?? file).FullName,
-                    response.Output,
-                    Encoding.UTF8,
-                    cancellationToken
-                );
-
-                _logger.LogInformation("Done.");
-
-                return Globals.ExitCodes.Success;
+                _logger.LogError("The transform {transform} failed: {error}", transform, response.Output);
+                return Globals.ExitCodes.TransformFailed;
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error while executing transform {uid}.", transform);
-                return Globals.ExitCodes.UnknownError;
-            }
+
+            await File.WriteAllTextAsync((outFile ?? file).FullName, response.Output, Encoding.UTF8, cancellationToken);
+
+            _logger.LogInformation("Done.");
+
+            return Globals.ExitCodes.Success;
         }
     }
 }

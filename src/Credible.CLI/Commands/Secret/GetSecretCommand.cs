@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text;
 using Credible.CLI.Api;
 
@@ -64,18 +63,21 @@ public sealed class GetSecretCommand : Command
         SetAction(serviceProvider.GetCommandAction<GetSecretAction>());
     }
 
-    public class GetSecretAction : AsynchronousCommandLineAction
+    public class GetSecretAction : CliCommandAction
     {
         private readonly IApiClient _apiClient;
         private readonly ILogger<GetSecretAction> _logger;
 
         public GetSecretAction(IApiClient apiClient, ILogger<GetSecretAction> logger)
+            : base(logger)
         {
             _apiClient = apiClient;
             _logger = logger;
         }
 
-        public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken ct)
+        protected override int NotFoundExitCode => Globals.ExitCodes.SecretNotFound;
+
+        protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
             var secret = parseResult.GetRequiredValue(SetEnvVarCommand.SecretOption);
             var format = parseResult.GetRequiredValue(FormatOption);
@@ -90,23 +92,8 @@ public sealed class GetSecretCommand : Command
 
             _logger.LogDebug("Getting secret {name} as {format}.", secret, format);
 
-            string value;
-            try
-            {
-                var result = await _apiClient.GetSecretValueAsync(secret, ct);
-                value = result?.Value ?? string.Empty;
-            }
-            catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.NotFound)
-            {
-                _logger.LogError("The secret {name} could not be found.", secret);
-                return Globals.ExitCodes.SecretNotFound;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("Failed to get the secret {name}: {error}", secret, ex.Message);
-                _logger.LogDebug(ex, "GetSecret exception");
-                return Globals.ExitCodes.UnknownError;
-            }
+            var result = await _apiClient.GetSecretValueAsync(secret, ct);
+            var value = result.Value ?? string.Empty;
 
             // stdout is for the secret only (logs go to stderr), always UTF-8 and without a BOM, so it can be piped
             await using var stdout = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false));

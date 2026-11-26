@@ -11,43 +11,31 @@ public sealed class TestConnectionCommand : Command
         SetAction(serviceProvider.GetCommandAction<TestConnectionAction>());
     }
 
-    public sealed class TestConnectionAction : AsynchronousCommandLineAction
+    public sealed class TestConnectionAction : CliCommandAction
     {
         private readonly IApiClient _apiClient;
         private readonly ILogger<TestConnectionAction> _logger;
 
         public TestConnectionAction(IApiClient apiClient, ILogger<TestConnectionAction> logger)
+            : base(logger)
         {
             _apiClient = apiClient;
             _logger = logger;
         }
 
-        public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken ct)
+        protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
-            try
-            {
-                _logger.LogInformation("Testing connection to {url}", _apiClient.BaseAddress);
+            _logger.LogInformation("Testing connection to {url}", _apiClient.BaseAddress);
 
-                var result = await _apiClient.TestConnectionAsync(ct);
-                if (result)
-                {
-                    _logger.LogInformation("Connection successful.");
-                    return Globals.ExitCodes.Success;
-                }
+            var result = await _apiClient.TestConnectionAsync(ct);
+            if (result)
+            {
+                _logger.LogInformation("Connection successful.");
+                return Globals.ExitCodes.Success;
+            }
 
-                _logger.LogError("Connection succeeded but returned false.");
-                return Globals.ExitCodes.UnknownError;
-            }
-            catch (CliException ex)
-            {
-                return ex.ExitCode;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("Could not connect to the server. Error: {error}", ex.Message);
-                _logger.LogDebug(ex, "Connection exception.");
-                return Globals.ExitCodes.ConnectionFailed;
-            }
+            _logger.LogError("Connection succeeded but returned false.");
+            return Globals.ExitCodes.UnknownError;
         }
     }
 }

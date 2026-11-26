@@ -28,14 +28,18 @@ public static class Globals
 
     public static class ExitCodes
     {
-        public const int AuthenticationFailed = 11;
-        public const int ConnectionFailed = 10;
-        public const int FileNotFound = 20;
-        public const int InvalidArgument = 2;
-        public const int SecretNotFound = 30;
+        // keep in sync with the exit code table in README.md
         public const int Success = 0;
-        public const int TransformFailed = 21;
         public const int UnknownError = 1;
+        public const int InvalidArgument = 2;
+        public const int ConnectionFailed = 10;
+        public const int AuthenticationFailed = 11;
+        public const int PermissionDenied = 12;
+        public const int RequestFailed = 13;
+        public const int FileNotFound = 20;
+        public const int TransformFailed = 21;
+        public const int TransformNotFound = 22;
+        public const int SecretNotFound = 30;
     }
 
     public static class GlobalOptions

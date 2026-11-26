@@ -35,7 +35,7 @@ public static class GetSecretFile
                     FolderUid = f.Secret.Folder.Uid,
                 })
                 .FirstOrDefaultAsync(f => f.Uid == request.Uid, cancellationToken)
-                ?? throw ApiException.NotFound();
+                ?? throw ApiException.NotFound("The file does not exist.");
 
             await _permissionService.RequireFolderPermissionAsync(
                 file.FolderUid,

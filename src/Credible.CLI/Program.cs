@@ -86,7 +86,7 @@ public class Program
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Unexpected error: {ex.Message}");
+            await Console.Error.WriteLineAsync($"Unexpected error: {ex.Message}");
             result = Globals.ExitCodes.UnknownError;
         }
 

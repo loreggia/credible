@@ -7,7 +7,7 @@ public interface IApiClient
 {
     Uri? BaseAddress { get; }
 
-    Task<ExecuteTransformResponse?> ExecuteTransformAsync(
+    Task<ExecuteTransformResponse> ExecuteTransformAsync(
         ExecuteTransformRequest request,
         CancellationToken cancellationToken = default
     );
@@ -17,9 +17,9 @@ public interface IApiClient
     /// </summary>
     Task DownloadSecretFileAsync(Guid fileUid, Stream destination, CancellationToken cancellationToken = default);
 
-    Task<GetSecretResponse?> GetSecretAsync(Guid uid, CancellationToken cancellationToken = default);
+    Task<GetSecretResponse> GetSecretAsync(Guid uid, CancellationToken cancellationToken = default);
 
-    Task<GetSecretValueResponse?> GetSecretValueAsync(string path, CancellationToken cancellationToken = default);
+    Task<GetSecretValueResponse> GetSecretValueAsync(string path, CancellationToken cancellationToken = default);
 
     Task<bool> TestConnectionAsync(CancellationToken cancellationToken = default);
 }

@@ -22,6 +22,24 @@ You can also run the server directly. Download the server package from the [Rele
 Download the CLI package from the [Releases](https://github.com/loreggia/credible/releases) page and run it using
 `./Credible.CLI`
 
+### Exit codes
+
+Errors are written to stderr, and the exit code tells a pipeline what went wrong:
+
+| Code | Meaning                                                                      |
+| ---- | ---------------------------------------------------------------------------- |
+| 0    | Success                                                                      |
+| 1    | Unknown error                                                                |
+| 2    | Invalid arguments                                                            |
+| 10   | Could not connect to the server (unreachable, TLS error, timeout)            |
+| 11   | Authentication failed (wrong client ID or secret, or the token was rejected) |
+| 12   | Permission denied (the client has no access to the folder)                   |
+| 13   | The server rejected or failed the request                                    |
+| 20   | File not found (the input file of `transform`, or a file of a secret)        |
+| 21   | The transform failed                                                         |
+| 22   | Transform not found                                                          |
+| 30   | Secret not found                                                             |
+
 # Usage
 
 ## Configuration
