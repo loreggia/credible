@@ -53,7 +53,7 @@ public static class ExecuteTransform
 
             if (entity == null)
             {
-                throw ApiException.NotFound();
+                throw ApiException.NotFound($"The transform {request.UidOrName} does not exist.");
             }
 
             var transform = _factory.Create(

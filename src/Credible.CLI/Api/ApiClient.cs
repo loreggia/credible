@@ -1,57 +1,26 @@
-using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 
 namespace Credible.CLI.Api;
 
+/// <summary>
+/// Calls the server's API. Error responses are thrown as <see cref="ApiRequestException"/> with the server's error
+/// message, failed connections as <see cref="HttpRequestException"/>; <see cref="CliCommandAction"/> turns both into
+/// exit codes.
+/// </summary>
 public class ApiClient : IApiClient
 {
     private readonly HttpClient _httpClient;
-    private readonly ILogger<ApiClient> _logger;
 
-    public ApiClient(HttpClient httpClient, ILogger<ApiClient> logger)
+    public ApiClient(HttpClient httpClient)
     {
         _httpClient = httpClient;
-        _logger = logger;
     }
 
     public Uri? BaseAddress => _httpClient.BaseAddress;
-
-    public async Task<ExecuteTransformResponse?> ExecuteTransformAsync(
-        ExecuteTransformRequest request,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var response = await _httpClient.PostAsJsonAsync(
-            $"/api/v1.0/Transforms/{request.UidOrName}/Execute",
-            request,
-            GeneratedJsonContext.Default.ExecuteTransformRequest,
-            cancellationToken
-        );
-
-        if (!response.IsSuccessStatusCode)
-        {
-            if (response.StatusCode == HttpStatusCode.NotFound)
-            {
-                _logger.LogError("The transform {transform} could not be found.", request.UidOrName);
-            }
-            else
-            {
-                _logger.LogError(
-                    "The transform {transform} could not be executed: {response}.",
-                    request.UidOrName,
-                    response.ToString()
-                );
-            }
-            return null;
-        }
-
-        return await response.Content.ReadFromJsonAsync(
-            GeneratedJsonContext.Default.ExecuteTransformResponse,
-            cancellationToken
-        );
-    }
 
     public async Task DownloadSecretFileAsync(Guid fileUid, Stream destination, CancellationToken ct = default)
     {
@@ -61,32 +30,91 @@ public class ApiClient : IApiClient
             HttpCompletionOption.ResponseHeadersRead,
             ct
         );
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response, ct);
 
         await using var content = await response.Content.ReadAsStreamAsync(ct);
         await content.CopyToAsync(destination, ct);
     }
 
-    public async Task<GetSecretResponse?> GetSecretAsync(Guid uid, CancellationToken ct = default)
+    public async Task<ExecuteTransformResponse> ExecuteTransformAsync(
+        ExecuteTransformRequest request,
+        CancellationToken ct = default
+    )
     {
-        return await _httpClient.GetFromJsonAsync(
-            $"/api/v1/Secrets/{uid}",
-            GeneratedJsonContext.Default.GetSecretResponse,
+        using var response = await _httpClient.PostAsJsonAsync(
+            $"/api/v1/Transforms/{Uri.EscapeDataString(request.UidOrName)}/Execute",
+            request,
+            GeneratedJsonContext.Default.ExecuteTransformRequest,
             ct
         );
+        return await ReadAsync(response, GeneratedJsonContext.Default.ExecuteTransformResponse, ct);
     }
 
-    public async Task<GetSecretValueResponse?> GetSecretValueAsync(string path, CancellationToken ct = default)
-    {
-        return await _httpClient.GetFromJsonAsync(
+    public Task<GetSecretResponse> GetSecretAsync(Guid uid, CancellationToken ct = default) =>
+        GetAsync($"/api/v1/Secrets/{uid}", GeneratedJsonContext.Default.GetSecretResponse, ct);
+
+    public Task<GetSecretValueResponse> GetSecretValueAsync(string path, CancellationToken ct = default) =>
+        GetAsync(
             $"/api/v1/Secrets/{string.Join('/', path.Split('/').Select(Uri.EscapeDataString))}",
             GeneratedJsonContext.Default.GetSecretValueResponse,
             ct
         );
+
+    public Task<bool> TestConnectionAsync(CancellationToken ct = default) =>
+        GetAsync("/api/v1/Connection/Api", GeneratedJsonContext.Default.Boolean, ct);
+
+    private static async Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        throw new ApiRequestException(response.StatusCode, await ReadErrorMessageAsync(response, ct));
     }
 
-    public async Task<bool> TestConnectionAsync(CancellationToken ct = default)
+    private static async Task<string?> ReadErrorMessageAsync(HttpResponseMessage response, CancellationToken ct)
     {
-        return await _httpClient.GetFromJsonAsync("/api/v1/Connection/Api", GeneratedJsonContext.Default.Boolean, ct);
+        if (response.Content.Headers.ContentType?.MediaType?.EndsWith("json", StringComparison.Ordinal) != true)
+        {
+            return null;
+        }
+
+        try
+        {
+            var error = await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Default.ErrorResponse, ct);
+            if (string.IsNullOrEmpty(error?.Message))
+            {
+                return null;
+            }
+
+            // e.g. validation errors
+            var details = error.Details.Select(d =>
+                d.PropertyName is null ? d.Description : $"{d.PropertyName}: {d.Description}"
+            );
+            return string.Join(Environment.NewLine + "  ", details.Prepend(error.Message));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private async Task<T> GetAsync<T>(string url, JsonTypeInfo<T> typeInfo, CancellationToken ct)
+    {
+        using var response = await _httpClient.GetAsync(url, ct);
+        return await ReadAsync(response, typeInfo, ct);
+    }
+
+    private static async Task<T> ReadAsync<T>(
+        HttpResponseMessage response,
+        JsonTypeInfo<T> typeInfo,
+        CancellationToken ct
+    )
+    {
+        await EnsureSuccessAsync(response, ct);
+
+        return await response.Content.ReadFromJsonAsync(typeInfo, ct)
+            ?? throw new ApiRequestException(response.StatusCode, "The server sent an empty response.");
     }
 }

@@ -46,7 +46,8 @@ public class AuthenticationService : IAuthenticationService
 
         if (tokenResponse.IsError)
         {
-            _logger.LogError("Authentication failed: {error}", tokenResponse.Error);
+            // e.g. "The specified client credentials are invalid." instead of just "invalid_client"
+            _logger.LogError("Authentication failed: {error}", tokenResponse.ErrorDescription ?? tokenResponse.Error);
             _logger.LogDebug(
                 "Error while getting the access token. Error: {error}, Response: {@response}",
                 tokenResponse.Error,

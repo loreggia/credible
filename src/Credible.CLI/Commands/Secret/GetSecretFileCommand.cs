@@ -1,4 +1,3 @@
-using System.Net;
 using Credible.CLI.Api;
 
 namespace Credible.CLI.Commands.Secret;
@@ -27,91 +26,69 @@ public sealed class GetSecretFileCommand : Command
         SetAction(serviceProvider.GetCommandAction<GetSecretFileAction>());
     }
 
-    public class GetSecretFileAction : AsynchronousCommandLineAction
+    public class GetSecretFileAction : CliCommandAction
     {
         private readonly IApiClient _apiClient;
         private readonly ILogger<GetSecretFileAction> _logger;
 
         public GetSecretFileAction(IApiClient apiClient, ILogger<GetSecretFileAction> logger)
+            : base(logger)
         {
             _apiClient = apiClient;
             _logger = logger;
         }
 
-        public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken ct)
+        protected override int NotFoundExitCode => Globals.ExitCodes.SecretNotFound;
+
+        protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
             var secretPath = parseResult.GetRequiredValue(SetEnvVarCommand.SecretOption);
             var fileName = parseResult.GetValue(FileOption);
             var outPath = parseResult.GetValue(OutOption);
 
-            string? partialPath = null;
+            var secretValue = await _apiClient.GetSecretValueAsync(secretPath, ct);
+            var secret = await _apiClient.GetSecretAsync(secretValue.Uid, ct);
+
+            var file = SecretFileTarget.SelectFile(secret.Files, fileName, out var error);
+            if (file is null)
+            {
+                _logger.LogError("{error}", error);
+                return fileName is null && secret.Files.Count > 1
+                    ? Globals.ExitCodes.InvalidArgument
+                    : Globals.ExitCodes.FileNotFound;
+            }
+
+            if (outPath == SecretFileTarget.StandardOutput)
+            {
+                _logger.LogDebug("Writing file {file} of secret {name} to stdout.", file.Name, secretPath);
+                await using var stdout = Console.OpenStandardOutput();
+                await _apiClient.DownloadSecretFileAsync(file.Uid, stdout, ct);
+                return Globals.ExitCodes.Success;
+            }
+
+            var targetPath = SecretFileTarget.GetOutputPath(file.Name, outPath, Environment.CurrentDirectory);
+            Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
+
+            // download next to the target first, so a failed download doesn't leave a broken or truncated file
+            var partialPath = $"{targetPath}.{Guid.NewGuid():N}.partial";
             try
             {
-                var secretValue = await _apiClient.GetSecretValueAsync(secretPath, ct);
-                var secret = secretValue is null ? null : await _apiClient.GetSecretAsync(secretValue.Uid, ct);
-                if (secret is null)
-                {
-                    _logger.LogError("The secret {name} could not be found.", secretPath);
-                    return Globals.ExitCodes.SecretNotFound;
-                }
-
-                var file = SecretFileTarget.SelectFile(secret.Files, fileName, out var error);
-                if (file is null)
-                {
-                    _logger.LogError("{error}", error);
-                    return fileName is null && secret.Files.Count > 1
-                        ? Globals.ExitCodes.InvalidArgument
-                        : Globals.ExitCodes.FileNotFound;
-                }
-
-                if (outPath == SecretFileTarget.StandardOutput)
-                {
-                    _logger.LogDebug("Writing file {file} of secret {name} to stdout.", file.Name, secretPath);
-                    await using var stdout = Console.OpenStandardOutput();
-                    await _apiClient.DownloadSecretFileAsync(file.Uid, stdout, ct);
-                    return Globals.ExitCodes.Success;
-                }
-
-                var targetPath = SecretFileTarget.GetOutputPath(file.Name, outPath, Environment.CurrentDirectory);
-                Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
-
-                // download next to the target first, so a failed download doesn't leave a broken or truncated file
-                partialPath = $"{targetPath}.{Guid.NewGuid():N}.partial";
                 await using (var stream = new FileStream(partialPath, FileMode.CreateNew, FileAccess.Write))
                 {
                     await _apiClient.DownloadSecretFileAsync(file.Uid, stream, ct);
                 }
                 File.Move(partialPath, targetPath, overwrite: true);
+            }
+            finally
+            {
+                if (File.Exists(partialPath))
+                {
+                    File.Delete(partialPath);
+                }
+            }
 
-                _logger.LogInformation(
-                    "Saved file {file} of secret {name} to {path}.",
-                    file.Name,
-                    secretPath,
-                    targetPath
-                );
-                return Globals.ExitCodes.Success;
-            }
-            catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.NotFound)
-            {
-                DeletePartialFile(partialPath);
-                _logger.LogError("The secret {name} could not be found.", secretPath);
-                return Globals.ExitCodes.SecretNotFound;
-            }
-            catch (Exception ex)
-            {
-                DeletePartialFile(partialPath);
-                _logger.LogError("Failed to download the file of secret {name}: {error}", secretPath, ex.Message);
-                _logger.LogDebug(ex, "GetSecretFile exception");
-                return Globals.ExitCodes.UnknownError;
-            }
-        }
-
-        private static void DeletePartialFile(string? path)
-        {
-            if (path is not null && File.Exists(path))
-            {
-                File.Delete(path);
-            }
+            _logger.LogInformation("Saved file {file} of secret {name} to {path}.", file.Name, secretPath, targetPath);
+            return Globals.ExitCodes.Success;
         }
     }
 }

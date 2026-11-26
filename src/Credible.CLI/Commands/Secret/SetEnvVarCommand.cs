@@ -42,18 +42,21 @@ public sealed class SetEnvVarCommand : Command
         SetAction(serviceProvider.GetCommandAction<SetEnvVarAction>());
     }
 
-    public class SetEnvVarAction : AsynchronousCommandLineAction
+    public class SetEnvVarAction : CliCommandAction
     {
         private readonly IApiClient _apiClient;
         private readonly ILogger<SetEnvVarAction> _logger;
 
         public SetEnvVarAction(IApiClient apiClient, ILogger<SetEnvVarAction> logger)
+            : base(logger)
         {
             _apiClient = apiClient;
             _logger = logger;
         }
 
-        public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken ct = default)
+        protected override int NotFoundExitCode => Globals.ExitCodes.SecretNotFound;
+
+        protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
             var secret = parseResult.GetRequiredValue(SecretOption);
             var system = parseResult.GetValue(SystemOption);
@@ -76,27 +79,9 @@ public sealed class SetEnvVarCommand : Command
                 secret
             );
 
-            try
-            {
-                var result = await _apiClient.GetSecretValueAsync(secret, ct);
-
-                if (result != null)
-                {
-                    Environment.SetEnvironmentVariable(variable, result.Value, target);
-                    _logger.LogInformation("Done.");
-                }
-                else
-                {
-                    _logger.LogError("Secret not found.");
-                    return Globals.ExitCodes.UnknownError;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("Failed to set the environment variable: {error}", ex.Message);
-                _logger.LogDebug(ex, "SetEnvVar exception");
-                return Globals.ExitCodes.UnknownError;
-            }
+            var result = await _apiClient.GetSecretValueAsync(secret, ct);
+            Environment.SetEnvironmentVariable(variable, result.Value, target);
+            _logger.LogInformation("Done.");
 
             return Globals.ExitCodes.Success;
         }
