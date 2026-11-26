@@ -21,14 +21,20 @@ public class Program
             var services = new ServiceCollection();
 
             var configurationManager = new ConfigurationManager();
-            configurationManager.AddJsonFile("appsettings.json");
+            // optional: everything can also come from environment variables or the command line
+            configurationManager.AddJsonFile("appsettings.json", optional: true);
             configurationManager.AddEnvironmentVariables();
             services.AddSingleton<IConfigurationManager>(configurationManager);
             services.AddSingleton<IConfiguration>(sp => sp.GetRequiredService<IConfigurationManager>());
 
             services.AddLogging(logging =>
             {
-                logging.AddConfiguration(configurationManager.GetSection("Logging")).AddCustomConsole();
+                // the same defaults as appsettings.json, which can override them (and is optional)
+                logging
+                    .SetMinimumLevel(LogLevel.Warning)
+                    .AddFilter("Credible", LogLevel.Information)
+                    .AddConfiguration(configurationManager.GetSection("Logging"))
+                    .AddCustomConsole();
             });
 
             services
