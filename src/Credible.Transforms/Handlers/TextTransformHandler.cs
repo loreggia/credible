@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Credible.Transforms.Handlers;
 
@@ -12,6 +13,7 @@ public class TextTransformHandler : TransformHandler<TextTransformOptions>
 
     private readonly TimeSpan _matchTimeout;
 
+    [ActivatorUtilitiesConstructor]
     public TextTransformHandler()
         : this(DefaultMatchTimeout) { }
 

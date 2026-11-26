@@ -49,6 +49,17 @@ leave the placeholders as they are.
 
 Clients can list and run transforms. Creating, viewing and editing them is done in the admin UI.
 
+A transform is a list of steps, each run by one of these handlers:
+
+| Handler    | Changes                                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `JSON`     | The value at a JSONPath, e.g. `$.ConnectionStrings.Db`                                               |
+| `XML`      | The elements, attributes or text nodes selected by an XPath, e.g. `//add[@key='Db']/@value`          |
+| `KeyValue` | The value of a key in a `key=value` file such as `.env` or `.properties`; can add the key if missing |
+| `Text`     | Text matched literally or by a regular expression                                                    |
+
+Except for `JSON`, which re-serializes the document, the handlers keep the rest of the file as it is.
+
 ### Exit codes
 
 Errors are written to stderr, and the exit code tells a pipeline what went wrong:
