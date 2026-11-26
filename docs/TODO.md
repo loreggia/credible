@@ -40,6 +40,11 @@ Missing handler tests for: all **Transforms** features, **Audit** list, Secrets 
 - README badges point to `pre-release.yml` / `tagged-release.yml`, but workflows are `docker-release.yml` / `github-release.yml` → broken badges.
 - Server `wwwroot/lib` (jQuery/Bootstrap/qr) vendored for Identity pages – consider libman/npm (TODOs there are upstream, ignore).
 
+## 6. Server
+
+- **Development certificates**: OpenIddict signs and encrypts tokens with `AddDevelopmentSigningCertificate()` / `AddDevelopmentEncryptionCertificate()`; recreating a container (or running several instances) invalidates all issued tokens. Needs configurable real certificates.
+- **Admin password in the log**: signing in with the admin token creates a missing user with a random password and logs that password at Information level.
+
 ## Suggested priority
 
 1. CLI pipeline output + secret file download + option fixes (core product promise)
@@ -66,3 +71,5 @@ Missing handler tests for: all **Transforms** features, **Audit** list, Secrets 
 - #293 UI: improve home page
 - #318 CLI: keep the input file's encoding and line endings in transform
 - #323 Transforms: the order of steps isn't saved
+- #325 Server: use real signing and encryption certificates instead of OpenIddict's development certificates
+- #326 Server: the generated password of a new admin user is written to the log
