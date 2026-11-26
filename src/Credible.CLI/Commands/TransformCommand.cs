@@ -12,6 +12,11 @@ public class TransformCommand : Command
         Required = true,
     };
 
+    private static readonly Option<bool> KeepVariablesOption = new("--keep-variables", "-k")
+    {
+        Description = "If set, secret placeholders like ${secret:Folder/Name} are not replaced",
+    };
+
     private static readonly Option<FileInfo> OutFileOption = new("--out-file", "-o")
     {
         Description = "If specified, will save the output to this file instead of transforming the file in place",
@@ -31,6 +36,7 @@ public class TransformCommand : Command
         Add(TransformOption);
         Add(FileOption);
         Add(OutFileOption);
+        Add(KeepVariablesOption);
 
         Add(ListCommands.Transforms(serviceProvider));
 
@@ -56,6 +62,7 @@ public class TransformCommand : Command
             var transform = parseResult.GetRequiredValue(TransformOption);
             var file = parseResult.GetRequiredValue(FileOption);
             var outFile = parseResult.GetValue(OutFileOption);
+            var keepVariables = parseResult.GetValue(KeepVariablesOption);
 
             if (!file.Exists)
             {
@@ -72,7 +79,7 @@ public class TransformCommand : Command
 
             var input = await File.ReadAllTextAsync(file.FullName, cancellationToken);
 
-            var request = new ExecuteTransformRequest(transform, input);
+            var request = new ExecuteTransformRequest(transform, input, keepVariables);
             var response = await _apiClient.ExecuteTransformAsync(request, cancellationToken);
 
             if (!response.Success)
