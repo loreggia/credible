@@ -1,0 +1,151 @@
+using Credible.Shared.Extensions;
+using Credible.Shared.Models;
+using Credible.Shared.Models.Audit;
+using Credible.Shared.Models.Clients;
+using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Transforms;
+using Credible.Shared.Models.UserGroups;
+using Credible.Shared.Models.Users;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+
+namespace Credible.Server.UI.Pages.Home;
+
+public partial class Home
+{
+    private const int AuditPageSize = 50;
+    private const int RecentAuditCount = 5;
+
+    /// <summary>
+    /// The audit's user for changes without a signed-in user, e.g. registering the UI's client on startup.
+    /// </summary>
+    private const string SystemAuditUser = "Unknown";
+
+    /// <summary>
+    /// The table that gets an entry on every sign-in.
+    /// </summary>
+    private const string SignInAuditTable = "OpenIddictAuthorizations";
+
+    private IReadOnlyList<AuditListItem>? _recentAudit;
+    private List<CountTile> _tiles = [];
+
+    [CascadingParameter]
+    public Task<AuthenticationState> AuthenticationState { get; set; } = null!;
+
+    [Inject]
+    public HttpClient HttpClient { get; set; } = null!;
+
+    [Inject]
+    public NavigationManager NavigationManager { get; set; } = null!;
+
+    /// <summary>
+    /// The CLI configuration and a first command, with the URL of this server.
+    /// </summary>
+    private string CliExample => $"""
+        export Credible__Server__Url={NavigationManager.BaseUri.TrimEnd('/')}
+        export Credible__Authentication__ClientId=<client id>
+        export Credible__Authentication__ClientSecret=<client secret>
+        ./Credible.CLI test-connection
+        ./Credible.CLI secret list
+        ./Credible.CLI secret get --secret <folder>/<secret>
+        """;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await AuthenticationState).User;
+        var isAdmin = user.IsInRole(SharedGlobals.Roles.Admin);
+
+        _tiles =
+        [
+            new("Folders", Icons.Material.Filled.Folder, "/secrets", () => CountAsync<FolderListItem>("Folders")),
+            new("Transforms", Icons.Material.Filled.Transform, "/transforms", () =>
+                CountAsync<TransformListItem>("Transforms")
+            ),
+            new("Clients", Icons.Material.Filled.PrivateConnectivity, "/clients", () =>
+                CountAsync<ClientListItem>("Clients")
+            ),
+        ];
+
+        if (isAdmin)
+        {
+            _tiles.Add(new("Users", Icons.Material.Filled.Person, "/users", () => CountAsync<UserListItem>("Users")));
+            _tiles.Add(
+                new("User Groups", Icons.Material.Filled.Group, "/usergroups", () =>
+                    CountAsync<UserGroupListItem>("UserGroups")
+                )
+            );
+        }
+
+        // the tiles and the audit list load independently, so one failing request doesn't hide the others
+        var loads = _tiles.Select(LoadTileAsync).ToList();
+        if (isAdmin)
+        {
+            loads.Add(LoadRecentAuditAsync());
+        }
+
+        await Task.WhenAll(loads);
+    }
+
+    private async Task<long?> CountAsync<T>(string path)
+    {
+        // one item is enough: the response has the total count
+        var response = await HttpClient.GetFromJsonAsync<ListResponse<T>>(path, new { PageIndex = 0, PageSize = 1 });
+        return response?.TotalCount;
+    }
+
+    private async Task LoadTileAsync(CountTile tile)
+    {
+        try
+        {
+            tile.Count = await tile.Load();
+        }
+        catch (AccessTokenNotAvailableException exception)
+        {
+            exception.Redirect();
+        }
+        catch (HttpRequestException)
+        {
+            tile.Failed = true;
+        }
+        finally
+        {
+            tile.IsLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadRecentAuditAsync()
+    {
+        try
+        {
+            // the latest page, without the entries that every sign-in and server start writes
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<AuditListItem>>(
+                "Audit",
+                new AuditListRequest { PageIndex = 0, PageSize = AuditPageSize }
+            );
+            _recentAudit = (response?.Items ?? [])
+                .Where(a => a.Table != SignInAuditTable && a.UserId != SystemAuditUser)
+                .Take(RecentAuditCount)
+                .ToList();
+        }
+        catch (AccessTokenNotAvailableException exception)
+        {
+            exception.Redirect();
+        }
+        catch (HttpRequestException)
+        {
+            _recentAudit = [];
+        }
+    }
+
+    private sealed class CountTile(string label, string icon, string href, Func<Task<long?>> load)
+    {
+        public long? Count { get; set; }
+        public bool Failed { get; set; }
+        public string Href { get; } = href;
+        public string Icon { get; } = icon;
+        public bool IsLoading { get; set; } = true;
+        public string Label { get; } = label;
+        public Func<Task<long?>> Load { get; } = load;
+    }
+}
