@@ -75,3 +75,4 @@ Missing handler tests for: all **Transforms** features, **Audit** list, Secrets 
 - #325 Server: use real signing and encryption certificates instead of OpenIddict's development certificates
 - #326 Server: the generated password of a new admin user is written to the log
 - #328 Users created in the admin UI can't sign in or reset their password
+- #333 Server: generate and store persistent token certificates when none are configured
