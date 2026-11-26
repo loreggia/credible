@@ -14,8 +14,11 @@ public static class Globals
 {
     public static class Commands
     {
+        public const string Folder = "folder";
         public const string GetSecret = "get";
         public const string GetSecretFile = "get-file";
+        public const string List = "list";
+        public const string ListAlias = "ls";
         public const string Secret = "secret";
         public const string SecretAlias = "s";
         public const string SetEnvVar = "set-env-var";
@@ -40,6 +43,7 @@ public static class Globals
         public const int TransformFailed = 21;
         public const int TransformNotFound = 22;
         public const int SecretNotFound = 30;
+        public const int FolderNotFound = 31;
     }
 
     public static class GlobalOptions

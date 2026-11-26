@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 
@@ -49,6 +50,21 @@ public class ApiClient : IApiClient
         );
         return await ReadAsync(response, GeneratedJsonContext.Default.ExecuteTransformResponse, ct);
     }
+
+    public async Task<IReadOnlyList<FolderListItem>> GetFoldersAsync(CancellationToken ct = default) =>
+        (await GetAsync("/api/v1/Folders", GeneratedJsonContext.Default.ListResponseFolderListItem, ct)).Items;
+
+    public async Task<IReadOnlyList<SecretListItem>> GetSecretsAsync(Guid folderUid, CancellationToken ct = default) =>
+        (
+            await GetAsync(
+                $"/api/v1/Secrets?FolderUid={folderUid}",
+                GeneratedJsonContext.Default.ListResponseSecretListItem,
+                ct
+            )
+        ).Items;
+
+    public async Task<IReadOnlyList<TransformListItem>> GetTransformsAsync(CancellationToken ct = default) =>
+        (await GetAsync("/api/v1/Transforms", GeneratedJsonContext.Default.ListResponseTransformListItem, ct)).Items;
 
     public Task<GetSecretResponse> GetSecretAsync(Guid uid, CancellationToken ct = default) =>
         GetAsync($"/api/v1/Secrets/{uid}", GeneratedJsonContext.Default.GetSecretResponse, ct);

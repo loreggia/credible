@@ -48,6 +48,17 @@ jobs:
       - name: ZIP CLI linux-x64
         run: cd ./src/Credible.CLI/bin/publish && zip -r ../../../../credible-cli-linux-x64-aot.zip ./credible-cli-linux-x64-aot --exclude *.pdb --exclude *.dbg
 
+      # native AOT can't cross-compile to another architecture/OS on this runner, so arm64 is a trimmed single file
+      - name: Publish CLI linux-arm64
+        run: dotnet publish ./src/Credible.CLI/Credible.CLI.csproj -p:PublishProfile=linux-arm64
+      - name: ZIP CLI linux-arm64
+        run: cd ./src/Credible.CLI/bin/publish && zip -r ../../../../credible-cli-linux-arm64.zip ./credible-cli-linux-arm64 --exclude *.pdb --exclude *.dbg
+
+      - name: Publish CLI osx-arm64
+        run: dotnet publish ./src/Credible.CLI/Credible.CLI.csproj -p:PublishProfile=osx-arm64
+      - name: ZIP CLI osx-arm64
+        run: cd ./src/Credible.CLI/bin/publish && zip -r ../../../../credible-cli-osx-arm64.zip ./credible-cli-osx-arm64 --exclude *.pdb --exclude *.dbg
+
       - name: Create Tagged Release
         uses: "softprops/action-gh-release@v3.0.4"
         if: github.ref_type == 'tag'

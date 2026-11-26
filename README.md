@@ -33,6 +33,11 @@ or as environment variables (e.g. pipeline secrets), or in an `appsettings.json`
 | `--client-id`     | `Credible__Authentication__ClientId`     |
 | `--client-secret` | `Credible__Authentication__ClientSecret` |
 
+### Listing
+
+`folder list`, `secret list [--folder <path>]` and `transform list` write one path or name per line, e.g. `Apps/Web/ConnectionString`,
+which can be passed to `secret get --secret`. Only folders and secrets the client can read are listed.
+
 ### Exit codes
 
 Errors are written to stderr, and the exit code tells a pipeline what went wrong:
@@ -50,6 +55,7 @@ Errors are written to stderr, and the exit code tells a pipeline what went wrong
 | 21   | The transform failed                                                         |
 | 22   | Transform not found                                                          |
 | 30   | Secret not found                                                             |
+| 31   | Folder not found (or not readable)                                           |
 
 # Usage
 

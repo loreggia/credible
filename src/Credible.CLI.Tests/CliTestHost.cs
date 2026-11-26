@@ -3,6 +3,8 @@ using System.Net;
 using System.Text;
 using Credible.CLI.Api;
 using Credible.CLI.Infrastructure;
+using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 using Microsoft.Extensions.Configuration;
@@ -99,6 +101,21 @@ public sealed class CliTestHost : IDisposable
 
         public Dictionary<string, ExecuteTransformResponse> Transforms { get; } = new();
 
+        public List<FolderListItem> Folders { get; } = [];
+
+        /// <summary>
+        /// The secrets of each folder, for the list commands.
+        /// </summary>
+        public Dictionary<Guid, List<SecretListItem>> FolderSecrets { get; } = new();
+
+        public FolderListItem AddFolder(string name, FolderListItem? parent = null, params string[] secrets)
+        {
+            var folder = new FolderListItem(Guid.NewGuid(), name, parent?.Uid, null, 0, PermissionLevel.Read);
+            Folders.Add(folder);
+            FolderSecrets[folder.Uid] = secrets.Select(s => new SecretListItem(Guid.NewGuid(), s)).ToList();
+            return folder;
+        }
+
         public List<ExecuteTransformRequest> TransformRequests { get; } = [];
 
         /// <summary>
@@ -155,6 +172,28 @@ public sealed class CliTestHost : IDisposable
             return Task.FromResult(
                 Transforms.GetValueOrDefault(request.UidOrName)
                     ?? throw NotFound($"The transform {request.UidOrName} does not exist.")
+            );
+        }
+
+        public Task<IReadOnlyList<FolderListItem>> GetFoldersAsync(CancellationToken ct = default)
+        {
+            ThrowIfError();
+            return Task.FromResult<IReadOnlyList<FolderListItem>>(Folders);
+        }
+
+        public Task<IReadOnlyList<SecretListItem>> GetSecretsAsync(Guid folderUid, CancellationToken ct = default)
+        {
+            ThrowIfError();
+            return Task.FromResult<IReadOnlyList<SecretListItem>>(
+                FolderSecrets.GetValueOrDefault(folderUid) ?? throw NotFound("Not found")
+            );
+        }
+
+        public Task<IReadOnlyList<TransformListItem>> GetTransformsAsync(CancellationToken ct = default)
+        {
+            ThrowIfError();
+            return Task.FromResult<IReadOnlyList<TransformListItem>>(
+                Transforms.Keys.Select(name => new TransformListItem(Guid.NewGuid(), name)).ToList()
             );
         }
 
