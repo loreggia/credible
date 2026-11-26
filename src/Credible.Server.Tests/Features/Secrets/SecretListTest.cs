@@ -1,5 +1,6 @@
 using Credible.Server.Features.Secrets;
 using Credible.Shared.Models.Secrets;
+using TUnit.Assertions.Enums;
 
 namespace Credible.Server.Tests.Features.Secrets;
 
@@ -18,12 +19,16 @@ public class SecretListTest : FeatureTest<SecretList.Handler>
 
         var all = await Handler.HandleAsync(new SecretListRequest(folder.Uid));
         await Assert.That(all.TotalCount).IsEqualTo(3);
-        await Assert.That(all.Items.Select(s => s.Name)).IsEquivalentTo(["Api-Key", "Db-Password", "Db-User"]);
+        await Assert
+            .That(all.Items.Select(s => s.Name))
+            .IsEquivalentTo(["Api-Key", "Db-Password", "Db-User"], CollectionOrdering.Matching);
         await Assert.That(all.Items[0].Name).IsEqualTo("Api-Key");
 
         var filtered = await Handler.HandleAsync(new SecretListRequest(folder.Uid) { Filter = "DB" });
         await Assert.That(filtered.TotalCount).IsEqualTo(2);
-        await Assert.That(filtered.Items.Select(s => s.Name)).IsEquivalentTo(["Db-Password", "Db-User"]);
+        await Assert
+            .That(filtered.Items.Select(s => s.Name))
+            .IsEquivalentTo(["Db-Password", "Db-User"], CollectionOrdering.Matching);
 
         var page = await Handler.HandleAsync(new SecretListRequest(folder.Uid) { PageIndex = 1, PageSize = 2 });
         await Assert.That(page.Items.Single().Name).IsEqualTo("Db-User");

@@ -1,5 +1,6 @@
 using Credible.Server.Features.UserGroups;
 using Credible.Shared.Models.UserGroups;
+using TUnit.Assertions.Enums;
 
 namespace Credible.Server.Tests.Features.UserGroups;
 
@@ -27,7 +28,7 @@ public class UserGroupListTest : FeatureTest<UserGroupList.Handler>
             new UserGroupListItem(user2.Uid, user2.Name),
             new UserGroupListItem(user3.Uid, user3.Name),
         };
-        await Assert.That(response.Items).IsEquivalentTo(expected);
+        await Assert.That(response.Items).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -46,10 +47,10 @@ public class UserGroupListTest : FeatureTest<UserGroupList.Handler>
         await Assert.That(response.TotalCount).IsEqualTo(4);
         await Assert
             .That(response.Items)
-            .IsEquivalentTo([
-                new UserGroupListItem(group3.Uid, group3.Name),
-                new UserGroupListItem(groupTest.Uid, groupTest.Name),
-            ]);
+            .IsEquivalentTo(
+                [new UserGroupListItem(group3.Uid, group3.Name), new UserGroupListItem(groupTest.Uid, groupTest.Name)],
+                CollectionOrdering.Matching
+            );
     }
 
     [Test]

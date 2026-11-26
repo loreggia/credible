@@ -139,6 +139,9 @@ secret values, both in the file and in the values of the transform steps. Values
 folders; if a secret can't be read the transform fails and the file is left unchanged. Pass `--keep-variables` to
 leave the placeholders as they are.
 
+The result is written with the file's encoding (UTF-8 without BOM if the file has no byte order mark), line
+endings and trailing newline.
+
 Clients can list and run transforms. Creating, viewing and editing them is done in the admin UI.
 
 A transform is a list of steps, each run by one of these handlers:

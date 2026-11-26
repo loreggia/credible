@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Audit;
 using Credible.Shared.Models.Audit;
+using TUnit.Assertions.Enums;
 
 namespace Credible.Server.Tests.Features.Audit;
 
@@ -18,7 +19,9 @@ public class AuditListTest : FeatureTest<AuditList.Handler>
         var response = await Handler.HandleAsync(new AuditListRequest(), CancellationToken.None);
 
         await Assert.That(response.TotalCount).IsEqualTo(2);
-        await Assert.That(response.Items.Select(a => a.Table!)).IsEquivalentTo(["Folder", "Secret"]);
+        await Assert
+            .That(response.Items.Select(a => a.Table!))
+            .IsEquivalentTo(["Folder", "Secret"], CollectionOrdering.Matching);
         await Assert.That(response.Items[0].Table).IsEqualTo("Folder");
     }
 
@@ -51,7 +54,9 @@ public class AuditListTest : FeatureTest<AuditList.Handler>
         );
 
         await Assert.That(response.TotalCount).IsEqualTo(5);
-        await Assert.That(response.Items.Select(a => a.Table!)).IsEquivalentTo(["Table3", "Table2"]);
+        await Assert
+            .That(response.Items.Select(a => a.Table!))
+            .IsEquivalentTo(["Table3", "Table2"], CollectionOrdering.Matching);
     }
 
     private async Task AddAuditAsync(long id, string table, string type, string userId, DateTimeOffset date)

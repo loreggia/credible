@@ -38,6 +38,7 @@ public class UpdateTransformTest : FeatureTest<UpdateTransform.Handler>
 
         var updated = await getHandler.HandleAsync(new GetTransformRequest(created.Uid));
         await Assert.That(updated.Name).IsEqualTo("New");
+        // in any order: the step order isn't saved yet (#323)
         await Assert.That(updated.Steps.Select(s => s.Name!)).IsEquivalentTo(["kept", "added"]);
 
         var kept = updated.Steps.Single(s => s.Name == "kept");

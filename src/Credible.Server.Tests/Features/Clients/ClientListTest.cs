@@ -1,5 +1,6 @@
 using Credible.Server.Features.Clients;
 using Credible.Shared.Models.Clients;
+using TUnit.Assertions.Enums;
 
 namespace Credible.Server.Tests.Features.Clients;
 
@@ -29,14 +30,14 @@ public class ClientListTest : FeatureTest<ClientList.Handler>
             new ClientListItem(client1.Id, client1.Name),
             new ClientListItem(client2.Id, client2.Name),
         };
-        await Assert.That(response.Items).IsEquivalentTo(expected);
+        await Assert.That(response.Items).IsEquivalentTo(expected, CollectionOrdering.Matching);
 
         request = new ClientListRequest { PageSize = 2, PageIndex = 1 };
         response = await Handler.HandleAsync(request);
 
         await Assert.That(response.TotalCount).IsEqualTo(4);
         expected = [new ClientListItem(client2.Id, client2.Name), new ClientListItem(client3.Id, client3.Name)];
-        await Assert.That(response.Items).IsEquivalentTo(expected);
+        await Assert.That(response.Items).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
     [Test]

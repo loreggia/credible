@@ -4,6 +4,7 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using TUnit.Assertions.Enums;
 
 namespace Credible.Server.Tests.Services;
 
@@ -31,7 +32,7 @@ public class OneTimeTokenServiceTest : DbContextTest
         await Assert.That(result).IsNotNull();
         await Assert.That(result!.IdentityUid).IsEqualTo(userUid);
         await Assert.That(result.IdentityType).IsEqualTo(IdentityType.User);
-        await Assert.That(result.Scopes).IsEquivalentTo(["file", "download"]);
+        await Assert.That(result.Scopes).IsEquivalentTo(["file", "download"], CollectionOrdering.Matching);
 
         await Assert.That(await Service.ValidateAndDeleteTokenAsync(token)).IsNull();
     }

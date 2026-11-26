@@ -1,4 +1,3 @@
-using System.Text;
 using Credible.CLI.Api;
 using Credible.Shared.Models.Transforms;
 
@@ -77,7 +76,8 @@ public class TransformCommand : Command
                 outFile ?? file
             );
 
-            var input = await File.ReadAllTextAsync(file.FullName, cancellationToken);
+            // the output is written with the input's encoding, line endings and trailing newline
+            var (input, format) = TextFileFormat.Read(await File.ReadAllBytesAsync(file.FullName, cancellationToken));
 
             var request = new ExecuteTransformRequest(transform, input, keepVariables);
             var response = await _apiClient.ExecuteTransformAsync(request, cancellationToken);
@@ -88,7 +88,7 @@ public class TransformCommand : Command
                 return Globals.ExitCodes.TransformFailed;
             }
 
-            await File.WriteAllTextAsync((outFile ?? file).FullName, response.Output, Encoding.UTF8, cancellationToken);
+            await File.WriteAllBytesAsync((outFile ?? file).FullName, format.Write(response.Output), cancellationToken);
 
             _logger.LogInformation("Done.");
 
