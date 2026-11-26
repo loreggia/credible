@@ -1,5 +1,6 @@
 using System.Text;
 using Credible.Shared.Models.Transforms;
+using TUnit.Assertions.Enums;
 
 namespace Credible.CLI.Tests.Commands;
 
@@ -114,7 +115,7 @@ public class CommandTests
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
         await Assert
             .That(await File.ReadAllBytesAsync(_host.PathIn("cert.pfx")))
-            .IsEquivalentTo(new byte[] { 1, 2, 3 });
+            .IsEquivalentTo(new byte[] { 1, 2, 3 }, CollectionOrdering.Matching);
     }
 
     [Test]

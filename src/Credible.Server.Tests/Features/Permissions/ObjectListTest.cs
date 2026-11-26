@@ -6,6 +6,7 @@ using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
+using TUnit.Assertions.Enums;
 
 namespace Credible.Server.Tests.Features.Permissions;
 
@@ -21,11 +22,14 @@ public class ObjectListTest : FeatureTest<ObjectList.Handler>
         await Assert.That(response.TotalCount).IsEqualTo(3);
         await Assert
             .That(response.Items)
-            .IsEquivalentTo([
-                new ObjectListItem(PermissionType.Client, Guid.Parse(client.Id), "Build agent"),
-                new ObjectListItem(PermissionType.UserGroup, group.Uid, "Developers"),
-                new ObjectListItem(PermissionType.User, user.Uid, "user@localhost"),
-            ]);
+            .IsEquivalentTo(
+                [
+                    new ObjectListItem(PermissionType.Client, Guid.Parse(client.Id), "Build agent"),
+                    new ObjectListItem(PermissionType.UserGroup, group.Uid, "Developers"),
+                    new ObjectListItem(PermissionType.User, user.Uid, "user@localhost"),
+                ],
+                CollectionOrdering.Matching
+            );
         await Assert.That(response.Items[0].Name).IsEqualTo("Build agent");
     }
 

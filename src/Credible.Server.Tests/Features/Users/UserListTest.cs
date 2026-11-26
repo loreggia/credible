@@ -1,5 +1,6 @@
 using Credible.Server.Features.Users;
 using Credible.Shared.Models.Users;
+using TUnit.Assertions.Enums;
 
 namespace Credible.Server.Tests.Features.Users;
 
@@ -42,10 +43,10 @@ public class UserListTest : FeatureTest<UserList.Handler>
         await Assert.That(response.TotalCount).IsEqualTo(4);
         await Assert
             .That(response.Items)
-            .IsEquivalentTo([
-                new UserListItem(user2.Uid, user2.Email, false),
-                new UserListItem(user3.Uid, user3.Email, false),
-            ]);
+            .IsEquivalentTo(
+                [new UserListItem(user2.Uid, user2.Email, false), new UserListItem(user3.Uid, user3.Email, false)],
+                CollectionOrdering.Matching
+            );
     }
 
     [Test]
