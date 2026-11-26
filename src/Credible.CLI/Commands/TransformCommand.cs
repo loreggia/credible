@@ -12,11 +12,6 @@ public class TransformCommand : Command
         Required = true,
     };
 
-    private static readonly Option<string> KeepVariablesOption = new("--keep-variables", "-v")
-    {
-        Description = "If set, will not replace variables/secrets",
-    };
-
     private static readonly Option<FileInfo> OutFileOption = new("--out-file", "-o")
     {
         Description = "If specified, will save the output to this file instead of transforming the file in place",
@@ -36,7 +31,6 @@ public class TransformCommand : Command
         Add(TransformOption);
         Add(FileOption);
         Add(OutFileOption);
-        Add(KeepVariablesOption);
 
         SetAction(serviceProvider.GetCommandAction<TransformAction>());
     }
@@ -52,7 +46,10 @@ public class TransformCommand : Command
             _logger = logger;
         }
 
-        public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken cancellationToken)
+        public override async Task<int> InvokeAsync(
+            ParseResult parseResult,
+            CancellationToken cancellationToken = default
+        )
         {
             var transform = parseResult.GetRequiredValue(TransformOption);
             var file = parseResult.GetRequiredValue(FileOption);
