@@ -1,4 +1,10 @@
 ﻿@code {
+    private bool _validated;
+
+    /// <summary>
+    /// Don't validate (yet), e.g. while the data is loading or for a new item. The form is validated once, after the
+    /// first render where this is false.
+    /// </summary>
     [Parameter]
     public bool Disabled { get; set; }
 
@@ -9,8 +15,10 @@
     {
         await base.OnAfterRenderAsync(firstRender);
 
-        if (firstRender && !Disabled)
+        // not only on the first render: dialogs that load their data render first without it (and disabled)
+        if (!Disabled && !_validated)
         {
+            _validated = true;
             await ParentMudForm.ValidateAsync();
         }
     }
