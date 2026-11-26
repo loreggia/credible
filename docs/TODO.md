@@ -44,6 +44,7 @@ Missing handler tests for: all **Transforms** features, **Audit** list, Secrets 
 
 - **Development certificates**: OpenIddict signs and encrypts tokens with `AddDevelopmentSigningCertificate()` / `AddDevelopmentEncryptionCertificate()`; recreating a container (or running several instances) invalidates all issued tokens. Needs configurable real certificates.
 - **Admin password in the log**: signing in with the admin token creates a missing user with a random password and logs that password at Information level.
+- **Users created in the admin UI can't sign in**: `CreateUser` leaves the email unconfirmed while sign-in requires a confirmed account, password reset skips unconfirmed accounts, and the generated password is never shown (`PasswordDialog` and the `ResetPassword` endpoint have no UI).
 
 ## Suggested priority
 
@@ -73,3 +74,4 @@ Missing handler tests for: all **Transforms** features, **Audit** list, Secrets 
 - #323 Transforms: the order of steps isn't saved
 - #325 Server: use real signing and encryption certificates instead of OpenIddict's development certificates
 - #326 Server: the generated password of a new admin user is written to the log
+- #328 Users created in the admin UI can't sign in or reset their password
