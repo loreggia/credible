@@ -61,7 +61,11 @@ public static class ExecuteTransform
             }
 
             var input = request.Input;
-            var steps = entity.Steps.Select(s => (s.Type, Options: Shared.DeserializeOptions(s.Options))).ToList();
+            var steps = entity
+                .Steps.OrderBy(s => s.Order)
+                .ThenBy(s => s.Id)
+                .Select(s => (s.Type, Options: Shared.DeserializeOptions(s.Options)))
+                .ToList();
 
             if (!request.KeepVariables)
             {

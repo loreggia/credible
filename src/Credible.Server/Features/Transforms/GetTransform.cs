@@ -32,13 +32,16 @@ public static class GetTransform
                 {
                     t.Uid,
                     t.Name,
-                    Steps = t.Steps.Select(s => new
-                    {
-                        s.Uid,
-                        s.Type,
-                        s.Name,
-                        s.Options,
-                    }),
+                    Steps = t
+                        .Steps.OrderBy(s => s.Order)
+                        .ThenBy(s => s.Id)
+                        .Select(s => new
+                        {
+                            s.Uid,
+                            s.Type,
+                            s.Name,
+                            s.Options,
+                        }),
                 })
                 .SingleOrDefaultAsync(cancellationToken)
                 ?? throw ApiException.NotFound();

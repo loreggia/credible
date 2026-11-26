@@ -1,5 +1,8 @@
+using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Transforms;
 using Credible.Shared.Models.Transforms;
+using Microsoft.EntityFrameworkCore;
+using TUnit.Assertions.Enums;
 using static Credible.Server.Tests.Features.Transforms.TransformTestData;
 
 namespace Credible.Server.Tests.Features.Transforms;
@@ -38,8 +41,9 @@ public class UpdateTransformTest : FeatureTest<UpdateTransform.Handler>
 
         var updated = await getHandler.HandleAsync(new GetTransformRequest(created.Uid));
         await Assert.That(updated.Name).IsEqualTo("New");
-        // in any order: the step order isn't saved yet (#323)
-        await Assert.That(updated.Steps.Select(s => s.Name!)).IsEquivalentTo(["kept", "added"]);
+        await Assert
+            .That(updated.Steps.Select(s => s.Name!))
+            .IsEquivalentTo(["kept", "added"], CollectionOrdering.Matching);
 
         var kept = updated.Steps.Single(s => s.Name == "kept");
         await Assert.That(kept.Uid).IsEqualTo(keep.Uid);
@@ -48,13 +52,68 @@ public class UpdateTransformTest : FeatureTest<UpdateTransform.Handler>
     }
 
     [Test]
+    public async Task Update_SavesTheOrderOfTheRequest()
+    {
+        var created = await ServiceProvider.CreateTransformAsync(
+            "t",
+            TextStep("a", "a", "a"),
+            TextStep("b", "b", "b"),
+            TextStep("c", "c", "c")
+        );
+        var getHandler = ServiceProvider.GetRequiredService<GetTransform.Handler>();
+        var steps = (await getHandler.HandleAsync(new GetTransformRequest(created.Uid))).Steps.ToDictionary(s =>
+            s.Name!
+        );
+
+        // moved, and a new step in the middle
+        await Handler.HandleAsync(
+            new UpdateTransformRequest(
+                created.Uid,
+                "t",
+                [Existing(steps["c"]), Existing(steps["a"]), new(null, "new", "Text", null), Existing(steps["b"])]
+            )
+        );
+
+        var updated = await getHandler.HandleAsync(new GetTransformRequest(created.Uid));
+        await Assert
+            .That(updated.Steps.Select(s => s.Name!))
+            .IsEquivalentTo(["c", "a", "new", "b"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task StepsSavedWithoutOrder_KeepTheirCreationOrder()
+    {
+        var created = await ServiceProvider.CreateTransformAsync(
+            "t",
+            TextStep("first", "a", "a"),
+            TextStep("second", "b", "b"),
+            TextStep("third", "c", "c")
+        );
+        // like steps saved before the order was: all 0
+        await DbContext.Set<TransformStepEntity>().ExecuteUpdateAsync(s => s.SetProperty(x => x.Order, 0));
+
+        var steps = (
+            await ServiceProvider
+                .GetRequiredService<GetTransform.Handler>()
+                .HandleAsync(new GetTransformRequest(created.Uid))
+        ).Steps;
+
+        await Assert
+            .That(steps.Select(s => s.Name!))
+            .IsEquivalentTo(["first", "second", "third"], CollectionOrdering.Matching);
+    }
+
+    private static UpdateTransformRequest.TransformStep Existing(GetTransformResponse.TransformStep step) =>
+        new(step.Uid, step.Name!, step.Type, step.Options?.ToDictionary());
+
+    [Test]
     public async Task Update_Missing_IsNotFound()
     {
         var exception = await Assert.ThrowsAsync<ApiException>(() =>
             Handler.HandleAsync(new UpdateTransformRequest(Guid.NewGuid(), "Name", []))
         );
 
-        await Assert.That(exception!.StatusCode).IsEqualTo(System.Net.HttpStatusCode.NotFound);
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
     }
 
     [Test]

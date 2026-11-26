@@ -37,28 +37,22 @@ public static class UpdateTransform
             // delete removed steps
             entity.Steps.RemoveAll(s => request.Steps.All(rs => rs.Uid != s.Uid));
 
-            // update steps
-            foreach (var step in entity.Steps)
+            // update existing and add new steps; they run in the order of the request
+            var existingSteps = entity.Steps.ToDictionary(s => s.Uid);
+            var order = 0;
+
+            foreach (var requestStep in request.Steps)
             {
-                var requestStep = request.Steps.Single(rs => rs.Uid == step.Uid);
+                if (requestStep.Uid is not { } uid || !existingSteps.TryGetValue(uid, out var step))
+                {
+                    step = new TransformStepEntity();
+                    entity.Steps.Add(step);
+                }
+
                 step.Name = requestStep.Name;
                 step.Type = requestStep.Type;
                 step.Options = Shared.SerializeOptions(requestStep.Options);
-            }
-
-            // add new steps
-            var toAdd = request.Steps.Where(rs => entity.Steps.All(es => es.Uid != rs.Uid));
-
-            foreach (var newStep in toAdd)
-            {
-                entity.Steps.Add(
-                    new TransformStepEntity
-                    {
-                        Name = newStep.Name,
-                        Type = newStep.Type,
-                        Options = Shared.SerializeOptions(newStep.Options),
-                    }
-                );
+                step.Order = order++;
             }
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);
