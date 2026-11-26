@@ -1,0 +1,22 @@
+::deep .home-tile {
+    height: 100%;
+
+    &:hover {
+        border-color: var(--mud-palette-primary);
+    }
+}
+
+.home-steps {
+    margin: 0 0 1rem 1.25rem;
+
+    li {
+        margin-bottom: 0.5rem;
+    }
+}
+
+::deep .home-cli .mud-input-slot {
+    font-family: monospace;
+    font-size: 0.875rem;
+    white-space: pre;
+    overflow-x: auto;
+}

@@ -1,17 +1,97 @@
-﻿@page "/"
+@page "/"
 
 <PageHeader Title="Home" />
 
+@* a plain element, so that the ::deep rules of Home.razor.scss apply to the MudBlazor components *@
+<div class="home">
 <MudGrid>
-    <MudItem xs="12">
-        <MudList T="string">
-            <MudListItem Href="/secrets" Icon="@Icons.Material.Filled.ArrowRightAlt">Secrets</MudListItem>
-            <MudListItem Href="/transforms" Icon="@Icons.Material.Filled.ArrowRightAlt">Transforms</MudListItem>
-            <AuthorizeView Roles="@SharedGlobals.Roles.Admin">
-                <MudListItem Href="/clients" Icon="@Icons.Material.Filled.ArrowRightAlt">Clients</MudListItem>
-                <MudListItem Href="/users" Icon="@Icons.Material.Filled.ArrowRightAlt">Users</MudListItem>
-                <MudListItem Href="/usergroups" Icon="@Icons.Material.Filled.ArrowRightAlt">User Groups</MudListItem>
-            </AuthorizeView>
-        </MudList>
+    @foreach (var tile in _tiles)
+    {
+        <MudItem xs="6" sm="4" md="2">
+            <MudPaper Class="home-tile pa-4" Outlined>
+                <MudLink Href="@tile.Href" Underline="Underline.None" Color="Color.Inherit" Class="d-flex flex-column gap-1">
+                    <MudIcon Icon="@tile.Icon" Color="Color.Primary" />
+                    @if (tile.IsLoading)
+                    {
+                        <MudSkeleton Width="3rem" Height="2.5rem" />
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.h4">@(tile.Failed ? "–" : tile.Count?.ToString("N0"))</MudText>
+                    }
+                    <MudText Typo="Typo.body2">@tile.Label</MudText>
+                </MudLink>
+            </MudPaper>
+        </MudItem>
+    }
+
+    <MudItem xs="12" md="6">
+        <MudPaper Class="pa-4" Outlined>
+            <MudText Typo="Typo.h6" Class="mb-2">Getting started</MudText>
+            <ol class="home-steps">
+                <li>
+                    <MudText>Create a folder and add secrets to it on the <MudLink Href="/secrets">Secrets</MudLink> page.</MudText>
+                </li>
+                <li>
+                    <MudText>
+                        Create a client for each pipeline on the <MudLink Href="/clients">Clients</MudLink> page, and
+                        note its ID and secret (the secret is only shown once).
+                    </MudText>
+                </li>
+                <li>
+                    <MudText>Give the client read permission on the folders it needs.</MudText>
+                </li>
+                <li>
+                    <MudText>
+                        Download the CLI from the
+                        <MudLink Href="https://github.com/loreggia/credible/releases" Target="_blank">releases</MudLink>
+                        and use the client's credentials, e.g. as pipeline secrets:
+                    </MudText>
+                </li>
+            </ol>
+            <CopyToClipboard Text="@CliExample" Label="CLI" FullWidth Class="home-cli" />
+            <MudText Typo="Typo.body2" Class="mt-2">
+                See the
+                <MudLink Href="https://github.com/loreggia/credible#cli" Target="_blank" Typo="Typo.body2">README</MudLink>
+                for the output formats for GitHub Actions and Azure DevOps, file downloads and transforms.
+            </MudText>
+        </MudPaper>
     </MudItem>
+
+    <AuthorizeView Roles="@SharedGlobals.Roles.Admin">
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Outlined>
+                <div class="d-flex align-center mb-2">
+                    <MudText Typo="Typo.h6">Recent changes</MudText>
+                    <MudSpacer />
+                    <MudLink Href="/audit" Typo="Typo.body2">All</MudLink>
+                </div>
+                @if (_recentAudit == null)
+                {
+                    <MudSkeleton Height="10rem" SkeletonType="SkeletonType.Rectangle" />
+                }
+                else if (_recentAudit.Count == 0)
+                {
+                    <MudText Typo="Typo.body2">No changes yet.</MudText>
+                }
+                else
+                {
+                    <MudSimpleTable Dense Hover Outlined="false">
+                        <tbody>
+                            @foreach (var entry in _recentAudit)
+                            {
+                                <tr>
+                                    <td>@entry.Date.ToLocalTime().ToString("g")</td>
+                                    <td>@entry.Type</td>
+                                    <td>@entry.Table</td>
+                                    <td>@entry.UserId</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+            </MudPaper>
+        </MudItem>
+    </AuthorizeView>
 </MudGrid>
+</div>
