@@ -11,5 +11,6 @@ public class SecretCommand : Command
         Add(new GetSecretCommand(serviceProvider));
         Add(new GetSecretFileCommand(serviceProvider));
         Add(new SetEnvVarCommand(serviceProvider));
+        Add(ListCommands.Secrets(serviceProvider));
     }
 }

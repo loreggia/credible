@@ -295,6 +295,67 @@ public class CommandTests
         await Assert.That(await _host.RunAsync("tc")).IsEqualTo(Globals.ExitCodes.ConnectionFailed);
     }
 
+    // list
+
+    [Test]
+    public async Task FolderList_WritesPaths()
+    {
+        var root = _host.Api.AddFolder("Root");
+        _host.Api.AddFolder("Child", root);
+
+        var exitCode = await _host.RunAsync("folder", "list");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("Root\nRoot/Child\n");
+    }
+
+    [Test]
+    public async Task SecretList_AllFolders_WritesSecretPaths()
+    {
+        var root = _host.Api.AddFolder("Root", null, "b", "A");
+        _host.Api.AddFolder("Child", root, "c");
+
+        var exitCode = await _host.RunAsync("secret", "ls");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("Root/A\nRoot/b\nRoot/Child/c\n");
+    }
+
+    [Test]
+    public async Task SecretList_OneFolder()
+    {
+        var root = _host.Api.AddFolder("Root", null, "a");
+        _host.Api.AddFolder("Child", root, "c");
+
+        var exitCode = await _host.RunAsync("secret", "list", "--folder", "root/child");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("Root/Child/c\n");
+    }
+
+    [Test]
+    public async Task SecretList_UnknownFolder_IsFolderNotFound()
+    {
+        _host.Api.AddFolder("Root", null, "a");
+
+        var exitCode = await _host.RunAsync("secret", "list", "--folder", "Other");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.FolderNotFound);
+        await Assert.That(_host.Stdout).IsEmpty();
+    }
+
+    [Test]
+    public async Task TransformList_WritesNames()
+    {
+        _host.Api.Transforms["web.config"] = new ExecuteTransformResponse(true, "");
+        _host.Api.Transforms["appsettings"] = new ExecuteTransformResponse(true, "");
+
+        var exitCode = await _host.RunAsync("transform", "list");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("appsettings\nweb.config\n");
+    }
+
     // parsing
 
     [Test]

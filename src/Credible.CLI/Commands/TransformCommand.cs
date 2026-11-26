@@ -32,6 +32,8 @@ public class TransformCommand : Command
         Add(FileOption);
         Add(OutFileOption);
 
+        Add(ListCommands.Transforms(serviceProvider));
+
         SetAction(serviceProvider.GetCommandAction<TransformAction>());
     }
 

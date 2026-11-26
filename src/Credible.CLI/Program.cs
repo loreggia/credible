@@ -114,6 +114,9 @@ public class Program
         services.AddSingleton<SetEnvVarCommand.SetEnvVarAction>();
         services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
         services.AddSingleton<TransformCommand.TransformAction>();
+        services.AddSingleton<ListCommands.ListFoldersAction>();
+        services.AddSingleton<ListCommands.ListSecretsAction>();
+        services.AddSingleton<ListCommands.ListTransformsAction>();
     }
 
     public static RootCommand CreateRootCommand(IServiceProvider serviceProvider)
@@ -121,6 +124,7 @@ public class Program
         var rootCommand = new RootCommand("Credible CLI")
         {
             new SecretCommand(serviceProvider),
+            new FolderCommand(serviceProvider),
             new TransformCommand(serviceProvider),
             new TestConnectionCommand(serviceProvider),
             new VerboseOption(serviceProvider),
