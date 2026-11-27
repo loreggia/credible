@@ -17,14 +17,14 @@ public class SideBarTest : UiTest
     }
 
     [Test]
-    public async Task NoRoles_ShowsHomeAndSecrets()
+    public async Task NoRoles_ShowsHomeSecretsAndEnvironments()
     {
         Context.AddAuthorization().SetAuthorized("user@localhost");
         UsePermissions();
 
         var component = Render<SideBar>();
 
-        await Assert.That(Links(component)).IsEquivalentTo(["/", "/secrets"]);
+        await Assert.That(Links(component)).IsEquivalentTo(["/", "/secrets", "/environments"]);
         await Assert.That(component.Markup).DoesNotContain("Security");
     }
 
@@ -36,7 +36,7 @@ public class SideBarTest : UiTest
 
         var component = Render<SideBar>();
 
-        await Assert.That(Links(component)).IsEquivalentTo(["/", "/secrets", "/transforms", "/audit"]);
+        await Assert.That(Links(component)).IsEquivalentTo(["/", "/secrets", "/environments", "/transforms", "/audit"]);
     }
 
     [Test]
@@ -49,7 +49,17 @@ public class SideBarTest : UiTest
 
         await Assert
             .That(Links(component))
-            .IsEquivalentTo(["/", "/secrets", "/transforms", "/clients", "/users", "/usergroups", "/roles", "/audit"]);
+            .IsEquivalentTo([
+                "/",
+                "/secrets",
+                "/environments",
+                "/transforms",
+                "/clients",
+                "/users",
+                "/usergroups",
+                "/roles",
+                "/audit",
+            ]);
     }
 
     private static List<string> Links(IRenderedComponent<SideBar> component) =>

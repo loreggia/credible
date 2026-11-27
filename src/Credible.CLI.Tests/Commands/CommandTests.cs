@@ -1,4 +1,5 @@
 using System.Text;
+using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Transforms;
 using TUnit.Assertions.Enums;
 
@@ -402,6 +403,18 @@ public class CommandTests
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
         await Assert.That(_host.Stdout).IsEqualTo("appsettings\nweb.config\n");
+    }
+
+    [Test]
+    public async Task EnvironmentList_WritesNamesInTheServersOrder()
+    {
+        _host.Api.Environments.Add(new EnvironmentListItem(Guid.NewGuid(), "staging", null, 1));
+        _host.Api.Environments.Add(new EnvironmentListItem(Guid.NewGuid(), "production", null, 2));
+
+        var exitCode = await _host.RunAsync("env", "ls");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("staging\nproduction\n");
     }
 
     // parsing

@@ -1,0 +1,139 @@
+using Credible.Server.UI.Extensions;
+using Credible.Server.UI.Pages.Environments.Components;
+using Credible.Server.UI.Pages.Environments.Models;
+using Credible.Shared.Extensions;
+using Credible.Shared.Models;
+using Credible.Shared.Models.Environments;
+using Credible.Shared.Models.Permissions;
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+
+namespace Credible.Server.UI.Pages.Environments;
+
+/// <summary>
+/// Lists the environments. Everyone can see them; changing them needs Write on the Environments area.
+/// </summary>
+public partial class Environments
+{
+    private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
+    private bool _canWrite;
+    private FluentDataGrid<EnvironmentListItem> _grid = null!;
+    private bool _isLoading;
+    private string? _searchValue;
+
+    [Inject]
+    public IDialogService DialogService { get; set; } = null!;
+
+    [Inject]
+    public HttpClient HttpClient { get; set; } = null!;
+
+    [Inject]
+    public INotificationService Notifications { get; set; } = null!;
+
+    [Inject]
+    public IPermissionsService PermissionsService { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var permissions = await PermissionsService.GetAsync();
+        _canWrite = permissions.CanWrite(PermissionArea.Environments);
+    }
+
+    private async Task CreateAsync()
+    {
+        await ShowEditDialogAsync(new EnvironmentModel(), "Create Environment");
+    }
+
+    private async Task DeleteAsync(EnvironmentListItem environment)
+    {
+        var confirmed = await DialogService.ConfirmAsync(
+            "Delete Environment",
+            $"Are you sure you want to delete the environment '{environment.Name}'?",
+            "Delete"
+        );
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            using var response = await HttpClient.DeleteAsync($"Environments/{environment.Uid}");
+            await Notifications.HandleResponseAsync(response);
+
+            await _grid.RefreshDataAsync();
+        }
+        catch (Exception ex)
+        {
+            await Notifications.HandleExceptionAsync(ex);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task EditAsync(EnvironmentListItem environment)
+    {
+        await ShowEditDialogAsync(EnvironmentModel.From(environment), "Edit Environment");
+    }
+
+    private async ValueTask<GridItemsProviderResult<EnvironmentListItem>> GetDataAsync(
+        GridItemsProviderRequest<EnvironmentListItem> gridRequest
+    )
+    {
+        try
+        {
+            var request = new EnvironmentListRequest
+            {
+                PageIndex = gridRequest.GetPageIndex(),
+                PageSize = gridRequest.GetPageSize(),
+                Filter = _searchValue,
+            };
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<EnvironmentListItem>>(
+                "Environments",
+                request,
+                gridRequest.CancellationToken
+            );
+
+            if (response?.Items != null)
+            {
+                return response.Items.ToGridResult(response.TotalCount);
+            }
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            ex.Redirect();
+        }
+        catch (Exception ex)
+        {
+            await Notifications.HandleExceptionAsync(ex);
+        }
+
+        return GridRequestExtensions.EmptyGridResult<EnvironmentListItem>();
+    }
+
+    private async Task SearchValueChangedAsync(string? value)
+    {
+        _searchValue = value;
+        await _pagination.SetCurrentPageIndexAsync(0);
+        await _grid.RefreshDataAsync();
+    }
+
+    private async Task ShowEditDialogAsync(EnvironmentModel environment, string title)
+    {
+        var result = await DialogService.ShowDialogAsync<EditEnvironmentDialog>(options =>
+        {
+            options.Header.Title = title;
+            options.Parameters.Add(nameof(EditEnvironmentDialog.Environment), environment);
+        });
+
+        if (!result.Cancelled)
+        {
+            await _grid.RefreshDataAsync();
+        }
+    }
+}

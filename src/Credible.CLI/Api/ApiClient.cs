@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
@@ -50,6 +51,11 @@ public class ApiClient : IApiClient
         );
         return await ReadAsync(response, GeneratedJsonContext.Default.ExecuteTransformResponse, ct);
     }
+
+    public async Task<IReadOnlyList<EnvironmentListItem>> GetEnvironmentsAsync(CancellationToken ct = default) =>
+        (
+            await GetAsync("/api/v1/Environments", GeneratedJsonContext.Default.ListResponseEnvironmentListItem, ct)
+        ).Items;
 
     public async Task<IReadOnlyList<FolderListItem>> GetFoldersAsync(CancellationToken ct = default) =>
         (await GetAsync("/api/v1/Folders", GeneratedJsonContext.Default.ListResponseFolderListItem, ct)).Items;

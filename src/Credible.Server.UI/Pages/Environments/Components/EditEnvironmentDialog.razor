@@ -1,0 +1,18 @@
+<FluentDialogBody>
+    <ChildContent>
+        <Loader IsLoading="@_isLoading" />
+
+        <EditForm id="@_formId" Model="@Environment" OnValidSubmit="@SubmitAsync">
+            <DataAnnotationsValidator />
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
+                <FluentTextInput Label="Name" @bind-Value="@Environment.Name" Required="true" Immediate="true" Width="100%" Autofocus="true" />
+                <FluentTextInput Label="Description" @bind-Value="@Environment.Description" Width="100%" />
+                <FluentNumberInput TValue="int" Label="Sort Order" @bind-Value="@Environment.SortOrder" Width="100%" />
+            </FluentStack>
+        </EditForm>
+    </ChildContent>
+    <ActionTemplate>
+        <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@_isLoading">Save</FluentButton>
+    </ActionTemplate>
+</FluentDialogBody>

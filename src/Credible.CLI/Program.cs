@@ -99,6 +99,19 @@ public class Program
 
         services.AddOptions<AuthenticationOptions>().BindConfiguration(AuthenticationOptions.Section);
 
+        services
+            .AddOptions<EnvironmentOptions>()
+            .Configure(
+                (EnvironmentOptions options, IConfiguration configuration) =>
+                {
+                    options.Name = new[]
+                    {
+                        configuration[EnvironmentOptions.Key],
+                        configuration[EnvironmentOptions.Variable],
+                    }.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+                }
+            );
+
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<AuthenticatedMessageHandler>();
         services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>().UseServerUrl();
@@ -114,6 +127,7 @@ public class Program
         services.AddSingleton<SetEnvVarCommand.SetEnvVarAction>();
         services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
         services.AddSingleton<TransformCommand.TransformAction>();
+        services.AddSingleton<ListCommands.ListEnvironmentsAction>();
         services.AddSingleton<ListCommands.ListFoldersAction>();
         services.AddSingleton<ListCommands.ListSecretsAction>();
         services.AddSingleton<ListCommands.ListTransformsAction>();
@@ -125,10 +139,12 @@ public class Program
         {
             new SecretCommand(serviceProvider),
             new FolderCommand(serviceProvider),
+            new EnvironmentCommand(serviceProvider),
             new TransformCommand(serviceProvider),
             new TestConnectionCommand(serviceProvider),
             new VerboseOption(serviceProvider),
             new ServerOption(serviceProvider),
+            new EnvironmentOption(serviceProvider),
             new ClientIdOption(serviceProvider),
             new ClientSecretOption(serviceProvider),
         };

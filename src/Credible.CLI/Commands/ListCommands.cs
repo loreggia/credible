@@ -14,6 +14,14 @@ public static class ListCommands
         Description = "Only list the secrets of this folder, e.g. 'Parent/Child' [default: all readable folders]",
     };
 
+    public static Command Environments(IServiceProvider serviceProvider)
+    {
+        var command = new Command(Globals.Commands.List, "Lists the environments, in their sort order");
+        command.Aliases.Add(Globals.Commands.ListAlias);
+        command.SetAction(serviceProvider.GetCommandAction<ListEnvironmentsAction>());
+        return command;
+    }
+
     public static Command Folders(IServiceProvider serviceProvider)
     {
         var command = new Command(Globals.Commands.List, "Lists the folders the client can read");
@@ -50,6 +58,31 @@ public static class ListCommands
         foreach (var line in lines)
         {
             await stdout.WriteAsync(line + "\n");
+        }
+    }
+
+    public sealed class ListEnvironmentsAction : CliCommandAction
+    {
+        private readonly IApiClient _apiClient;
+        private readonly ICliEnvironment _environment;
+
+        public ListEnvironmentsAction(
+            IApiClient apiClient,
+            ICliEnvironment environment,
+            ILogger<ListEnvironmentsAction> logger
+        )
+            : base(logger)
+        {
+            _apiClient = apiClient;
+            _environment = environment;
+        }
+
+        protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
+        {
+            // the server's order (sort order, then name), which is how the admin UI lists them
+            var environments = await _apiClient.GetEnvironmentsAsync(ct);
+            await WriteLinesAsync(_environment, environments.Select(e => e.Name));
+            return Globals.ExitCodes.Success;
         }
     }
 

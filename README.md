@@ -134,11 +134,20 @@ options, e.g. `./Credible.CLI secret get --help`.
 The CLI authenticates as a client created in the admin UI. Pass the server and the client's credentials as options,
 or as environment variables (e.g. pipeline secrets), or in an `appsettings.json` next to the executable:
 
-| Option            | Environment variable                     |
-| ----------------- | ---------------------------------------- |
-| `--server`        | `Credible__Server__Url`                  |
-| `--client-id`     | `Credible__Authentication__ClientId`     |
-| `--client-secret` | `Credible__Authentication__ClientSecret` |
+| Option            | Environment variable                              |
+| ----------------- | ------------------------------------------------- |
+| `--server`        | `Credible__Server__Url`                           |
+| `--client-id`     | `Credible__Authentication__ClientId`              |
+| `--client-secret` | `Credible__Authentication__ClientSecret`          |
+| `--environment`   | `Credible__Environment` or `CREDIBLE_ENVIRONMENT` |
+
+### Environments
+
+Environments (e.g. `development`, `staging`, `production`) are managed in the admin UI; users need a role with Write
+on Environments to change them, and everyone can list them. `environment list` writes their names, one per line.
+
+`--environment` (`-e`) picks the environment whose secret values the commands read. Without it, the default values
+are read. Overriding values per environment is not available yet.
 
 ### Secrets
 

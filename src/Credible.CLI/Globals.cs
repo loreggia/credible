@@ -14,6 +14,8 @@ public static class Globals
 {
     public static class Commands
     {
+        public const string Environment = "environment";
+        public const string EnvironmentAlias = "env";
         public const string Folder = "folder";
         public const string GetSecret = "get";
         public const string GetSecretFile = "get-file";
@@ -52,6 +54,8 @@ public static class Globals
         public const string ClientIdAlias = "-ci";
         public const string ClientSecret = "--client-secret";
         public const string ClientSecretAlias = "-cs";
+        public const string Environment = "--environment";
+        public const string EnvironmentAlias = "-e";
         public const string Server = "--server";
         public const string ServerAlias = "-s";
         public const string Verbose = "--verbose";

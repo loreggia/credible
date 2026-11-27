@@ -2,7 +2,8 @@ namespace Credible.Shared.Models.Permissions;
 
 /// <summary>
 /// An area of the admin UI and API whose access is granted through roles. Folders and secrets use folder permissions;
-/// the <see cref="Folders"/> area only controls creating root folders.
+/// the <see cref="Folders"/> area only controls creating root folders, and <see cref="Environments"/> only
+/// controls changing the list of environments, which everyone can read.
 /// </summary>
 public enum PermissionArea
 {
@@ -12,4 +13,5 @@ public enum PermissionArea
     UserGroups = 4,
     Audit = 5,
     Folders = 6,
+    Environments = 7,
 }

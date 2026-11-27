@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127193144_AreaPermissions";
+    public override string LastMigrationId => "20261127233136_AddEnvironments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -59,6 +59,54 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Audit");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.EnvironmentEntity", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("Created")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Creator")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("Modified")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Modifier")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("NormalizedName")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid>("Uid")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("NormalizedName")
+                    .IsUnique();
+
+                b.ToTable("Environment");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.FolderEntity", b =>

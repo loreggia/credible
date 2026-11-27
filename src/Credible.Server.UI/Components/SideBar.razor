@@ -8,6 +8,9 @@
         <FluentNavItem Href="/secrets" IconRest="@(new Icons.Regular.Size20.Key())" IconActive="@(new Icons.Filled.Size20.Key())">
             Secrets
         </FluentNavItem>
+        <FluentNavItem Href="/environments" IconRest="@(new Icons.Regular.Size20.Layer())" IconActive="@(new Icons.Filled.Size20.Layer())">
+            Environments
+        </FluentNavItem>
         @if (_permissions.CanRead(PermissionArea.Transforms))
         {
             <FluentNavItem Href="/transforms" IconRest="@(new Icons.Regular.Size20.ArrowSwap())" IconActive="@(new Icons.Filled.Size20.ArrowSwap())">

@@ -12,6 +12,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     public DbSet<AuditEntity> Audit { get; set; } = null!;
 
+    public DbSet<EnvironmentEntity> Environments { get; set; } = null!;
+
     public DbSet<FolderEntity> Folders { get; set; } = null!;
 
     public DbSet<OneTimeTokenEntity> OneTimeTokens { get; set; } = null!;
@@ -46,6 +48,13 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
         {
             t.ToTable("Audit");
             t.HasKey(x => x.Id);
+        });
+
+        builder.Entity<EnvironmentEntity>(t =>
+        {
+            t.ToTable("Environment");
+
+            t.HasIndex(e => e.NormalizedName).IsUnique();
         });
 
         builder.Entity<FolderEntity>(t =>

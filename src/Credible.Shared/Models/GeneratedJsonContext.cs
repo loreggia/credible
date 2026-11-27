@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Credible.Shared.Models.Account;
 using Credible.Shared.Models.Audit;
 using Credible.Shared.Models.Clients;
+using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Roles;
 using Credible.Shared.Models.Secrets;
@@ -64,6 +65,10 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(ListResponse<UserGroupListItem>))]
 [JsonSerializable(typeof(UserDetailResponse))]
 [JsonSerializable(typeof(AccountPermissionsResponse))]
+[JsonSerializable(typeof(ListResponse<EnvironmentListItem>))]
+[JsonSerializable(typeof(CreateEnvironmentRequest))]
+[JsonSerializable(typeof(CreateEnvironmentResponse))]
+[JsonSerializable(typeof(UpdateEnvironmentRequest))]
 [JsonSerializable(typeof(ListResponse<RoleListItem>))]
 [JsonSerializable(typeof(RoleDetailResponse))]
 [JsonSerializable(typeof(CreateRoleRequest))]

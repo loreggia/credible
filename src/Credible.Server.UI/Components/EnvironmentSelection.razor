@@ -1,0 +1,63 @@
+@using Credible.Shared.Models.Environments
+
+@* Picks an environment, or the default value (no environment). *@
+<FluentSelect TOption="EnvironmentOption"
+              TValue="Guid?"
+              Label="@Label"
+              Width="@Width"
+              Items="@_options"
+              OptionText="@(o => o!.Name)"
+              OptionValue="@(o => o!.Uid)"
+              Value="@Value"
+              ValueChanged="@ValueChanged"
+              Disabled="@(_options.Count == 0)" />
+
+@code
+{
+    public const string DefaultText = "Default";
+
+    private List<EnvironmentOption> _options = [];
+
+    [Inject]
+    public HttpClient HttpClient { get; set; } = null!;
+
+    [Parameter]
+    public string? Label { get; set; } = "Environment";
+
+    [Inject]
+    public INotificationService Notifications { get; set; } = null!;
+
+    /// <summary>
+    /// The selected environment's uid, or null for the default value.
+    /// </summary>
+    [Parameter]
+    public Guid? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid?> ValueChanged { get; set; }
+
+    [Parameter]
+    public string? Width { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var response = await HttpClient.GetFromJsonAsync(
+                "Environments",
+                GeneratedJsonContext.Default.ListResponseEnvironmentListItem
+            );
+            _options =
+            [
+                new EnvironmentOption(null, DefaultText),
+                .. (response?.Items ?? []).Select(e => new EnvironmentOption(e.Uid, e.Name)),
+            ];
+        }
+        catch (Exception ex)
+        {
+            await Notifications.HandleExceptionAsync(ex);
+        }
+    }
+
+    private sealed record EnvironmentOption(Guid? Uid, string Name);
+}
