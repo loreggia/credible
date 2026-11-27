@@ -8,7 +8,7 @@
         {
             <EditForm id="@_formId" Model="@_transform" OnValidSubmit="@SubmitAsync">
                 <DataAnnotationsValidator />
-                <FluentTextInput Label="Name" @bind-Value="@_transform.Name" Required="true" Immediate="true" Width="100%" />
+                <FluentTextInput Label="Name" @bind-Value="@_transform.Name" Required="true" Immediate="true" Width="100%" ReadOnly="@ReadOnly" />
             </EditForm>
         }
 
@@ -19,11 +19,16 @@
                 <FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
                     <FluentText Weight="TextWeight.Semibold">Steps</FluentText>
                     <FluentSpacer />
-                    <FluentButton IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@HandleAddStep">Add Step</FluentButton>
+                    @if (!ReadOnly)
+                    {
+                        <FluentButton IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@HandleAddStep">Add Step</FluentButton>
+                    }
                 </FluentStack>
 
                 @if (_transform != null && _handlers != null)
                 {
+                    @* a disabled fieldset disables the step inputs, which are form-associated *@
+                    <fieldset disabled="@ReadOnly" style="border: 0; margin: 0; padding: 0; min-width: 0;">
                     <div style="max-height: 500px; overflow-y: auto;">
                         <FluentSortableList TItem="TransformStep"
                                             Items="@_transform.Steps.OrderBy(s => s.Order)"
@@ -32,14 +37,20 @@
                                             AriaLabel="Steps"
                                             Style="--fluent-sortable-list-item-height: auto; --fluent-sortable-list-item-padding: var(--spacingVerticalS) var(--spacingHorizontalS); --fluent-sortable-list-item-spacing: var(--spacingVerticalS);">
                             <ItemTemplate Context="step">
-                                <div class="sortable-grab" title="Drag to reorder">
-                                    <FluentIcon Value="@(new Icons.Regular.Size20.ReOrderDotsVertical())" />
-                                </div>
+                                @if (!ReadOnly)
+                                {
+                                    <div class="sortable-grab" title="Drag to reorder">
+                                        <FluentIcon Value="@(new Icons.Regular.Size20.ReOrderDotsVertical())" />
+                                    </div>
+                                }
                                 <div class="sortable-item-content" style="flex-grow: 1;" data-step="@step.Name">
                                     <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" Margin="@Margin.Bottom2">
                                         <FluentText Weight="TextWeight.Semibold">@(step.Order + 1). @step.Name</FluentText>
                                         <FluentSpacer />
-                                        <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Remove Step" OnClick="@(() => HandleRemoveStep(step))" />
+                                        @if (!ReadOnly)
+                                        {
+                                            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Remove Step" OnClick="@(() => HandleRemoveStep(step))" />
+                                        }
                                     </FluentStack>
 
                                     <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
@@ -90,6 +101,7 @@
                             </ItemTemplate>
                         </FluentSortableList>
                     </div>
+                    </fieldset>
                 }
             </FluentGridItem>
             <FluentGridItem Xs="12" Sm="6">
@@ -107,7 +119,14 @@
         </FluentGrid>
     </ChildContent>
     <ActionTemplate>
-        <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
-        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _transform == null)">Save</FluentButton>
+        @if (ReadOnly)
+        {
+            <FluentButton OnClick="@CancelAsync">Close</FluentButton>
+        }
+        else
+        {
+            <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
+            <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _transform == null)">Save</FluentButton>
+        }
     </ActionTemplate>
 </FluentDialogBody>

@@ -11,6 +11,8 @@ namespace Credible.Server.Tests.Features.Users;
 
 public class CreateUserTest : FeatureTest<CreateUser.Handler>
 {
+    protected override bool UseAdminByDefault => true;
+
     [Test]
     public async Task CreateUser()
     {

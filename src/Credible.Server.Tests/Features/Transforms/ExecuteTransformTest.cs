@@ -2,6 +2,7 @@ using Credible.Server.Features.Folders;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Features.Transforms;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
@@ -12,6 +13,9 @@ namespace Credible.Server.Tests.Features.Transforms;
 
 public class ExecuteTransformTest : FeatureTest<ExecuteTransform.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Transforms, PermissionLevel.Write), new(PermissionArea.Folders, PermissionLevel.Write)];
+
     private const string Placeholder = "${secret:Apps/Web/Password}";
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
@@ -158,7 +162,8 @@ public class ExecuteTransformTest : FeatureTest<ExecuteTransform.Handler>
         await CreateSecretAsync("p@ss");
         await CreateTransformAsync("t", TextStep("TOKEN", Placeholder));
 
-        UseNormalUser(Guid.NewGuid());
+        // a client without permissions on the secret's folder, as the CLI
+        UseClient(Guid.NewGuid());
         var response = await Handler.HandleAsync(new ExecuteTransformRequest("t", "TOKEN"));
 
         await Assert.That(response.Success).IsFalse();

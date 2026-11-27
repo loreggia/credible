@@ -1,19 +1,67 @@
-﻿<FluentNav Style="height: 100%;" UseIcons="true">
+﻿@using Credible.Shared.Models.Permissions
+
+<FluentNav Style="height: 100%;" UseIcons="true">
     <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Regular.Size20.Home())" IconActive="@(new Icons.Filled.Size20.Home())">
         Home
     </FluentNavItem>
-    <FluentNavItem Href="/secrets" IconRest="@(new Icons.Regular.Size20.Key())" IconActive="@(new Icons.Filled.Size20.Key())">
-        Secrets
-    </FluentNavItem>
-    <FluentNavItem Href="/transforms" IconRest="@(new Icons.Regular.Size20.ArrowSwap())" IconActive="@(new Icons.Filled.Size20.ArrowSwap())">
-        Transforms
-    </FluentNavItem>
-    <FluentNavCategory Title="Security" Expanded="true" IconRest="@(new Icons.Regular.Size20.Shield())" IconActive="@(new Icons.Filled.Size20.Shield())">
-        <FluentNavItem Href="/clients">Clients</FluentNavItem>
-        <AuthorizeView Roles="@SharedGlobals.Roles.Admin">
-            <FluentNavItem Href="/users">Users</FluentNavItem>
-            <FluentNavItem Href="/usergroups">User Groups</FluentNavItem>
-            <FluentNavItem Href="/audit">Audit</FluentNavItem>
-        </AuthorizeView>
-    </FluentNavCategory>
+    <AuthorizeView>
+        <FluentNavItem Href="/secrets" IconRest="@(new Icons.Regular.Size20.Key())" IconActive="@(new Icons.Filled.Size20.Key())">
+            Secrets
+        </FluentNavItem>
+        @if (_permissions.CanRead(PermissionArea.Transforms))
+        {
+            <FluentNavItem Href="/transforms" IconRest="@(new Icons.Regular.Size20.ArrowSwap())" IconActive="@(new Icons.Filled.Size20.ArrowSwap())">
+                Transforms
+            </FluentNavItem>
+        }
+        @if (HasSecurityItems)
+        {
+            <FluentNavCategory Title="Security" Expanded="true" IconRest="@(new Icons.Regular.Size20.Shield())" IconActive="@(new Icons.Filled.Size20.Shield())">
+                @if (_permissions.CanRead(PermissionArea.Clients))
+                {
+                    <FluentNavItem Href="/clients">Clients</FluentNavItem>
+                }
+                @if (_permissions.CanRead(PermissionArea.Users))
+                {
+                    <FluentNavItem Href="/users">Users</FluentNavItem>
+                }
+                @if (_permissions.CanRead(PermissionArea.UserGroups))
+                {
+                    <FluentNavItem Href="/usergroups">User Groups</FluentNavItem>
+                }
+                @if (_permissions.IsAdmin)
+                {
+                    <FluentNavItem Href="/roles">Roles</FluentNavItem>
+                }
+                @if (_permissions.CanRead(PermissionArea.Audit))
+                {
+                    <FluentNavItem Href="/audit">Audit</FluentNavItem>
+                }
+            </FluentNavCategory>
+        }
+    </AuthorizeView>
 </FluentNav>
+
+@code
+{
+    private UserPermissions _permissions = UserPermissions.None;
+
+    [CascadingParameter]
+    public Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    [Inject]
+    public IPermissionsService PermissionsService { get; set; } = null!;
+
+    private bool HasSecurityItems =>
+        _permissions.IsAdmin
+        || new[] { PermissionArea.Clients, PermissionArea.Users, PermissionArea.UserGroups, PermissionArea.Audit }.Any(
+            _permissions.CanRead
+        );
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var state = AuthenticationState != null ? await AuthenticationState : null;
+        _permissions =
+            state?.User.Identity?.IsAuthenticated == true ? await PermissionsService.GetAsync() : UserPermissions.None;
+    }
+}

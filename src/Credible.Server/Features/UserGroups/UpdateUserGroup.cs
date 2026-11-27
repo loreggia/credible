@@ -1,5 +1,8 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Features.Roles;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.UserGroups;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -10,23 +13,53 @@ public static class UpdateUserGroup
 {
     public sealed class Handler : ICommandHandler<UpdateUserGroupRequest>
     {
+        private readonly IPermissionService _permissionService;
         private readonly ApplicationDbContext _dbContext;
         private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
+        public Handler(IPermissionService permissionService, ApplicationDbContext dbContext, RequestValidator validator)
         {
+            _permissionService = permissionService;
             _dbContext = dbContext;
             _validator = validator;
         }
 
         public async Task HandleAsync(UpdateUserGroupRequest request, CancellationToken cancellationToken = default)
         {
+            await _permissionService.RequireAreaPermissionAsync(
+                PermissionArea.UserGroups,
+                PermissionLevel.Write,
+                cancellationToken
+            );
+
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var entity = await _dbContext
                 .UserGroups.Include(g => g.Users)
+                .Include(g => g.Roles)
                 .FirstOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
+
+            if (request.Users != null || request.Roles != null)
+            {
+                await RoleAssignment.EnsureCanChangeMembershipAsync(
+                    _permissionService,
+                    _dbContext,
+                    [entity.Uid],
+                    cancellationToken
+                );
+            }
+
+            if (request.Roles != null)
+            {
+                await RoleAssignment.SetRolesAsync(
+                    _permissionService,
+                    _dbContext,
+                    entity.Roles,
+                    request.Roles,
+                    cancellationToken
+                );
+            }
 
             entity.Name = request.Name;
 
@@ -40,6 +73,7 @@ public static class UpdateUserGroup
             }
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);
+            await _permissionService.RefreshCacheAsync();
         }
     }
 

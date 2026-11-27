@@ -1,12 +1,16 @@
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Audit;
 using Credible.Shared.Models.Audit;
+using Credible.Shared.Models.Permissions;
 using TUnit.Assertions.Enums;
 
 namespace Credible.Server.Tests.Features.Audit;
 
 public class AuditListTest : FeatureTest<AuditList.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Audit, PermissionLevel.Read)];
+
     private static readonly DateTimeOffset Now = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Test]

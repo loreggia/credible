@@ -1,40 +1,43 @@
 @page "/audit"
+@using Credible.Shared.Models.Permissions
 @using Credible.Shared.Models.Audit
 
 <PageHeader Title="Audit" />
 
-<GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
-    <IconButton Icon="@(new Icons.Regular.Size20.ChevronDown())" Text="Expand all" OnClick="@ExpandAllAsync" />
-    <IconButton Icon="@(new Icons.Regular.Size20.ChevronUp())" Text="Collapse all" OnClick="@CollapseAllAsync" />
-</GridToolbar>
+<AreaAccess Area="@PermissionArea.Audit" Context="permissions">
+    <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
+        <IconButton Icon="@(new Icons.Regular.Size20.ChevronDown())" Text="Expand all" OnClick="@ExpandAllAsync" />
+        <IconButton Icon="@(new Icons.Regular.Size20.ChevronUp())" Text="Collapse all" OnClick="@CollapseAllAsync" />
+    </GridToolbar>
 
-<FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@HasDetails">
-    <ChildContent>
-        <PropertyColumn Title="Date" Property="@(a => a.Date)" Format="yyyy-MM-dd HH:mm:ss.fff" Sortable="false" />
-        <PropertyColumn Title="Type" Property="@(a => a.Type)" Sortable="false" />
-        <PropertyColumn Title="User ID" Property="@(a => a.UserId)" Sortable="false" />
-        <PropertyColumn Title="Table" Property="@(a => a.Table)" Sortable="false" />
-    </ChildContent>
-    <RowDetails>
-        <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px" Padding="@Padding.All3">
-            @if (!string.IsNullOrEmpty(context.PrimaryKey))
-            {
-                <CopyToClipboard Label="PrimaryKey" Text="@context.PrimaryKey" FullWidth="true" />
-            }
-            @if (HasAffectedColumns(context))
-            {
-                <CopyToClipboard Label="AffectedColumns" Text="@context.AffectedColumns" FullWidth="true" />
-            }
-            @if (!string.IsNullOrEmpty(context.OldValues))
-            {
-                <CopyToClipboard Label="OldValues" Text="@context.OldValues" FullWidth="true" Multiline="true" />
-            }
-            @if (!string.IsNullOrEmpty(context.NewValues))
-            {
-                <CopyToClipboard Label="NewValues" Text="@context.NewValues" FullWidth="true" Multiline="true" />
-            }
-        </FluentStack>
-    </RowDetails>
-    <EmptyContent>No matching records found</EmptyContent>
-</FluentDataGrid>
-<FluentPaginator State="@_pagination" />
+    <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@HasDetails">
+        <ChildContent>
+            <PropertyColumn Title="Date" Property="@(a => a.Date)" Format="yyyy-MM-dd HH:mm:ss.fff" Sortable="false" />
+            <PropertyColumn Title="Type" Property="@(a => a.Type)" Sortable="false" />
+            <PropertyColumn Title="User ID" Property="@(a => a.UserId)" Sortable="false" />
+            <PropertyColumn Title="Table" Property="@(a => a.Table)" Sortable="false" />
+        </ChildContent>
+        <RowDetails>
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px" Padding="@Padding.All3">
+                @if (!string.IsNullOrEmpty(context.PrimaryKey))
+                {
+                    <CopyToClipboard Label="PrimaryKey" Text="@context.PrimaryKey" FullWidth="true" />
+                }
+                @if (HasAffectedColumns(context))
+                {
+                    <CopyToClipboard Label="AffectedColumns" Text="@context.AffectedColumns" FullWidth="true" />
+                }
+                @if (!string.IsNullOrEmpty(context.OldValues))
+                {
+                    <CopyToClipboard Label="OldValues" Text="@context.OldValues" FullWidth="true" Multiline="true" />
+                }
+                @if (!string.IsNullOrEmpty(context.NewValues))
+                {
+                    <CopyToClipboard Label="NewValues" Text="@context.NewValues" FullWidth="true" Multiline="true" />
+                }
+            </FluentStack>
+        </RowDetails>
+        <EmptyContent>No matching records found</EmptyContent>
+    </FluentDataGrid>
+    <FluentPaginator State="@_pagination" />
+</AreaAccess>

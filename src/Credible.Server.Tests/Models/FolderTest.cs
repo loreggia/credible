@@ -67,7 +67,7 @@ public class FolderTest
         );
         var permission2 = new FolderPermission(
             Guid.NewGuid(),
-            PermissionLevel.Deny,
+            PermissionLevel.None,
             PermissionType.UserGroup,
             userGroupUid,
             "user-group"

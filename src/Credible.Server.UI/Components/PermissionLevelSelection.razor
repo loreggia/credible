@@ -1,9 +1,15 @@
 @using Credible.Shared.Models.Permissions
 
 <FluentRadioGroup TValue="PermissionLevel" Name="@Name" Value="@Level" ValueChanged="@OnValueChanged" AriaLabel="Permission level">
-    <FluentRadio Value="@PermissionLevel.Read" Label="Read" />
-    <FluentRadio Value="@PermissionLevel.Write" Label="Write" />
-    <FluentRadio Value="@PermissionLevel.Deny" Label="Deny" />
+    @if (Levels?.Contains(PermissionLevel.Read) != false)
+    {
+        <FluentRadio Value="@PermissionLevel.Read" Label="Read" />
+    }
+    @if (Levels?.Contains(PermissionLevel.Write) != false)
+    {
+        <FluentRadio Value="@PermissionLevel.Write" Label="Write" />
+    }
+    <FluentRadio Value="@PermissionLevel.None" Label="None" />
 </FluentRadioGroup>
 
 @code
@@ -13,6 +19,12 @@
 
     [Parameter]
     public EventCallback<PermissionLevel> LevelChanged { get; set; }
+
+    /// <summary>
+    /// The levels to offer besides None, or null for Read and Write.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyCollection<PermissionLevel>? Levels { get; set; }
 
     /// <summary>
     /// The name of the radio group; must be unique on the page.

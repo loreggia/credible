@@ -6,6 +6,8 @@ namespace Credible.Server.Tests.Features.UserGroups;
 
 public class UserGroupListTest : FeatureTest<UserGroupList.Handler>
 {
+    protected override bool UseAdminByDefault => true;
+
     [Test]
     public async Task GetList_Filtered()
     {

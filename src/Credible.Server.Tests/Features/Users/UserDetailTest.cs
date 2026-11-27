@@ -7,6 +7,8 @@ namespace Credible.Server.Tests.Features.Users;
 
 public class UserDetailTest : FeatureTest<UserDetail.Handler>
 {
+    protected override bool UseAdminByDefault => true;
+
     [Test]
     public async Task GetUserDetail()
     {

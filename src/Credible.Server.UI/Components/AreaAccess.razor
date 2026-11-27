@@ -1,0 +1,43 @@
+@using Credible.Shared.Models.Permissions
+
+@* Shows its content only to users with Read on the area (or to administrators when there's no area), and tells the
+   others why the page is empty. *@
+@if (_permissions == null)
+{
+    <Loader IsLoading="true" />
+}
+else if (Area is { } area ? _permissions.CanRead(area) : _permissions.IsAdmin)
+{
+    @ChildContent(_permissions)
+}
+else
+{
+    <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false">
+        You don't have access to this page. Ask an administrator for a role that grants it.
+    </FluentMessageBar>
+}
+
+@code
+{
+    private UserPermissions? _permissions;
+
+    /// <summary>
+    /// The area the page shows; without one, the page is for administrators only.
+    /// </summary>
+    [Parameter]
+    public PermissionArea? Area { get; set; }
+
+    /// <summary>
+    /// The page's content, with the user's permissions, e.g. to hide the buttons that change data.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public RenderFragment<UserPermissions> ChildContent { get; set; } = null!;
+
+    [Inject]
+    public IPermissionsService PermissionsService { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _permissions = await PermissionsService.GetAsync();
+    }
+}

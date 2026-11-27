@@ -33,6 +33,24 @@ internal sealed class TestClaimsPrincipalAccessor : IClaimsPrincipalAccessor
         UserUid = userUid.Value;
     }
 
+    /// <summary>
+    /// Uses a client application, e.g. the CLI with client credentials.
+    /// </summary>
+    /// <param name="clientId">The client's id, a GUID as the server creates them.</param>
+    public void UseClient(Guid? clientId = null)
+    {
+        clientId ??= Guid.NewGuid();
+
+        var clientClaims = new[]
+        {
+            new Claim(SharedGlobals.ClaimTypes.Uid, clientId.Value.ToString("D")),
+            new Claim(SharedGlobals.ClaimTypes.IdentityType, IdentityType.Client.ToString("D")),
+        };
+
+        ClaimsPrincipal = new ClaimsPrincipal(new ClaimsIdentity(clientClaims));
+        UserUid = clientId.Value;
+    }
+
     public void UseNormalUser(Guid? userUid = null)
     {
         userUid ??= _defaultUserUid;

@@ -65,6 +65,14 @@ public static class CreateFolder
                     throw ApiException.Forbidden();
                 }
             }
+            else
+            {
+                await _permissionService.RequireAreaPermissionAsync(
+                    PermissionArea.Folders,
+                    PermissionLevel.Write,
+                    cancellationToken
+                );
+            }
 
             var sortOrder =
                 parent != null

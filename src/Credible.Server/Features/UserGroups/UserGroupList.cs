@@ -1,6 +1,8 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.UserGroups;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -11,11 +13,13 @@ public static class UserGroupList
 {
     public sealed class Handler : IRequestHandler<UserGroupListRequest, ListResponse<UserGroupListItem>>
     {
+        private readonly IPermissionService _permissionService;
         private readonly ApplicationDbContext _dbContext;
         private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
+        public Handler(IPermissionService permissionService, ApplicationDbContext dbContext, RequestValidator validator)
         {
+            _permissionService = permissionService;
             _dbContext = dbContext;
             _validator = validator;
         }
@@ -25,6 +29,12 @@ public static class UserGroupList
             CancellationToken cancellationToken = default
         )
         {
+            await _permissionService.RequireAreaPermissionAsync(
+                PermissionArea.UserGroups,
+                PermissionLevel.Read,
+                cancellationToken
+            );
+
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var query = _dbContext.UserGroups.Filtered(request, filter => g => g.Name.ToLower().Contains(filter));

@@ -7,6 +7,9 @@ namespace Credible.Server.Tests.Features.Folders;
 
 public class PermissionListTest : FeatureTest<PermissionList.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task FolderUserGroupPermission()
     {

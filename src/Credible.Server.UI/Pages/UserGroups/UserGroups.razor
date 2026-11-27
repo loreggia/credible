@@ -1,23 +1,32 @@
 @page "/usergroups"
+@using Credible.Shared.Models.Permissions
 
 <PageHeader Title="User Groups" />
 
-<GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
-    <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create User Group</FluentButton>
-</GridToolbar>
+<AreaAccess Area="@PermissionArea.UserGroups" Context="permissions">
+    <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
+        @if (permissions.CanWrite(PermissionArea.UserGroups))
+        {
+            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create User Group</FluentButton>
+        }
+    </GridToolbar>
 
-<div style="position: relative;">
-    <FluentDataGrid @ref="@_grid" TGridItem="UserGroup" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(g => g.Uid!)">
-        <ChildContent>
-            <PropertyColumn Title="Name" Property="@(g => g.Name)" Sortable="false" />
-            <PropertyColumn Title="ID" Property="@(g => g.Uid)" Sortable="false" />
-            <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
-                <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => EditAsync(context))" />
-                <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Delete" OnClick="@(() => DeleteAsync(context))" />
-            </TemplateColumn>
-        </ChildContent>
-        <EmptyContent>No matching records found</EmptyContent>
-    </FluentDataGrid>
-    <Loader IsLoading="@_isLoading" />
-</div>
-<FluentPaginator State="@_pagination" />
+    <div style="position: relative;">
+        <FluentDataGrid @ref="@_grid" TGridItem="UserGroup" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(g => g.Uid!)">
+            <ChildContent>
+                <PropertyColumn Title="Name" Property="@(g => g.Name)" Sortable="false" />
+                <PropertyColumn Title="ID" Property="@(g => g.Uid)" Sortable="false" />
+                <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                    @if (permissions.CanWrite(PermissionArea.UserGroups))
+                    {
+                        <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => EditAsync(context))" />
+                        <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Delete" OnClick="@(() => DeleteAsync(context))" />
+                    }
+                </TemplateColumn>
+            </ChildContent>
+            <EmptyContent>No matching records found</EmptyContent>
+        </FluentDataGrid>
+        <Loader IsLoading="@_isLoading" />
+    </div>
+    <FluentPaginator State="@_pagination" />
+</AreaAccess>

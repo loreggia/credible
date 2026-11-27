@@ -1,10 +1,14 @@
 using Credible.Server.Features.Clients;
 using Credible.Shared.Models.Clients;
+using Credible.Shared.Models.Permissions;
 
 namespace Credible.Server.Tests.Features.Clients;
 
 public class ResetClientSecretTest : FeatureTest<ResetClientSecret.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Clients, PermissionLevel.Write)];
+
     [Test]
     public async Task NonExisting()
     {

@@ -67,6 +67,11 @@ public partial class Transforms
         await ShowEditDialogAsync(transform.Uid, "Edit Transform");
     }
 
+    private async Task ViewAsync(Transform transform)
+    {
+        await ShowEditDialogAsync(transform.Uid, "View Transform", readOnly: true);
+    }
+
     private async ValueTask<GridItemsProviderResult<Transform>> GetDataAsync(
         GridItemsProviderRequest<Transform> gridRequest
     )
@@ -111,13 +116,14 @@ public partial class Transforms
         await _grid.RefreshDataAsync();
     }
 
-    private async Task ShowEditDialogAsync(Guid? uid, string title)
+    private async Task ShowEditDialogAsync(Guid? uid, string title, bool readOnly = false)
     {
         await DialogService.ShowDialogAsync<EditTransformDialog>(options =>
         {
             options.Header.Title = title;
             options.Size = DialogSize.Large;
             options.Parameters.Add(nameof(EditTransformDialog.TransformUid), uid);
+            options.Parameters.Add(nameof(EditTransformDialog.ReadOnly), readOnly);
         });
         await _grid.RefreshDataAsync();
     }

@@ -2,12 +2,16 @@ using Credible.Server.DataAccess;
 using Credible.Server.Features.Folders;
 using Credible.Server.Features.Secrets;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 
 namespace Credible.Server.Tests.Features.Secrets;
 
 public class DeleteSecretTest : FeatureTest<DeleteSecret.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task DeleteSecret()
     {

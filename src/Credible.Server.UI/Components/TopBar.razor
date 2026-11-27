@@ -1,4 +1,6 @@
-﻿@inject NavigationManager Navigation
+﻿@using Credible.Shared.Models.Settings
+@inject NavigationManager Navigation
+@inject IHttpClientFactory HttpClientFactory
 
 <AuthorizeView>
     <Authorized>
@@ -12,9 +14,12 @@
         </FluentProfileMenu>
     </Authorized>
     <NotAuthorized>
-        <FluentAnchorButton Href="/authentication/register" Appearance="ButtonAppearance.Transparent" Class="fluent-header-hover" Color="var(--colorNeutralForegroundOnBrand)">
-            Register
-        </FluentAnchorButton>
+        @if (_registrationEnabled)
+        {
+            <FluentAnchorButton Href="/authentication/register" Appearance="ButtonAppearance.Transparent" Class="fluent-header-hover" Color="var(--colorNeutralForegroundOnBrand)">
+                Register
+            </FluentAnchorButton>
+        }
         <FluentAnchorButton Href="/authentication/login" Appearance="ButtonAppearance.Transparent" Class="fluent-header-hover" Color="var(--colorNeutralForegroundOnBrand)">
             Sign in
         </FluentAnchorButton>
@@ -23,6 +28,28 @@
 
 @code
 {
+    /// <summary>
+    /// The name of the HTTP client that doesn't attach access tokens, for the calls made before signing in.
+    /// </summary>
+    public const string UnauthenticatedClient = "Unauthenticated";
+
+    private bool _registrationEnabled;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var client = HttpClientFactory.CreateClient(UnauthenticatedClient);
+            var settings = await client.GetFromJsonAsync<ServerSettingsResponse>("Settings");
+            _registrationEnabled = settings?.RegistrationEnabled ?? false;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or NotSupportedException or System.Text.Json.JsonException)
+        {
+            // Without the settings, the Register button stays hidden; the registration page itself is checked by the server.
+            _registrationEnabled = false;
+        }
+    }
+
     private static string GetInitials(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))

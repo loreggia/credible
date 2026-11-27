@@ -2,6 +2,7 @@ using Credible.Server.DataAccess;
 using Credible.Server.Features.Folders;
 using Credible.Server.Features.Secrets;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,9 @@ namespace Credible.Server.Tests.Features.Folders;
 
 public class DeleteFolderTest : FeatureTest<DeleteFolder.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task DeleteFolder_CheckSortOrder()
     {

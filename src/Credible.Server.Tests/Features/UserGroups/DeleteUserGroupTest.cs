@@ -8,6 +8,8 @@ namespace Credible.Server.Tests.Features.UserGroups;
 
 public class DeleteUserGroupTest : FeatureTest<DeleteUserGroup.Handler>
 {
+    protected override bool UseAdminByDefault => true;
+
     [Test]
     public async Task DeleteUserGroup_DeletesData()
     {

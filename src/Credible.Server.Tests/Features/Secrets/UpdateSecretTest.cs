@@ -1,4 +1,5 @@
 using Credible.Server.Features.Secrets;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +7,9 @@ namespace Credible.Server.Tests.Features.Secrets;
 
 public class UpdateSecretTest : FeatureTest<UpdateSecret.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task Update_NameValueAndFiles()
     {
@@ -41,6 +45,7 @@ public class UpdateSecretTest : FeatureTest<UpdateSecret.Handler>
         var otherSecret = await ServiceProvider.CreateSecretAsync(otherFolder.Uid, "Other", withFile: true);
 
         UseNormalUser(Guid.NewGuid());
+        await GrantAreaAsync(PermissionArea.Folders, PermissionLevel.Write);
         var folder = await ServiceProvider.CreateFolderAsync("Folder");
         var secret = await ServiceProvider.CreateSecretAsync(folder.Uid, "Secret");
 

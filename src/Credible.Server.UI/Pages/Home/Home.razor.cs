@@ -3,10 +3,10 @@ using Credible.Shared.Models;
 using Credible.Shared.Models.Audit;
 using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
 namespace Credible.Server.UI.Pages.Home;
@@ -26,18 +26,18 @@ public partial class Home
     /// </summary>
     private const string SignInAuditTable = "OpenIddictAuthorizations";
 
-    private bool _isAdmin;
+    private bool _showAudit;
     private IReadOnlyList<AuditListItem>? _recentAudit;
     private List<CountTile> _tiles = [];
-
-    [CascadingParameter]
-    public Task<AuthenticationState> AuthenticationState { get; set; } = null!;
 
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
 
     [Inject]
     public NavigationManager NavigationManager { get; set; } = null!;
+
+    [Inject]
+    public IPermissionsService PermissionsService { get; set; } = null!;
 
     /// <summary>
     /// The CLI configuration and a first command, with the URL of this server.
@@ -53,25 +53,41 @@ public partial class Home
 
     protected override async Task OnInitializedAsync()
     {
-        var user = (await AuthenticationState).User;
-        _isAdmin = user.IsInRole(SharedGlobals.Roles.Admin);
+        var permissions = await PermissionsService.GetAsync();
+        _showAudit = permissions.CanRead(PermissionArea.Audit);
 
         _tiles =
         [
             new("Folders", new Icons.Regular.Size24.Folder(), "/secrets", () => CountAsync<FolderListItem>("Folders")),
-            new("Transforms", new Icons.Regular.Size24.ArrowSwap(), "/transforms", () =>
-                CountAsync<TransformListItem>("Transforms")
-            ),
-            new("Clients", new Icons.Regular.Size24.PlugConnected(), "/clients", () =>
-                CountAsync<ClientListItem>("Clients")
-            ),
         ];
 
-        if (_isAdmin)
+        if (permissions.CanRead(PermissionArea.Transforms))
+        {
+            _tiles.Add(
+                new("Transforms", new Icons.Regular.Size24.ArrowSwap(), "/transforms", () =>
+                    CountAsync<TransformListItem>("Transforms")
+                )
+            );
+        }
+
+        if (permissions.CanRead(PermissionArea.Clients))
+        {
+            _tiles.Add(
+                new("Clients", new Icons.Regular.Size24.PlugConnected(), "/clients", () =>
+                    CountAsync<ClientListItem>("Clients")
+                )
+            );
+        }
+
+        if (permissions.CanRead(PermissionArea.Users))
         {
             _tiles.Add(
                 new("Users", new Icons.Regular.Size24.Person(), "/users", () => CountAsync<UserListItem>("Users"))
             );
+        }
+
+        if (permissions.CanRead(PermissionArea.UserGroups))
+        {
             _tiles.Add(
                 new("User Groups", new Icons.Regular.Size24.People(), "/usergroups", () =>
                     CountAsync<UserGroupListItem>("UserGroups")
@@ -81,7 +97,7 @@ public partial class Home
 
         // the tiles and the audit list load independently, so one failing request doesn't hide the others
         var loads = _tiles.Select(LoadTileAsync).ToList();
-        if (_isAdmin)
+        if (_showAudit)
         {
             loads.Add(LoadRecentAuditAsync());
         }

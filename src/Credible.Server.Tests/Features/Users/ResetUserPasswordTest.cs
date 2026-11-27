@@ -7,6 +7,8 @@ namespace Credible.Server.Tests.Features.Users;
 
 public class ResetUserPasswordTest : FeatureTest<ResetUserPassword.Handler>
 {
+    protected override bool UseAdminByDefault => true;
+
     private UserManager<UserEntity> UserManager => ServiceProvider.GetRequiredService<UserManager<UserEntity>>();
 
     [Test]

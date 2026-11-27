@@ -1,4 +1,5 @@
 using Credible.Server.Features.Secrets;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using TUnit.Assertions.Enums;
 
@@ -6,6 +7,9 @@ namespace Credible.Server.Tests.Features.Secrets;
 
 public class SecretListTest : FeatureTest<SecretList.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task List_OnlyTheFolder_SortedFilteredAndPaged()
     {

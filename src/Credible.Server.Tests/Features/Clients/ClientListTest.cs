@@ -1,6 +1,7 @@
 using Credible.Server.Features.Clients;
 using Credible.Shared;
 using Credible.Shared.Models.Clients;
+using Credible.Shared.Models.Permissions;
 using OpenIddict.Abstractions;
 using TUnit.Assertions.Enums;
 
@@ -8,6 +9,9 @@ namespace Credible.Server.Tests.Features.Clients;
 
 public class ClientListTest : FeatureTest<ClientList.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Clients, PermissionLevel.Write)];
+
     [Test]
     public async Task GetList_Paged_Filtered()
     {

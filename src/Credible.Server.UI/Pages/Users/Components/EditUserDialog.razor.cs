@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Users.Models;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Roles;
 using Credible.Shared.Models.Users;
 
 namespace Credible.Server.UI.Pages.Users.Components;
@@ -26,10 +27,29 @@ public partial class EditUserDialog
     [Parameter, Required]
     public IEnumerable<UserGroup> UserGroups { get; set; } = null!;
 
+    /// <summary>
+    /// The roles to choose from, without the administrator role.
+    /// </summary>
+    [Parameter]
+    public IEnumerable<RoleListItem> Roles { get; set; } = [];
+
+    /// <summary>
+    /// Whether the administrator switch is shown: only administrators can change it.
+    /// </summary>
+    [Parameter]
+    public bool CanChangeAdmin { get; set; }
+
+    private IEnumerable<RoleListItem> SelectedRoles => Roles.Where(r => User.Roles?.Contains(r.Uid) == true);
+
     private IEnumerable<UserGroup> SelectedUserGroups =>
         UserGroups.Where(g => User.UserGroups?.Contains(g.Uid) == true);
 
     private Task CancelAsync() => Dialog.CancelAsync();
+
+    private void OnSelectedRolesChanged(IEnumerable<RoleListItem> roles)
+    {
+        User.Roles = roles.Select(r => r.Uid).ToList();
+    }
 
     private void OnSelectedUserGroupsChanged(IEnumerable<UserGroup> userGroups)
     {
@@ -45,7 +65,7 @@ public partial class EditUserDialog
             HttpResponseMessage response;
             if (User.Uid == null)
             {
-                var createRequest = new CreateUserRequest(User.Email!, User.IsAdmin, User.UserGroups);
+                var createRequest = new CreateUserRequest(User.Email!, User.IsAdmin, User.UserGroups, User.Roles);
                 response = await HttpClient.PostAsJsonAsync(
                     "Users",
                     createRequest,
@@ -54,7 +74,13 @@ public partial class EditUserDialog
             }
             else
             {
-                var updateRequest = new UpdateUserRequest(User.Uid.Value, User.Email!, User.IsAdmin, User.UserGroups);
+                var updateRequest = new UpdateUserRequest(
+                    User.Uid.Value,
+                    User.Email!,
+                    User.IsAdmin,
+                    User.UserGroups,
+                    User.Roles
+                );
                 response = await HttpClient.PutAsJsonAsync(
                     $"Users/{User.Uid}",
                     updateRequest,

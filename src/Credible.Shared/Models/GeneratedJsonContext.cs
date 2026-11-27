@@ -1,8 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Credible.Shared.Models.Account;
 using Credible.Shared.Models.Audit;
 using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Roles;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 using Credible.Shared.Models.UserGroups;
@@ -61,6 +63,12 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(UpdateUserRequest))]
 [JsonSerializable(typeof(ListResponse<UserGroupListItem>))]
 [JsonSerializable(typeof(UserDetailResponse))]
+[JsonSerializable(typeof(AccountPermissionsResponse))]
+[JsonSerializable(typeof(ListResponse<RoleListItem>))]
+[JsonSerializable(typeof(RoleDetailResponse))]
+[JsonSerializable(typeof(CreateRoleRequest))]
+[JsonSerializable(typeof(CreateRoleResponse))]
+[JsonSerializable(typeof(UpdateRoleRequest))]
 // the same defaults as ASP.NET Core (camelCase, case-insensitive), so Default matches the API's JSON
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 public partial class GeneratedJsonContext : JsonSerializerContext;

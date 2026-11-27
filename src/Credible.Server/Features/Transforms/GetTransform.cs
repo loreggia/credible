@@ -1,5 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -10,11 +12,13 @@ public static class GetTransform
 {
     public sealed class Handler : IRequestHandler<GetTransformRequest, GetTransformResponse>
     {
+        private readonly IPermissionService _permissionService;
         private readonly ApplicationDbContext _dbContext;
         private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
+        public Handler(IPermissionService permissionService, ApplicationDbContext dbContext, RequestValidator validator)
         {
+            _permissionService = permissionService;
             _dbContext = dbContext;
             _validator = validator;
         }
@@ -24,6 +28,12 @@ public static class GetTransform
             CancellationToken cancellationToken = default
         )
         {
+            await _permissionService.RequireAreaPermissionAsync(
+                PermissionArea.Transforms,
+                PermissionLevel.Read,
+                cancellationToken
+            );
+
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var data = await _dbContext

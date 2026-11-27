@@ -7,6 +7,8 @@ namespace Credible.Server.Tests.Features.UserGroups;
 
 public class UserGroupDetailTest : FeatureTest<UserGroupDetail.Handler>
 {
+    protected override bool UseAdminByDefault => true;
+
     [Test]
     public async Task GetUserGroupDetail()
     {

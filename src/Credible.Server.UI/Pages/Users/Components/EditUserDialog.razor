@@ -1,4 +1,6 @@
-﻿<FluentDialogBody>
+@using Credible.Shared.Models.Roles
+
+<FluentDialogBody>
     <ChildContent>
         <EditForm id="@_formId" Model="@User" OnValidSubmit="@Submit">
             <DataAnnotationsValidator />
@@ -14,7 +16,20 @@
                               OptionValue="@(g => g!.Uid)"
                               SelectedItems="@SelectedUserGroups"
                               SelectedItemsChanged="@OnSelectedUserGroupsChanged" />
-                <FluentSwitch Label="Administrator" @bind-Value="@User.IsAdmin" />
+                <FluentSelect TOption="RoleListItem"
+                              TValue="Guid"
+                              Label="Roles"
+                              Multiple="true"
+                              Width="100%"
+                              Items="@Roles"
+                              OptionText="@(r => r!.Name)"
+                              OptionValue="@(r => r!.Uid)"
+                              SelectedItems="@SelectedRoles"
+                              SelectedItemsChanged="@OnSelectedRolesChanged" />
+                @if (CanChangeAdmin)
+                {
+                    <FluentSwitch Label="Administrator" @bind-Value="@User.IsAdmin" />
+                }
             </FluentStack>
         </EditForm>
         <Loader IsLoading="@_isLoading" />

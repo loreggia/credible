@@ -1,10 +1,14 @@
 using Credible.Server.Features.Folders;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 
 namespace Credible.Server.Tests.Features.Folders;
 
 public class FolderListTest : FeatureTest<FolderList.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task EmptyList()
     {
@@ -59,6 +63,7 @@ public class FolderListTest : FeatureTest<FolderList.Handler>
         var folder1 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder1", null, null));
 
         UseNormalUser(Guid.NewGuid());
+        await GrantAreaAsync(PermissionArea.Folders, PermissionLevel.Write);
         var folder2 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder2", null, null));
 
         var request = new FolderListRequest();

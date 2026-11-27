@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Transforms;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
 using Microsoft.EntityFrameworkCore;
 using TUnit.Assertions.Enums;
@@ -9,6 +10,9 @@ namespace Credible.Server.Tests.Features.Transforms;
 
 public class UpdateTransformTest : FeatureTest<UpdateTransform.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Transforms, PermissionLevel.Write), new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task Update_RenamesAndUpdatesAddsAndRemovesSteps()
     {

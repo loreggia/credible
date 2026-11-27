@@ -1,4 +1,6 @@
 using AngleSharp.Dom;
+using Credible.Server.UI.Utilities;
+using Credible.Shared.Models.Permissions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.FluentUI.AspNetCore.Components;
@@ -19,7 +21,23 @@ public abstract class UiTest : IAsyncDisposable
     {
         Context.JSInterop.Mode = JSRuntimeMode.Loose;
         Context.Services.AddFluentUIComponents();
+        Context.Services.AddSingleton<IPermissionsService>(_permissions);
     }
+
+    private readonly TestPermissionsService _permissions = new();
+
+    /// <summary>
+    /// Sets what the signed-in user may do, as the server reports it; by default an administrator.
+    /// </summary>
+    /// <param name="permissions">The user's permissions.</param>
+    protected void UsePermissions(UserPermissions permissions) => _permissions.Permissions = permissions;
+
+    /// <summary>
+    /// Sets the levels of a user who isn't an administrator.
+    /// </summary>
+    /// <param name="levels">The levels per area; missing areas are denied.</param>
+    protected void UsePermissions(params (PermissionArea Area, PermissionLevel Level)[] levels) =>
+        UsePermissions(new UserPermissions(false, levels.ToDictionary(l => l.Area, l => l.Level)));
 
     protected BunitContext Context { get; } = new();
 
@@ -75,6 +93,13 @@ public abstract class UiTest : IAsyncDisposable
     /// <param name="message">The error message.</param>
     protected void FailImport(string path, string message) =>
         Context.JSInterop.AddInvocationHandler(new FailingImportHandler(path, message));
+
+    private sealed class TestPermissionsService : IPermissionsService
+    {
+        public UserPermissions Permissions { get; set; } = new(true, new Dictionary<PermissionArea, PermissionLevel>());
+
+        public Task<UserPermissions> GetAsync() => Task.FromResult(Permissions);
+    }
 
     private sealed class FailingImportHandler : JSRuntimeInvocationHandlerBase<IJSObjectReference>
     {
