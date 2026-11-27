@@ -35,8 +35,10 @@ public static class ClientList
 
             IQueryable<OpenIddictEntityFrameworkCoreApplication> Filter(IQueryable<object> source)
             {
+                // the UI's own client isn't managed here; leave it out of the query so the count and pages match
                 return source
                     .Cast<OpenIddictEntityFrameworkCoreApplication>()
+                    .Where(app => app.ClientId != SharedGlobals.UiClientId)
                     .Filtered(request, filter => app => app.DisplayName!.ToLower().Contains(filter));
             }
 
@@ -50,12 +52,7 @@ public static class ClientList
 
             await foreach (var app in list)
             {
-                var clientId = app.ClientId;
-                if (clientId == SharedGlobals.UiClientId)
-                {
-                    continue;
-                }
-                items.Add(new ClientListItem(clientId!, app.DisplayName!));
+                items.Add(new ClientListItem(app.ClientId!, app.DisplayName!));
             }
 
             return new ListResponse<ClientListItem>(count, items);
