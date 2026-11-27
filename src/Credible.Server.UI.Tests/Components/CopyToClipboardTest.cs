@@ -33,6 +33,21 @@ public class CopyToClipboardTest : UiTest
     }
 
     [Test]
+    public async Task Inline_ShowsTheTextWithoutAFieldAndCopiesIt()
+    {
+        var module = Context.JSInterop.SetupModule(Module);
+        var copy = module.SetupVoid("copyToClipboard", "some id");
+        copy.SetVoidResult();
+
+        var component = Render<CopyToClipboard>(p => p.Add(c => c.Text, "some id").Add(c => c.Inline, true));
+        await FindByLabel(component, "Copy to clipboard").ClickAsync(new());
+
+        await Assert.That(component.FindAll("fluent-text-input")).IsEmpty();
+        await Assert.That(component.Markup).Contains("some id");
+        await Assert.That(copy.Invocations).HasSingleItem();
+    }
+
+    [Test]
     public async Task Copy_WithoutText_DoesNothing()
     {
         var module = Context.JSInterop.SetupModule(Module);

@@ -20,6 +20,12 @@ public partial class CopyToClipboard : IAsyncDisposable
     [Inject]
     public IJSRuntime JSRuntime { get; set; } = null!;
 
+    /// <summary>
+    /// Shows the text as plain text followed by the copy button instead of in a read-only field, e.g. in a grid cell.
+    /// </summary>
+    [Parameter]
+    public bool Inline { get; set; }
+
     [Parameter]
     public string? Label { get; set; }
 

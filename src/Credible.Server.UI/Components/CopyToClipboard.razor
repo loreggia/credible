@@ -1,4 +1,11 @@
-﻿@if (Multiline)
+﻿@if (Inline)
+{
+    <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="4px" Width="auto" Class="@Class" Style="@Style">
+        <FluentText Style="@ControlStyle">@Text</FluentText>
+        @CopyButton
+    </FluentStack>
+}
+else if (Multiline)
 {
     <FluentStack VerticalAlignment="VerticalAlignment.Bottom" HorizontalGap="4px" Width="@(FullWidth ? "100%" : null)" Class="@Class" Style="@Style">
         <FluentTextArea Value="@Text"

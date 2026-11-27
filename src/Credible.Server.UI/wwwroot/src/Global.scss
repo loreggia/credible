@@ -40,6 +40,44 @@ h1:focus-visible {
     content: var(--blazor-load-percentage-text, "Loading");
 }
 
+// The page wrapper (rendered by FluentErrorBoundary) fills the content area, so a page can stretch to the bottom.
+.fluent-layout-item[area="content"] > div {
+    height: 100%;
+}
+
+.fill-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+// Blazor shows this banner (display: block) when an unhandled error occurs.
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    box-sizing: border-box;
+    padding: 0.6rem 2.5rem 0.7rem 1.25rem;
+    background-color: var(--colorStatusDangerBackground1, #fdf3f4);
+    color: var(--colorStatusDangerForeground1, #b10e1c);
+    border-top: 1px solid var(--colorStatusDangerBorder1, #eeacb2);
+
+    .reload {
+        color: inherit;
+        margin-left: 0.5rem;
+    }
+
+    .dismiss {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.75rem;
+        cursor: pointer;
+    }
+}
+
 .word-break-all {
     word-break: break-all;
 }

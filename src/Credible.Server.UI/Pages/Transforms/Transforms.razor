@@ -7,11 +7,11 @@
 </GridToolbar>
 
 <div style="position: relative;">
-    <FluentDataGrid @ref="@_grid" TGridItem="Transform" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(t => t.Uid!)">
+    <FluentDataGrid @ref="@_grid" TGridItem="Transform" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(t => t.Uid!)" GridTemplateColumns="1fr auto auto">
         <ChildContent>
             <PropertyColumn Title="Name" Property="@(t => t.Name)" Sortable="false" />
             <TemplateColumn Title="ID">
-                <CopyToClipboard Text="@context.Uid?.ToString("D")" Monospace="true" FullWidth="true" Style="max-width: 400px;" />
+                <CopyToClipboard Text="@context.Uid?.ToString("D")" Monospace="true" Inline="true" />
             </TemplateColumn>
             <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                 <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => EditAsync(context))" />
