@@ -10,5 +10,6 @@ public class SecretEntity : Entity
 
     public string Name { get; set; } = null!;
 
+    [ExcludeFromAudit]
     public string? Value { get; set; }
 }

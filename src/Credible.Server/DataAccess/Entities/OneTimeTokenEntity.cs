@@ -21,6 +21,7 @@ public class OneTimeTokenEntity
     public string? Scopes { get; set; }
 
     [Required]
+    [ExcludeFromAudit]
     public Guid Token { get; set; }
 
     [Key]
