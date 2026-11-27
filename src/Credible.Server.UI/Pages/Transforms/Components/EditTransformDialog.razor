@@ -1,134 +1,113 @@
-﻿<MudDialog>
-    <DialogContent>
+@using Credible.Shared.Models.Transforms
+
+<FluentDialogBody>
+    <ChildContent>
         <Loader IsLoading="@_isLoading" />
 
-        <MudForm @bind-IsValid="@_isValid">
-            <ValidateFormOnLoad Disabled="@(_transform?.Uid == null)" />
-            @if (_transform != null)
-            {
-                <MudTextField T="string" Label="Name" @bind-Value="@_transform.Name" Required Immediate />
-            }
-        </MudForm>
+        @if (_transform != null)
+        {
+            <EditForm id="@_formId" Model="@_transform" OnValidSubmit="@SubmitAsync">
+                <DataAnnotationsValidator />
+                <FluentTextInput Label="Name" @bind-Value="@_transform.Name" Required="true" Immediate="true" Width="100%" />
+            </EditForm>
+        }
 
-        <MudDivider Class="my-4" />
+        <FluentDivider Margin="@Margin.Vertical4" />
 
-        <MudGrid>
-            <MudItem xs="12" sm="6">
-                <MudStack>
-                    <div class="d-flex justify-space-between align-center">
-                        <MudText>Steps</MudText>
-                        <MudTooltip Text="Add Step">
-                            <MudIconButton Icon="@Icons.Material.Outlined.Add" Size="@Size.Small" OnClick="@HandleAddStep" />
-                        </MudTooltip>
-                    </div>
+        <FluentGrid Spacing="4">
+            <FluentGridItem Xs="12" Sm="6">
+                <FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
+                    <FluentText Weight="TextWeight.Semibold">Steps</FluentText>
+                    <FluentSpacer />
+                    <FluentButton IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@HandleAddStep">Add Step</FluentButton>
+                </FluentStack>
 
-                    @if (_transform != null && _handlers != null)
-                    {
-                        <ul ondragover="event.preventDefault();"
-                            ondragstart="event.dataTransfer.setData('', event.target.id); event.dataTransfer.effectAllowed = 'move';"
-                            tabindex="-1"
-                            class="d-flex flex-column gap-4 mt-1 overflow-auto steps-list">
-                            @foreach (var step in _transform.Steps.OrderBy(s => s.Order))
-                            {
-                                <li @key="step" class="step">
-                                    <div class="d-flex align-center gap-3">
-                                        <div class="d-flex gap-2" style="cursor: move" @ondragstart="() => _draggingStep = step" @ondragend="() => _draggingStep = null" draggable="true">
-                                            <MudText>@(step.Order + 1).</MudText>
-                                            <MudIcon Icon="@Icons.Material.Outlined.DragHandle" />
-                                        </div>
-                                        <MudText>
-                                            @(step.Name)
-                                        </MudText>
-                                        <div class="ml-auto">
-                                            <MudTooltip Text="Remove Step">
-                                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="@(() => HandleRemoveStep(step))" />
-                                            </MudTooltip>
-                                        </div>
-                                    </div>
+                @if (_transform != null && _handlers != null)
+                {
+                    <div style="max-height: 500px; overflow-y: auto;">
+                        <FluentSortableList TItem="TransformStep"
+                                            Items="@_transform.Steps.OrderBy(s => s.Order)"
+                                            ItemsChanged="@OnStepsReordered"
+                                            Handle="true"
+                                            AriaLabel="Steps"
+                                            Style="--fluent-sortable-list-item-height: auto; --fluent-sortable-list-item-padding: var(--spacingVerticalS) var(--spacingHorizontalS); --fluent-sortable-list-item-spacing: var(--spacingVerticalS);">
+                            <ItemTemplate Context="step">
+                                <div class="sortable-grab" title="Drag to reorder">
+                                    <FluentIcon Value="@(new Icons.Regular.Size20.ReOrderDotsVertical())" />
+                                </div>
+                                <div class="sortable-item-content" style="flex-grow: 1;" data-step="@step.Name">
+                                    <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" Margin="@Margin.Bottom2">
+                                        <FluentText Weight="TextWeight.Semibold">@(step.Order + 1). @step.Name</FluentText>
+                                        <FluentSpacer />
+                                        <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Remove Step" OnClick="@(() => HandleRemoveStep(step))" />
+                                    </FluentStack>
 
-                                    <div class="step-settings">
-                                        <MudForm>
-                                            <ValidateFormOnLoad Disabled="@(step.Uid == null)" />
-                                            <MudStack Spacing="2">
-                                                <MudTextField T="string" Label="Name" @bind-Value="@step.Name" />
-                                                <MudSelect T="string" Label="Type" @bind-Value="@step.Type">
-                                                    @foreach (var handlerType in _handlers)
-                                                    {
-                                                        <MudSelectItem Value="@handlerType.Name">
-                                                            @handlerType.Name
-                                                        </MudSelectItem>
-                                                    }
-                                                </MudSelect>
-                                                @if (_handlers.Find(x => x.Name == step.Type) is { Options: not null } handler)
+                                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
+                                        <FluentTextInput Label="Name" @bind-Value="@step.Name" Width="100%" />
+                                        <FluentSelect TOption="TransformHandlerListItem"
+                                                      TValue="string"
+                                                      Label="Type"
+                                                      Width="100%"
+                                                      Items="@_handlers"
+                                                      OptionText="@(h => h!.Name)"
+                                                      OptionValue="@(h => h!.Name)"
+                                                      @bind-Value="@step.Type" />
+                                        @if (_handlers.Find(x => x.Name == step.Type) is { Options: not null } handler)
+                                        {
+                                            foreach (var option in handler.Options)
+                                            {
+                                                switch (option.Type)
                                                 {
-                                                    foreach (var option in handler.Options)
-                                                    {
-                                                        switch (option.Type)
+                                                    case OptionType.String:
+                                                        <FluentTextInput Label="@option.Name" @bind-Value="@step.Options[option.Name]" Width="100%" />
+                                                        break;
+                                                    case OptionType.Number:
+                                                        <FluentTextInput Label="@option.Name" TextInputType="TextInputType.Number" @bind-Value="@step.Options[option.Name]" Width="100%" />
+                                                        break;
+                                                    case OptionType.Boolean:
+                                                        <FluentSwitch Label="@option.Name"
+                                                                      Value="@(bool.TryParse(step.Options[option.Name], out var isOn) && isOn)"
+                                                                      ValueChanged="@(value => step.Options[option.Name] = value.ToString())" />
+                                                        break;
+                                                    case OptionType.Enum:
+                                                        if (option.EnumValues != null)
                                                         {
-                                                            case OptionType.String:
-                                                                <MudTextField T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]" />
-                                                                break;
-                                                            case OptionType.Number:
-                                                                <MudNumericField T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]" />
-                                                                break;
-                                                            case OptionType.Boolean:
-                                                                <MudSwitch T="string" Label="@option.Name" @bind-Checked="@step.Options[option.Name]" Converter="@(new SwitchConverter())" Color="Color.Primary" />
-                                                                break;
-                                                            case OptionType.Enum:
-                                                                if (option.EnumValues != null)
-                                                                {
-                                                                    <MudSelect T="string" Label="@option.Name" @bind-Value="@step.Options[option.Name]">
-                                                                        @foreach (var enumValue in option.EnumValues)
-                                                                        {
-                                                                            <MudSelectItem Value="@enumValue.Value">
-                                                                                @enumValue.Name
-                                                                            </MudSelectItem>
-                                                                        }
-                                                                    </MudSelect>
-                                                                }
-                                                                break;
+                                                            <FluentSelect TOption="OptionEnumValue"
+                                                                          TValue="string"
+                                                                          Label="@option.Name"
+                                                                          Width="100%"
+                                                                          Items="@option.EnumValues"
+                                                                          OptionText="@(e => e.Name)"
+                                                                          OptionValue="@(e => e.Value)"
+                                                                          @bind-Value="@step.Options[option.Name]" />
                                                         }
-                                                    }
+                                                        break;
                                                 }
-                                            </MudStack>
-                                        </MudForm>
-                                    </div>
-
-                                    @if (_draggingStep != null && _draggingStep != step)
-                                    {
-                                        <div class="droptarget top"
-                                             @ondrop="() => HandleDrop(step, true)"
-                                             ondragenter="event.target.classList.add('hover');"
-                                             ondragleave="event.target.classList.remove('hover');">
-                                        </div>
-                                        <div class="droptarget bottom"
-                                             @ondrop="() => HandleDrop(step, false)"
-                                             ondragenter="event.target.classList.add('hover');"
-                                             ondragleave="event.target.classList.remove('hover');">
-                                        </div>
-                                    }
-                                </li>
-                            }
-                        </ul>
-                    }
-                </MudStack>
-            </MudItem>
-            <MudItem xs="12" sm="6">
-                <MudStack>
-                    <MudText>Preview</MudText>
-                    <MudTextField T="string" Variant="Variant.Outlined" Lines="10" Label="Input" @bind-Value="@_previewInput" />
-                    <div class="d-flex justify-center">
-                        <MudTooltip Text="Refresh Preview">
-                            <MudIconButton Icon="@Icons.Material.Outlined.Refresh" OnClick="@UpdatePreviewAsync" Size="Size.Medium" />
-                        </MudTooltip>
+                                            }
+                                        }
+                                    </FluentStack>
+                                </div>
+                            </ItemTemplate>
+                        </FluentSortableList>
                     </div>
-                    <MudTextField T="string" Variant="Variant.Outlined" Lines="10" Label="Output" ReadOnly @bind-Value="@_previewOutput" Error="_previewError != null" ErrorText="@_previewError" />
-                </MudStack>
-            </MudItem>
-        </MudGrid>
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="@Cancel">Cancel</MudButton>
-        <MudButton Color="@Color.Primary" Disabled="@(!_isValid || _isLoading)" OnClick="@SubmitAsync">Save</MudButton>
-    </DialogActions>
-</MudDialog>
+                }
+            </FluentGridItem>
+            <FluentGridItem Xs="12" Sm="6">
+                <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
+                    <FluentText Weight="TextWeight.Semibold">Preview</FluentText>
+                    <FluentTextArea Label="Input" @bind-Value="@_previewInput" Width="100%" Height="200px" />
+                    <FluentButton IconStart="@(new Icons.Regular.Size20.ArrowSync())" OnClick="@UpdatePreviewAsync">Refresh Preview</FluentButton>
+                    @if (_previewError != null)
+                    {
+                        <FluentMessageBar Intent="MessageBarIntent.Error" Layout="MessageBarLayout.MultiLine">@_previewError</FluentMessageBar>
+                    }
+                    <FluentTextArea Label="Output" Value="@_previewOutput" ReadOnly="true" Width="100%" Height="200px" />
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </ChildContent>
+    <ActionTemplate>
+        <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _transform == null)">Save</FluentButton>
+    </ActionTemplate>
+</FluentDialogBody>

@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Credible.Server.UI.Pages.Transforms.Models;
 
 public class Transform
@@ -19,6 +21,7 @@ public class Transform
         }
     }
 
+    [Required]
     public string? Name { get; set; }
     public List<TransformStep> Steps { get; } = [];
     public Guid? Uid { get; set; }

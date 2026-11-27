@@ -1,32 +1,38 @@
-﻿<MudPaper Outlined Class="mt-2">
-    <MudExpansionPanel Expanded="@_isExpanded" ExpandedChanged="@OnIsExpandedChanged" Text="@($"Icon {SelectedIcon?.TrimStart('i')}")" Gutters="@false">
-        <MudTextField T="string"
-                      Value="_searchValue"
-                      ValueChanged="OnSearchValueChanged"
-                      Label="Search icons"
-                      Adornment="Adornment.Start"
-                      AdornmentIcon="@Icons.Material.Filled.Search"
-                      IconSize="Size.Medium"
-                      Class="mt-0"
-                      Clearable
-                      Immediate
-                      Variant="Variant.Filled" />
-        <div id="@_id" style="max-height: 200px; overflow-y: auto;">
-            <Virtualize @ref="@_virtualize" TItem="ListItem" ItemsProvider="@ItemsProvider" ItemComparer="@ListItemComparer.Instance" Context="icon" ItemSize="@ItemHeight">
-                <ItemContent>
-                    <MudButton Class="@($"mud-width-full {icon.Name}")"
-                               Color="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)"
-                               StartIcon="@icon.Icon"
-                               IconColor="@(icon.Name == SelectedIcon ? Color.Primary : Color.Default)"
-                               OnClick="@(() => OnClick(icon.Name))"
-                               Style="@($"height:{ItemHeight}px;")">
-                        @icon.Name.TrimStart('i')
-                    </MudButton>
-                </ItemContent>
-                <Placeholder>
-                    <MudSkeleton Width="100%" Height="@($"{ItemHeight}px")" />
-                </Placeholder>
-            </Virtualize>
-        </div>
-    </MudExpansionPanel>
-</MudPaper>
+﻿<FluentAccordion Block="true" Margin="@Margin.Top2">
+    <FluentAccordionItem Expanded="@_isExpanded" ExpandedChanged="@OnIsExpandedChanged">
+        <HeaderTemplate>
+            <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px">
+                <FluentIcon Value="@(IconProvider.GetIcon(SelectedIcon) ?? DefaultIcon)" />
+                <span>Icon @SelectedIcon</span>
+            </FluentStack>
+        </HeaderTemplate>
+        <ChildContent>
+            <FluentTextInput Value="@_searchValue"
+                             ValueChanged="@OnSearchValueChanged"
+                             Immediate="true"
+                             Placeholder="Search icons"
+                             AriaLabel="Search icons"
+                             Width="100%">
+                <StartTemplate>
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />
+                </StartTemplate>
+            </FluentTextInput>
+            <div id="@_id" style="max-height: 200px; overflow-y: auto; margin-top: 8px;">
+                <Virtualize @ref="@_virtualize" TItem="ListItem" ItemsProvider="@ItemsProvider" ItemComparer="@ListItemComparer.Instance" Context="icon" ItemSize="@ItemHeight">
+                    <ItemContent>
+                        <FluentButton Appearance="@(icon.Name == SelectedIcon ? ButtonAppearance.Primary : ButtonAppearance.Subtle)"
+                                      IconStart="@icon.Icon"
+                                      OnClick="@(() => OnClick(icon.Name))"
+                                      data-icon="@icon.Name"
+                                      Style="@($"width: 100%; justify-content: flex-start; height: {ItemHeight}px;")">
+                            @icon.Name
+                        </FluentButton>
+                    </ItemContent>
+                    <Placeholder>
+                        <FluentSkeleton Width="100%" Height="@($"{ItemHeight}px")" />
+                    </Placeholder>
+                </Virtualize>
+            </div>
+        </ChildContent>
+    </FluentAccordionItem>
+</FluentAccordion>

@@ -7,9 +7,8 @@ namespace Credible.Server.UI.Pages.Clients.Components;
 
 public partial class EditClientDialog
 {
+    private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private bool _isLoading;
-
-    private bool _isValid;
 
     [Parameter, EditorRequired]
     public Client Client { get; set; } = null!;
@@ -18,12 +17,12 @@ public partial class EditClientDialog
     public HttpClient HttpClient { get; set; } = null!;
 
     [CascadingParameter]
-    public IMudDialogInstance MudDialog { get; set; } = null!;
+    public IDialogInstance Dialog { get; set; } = null!;
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
-    private void Cancel() => MudDialog.Cancel();
+    private Task CancelAsync() => Dialog.CancelAsync();
 
     private async Task SubmitAsync()
     {
@@ -60,18 +59,18 @@ public partial class EditClientDialog
                 );
             }
 
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
 
             if (response.IsSuccessStatusCode)
             {
-                MudDialog.Close(result);
+                await Dialog.CloseAsync(DialogResult.Ok(result));
             }
 
             response.Dispose();
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {

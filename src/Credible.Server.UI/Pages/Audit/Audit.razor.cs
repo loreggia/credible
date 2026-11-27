@@ -1,4 +1,3 @@
-using Credible.Server.UI.Pages.Audit.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Audit;
@@ -8,46 +7,51 @@ namespace Credible.Server.UI.Pages.Audit;
 
 public partial class Audit
 {
+    private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
+    private FluentDataGrid<AuditListItem> _grid = null!;
     private string? _searchValue;
-    private MudTable<AuditModel> _table = null!;
 
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
 
-    private void CollapseAll()
+    private static bool HasAffectedColumns(AuditListItem item)
     {
-        foreach (var item in _table.FilteredItems)
-        {
-            item.ShowDetails = false;
-        }
+        return !string.IsNullOrEmpty(item.AffectedColumns) && item.AffectedColumns != "[]";
     }
 
-    private void ExpandAll()
+    private static bool HasDetails(AuditListItem item)
     {
-        foreach (var item in _table.FilteredItems)
-        {
-            item.ShowDetails = true;
-        }
+        return !string.IsNullOrEmpty(item.PrimaryKey)
+            || HasAffectedColumns(item)
+            || !string.IsNullOrEmpty(item.OldValues)
+            || !string.IsNullOrEmpty(item.NewValues);
     }
 
-    private async Task<TableData<AuditModel>> GetDataAsync(TableState state, CancellationToken ct)
-    {
-        var result = new TableData<AuditModel>();
+    private Task CollapseAllAsync() => _grid.CollapseAllRowDetailsAsync();
 
+    private Task ExpandAllAsync() => _grid.ExpandAllRowDetailsAsync();
+
+    private async ValueTask<GridItemsProviderResult<AuditListItem>> GetDataAsync(
+        GridItemsProviderRequest<AuditListItem> gridRequest
+    )
+    {
         try
         {
             var request = new AuditListRequest
             {
                 Filter = _searchValue,
-                PageIndex = state.Page,
-                PageSize = state.PageSize,
+                PageIndex = gridRequest.GetPageIndex(),
+                PageSize = gridRequest.GetPageSize(),
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<AuditListItem>>("Audit", request, ct);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<AuditListItem>>(
+                "Audit",
+                request,
+                gridRequest.CancellationToken
+            );
 
             if (response != null)
             {
-                result.TotalItems = (int)response.TotalCount;
-                result.Items = response.Items.Select(x => new AuditModel(x)).ToList();
+                return response.Items.ToGridResult(response.TotalCount);
             }
         }
         catch (AccessTokenNotAvailableException exception)
@@ -55,17 +59,13 @@ public partial class Audit
             exception.Redirect();
         }
 
-        return result;
+        return GridRequestExtensions.EmptyGridResult<AuditListItem>();
     }
 
-    private async Task SearchValueChangedAsync(string value)
+    private async Task SearchValueChangedAsync(string? value)
     {
         _searchValue = value;
-        await _table.ReloadServerData();
-    }
-
-    private void ShowDetails(AuditModel model, bool value)
-    {
-        model.ShowDetails = value;
+        await _pagination.SetCurrentPageIndexAsync(0);
+        await _grid.RefreshDataAsync();
     }
 }

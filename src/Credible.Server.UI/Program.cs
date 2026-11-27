@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using MudBlazor.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
@@ -39,7 +38,7 @@ services.AddOidcAuthentication(options =>
     options.UserOptions.RoleClaim = "role";
 });
 
-services.AddMudServices();
-services.AddSingleton(new IconProvider(typeof(Icons.Material.Filled)));
+services.AddFluentUIComponents();
+services.AddSingleton<IconProvider>();
 
 await builder.Build().RunAsync();

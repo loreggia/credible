@@ -1,24 +1,4 @@
-﻿body {
-    background-color: #32333dff;
-}
-
-.navbar {
-    .nav-link {
-        color: inherit !important;
-    }
-
-    .navbar-brand {
-        .nav-link:first-of-type {
-            padding-left: 0.5rem;
-
-            .b-bar-icon {
-                margin: 3px;
-            }
-        }
-    }
-}
-
-.text-security {
+﻿.text-security {
     font-family: text-security-disc;
 }
 
@@ -60,51 +40,44 @@ h1:focus-visible {
     content: var(--blazor-load-percentage-text, "Loading");
 }
 
+// The page wrapper (rendered by FluentErrorBoundary) fills the content area, so a page can stretch to the bottom.
+.fluent-layout-item[area="content"] > div {
+    height: 100%;
+}
+
+.fill-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+// Blazor shows this banner (display: block) when an unhandled error occurs.
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    box-sizing: border-box;
+    padding: 0.6rem 2.5rem 0.7rem 1.25rem;
+    background-color: var(--colorStatusDangerBackground1, #fdf3f4);
+    color: var(--colorStatusDangerForeground1, #b10e1c);
+    border-top: 1px solid var(--colorStatusDangerBorder1, #eeacb2);
+
+    .reload {
+        color: inherit;
+        margin-left: 0.5rem;
+    }
+
+    .dismiss {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.75rem;
+        cursor: pointer;
+    }
+}
+
 .word-break-all {
     word-break: break-all;
-}
-
-.mud-treeview-item-content {
-    position: relative;
-}
-
-.mud-treeview-item-droptarget {
-    position: absolute;
-    width: 100%;
-    height: 30%;
-    left: 0;
-    border-color: var(--mud-palette-primary);
-    border-style: solid;
-    border-width: 0;
-
-    &.bottom {
-        bottom: 0;
-
-        &.hover {
-            border-bottom-width: 2px;
-        }
-    }
-
-    &.center {
-        top: 30%;
-        bottom: 30%;
-
-        &.hover {
-            border-width: 2px;
-        }
-
-        .inner {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-        }
-    }
-
-    &.top {
-        top: 0;
-
-        &.hover {
-            border-top-width: 2px;
-        }
-    }
 }

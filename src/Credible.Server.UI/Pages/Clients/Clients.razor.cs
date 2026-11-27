@@ -10,8 +10,9 @@ namespace Credible.Server.UI.Pages.Clients;
 
 public partial class Clients
 {
+    private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
+    private FluentDataGrid<Client> _grid = null!;
     private string? _searchValue;
-    private MudTable<Client> _table = null!;
 
     [Inject]
     public IDialogService DialogService { get; set; } = null!;
@@ -20,26 +21,29 @@ public partial class Clients
     public HttpClient HttpClient { get; set; } = null!;
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
-    private async Task<TableData<Client>> GetDataAsync(TableState state, CancellationToken ct)
+    private async ValueTask<GridItemsProviderResult<Client>> GetDataAsync(GridItemsProviderRequest<Client> request)
     {
-        var result = new TableData<Client>();
-
         try
         {
-            var request = new ClientListRequest
+            var listRequest = new ClientListRequest
             {
                 Filter = _searchValue,
-                PageIndex = state.Page,
-                PageSize = state.PageSize,
+                PageIndex = request.GetPageIndex(),
+                PageSize = request.GetPageSize(),
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>("Clients", request, ct);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>(
+                "Clients",
+                listRequest,
+                request.CancellationToken
+            );
 
             if (response != null)
             {
-                result.TotalItems = (int)response.TotalCount;
-                result.Items = response.Items.Select(i => new Client { Name = i.Name, Id = i.Id });
+                return response
+                    .Items.Select(i => new Client { Name = i.Name, Id = i.Id })
+                    .ToGridResult(response.TotalCount);
             }
         }
         catch (AccessTokenNotAvailableException exception)
@@ -47,7 +51,7 @@ public partial class Clients
             exception.Redirect();
         }
 
-        return result;
+        return GridRequestExtensions.EmptyGridResult<Client>();
     }
 
     private async Task OnAdd()
@@ -56,24 +60,23 @@ public partial class Clients
         var result = await ShowEditDialogAsync(client, "Create Client");
         if (result != null)
         {
-            await ShowSecretDialogAsync(client, result.Secret);
+            await ShowSecretDialogAsync(client.Name, result.Id, result.Secret);
         }
     }
 
     private async Task OnDelete(Client client)
     {
-        //var response = await HttpClient.DeleteAsync($"Clients/{client.Id}");
-        var confirmation = await DialogService.ShowMessageBoxAsync(
-            "Confirm Delete",
+        var confirmed = await DialogService.ConfirmAsync(
+            "Delete Client",
             $"Are you sure you want to delete the client {client.Name}?",
-            cancelText: "Cancel"
+            "Delete"
         );
 
-        if (confirmation == true)
+        if (confirmed)
         {
             using var response = await HttpClient.DeleteAsync($"Clients/{client.Id}");
-            Snackbar.HandleResponse(response);
-            await _table.ReloadServerData();
+            await Notifications.HandleResponseAsync(response);
+            await _grid.RefreshDataAsync();
         }
     }
 
@@ -89,13 +92,13 @@ public partial class Clients
             return;
         }
 
-        var confirmation = await DialogService.ShowMessageBoxAsync(
-            "Confirmation",
+        var confirmed = await DialogService.ConfirmAsync(
+            "Reset Secret",
             "Are you sure you want to reset the secret? Applications using the old secret will no longer be able to authenticate.",
-            cancelText: "Cancel"
+            "Reset"
         );
 
-        if (confirmation != true)
+        if (!confirmed)
         {
             return;
         }
@@ -106,37 +109,39 @@ public partial class Clients
             var result = await response.Content.ReadFromJsonAsync(
                 GeneratedJsonContext.Default.ResetClientSecretResponse
             );
-            await ShowSecretDialogAsync(client, result?.Secret ?? "Failed to fetch secret.");
+            await ShowSecretDialogAsync(client.Name, client.Id, result?.Secret ?? "Failed to fetch secret.");
         }
         else
         {
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
         }
     }
 
-    private async Task SearchValueChangedAsync(string value)
+    private async Task SearchValueChangedAsync(string? value)
     {
         _searchValue = value;
-        await _table.ReloadServerData();
+        await _pagination.SetCurrentPageIndexAsync(0);
+        await _grid.RefreshDataAsync();
     }
 
     private async Task<CreateClientResponse?> ShowEditDialogAsync(Client client, string title)
     {
-        var parameters = new DialogParameters { { nameof(EditClientDialog.Client), client } };
-        var dialog = await DialogService.ShowAsync<EditClientDialog>(title, parameters);
-        var dialogResult = await dialog.GetReturnValueAsync<CreateClientResponse?>();
-        await _table.ReloadServerData();
-        return dialogResult;
+        var result = await DialogService.ShowDialogAsync<EditClientDialog>(options =>
+        {
+            options.Header.Title = title;
+            options.Parameters.Add(nameof(EditClientDialog.Client), client);
+        });
+        await _grid.RefreshDataAsync();
+        return result.Cancelled ? null : result.Value as CreateClientResponse;
     }
 
-    private async Task ShowSecretDialogAsync(Client client, string secret)
+    private async Task ShowSecretDialogAsync(string? name, string? clientId, string secret)
     {
-        var parameters = new DialogParameters
+        await DialogService.ShowDialogAsync<SecretDialog>(options =>
         {
-            { nameof(SecretDialog.ClientId), client.Id },
-            { nameof(SecretDialog.Secret), secret },
-        };
-        var dialog = await DialogService.ShowAsync<SecretDialog>("Client Application Secret", parameters);
-        await dialog.Result;
+            options.Header.Title = $"Secret of {name}";
+            options.Parameters.Add(nameof(SecretDialog.ClientId), clientId);
+            options.Parameters.Add(nameof(SecretDialog.Secret), secret);
+        });
     }
 }

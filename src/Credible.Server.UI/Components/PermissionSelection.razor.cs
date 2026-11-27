@@ -33,7 +33,6 @@ public partial class PermissionSelection
     private bool _isLoadingPermissions;
     private ObjectListItem? _newPermission;
     private PermissionLevel _newPermissionLevel;
-    private bool _newPermissionValid;
     private string? _searchValue;
 
     [Parameter]
@@ -55,21 +54,21 @@ public partial class PermissionSelection
     public EventCallback<IEnumerable<Permission>?> PermissionsChanged { get; set; }
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
     protected override async Task OnInitializedAsync()
     {
         await LoadPermissionsAsync();
     }
 
-    private static string GetPermissionIcon(Permission permission)
+    private static Icon GetPermissionIcon(PermissionType type)
     {
-        return permission.Type switch
+        return type switch
         {
-            PermissionType.Client => Icons.Material.Filled.Apps,
-            PermissionType.User => Icons.Material.Filled.Person,
-            PermissionType.UserGroup => Icons.Material.Filled.Group,
-            _ => Icons.Material.Filled.QuestionMark,
+            PermissionType.Client => new Icons.Regular.Size20.PlugConnected(),
+            PermissionType.User => new Icons.Regular.Size20.Person(),
+            PermissionType.UserGroup => new Icons.Regular.Size20.People(),
+            _ => new Icons.Regular.Size20.Question(),
         };
     }
 
@@ -98,20 +97,16 @@ public partial class PermissionSelection
         await PermissionsChanged.InvokeAsync(_permissions);
     }
 
-    private async Task<IEnumerable<ObjectListItem>> LoadObjectsAsync(string value, CancellationToken ct)
+    private async Task LoadObjectsAsync(OptionsSearchEventArgs<ObjectListItem> args)
     {
         try
         {
-            var request = new ObjectListRequest { Filter = value };
+            var request = new ObjectListRequest { Filter = args.Text };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<ObjectListItem>>(
                 "Permissions/Objects",
-                request,
-                ct
+                request
             );
-            if (response?.Items != null)
-            {
-                return response.Items;
-            }
+            args.Items = response?.Items ?? [];
         }
         catch (AccessTokenNotAvailableException ex)
         {
@@ -119,10 +114,8 @@ public partial class PermissionSelection
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
-
-        return [];
     }
 
     private async Task LoadPermissionsAsync()
@@ -160,7 +153,7 @@ public partial class PermissionSelection
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {
@@ -180,7 +173,7 @@ public partial class PermissionSelection
         _isExpanded = value;
     }
 
-    private void OnSearchValueChanged(string value)
+    private void OnSearchValueChanged(string? value)
     {
         _searchValue = value;
         UpdateFilteredPermissions();

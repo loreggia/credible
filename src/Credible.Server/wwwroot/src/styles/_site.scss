@@ -1,79 +1,420 @@
-a.navbar-brand {
-    white-space: normal;
-    text-align: center;
-    word-break: break-all;
+// The static Identity pages (login, register, account management) in the Fluent UI look of the admin UI.
+// The pages keep the markup of the ASP.NET Identity templates; the classes they use are styled here with the Fluent
+// design tokens, which theme.ts sets for the light or dark theme.
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--fontFamilyBase);
+    font-size: var(--fontSizeBase300);
+    line-height: var(--lineHeightBase300);
+    color: var(--colorNeutralForeground1);
+    background-color: var(--colorNeutralBackground1);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    margin-top: 0;
+    font-weight: var(--fontWeightSemibold);
+}
+
+h1 {
+    font-size: var(--fontSizeHero800);
+    line-height: var(--lineHeightHero800);
+}
+
+h2 {
+    font-size: var(--fontSizeBase600);
+    line-height: var(--lineHeightBase600);
+}
+
+h3 {
+    font-size: var(--fontSizeBase500);
+    line-height: var(--lineHeightBase500);
 }
 
 a {
-    color: #0077cc;
+    color: var(--colorBrandForegroundLink);
+
+    &:hover {
+        color: var(--colorBrandForegroundLinkHover);
+    }
 }
 
-.form-control:focus {
-    border-color: #0077cc;
-    box-shadow: 0 0 0 0.2rem #0077cc;
+hr {
+    border: 0;
+    border-top: var(--strokeWidthThin) solid var(--colorNeutralStroke2);
+    margin: var(--spacingVerticalL) 0;
 }
 
-.btn-primary {
-    color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+kbd {
+    font-family: var(--fontFamilyMonospace);
+    padding: 0 var(--spacingHorizontalXS);
+    border-radius: var(--borderRadiusSmall);
+    background-color: var(--colorNeutralBackground3);
 }
 
-.navbar {
-    background-color: #27272fff;
-}
+// layout
 
-.nav-pills .nav-link.active,
-.nav-pills .show > .nav-link {
-    color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
-}
+.app-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacingHorizontalM);
+    padding: var(--spacingVerticalS) var(--spacingHorizontalL);
+    background-color: var(--colorBrandBackground);
+    color: var(--colorNeutralForegroundOnBrand);
 
-.btn-link.nav-link:focus {
-    outline: black auto 1px;
-}
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
 
-html {
-    font-size: 14px;
-    position: relative;
-    min-height: 100%;
+    .app-title {
+        font-size: var(--fontSizeBase500);
+        font-weight: var(--fontWeightSemibold);
+        margin-right: auto;
+    }
 
-    @media (min-width: 768px) {
-        font-size: 16px;
+    .navbar-nav {
+        display: flex;
+        align-items: center;
+        gap: var(--spacingHorizontalS);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .nav-link {
+        display: inline-block;
+        padding: var(--spacingVerticalXS) var(--spacingHorizontalS);
+        border-radius: var(--borderRadiusMedium);
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+
+        &:hover {
+            background-color: var(--colorBrandBackgroundHover);
+        }
+    }
+
+    form {
+        margin: 0;
     }
 }
 
 .container {
+    width: 100%;
     max-width: 960px;
-}
-
-.border-top {
-    border-top: 1px solid #e5e5e5;
-}
-
-.border-bottom {
-    border-bottom: 1px solid #e5e5e5;
-}
-
-.box-shadow {
-    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.05);
-}
-
-button.accept-policy {
-    font-size: 1rem;
-    line-height: inherit;
-}
-
-body {
-    margin-bottom: 60px;
+    margin: 0 auto;
+    padding: var(--spacingVerticalXXL) var(--spacingHorizontalL);
+    flex-grow: 1;
 }
 
 .footer {
-    background-color: #27272fff;
-    position: absolute;
-    bottom: 0;
+    padding: var(--spacingVerticalS) var(--spacingHorizontalL);
+    font-size: var(--fontSizeBase200);
+    color: var(--colorNeutralForeground3);
+    background-color: var(--colorNeutralBackground2);
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacingHorizontalXXL);
+}
+
+@each $columns in 3, 4, 6, 9, 12 {
+    .col-md-#{$columns} {
+        flex: 1 1 100%;
+
+        @media (min-width: 768px) {
+            flex: 0 1 calc(#{$columns} / 12 * 100% - var(--spacingHorizontalXXL));
+        }
+    }
+}
+
+.mb-3 {
+    margin-bottom: var(--spacingVerticalL);
+}
+
+.w-100 {
     width: 100%;
-    white-space: nowrap;
-    line-height: 60px;
+}
+
+.text-danger,
+.field-validation-error,
+.validation-summary-errors {
+    color: var(--colorPaletteRedForeground1);
+}
+
+.text-success {
+    color: var(--colorPaletteGreenForeground1);
+}
+
+.text-info,
+.text-muted {
+    color: var(--colorNeutralForeground3);
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+// forms: a label above its input, as Fluent UI fields
+
+.form-floating {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--spacingVerticalXS);
+
+    // the validation message is after the label in the markup, but belongs below the input
+    > span {
+        order: -1;
+    }
+}
+
+.form-label,
+.control-label {
+    font-weight: var(--fontWeightSemibold);
+}
+
+.form-control {
+    width: 100%;
+    min-height: 32px;
+    padding: 0 var(--spacingHorizontalM);
+    font: inherit;
+    color: var(--colorNeutralForeground1);
+    background-color: var(--colorNeutralBackground1);
+    border: var(--strokeWidthThin) solid var(--colorNeutralStroke1);
+    border-bottom-color: var(--colorNeutralStrokeAccessible);
+    border-radius: var(--borderRadiusMedium);
+
+    &:hover {
+        border-color: var(--colorNeutralStroke1Hover);
+        border-bottom-color: var(--colorNeutralStrokeAccessibleHover);
+    }
+
+    &:focus {
+        outline: none;
+        border-bottom: var(--strokeWidthThick) solid var(--colorCompoundBrandStroke);
+    }
+
+    &:disabled {
+        color: var(--colorNeutralForegroundDisabled);
+        background-color: var(--colorTransparentBackground);
+        border-color: var(--colorNeutralStrokeDisabled);
+    }
+
+    &.input-validation-error {
+        border-color: var(--colorPaletteRedBorder2);
+    }
+
+    &::placeholder {
+        color: var(--colorNeutralForeground4);
+    }
+}
+
+// hidden by the "floating label" templates
+.form-floating > .form-control::placeholder {
+    color: transparent;
+}
+
+.checkbox label,
+.form-check-input {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacingHorizontalS);
+    accent-color: var(--colorCompoundBrandBackground);
+}
+
+.input-group {
+    display: flex;
+
+    .form-control {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .input-group-text {
+        display: flex;
+        align-items: center;
+        padding: 0 var(--spacingHorizontalM);
+        font-weight: var(--fontWeightSemibold);
+        border: var(--strokeWidthThin) solid var(--colorNeutralStroke1);
+        border-left: 0;
+        border-radius: 0 var(--borderRadiusMedium) var(--borderRadiusMedium) 0;
+    }
+
+    .form-control:disabled + .input-group-text {
+        border-color: var(--colorNeutralStrokeDisabled);
+    }
+}
+
+// buttons
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 var(--spacingHorizontalM);
+    font: inherit;
+    font-weight: var(--fontWeightSemibold);
+    text-decoration: none;
+    color: var(--colorNeutralForeground1);
+    background-color: var(--colorNeutralBackground1);
+    border: var(--strokeWidthThin) solid var(--colorNeutralStroke1);
+    border-radius: var(--borderRadiusMedium);
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--colorNeutralBackground1Hover);
+    }
+
+    &:focus-visible {
+        outline: var(--strokeWidthThick) solid var(--colorStrokeFocus2);
+    }
+}
+
+.btn-lg {
+    min-height: 40px;
+}
+
+.btn-primary,
+.btn-success {
+    color: var(--colorNeutralForegroundOnBrand);
+    background-color: var(--colorBrandBackground);
+    border-color: transparent;
+
+    &:hover {
+        color: var(--colorNeutralForegroundOnBrand);
+        background-color: var(--colorBrandBackgroundHover);
+    }
+}
+
+.btn-danger {
+    color: var(--colorNeutralForegroundOnBrand);
+    background-color: var(--colorPaletteRedBackground3);
+    border-color: transparent;
+
+    &:hover {
+        color: var(--colorNeutralForegroundOnBrand);
+        background-color: var(--colorPaletteRedForeground1);
+    }
+}
+
+.btn-link {
+    color: var(--colorBrandForegroundLink);
+    background: none;
+    border-color: transparent;
+}
+
+// messages
+
+.alert {
+    position: relative;
+    padding: var(--spacingVerticalM) var(--spacingHorizontalXXXL) var(--spacingVerticalM) var(--spacingHorizontalM);
+    margin-bottom: var(--spacingVerticalL);
+    border: var(--strokeWidthThin) solid var(--colorNeutralStroke1);
+    border-radius: var(--borderRadiusMedium);
+    background-color: var(--colorNeutralBackground3);
+}
+
+.alert-success {
+    background-color: var(--colorPaletteGreenBackground1);
+    border-color: var(--colorPaletteGreenBorder1);
+}
+
+.alert-warning {
+    background-color: var(--colorPaletteDarkOrangeBackground1);
+    border-color: var(--colorPaletteDarkOrangeBorder1);
+}
+
+.alert-danger {
+    background-color: var(--colorPaletteRedBackground1);
+    border-color: var(--colorPaletteRedBorder1);
+}
+
+.btn-close {
+    position: absolute;
+    top: var(--spacingVerticalS);
+    right: var(--spacingHorizontalS);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--borderRadiusMedium);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &::before {
+        content: "✕";
+    }
+
+    &:hover {
+        background-color: var(--colorSubtleBackgroundHover);
+    }
+}
+
+// account management navigation
+
+.nav-pills {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacingVerticalXXS);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .nav-link {
+        display: block;
+        padding: var(--spacingVerticalS) var(--spacingHorizontalM);
+        border-radius: var(--borderRadiusMedium);
+        color: var(--colorNeutralForeground2);
+        text-decoration: none;
+
+        &:hover {
+            background-color: var(--colorSubtleBackgroundHover);
+        }
+
+        &.active {
+            color: var(--colorNeutralForeground1);
+            font-weight: var(--fontWeightSemibold);
+            background-color: var(--colorSubtleBackgroundSelected);
+            box-shadow: inset 3px 0 0 var(--colorCompoundBrandStroke);
+        }
+    }
+}
+
+// recovery codes and other tables
+
+.recovery-code {
+    font-family: var(--fontFamilyMonospace);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+        padding: var(--spacingVerticalS) var(--spacingHorizontalM);
+        text-align: left;
+        border-bottom: var(--strokeWidthThin) solid var(--colorNeutralStroke2);
+    }
+}
+
+.lead {
+    font-size: var(--fontSizeBase400);
 }

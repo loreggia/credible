@@ -4,6 +4,8 @@
     <!--<TrimMode>full</TrimMode>-->
     <!--<PublishTrimmed>true</PublishTrimmed>
     <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>-->
+    <!-- Fills the import map and the fingerprint of blazor.webassembly.js in index.html (the SDK does this for JS only). -->
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <NpmCompileInputs>wwwroot/src/**/*.ts;wwwroot/src/**/*.scss;Components/**/*.scss;Pages/**/*.scss;../../node_modules/text-security/**/*</NpmCompileInputs>
   </PropertyGroup>
 
@@ -15,16 +17,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <TrimmerRootDescriptor Include="RootDescriptors.xml" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Authentication" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Http" />
-    <PackageReference Include="MudBlazor" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.Icons" />
   </ItemGroup>
 
   <ItemGroup>

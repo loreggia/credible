@@ -1,0 +1,26 @@
+@* An icon-only button whose text is shown as tooltip and used as its accessible name. *@
+<FluentButton Appearance="@Appearance"
+              IconOnly="true"
+              IconStart="@Icon"
+              Title="@Text"
+              aria-label="@Text"
+              Disabled="@Disabled"
+              OnClick="@OnClick" />
+
+@code
+{
+    [Parameter]
+    public ButtonAppearance Appearance { get; set; } = ButtonAppearance.Transparent;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter, EditorRequired]
+    public Icon Icon { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = null!;
+}

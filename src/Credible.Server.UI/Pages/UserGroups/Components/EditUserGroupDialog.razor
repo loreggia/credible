@@ -1,21 +1,25 @@
-﻿<MudDialog ContentClass="relative">
-    <DialogContent>
-        <MudForm @bind-IsValid="@_isValid">
-            <ValidateFormOnLoad />
-            <MudStack Spacing="4">
-                <MudTextField T="string" @bind-Value="@UserGroup.Name" Label="Name" Required Immediate />
-                <MudSelect Label="Users" T="Guid" @bind-SelectedValues="@UserGroup.Users" MultiSelection MultiSelectionTextFunc="@GetUserSelectionText" TransformOrigin="@Origin.BottomCenter">
-                    @foreach (var user in Users)
-                    {
-                        <MudSelectItem T="Guid" Value="@user.Uid">@user.Email</MudSelectItem>
-                    }
-                </MudSelect>
-            </MudStack>
-        </MudForm>
+﻿<FluentDialogBody>
+    <ChildContent>
+        <EditForm id="@_formId" Model="@UserGroup" OnValidSubmit="@Submit">
+            <DataAnnotationsValidator />
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
+                <FluentTextInput Label="Name" @bind-Value="@UserGroup.Name" Required="true" Immediate="true" Width="100%" Autofocus="true" />
+                <FluentSelect TOption="User"
+                              TValue="Guid"
+                              Label="Users"
+                              Multiple="true"
+                              Width="100%"
+                              Items="@Users"
+                              OptionText="@(u => u!.Email)"
+                              OptionValue="@(u => u!.Uid)"
+                              SelectedItems="@SelectedUsers"
+                              SelectedItemsChanged="@OnSelectedUsersChanged" />
+            </FluentStack>
+        </EditForm>
         <Loader IsLoading="@_isLoading" />
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="@Cancel">Cancel</MudButton>
-        <MudButton Color="@Color.Primary" Disabled="@(!_isValid || _isLoading)" OnClick="@Submit">Save</MudButton>
-    </DialogActions>
-</MudDialog>
+    </ChildContent>
+    <ActionTemplate>
+        <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@_isLoading">Save</FluentButton>
+    </ActionTemplate>
+</FluentDialogBody>

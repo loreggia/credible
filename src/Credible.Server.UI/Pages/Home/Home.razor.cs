@@ -58,20 +58,22 @@ public partial class Home
 
         _tiles =
         [
-            new("Folders", Icons.Material.Filled.Folder, "/secrets", () => CountAsync<FolderListItem>("Folders")),
-            new("Transforms", Icons.Material.Filled.Transform, "/transforms", () =>
+            new("Folders", new Icons.Regular.Size24.Folder(), "/secrets", () => CountAsync<FolderListItem>("Folders")),
+            new("Transforms", new Icons.Regular.Size24.ArrowSwap(), "/transforms", () =>
                 CountAsync<TransformListItem>("Transforms")
             ),
-            new("Clients", Icons.Material.Filled.PrivateConnectivity, "/clients", () =>
+            new("Clients", new Icons.Regular.Size24.PlugConnected(), "/clients", () =>
                 CountAsync<ClientListItem>("Clients")
             ),
         ];
 
         if (_isAdmin)
         {
-            _tiles.Add(new("Users", Icons.Material.Filled.Person, "/users", () => CountAsync<UserListItem>("Users")));
             _tiles.Add(
-                new("User Groups", Icons.Material.Filled.Group, "/usergroups", () =>
+                new("Users", new Icons.Regular.Size24.Person(), "/users", () => CountAsync<UserListItem>("Users"))
+            );
+            _tiles.Add(
+                new("User Groups", new Icons.Regular.Size24.People(), "/usergroups", () =>
                     CountAsync<UserGroupListItem>("UserGroups")
                 )
             );
@@ -139,12 +141,12 @@ public partial class Home
         }
     }
 
-    private sealed class CountTile(string label, string icon, string href, Func<Task<long?>> load)
+    private sealed class CountTile(string label, Icon icon, string href, Func<Task<long?>> load)
     {
         public long? Count { get; set; }
         public bool Failed { get; set; }
         public string Href { get; } = href;
-        public string Icon { get; } = icon;
+        public Icon Icon { get; } = icon;
         public bool IsLoading { get; set; } = true;
         public string Label { get; } = label;
         public Func<Task<long?>> Load { get; } = load;

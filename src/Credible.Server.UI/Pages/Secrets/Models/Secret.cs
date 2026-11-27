@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace Credible.Server.UI.Pages.Secrets.Models;
@@ -21,6 +22,8 @@ public class Secret
 
     public List<SecretFile> Files { get; } = [];
     public Guid FolderUid { get; }
+
+    [Required]
     public string? Name { get; set; }
     public Guid? Uid { get; set; }
     public string? Value { get; set; }

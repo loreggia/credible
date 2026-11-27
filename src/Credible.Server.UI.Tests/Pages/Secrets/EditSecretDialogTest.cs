@@ -5,8 +5,8 @@ using Credible.Shared.Models;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.JSInterop;
-using MudBlazor;
 
 namespace Credible.Server.UI.Tests.Pages.Secrets;
 
@@ -59,7 +59,7 @@ public class EditSecretDialogTest : UiTest
         download.SetVoidResult();
 
         var component = await RenderDialogAsync();
-        await FindIconButton(component, Icons.Material.Filled.FileDownload).ClickAsync(new());
+        await FindByLabel(component, "Download").ClickAsync(new());
 
         var invocation = download.Invocations.Single();
         await Assert.That(invocation.Arguments.Count).IsEqualTo(2);
@@ -67,7 +67,7 @@ public class EditSecretDialogTest : UiTest
             .That(invocation.Arguments[0])
             .IsEqualTo($"https://server/api/v1/Secrets/File/{FileUid}?ott=one-time-token");
         await Assert.That(invocation.Arguments[1]).IsEqualTo("file.txt");
-        await Assert.That(SnackbarMessages).IsEmpty();
+        await Assert.That(ToastMessages).IsEmpty();
     }
 
     [Test]
@@ -76,9 +76,9 @@ public class EditSecretDialogTest : UiTest
         FailImport(Module, "not found");
 
         var component = await RenderDialogAsync();
-        await FindIconButton(component, Icons.Material.Filled.FileDownload).ClickAsync(new());
+        await FindByLabel(component, "Download").ClickAsync(new());
 
-        var messages = SnackbarMessages.ToList();
+        var messages = ToastMessages.ToList();
         await Assert.That(messages).Count().IsEqualTo(2);
         await Assert.That(messages[0]).Contains("not found");
         await Assert.That(messages[1]).IsEqualTo("File download is not available.");
@@ -91,29 +91,29 @@ public class EditSecretDialogTest : UiTest
         module.SetupVoid("triggerFileDownload", _ => true).SetException(new JSException("blocked"));
 
         var component = await RenderDialogAsync();
-        var button = FindIconButton(component, Icons.Material.Filled.FileDownload);
+        var button = FindByLabel(component, "Download");
         await button.ClickAsync(new());
 
-        await Assert.That(SnackbarMessages.Single()).Contains("blocked");
+        await Assert.That(ToastMessages.Single()).Contains("blocked");
         // the dialog isn't left loading
-        await Assert
-            .That(FindIconButton(component, Icons.Material.Filled.FileDownload).HasAttribute("disabled"))
-            .IsFalse();
+        await Assert.That(FindByLabel(component, "Download").HasAttribute("disabled")).IsFalse();
     }
 
-    private async Task<IRenderedComponent<IComponent>> RenderDialogAsync()
+    private async Task<IRenderedComponent<FluentProviders>> RenderDialogAsync()
     {
-        // as in the app: shown by the dialog service, rendered by the provider
-        var provider = Context.Render<MudDialogProvider>();
-        var parameters = new DialogParameters<EditSecretDialog>
-        {
-            { d => d.FolderUid, FolderUid },
-            { d => d.SecretUid, SecretUid },
-        };
-        await provider.InvokeAsync(() =>
-            Context.Services.GetRequiredService<IDialogService>().ShowAsync<EditSecretDialog>("Edit", parameters)
+        // as in the app: shown by the dialog service, rendered by the provider; the task completes when it's closed
+        var provider = Providers;
+        _ = provider.InvokeAsync(() =>
+            Context
+                .Services.GetRequiredService<IDialogService>()
+                .ShowDrawerAsync<EditSecretDialog>(options =>
+                {
+                    options.Header.Title = "Edit";
+                    options.Parameters.Add(nameof(EditSecretDialog.FolderUid), FolderUid);
+                    options.Parameters.Add(nameof(EditSecretDialog.SecretUid), SecretUid);
+                })
         );
-        provider.WaitForElement(".mud-list");
+        provider.WaitForElement("[data-file]");
         return provider;
     }
 

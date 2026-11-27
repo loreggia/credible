@@ -2,21 +2,43 @@
 
 <AuthorizeView>
     <Authorized>
-        <AppBarButton Href="/Identity/Account/Manage" ForceLoad>
-            Hello, @(context.User.Identity!.Name)
-        </AppBarButton>
-        <AppBarButton OnClick="@SignOut">
-            Sign out
-        </AppBarButton>
+        <FluentProfileMenu Title="@context.User.Identity?.Name" ImageInitials="@GetInitials(context.User.Identity?.Name)">
+            <FluentProfilePopover FullName="@context.User.Identity?.Name"
+                                  HeaderLinkLabel="Sign out"
+                                  OnHeaderLinkClick="@SignOut"
+                                  FooterLinkLabel="Manage account"
+                                  OnFooterLinkClick="@ManageAccount"
+                                  Width="300px" />
+        </FluentProfileMenu>
     </Authorized>
     <NotAuthorized>
-        <AppBarButton Href="/authentication/register">Register</AppBarButton>
-        <AppBarButton Href="/authentication/login">Sign in</AppBarButton>
+        <FluentAnchorButton Href="/authentication/register" Appearance="ButtonAppearance.Transparent" Class="fluent-header-hover" Color="var(--colorNeutralForegroundOnBrand)">
+            Register
+        </FluentAnchorButton>
+        <FluentAnchorButton Href="/authentication/login" Appearance="ButtonAppearance.Transparent" Class="fluent-header-hover" Color="var(--colorNeutralForegroundOnBrand)">
+            Sign in
+        </FluentAnchorButton>
     </NotAuthorized>
 </AuthorizeView>
 
 @code
 {
+    private static string GetInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "?";
+        }
+
+        var parts = name.Split(['@', '.', ' ', '-', '_'], StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    }
+
+    private void ManageAccount()
+    {
+        Navigation.NavigateTo("/Identity/Account/Manage", forceLoad: true);
+    }
+
     private void SignOut()
     {
         Navigation.NavigateToLogout("authentication/logout");

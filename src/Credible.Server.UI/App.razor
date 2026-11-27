@@ -1,8 +1,4 @@
-﻿<MudThemeProvider IsDarkMode="true" Theme="@_theme" />
-<MudDialogProvider />
-<MudSnackbarProvider />
-
-<CascadingAuthenticationState>
+﻿<CascadingAuthenticationState>
     <Router AppAssembly="@typeof(App).Assembly">
         <Found Context="routeData">
             <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
@@ -13,7 +9,9 @@
                     }
                     else
                     {
-                        <p role="alert">You are not authorized to access this resource.</p>
+                        <FluentMessageBar Intent="MessageBarIntent.Error" role="alert">
+                            You are not authorized to access this resource.
+                        </FluentMessageBar>
                     }
                 </NotAuthorized>
             </AuthorizeRouteView>
@@ -27,19 +25,3 @@
         </NotFound>
     </Router>
 </CascadingAuthenticationState>
-
-@code
-{
-    private readonly MudTheme _theme = new ()
-    {
-        Typography = new()
-        {
-            H1 = new H1Typography { FontSize = "4rem" },
-            H2 = new H2Typography { FontSize = "3rem" },
-            H3 = new H3Typography { FontSize = "2rem" },
-            H4 = new H4Typography { FontSize = "1.75rem" },
-            H5 = new H5Typography { FontSize = "1.5rem" },
-            H6 = new H6Typography { FontSize = "1.25rem" }
-        }
-    };
-}

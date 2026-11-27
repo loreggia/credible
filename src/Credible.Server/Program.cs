@@ -92,9 +92,6 @@ try
         app.UseHttpsRedirection();
     }
 
-    app.UseBlazorFrameworkFiles();
-    app.UseStaticFiles();
-
     app.UseRouting();
 
     app.UseAuthentication();
@@ -102,9 +99,20 @@ try
 
     app.MapDefaultEndpoints();
 
+    // Serves the server's and the UI's static files from the build manifest: fingerprinted URLs are cached for good,
+    // the others (e.g. css/Global.css) are revalidated, so a deploy is picked up right away.
+    app.MapStaticAssets();
+
     app.MapRazorPages();
     app.MapControllers();
-    app.MapFallbackToFile("index.html");
+    // index.html links the current fingerprinted scripts, so browsers must revalidate it as well.
+    app.MapFallbackToFile(
+        "index.html",
+        new StaticFileOptions
+        {
+            OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache",
+        }
+    );
 
     app.MapOpenApi();
     app.MapScalarApiReference("/docs/", options =>

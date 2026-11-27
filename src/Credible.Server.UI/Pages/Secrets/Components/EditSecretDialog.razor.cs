@@ -14,10 +14,11 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 public partial class EditSecretDialog : IAsyncDisposable
 {
     private readonly List<Guid> _deletedFiles = [];
+    private readonly string _fileInputId = $"file-input-{Guid.NewGuid():N}";
+    private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private string? _baseAddress;
     private IJSObjectReference? _fileDownloadModule;
     private bool _isLoading;
-    private bool _isValid;
     private Secret? _secret;
     private bool _valueInputDots = true;
 
@@ -31,13 +32,13 @@ public partial class EditSecretDialog : IAsyncDisposable
     public IJSRuntime JsRuntime { get; set; } = null!;
 
     [CascadingParameter]
-    public IMudDialogInstance MudDialog { get; set; } = null!;
+    public IDialogInstance Dialog { get; set; } = null!;
 
     [Parameter]
     public Guid? SecretUid { get; set; }
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
     public async ValueTask DisposeAsync()
     {
@@ -62,7 +63,7 @@ public partial class EditSecretDialog : IAsyncDisposable
         }
         catch (JSException ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
     }
 
@@ -72,7 +73,7 @@ public partial class EditSecretDialog : IAsyncDisposable
         _baseAddress = HttpClient.BaseAddress?.ToString().TrimEnd('/');
     }
 
-    private void Cancel() => MudDialog.Cancel();
+    private Task CancelAsync() => Dialog.CancelAsync();
 
     private void ChangeValueInputType()
     {
@@ -97,7 +98,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     {
         if (_fileDownloadModule == null)
         {
-            Snackbar.Add("File download is not available.", Severity.Error);
+            await Notifications.ShowErrorAsync("File download is not available.");
             return;
         }
 
@@ -112,7 +113,7 @@ public partial class EditSecretDialog : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {
@@ -149,14 +150,14 @@ public partial class EditSecretDialog : IAsyncDisposable
             }
             else
             {
-                Snackbar.Add("Failed to load secret.", Severity.Error);
-                MudDialog.Cancel();
+                await Notifications.ShowErrorAsync("Failed to load secret.");
+                await Dialog.CancelAsync();
             }
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
-            MudDialog.Cancel();
+            await Notifications.HandleExceptionAsync(ex);
+            await Dialog.CancelAsync();
         }
         finally
         {
@@ -200,18 +201,18 @@ public partial class EditSecretDialog : IAsyncDisposable
                 response = await HttpClient.PutAsync($"Secrets/{_secret.Uid}", content);
             }
 
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
 
             if (response.IsSuccessStatusCode)
             {
-                MudDialog.Close();
+                await Dialog.CloseAsync();
             }
 
             response.Dispose();
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {

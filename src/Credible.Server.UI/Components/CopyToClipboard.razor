@@ -1,10 +1,48 @@
-﻿<div class="@CssClass.Create("wrapper", Class).Add("no-top-margin", DisableTopMargin)" style="@Style">
-    <MudField Label="@Label"
-              Adornment="@Adornment.End"
-              AdornmentIcon="@Icons.Material.Filled.ContentCopy"
-              OnAdornmentClick="@OnCopy"
-              Underline="@Underline"
-              FullWidth="@FullWidth">
-        @Text
-    </MudField>
-</div>
+﻿@if (Inline)
+{
+    <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="4px" Width="auto" Class="@Class" Style="@Style">
+        <FluentText Style="@ControlStyle">@Text</FluentText>
+        @CopyButton
+    </FluentStack>
+}
+else if (Multiline)
+{
+    <FluentStack VerticalAlignment="VerticalAlignment.Bottom" HorizontalGap="4px" Width="@(FullWidth ? "100%" : null)" Class="@Class" Style="@Style">
+        <FluentTextArea Value="@Text"
+                        ReadOnly="true"
+                        Label="@Label"
+                        AriaLabel="@(Label ?? "Copyable text")"
+                        AutoResize="true"
+                        Width="100%"
+                        ControlStyle="@ControlStyle" />
+        @CopyButton
+    </FluentStack>
+}
+else
+{
+    <FluentTextInput Value="@Text"
+                     ReadOnly="true"
+                     Label="@Label"
+                     AriaLabel="@(Label ?? "Copyable text")"
+                     Width="@(FullWidth ? "100%" : null)"
+                     Class="@Class"
+                     Style="@Style"
+                     ControlStyle="@ControlStyle">
+        <EndTemplate>
+            @CopyButton
+        </EndTemplate>
+    </FluentTextInput>
+}
+
+@code
+{
+    private string? ControlStyle => Monospace ? "font-family: var(--fontFamilyMonospace);" : null;
+
+    private RenderFragment CopyButton =>
+        @<FluentButton Appearance="ButtonAppearance.Transparent"
+                       IconOnly="true"
+                       IconStart="@(_copied ? CopiedIcon : CopyIcon)"
+                       Title="Copy to clipboard"
+                       aria-label="Copy to clipboard"
+                       OnClick="@OnCopy" />;
+}

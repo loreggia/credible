@@ -7,6 +7,7 @@ namespace Credible.Server.UI.Components;
 public partial class IconSelection : IAsyncDisposable
 {
     private const int ItemHeight = 32;
+    private static readonly Icon DefaultIcon = new Icons.Regular.Size20.Folder();
 
     private readonly List<string> _filteredIcons = [];
     private readonly string _id = Guid.NewGuid().ToString("N");
@@ -102,7 +103,7 @@ public partial class IconSelection : IAsyncDisposable
         }
     }
 
-    private async Task OnSearchValueChanged(string value)
+    private async Task OnSearchValueChanged(string? value)
     {
         _searchValue = value;
         UpdateFilteredIcons();
@@ -126,13 +127,13 @@ public partial class IconSelection : IAsyncDisposable
 
     private class ListItem
     {
-        public ListItem(string name, string? icon)
+        public ListItem(string name, Icon? icon)
         {
             Name = name;
             Icon = icon;
         }
 
-        public string? Icon { get; }
+        public Icon? Icon { get; }
         public string Name { get; }
     }
 }

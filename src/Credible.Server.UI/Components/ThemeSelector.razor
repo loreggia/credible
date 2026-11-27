@@ -1,0 +1,56 @@
+@inject IThemeService ThemeService
+
+<FluentButton Id="theme-selector"
+              Appearance="ButtonAppearance.Transparent"
+              IconOnly="true"
+              Class="fluent-header-hover"
+              Title="Theme">
+    <FluentIcon Class="hidden-if-light" Value="@(new Icons.Regular.Size20.WeatherMoon().WithColor(SystemColors.Neutral.ForegroundOnBrand))" />
+    <FluentIcon Class="hidden-if-dark" Value="@(new Icons.Regular.Size20.WeatherSunny().WithColor(SystemColors.Neutral.ForegroundOnBrand))" />
+</FluentButton>
+
+<FluentMenu Trigger="theme-selector" OnCheckedChanged="@OnCheckedChangedAsync">
+    <FluentMenuList>
+        @foreach (var mode in Modes)
+        {
+            <FluentMenuItem Role="MenuItemRole.Radio" Checked="@(mode == _mode)">@mode</FluentMenuItem>
+        }
+    </FluentMenuList>
+</FluentMenu>
+
+@code
+{
+    private static readonly ThemeMode[] Modes = [ThemeMode.System, ThemeMode.Light, ThemeMode.Dark];
+
+    private ThemeMode _mode = ThemeMode.System;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (firstRender)
+        {
+            var settings = await ThemeService.GetThemeSettingsAsync();
+            var mode = settings?.Mode ?? ThemeMode.System;
+
+            if (mode != _mode)
+            {
+                _mode = mode;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task OnCheckedChangedAsync(MenuItemEventArgs args)
+    {
+        if (args.Checked != true || !Enum.TryParse<ThemeMode>(args.Text, out var mode))
+        {
+            return;
+        }
+
+        _mode = mode;
+
+        // The library stores the selected mode in the local storage and follows the system setting for "System".
+        await ThemeService.SetThemeAsync(mode);
+    }
+}

@@ -1,13 +1,19 @@
-﻿<MudNavMenu>
-    <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
-    <MudNavLink Href="/secrets" Icon="@Icons.Material.Filled.Key">Secrets</MudNavLink>
-    <MudNavLink Href="/transforms" Icon="@Icons.Material.Filled.Transform">Transforms</MudNavLink>
-    <MudNavGroup Title="Security" Icon="@Icons.Material.Filled.Security">
-        <MudNavLink Href="/clients" Icon="@Icons.Material.Filled.PrivateConnectivity">Clients</MudNavLink>
+﻿<FluentNav Style="height: 100%;" UseIcons="true">
+    <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Regular.Size20.Home())" IconActive="@(new Icons.Filled.Size20.Home())">
+        Home
+    </FluentNavItem>
+    <FluentNavItem Href="/secrets" IconRest="@(new Icons.Regular.Size20.Key())" IconActive="@(new Icons.Filled.Size20.Key())">
+        Secrets
+    </FluentNavItem>
+    <FluentNavItem Href="/transforms" IconRest="@(new Icons.Regular.Size20.ArrowSwap())" IconActive="@(new Icons.Filled.Size20.ArrowSwap())">
+        Transforms
+    </FluentNavItem>
+    <FluentNavCategory Title="Security" Expanded="true" IconRest="@(new Icons.Regular.Size20.Shield())" IconActive="@(new Icons.Filled.Size20.Shield())">
+        <FluentNavItem Href="/clients">Clients</FluentNavItem>
         <AuthorizeView Roles="@SharedGlobals.Roles.Admin">
-            <MudNavLink Href="/users" Icon="@Icons.Material.Filled.Person">Users</MudNavLink>
-            <MudNavLink Href="/usergroups" Icon="@Icons.Material.Filled.Group">User Groups</MudNavLink>
-            <MudNavLink Href="/audit" Icon="@Icons.Material.Filled.List">Audit</MudNavLink>
+            <FluentNavItem Href="/users">Users</FluentNavItem>
+            <FluentNavItem Href="/usergroups">User Groups</FluentNavItem>
+            <FluentNavItem Href="/audit">Audit</FluentNavItem>
         </AuthorizeView>
-    </MudNavGroup>
-</MudNavMenu>
+    </FluentNavCategory>
+</FluentNav>

@@ -1,0 +1,30 @@
+@* The toolbar above a data grid: actions at the start, a search box at the end. *@
+<FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
+    @ChildContent
+    <FluentSpacer />
+    @if (SearchValueChanged.HasDelegate)
+    {
+        <FluentTextInput Value="@SearchValue"
+                         ValueChanged="@SearchValueChanged"
+                         Immediate="true"
+                         ImmediateDelay="500"
+                         Placeholder="Search"
+                         AriaLabel="Search">
+            <StartTemplate>
+                <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />
+            </StartTemplate>
+        </FluentTextInput>
+    }
+</FluentStack>
+
+@code
+{
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string? SearchValue { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> SearchValueChanged { get; set; }
+}

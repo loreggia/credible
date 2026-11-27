@@ -10,10 +10,11 @@ namespace Credible.Server.UI.Pages.UserGroups;
 
 public partial class UserGroups
 {
+    private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
     private readonly List<User> _users = [];
+    private FluentDataGrid<UserGroup> _grid = null!;
     private bool _isLoading;
     private string? _searchValue;
-    private MudTable<UserGroup> _table = null!;
 
     [Inject]
     public IDialogService DialogService { get; set; } = null!;
@@ -22,7 +23,7 @@ public partial class UserGroups
     public HttpClient HttpClient { get; set; } = null!;
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
     protected override async Task OnInitializedAsync()
     {
@@ -36,13 +37,13 @@ public partial class UserGroups
 
     private async Task DeleteAsync(UserGroup group)
     {
-        var confirmation = await DialogService.ShowMessageBoxAsync(
-            "Confirmation",
+        var confirmed = await DialogService.ConfirmAsync(
+            "Delete User Group",
             $"Are you sure you want to delete the user group '{group.Name}'?",
-            cancelText: "Cancel"
+            "Delete"
         );
 
-        if (confirmation != true)
+        if (!confirmed)
         {
             return;
         }
@@ -52,13 +53,13 @@ public partial class UserGroups
             _isLoading = true;
 
             using var response = await HttpClient.DeleteAsync($"UserGroups/{group.Uid}");
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
 
-            await _table.ReloadServerData();
+            await _grid.RefreshDataAsync();
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {
@@ -71,27 +72,28 @@ public partial class UserGroups
         await ShowEditDialogAsync("Edit User Group", group);
     }
 
-    private async Task<TableData<UserGroup>> GetDataAsync(TableState tableState, CancellationToken ct)
+    private async ValueTask<GridItemsProviderResult<UserGroup>> GetDataAsync(
+        GridItemsProviderRequest<UserGroup> gridRequest
+    )
     {
-        var result = new TableData<UserGroup>();
-
         try
         {
             var request = new UserGroupListRequest
             {
-                PageIndex = tableState.Page,
-                PageSize = tableState.PageSize,
+                PageIndex = gridRequest.GetPageIndex(),
+                PageSize = gridRequest.GetPageSize(),
                 Filter = _searchValue,
             };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<UserGroupListItem>>(
                 "UserGroups",
                 request,
-                ct
+                gridRequest.CancellationToken
             );
             if (response?.Items != null)
             {
-                result.Items = response.Items.Select(i => new UserGroup { Uid = i.Uid, Name = i.Name }).ToList();
-                result.TotalItems = (int)response.TotalCount;
+                return response
+                    .Items.Select(i => new UserGroup { Uid = i.Uid, Name = i.Name })
+                    .ToGridResult(response.TotalCount);
             }
         }
         catch (AccessTokenNotAvailableException ex)
@@ -99,7 +101,7 @@ public partial class UserGroups
             ex.Redirect();
         }
 
-        return result;
+        return GridRequestExtensions.EmptyGridResult<UserGroup>();
     }
 
     private async Task LoadUsersAsync()
@@ -123,10 +125,11 @@ public partial class UserGroups
         }
     }
 
-    private async Task SearchValueChangedAsync(string value)
+    private async Task SearchValueChangedAsync(string? value)
     {
         _searchValue = value;
-        await _table.ReloadServerData();
+        await _pagination.SetCurrentPageIndexAsync(0);
+        await _grid.RefreshDataAsync();
     }
 
     private async Task ShowEditDialogAsync(string title, UserGroup userGroup)
@@ -143,17 +146,16 @@ public partial class UserGroups
             }
         }
 
-        var parameters = new DialogParameters
+        var result = await DialogService.ShowDialogAsync<EditUserGroupDialog>(options =>
         {
-            { nameof(EditUserGroupDialog.UserGroup), userGroup },
-            { nameof(EditUserGroupDialog.Users), _users },
-        };
-        var dialog = await DialogService.ShowAsync<EditUserGroupDialog>(title, parameters);
-        var result = await dialog.Result;
+            options.Header.Title = title;
+            options.Parameters.Add(nameof(EditUserGroupDialog.UserGroup), userGroup);
+            options.Parameters.Add(nameof(EditUserGroupDialog.Users), _users);
+        });
 
-        if (result is not { Canceled: true })
+        if (!result.Cancelled)
         {
-            await _table.ReloadServerData();
+            await _grid.RefreshDataAsync();
         }
     }
 }

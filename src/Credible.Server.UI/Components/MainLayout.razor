@@ -1,29 +1,25 @@
 ﻿@inherits LayoutComponentBase
 
-<MudLayout>
-    <MudAppBar Elevation="1">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@DrawerToggle" />
-        <MudText Typo="Typo.h5">Credible</MudText>
-        <MudSpacer />
-        <TopBar />
-    </MudAppBar>
-    <MudDrawer @bind-Open="@_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
+<FluentLayout Height="100dvh">
+    <FluentLayoutItem Area="@LayoutArea.Header">
+        <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px">
+            <FluentLayoutHamburger PanelHeader="Credible" />
+            <FluentText As="TextTag.Span" Size="TextSize.Size500" Weight="TextWeight.Semibold">Credible</FluentText>
+            <FluentSpacer />
+            <ThemeSelector />
+            <TopBar />
+        </FluentStack>
+    </FluentLayoutItem>
+
+    <FluentLayoutItem Area="@LayoutArea.Navigation" Width="240px">
         <SideBar />
-    </MudDrawer>
-    <MudMainContent>
-        <MudContainer Fixed Class="py-4">
+    </FluentLayoutItem>
+
+    <FluentLayoutItem Area="@LayoutArea.Content" Padding="@Padding.All4">
+        <FluentErrorBoundary>
             @Body
-        </MudContainer>
-    </MudMainContent>
-    <MudPopoverProvider />
-</MudLayout>
+        </FluentErrorBoundary>
+    </FluentLayoutItem>
+</FluentLayout>
 
-@code
-{
-    private bool _drawerOpen = true;
-
-    private void DrawerToggle()
-    {
-        _drawerOpen = !_drawerOpen;
-    }
-}
+<FluentProviders />

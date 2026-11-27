@@ -9,8 +9,8 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 
 public partial class EditFolderDialog
 {
+    private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private bool _isLoading;
-    private bool _isValid;
 
     [Parameter, Required]
     public Folder Folder { get; set; } = null!;
@@ -19,12 +19,12 @@ public partial class EditFolderDialog
     public HttpClient HttpClient { get; set; } = null!;
 
     [CascadingParameter]
-    public IMudDialogInstance MudDialog { get; set; } = null!;
+    public IDialogInstance Dialog { get; set; } = null!;
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
-    private void Cancel() => MudDialog.Cancel();
+    private Task CancelAsync() => Dialog.CancelAsync();
 
     private async Task Submit()
     {
@@ -61,7 +61,7 @@ public partial class EditFolderDialog
 
             if (!response.IsSuccessStatusCode)
             {
-                Snackbar.HandleResponse(response);
+                await Notifications.HandleResponseAsync(response);
                 return;
             }
 
@@ -92,18 +92,18 @@ public partial class EditFolderDialog
                 );
             }
 
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
 
             if (response.IsSuccessStatusCode)
             {
-                MudDialog.Close();
+                await Dialog.CloseAsync();
             }
 
             response.Dispose();
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {
