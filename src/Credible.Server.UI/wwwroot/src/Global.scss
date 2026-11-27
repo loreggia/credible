@@ -2,6 +2,12 @@
     font-family: text-security-disc;
 }
 
+h1,
+h2,
+h3 {
+    font-family: var(--credibleFontFamilyDisplay);
+}
+
 h1:focus,
 h1:focus-visible {
     outline: none;
@@ -15,18 +21,29 @@ h1:focus-visible {
     margin: 20vh auto 1rem auto;
 }
 
+// The Fluent UI tokens aren't set yet while the app loads, so the brand colors are given here.
 .loading-progress circle {
     fill: none;
-    stroke: #565656;
+    stroke: #e0e8ea;
     stroke-width: 0.6rem;
     transform-origin: 50% 50%;
     transform: rotate(-90deg);
 }
 
 .loading-progress circle:last-child {
-    stroke: #1b6ec2;
+    stroke: #007075;
     stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
     transition: stroke-dasharray 0.05s ease-in-out;
+}
+
+@media (prefers-color-scheme: dark) {
+    .loading-progress circle {
+        stroke: #253033;
+    }
+
+    .loading-progress circle:last-child {
+        stroke: #4fa1a5;
+    }
 }
 
 .loading-progress-text {
@@ -75,6 +92,24 @@ h1:focus-visible {
         top: 0.5rem;
         right: 0.75rem;
         cursor: pointer;
+    }
+}
+
+// the "Credible" logo and name in the header
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacingHorizontalS);
+    color: var(--colorNeutralForegroundOnBrand);
+    text-decoration: none;
+    font-family: var(--credibleFontFamilyDisplay);
+    font-size: var(--fontSizeBase500);
+    line-height: var(--lineHeightBase500);
+    font-weight: 700;
+
+    img {
+        height: 24px;
+        width: auto;
     }
 }
 

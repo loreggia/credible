@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Credible</title>
     <base href="/" />
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
     <!-- Avoid a white flash before the Fluent UI styles are applied -->
     <style>
@@ -18,6 +21,11 @@
 
     <!-- The build can't fingerprint stylesheet links; the server makes browsers revalidate them (no-cache + ETag) -->
     <link rel="stylesheet" href="lib/text-security/text-security.css" type="text/css" />
+    <link rel="stylesheet" href="lib/fonts/inter/index.css" />
+    <link rel="stylesheet" href="lib/fonts/manrope/index.css" />
+    <link rel="stylesheet" href="lib/fonts/jetbrains-mono/index.css" />
+    <!-- The Credible brand ramp and fonts as Fluent UI design tokens (generated from branding/brand.json) -->
+    <link rel="stylesheet" href="css/brand.css" />
     <link rel="stylesheet" href="css/Global.css" />
     <!-- Scoped styles of the app and the Fluent UI Blazor library -->
     <link rel="stylesheet" href="Credible.Server.UI.styles.css" />

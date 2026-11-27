@@ -14,7 +14,7 @@ public class CustomHelpAction : SynchronousCommandLineAction
 
     public override int Invoke(ParseResult parseResult)
     {
-        AnsiConsole.Write(new FigletText("Credible CLI").Color(Color.Green));
+        Banner.Write(AnsiConsole.Console);
         return _defaultHelp.Invoke(parseResult);
     }
 }
