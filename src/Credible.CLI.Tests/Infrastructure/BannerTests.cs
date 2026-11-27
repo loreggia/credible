@@ -1,9 +1,10 @@
+using System.Text.RegularExpressions;
 using Credible.CLI.Infrastructure;
 using Spectre.Console;
 
 namespace Credible.CLI.Tests.Infrastructure;
 
-public class BannerTests
+public partial class BannerTests
 {
     [Test]
     public async Task Write_WithUnicode_DrawsTheMark()
@@ -12,8 +13,9 @@ public class BannerTests
 
         Banner.Write(console);
 
-        await Assert.That(output.ToString()).Contains("│ ■   credible cli  v");
-        await Assert.That(output.ToString()).Contains("╭───");
+        var text = PlainText(output);
+        await Assert.That(text).Contains("│ ■   credible cli  v");
+        await Assert.That(text).Contains("╭───");
     }
 
     [Test]
@@ -23,9 +25,16 @@ public class BannerTests
 
         Banner.Write(console);
 
-        await Assert.That(output.ToString()).StartsWith("(# credible cli v");
-        await Assert.That(output.ToString()).DoesNotContain("■");
+        var text = PlainText(output);
+        await Assert.That(text).StartsWith("(# credible cli v");
+        await Assert.That(text).DoesNotContain("■");
     }
+
+    // the console may still write styles (e.g. bold) as escape codes
+    private static string PlainText(StringWriter output) => AnsiEscapeCode().Replace(output.ToString(), "");
+
+    [GeneratedRegex(@"\e\[[0-9;]*m")]
+    private static partial Regex AnsiEscapeCode();
 
     private static (IAnsiConsole Console, StringWriter Output) CreateConsole(bool unicode)
     {
