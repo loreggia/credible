@@ -31,6 +31,7 @@
   <Folder Name="/Tests/">
     <Project Path="src/Credible.CLI.Tests/Credible.CLI.Tests.csproj" />
     <Project Path="src/Credible.Server.Tests/Credible.Server.Tests.csproj" />
+    <Project Path="src/Credible.Server.UI.Tests/Credible.Server.UI.Tests.csproj" />
     <Project Path="src/Credible.Shared.Tests/Credible.Shared.Tests.csproj" />
     <Project Path="src/Credible.Tests.Common/Credible.Tests.Common.csproj" />
     <Project Path="src/Credible.Transforms.Tests/Credible.Transforms.Tests.csproj" />
