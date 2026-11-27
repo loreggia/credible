@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "aspire": {
+      "command": "aspire",
+      "args": ["agent", "mcp"]
+    },
+    "fluent-ui-blazor": {
+      "command": "dotnet",
+      "args": ["tool", "run", "fluentui-mcp"]
+    }
+  }
+}

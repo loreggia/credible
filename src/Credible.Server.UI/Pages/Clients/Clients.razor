@@ -1,62 +1,21 @@
-﻿@page "/clients"
+@page "/clients"
 
 <PageHeader Title="Clients" />
 
-<MudTable T="Client"
-          @ref="@_table"
-          ServerData="@GetDataAsync"
-          Dense
-          Hover>
-    <ToolBarContent>
-        <MudTooltip Text="Create Client">
-            <MudIconButton Icon="@Icons.Material.Filled.Add" OnClick="@OnAdd"/>
-        </MudTooltip>
-        <MudSpacer/>
-        <MudTextField T="string"
-                      Value="@_searchValue"
-                      ValueChanged="@SearchValueChangedAsync"
-                      Placeholder="Search"
-                      Adornment="@Adornment.Start"
-                      AdornmentIcon="@Icons.Material.Filled.Search"
-                      IconSize="@Size.Medium"
-                      Class="mt-0"
-                      Immediate
-                      DebounceInterval="500"/>
-    </ToolBarContent>
-    <ColGroup>
-        <col />
-        <col />
-        <col style="width: 1%;" />
-    </ColGroup>
-    <HeaderContent>
-        <MudTh>Name</MudTh>
-        <MudTh>Client ID</MudTh>
-        <MudTh></MudTh>
-    </HeaderContent>
-    <RowTemplate>
-        <MudTd DataLabel="Name">@context.Name</MudTd>
-        <MudTd DataLabel="ClientId">@context.Id</MudTd>
-        <MudTd>
-            <div class="d-flex justify-end">
-                <MudTooltip Text="Edit">
-                    <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="@(() => OnEdit(context))" />
-                </MudTooltip>
-                <MudTooltip Text="Reset Secret">
-                    <MudIconButton Icon="@Icons.Material.Filled.ReplayCircleFilled" OnClick="@(() => OnResetSecret(context))" />
-                </MudTooltip>
-                <MudTooltip Text="Delete">
-                    <MudIconButton Icon="@Icons.Material.Filled.Delete" OnClick="@(() => OnDelete(context))" />
-                </MudTooltip>
-            </div>
-        </MudTd>
-    </RowTemplate>
-    <NoRecordsContent>
-        <MudText>No matching records found</MudText>
-    </NoRecordsContent>
-    <LoadingContent>
-        <MudText>Loading...</MudText>
-    </LoadingContent>
-    <PagerContent>
-        <MudTablePager />
-    </PagerContent>
-</MudTable>
+<GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
+    <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@OnAdd">Create Client</FluentButton>
+</GridToolbar>
+
+<FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)">
+    <ChildContent>
+        <PropertyColumn Title="Name" Property="@(c => c.Name)" Sortable="false" />
+        <PropertyColumn Title="Client ID" Property="@(c => c.Id)" Sortable="false" />
+        <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+            <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => OnEdit(context))" />
+            <IconButton Icon="@(new Icons.Regular.Size20.KeyReset())" Text="Reset Secret" OnClick="@(() => OnResetSecret(context))" />
+            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Delete" OnClick="@(() => OnDelete(context))" />
+        </TemplateColumn>
+    </ChildContent>
+    <EmptyContent>No matching records found</EmptyContent>
+</FluentDataGrid>
+<FluentPaginator State="@_pagination" />

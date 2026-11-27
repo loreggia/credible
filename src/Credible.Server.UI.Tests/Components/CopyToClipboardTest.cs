@@ -1,6 +1,5 @@
 using Credible.Server.UI.Components;
 using Microsoft.JSInterop;
-using MudBlazor;
 
 namespace Credible.Server.UI.Tests.Components;
 
@@ -13,7 +12,7 @@ public class CopyToClipboardTest : UiTest
     {
         Context.JSInterop.SetupModule(Module);
 
-        var component = Context.Render<CopyToClipboard>(p => p.Add(c => c.Text, "first"));
+        var component = Render<CopyToClipboard>(p => p.Add(c => c.Text, "first"));
         component.Render(p => p.Add(c => c.Text, "second"));
 
         await Assert.That(ImportCount(Module)).IsEqualTo(1);
@@ -26,11 +25,11 @@ public class CopyToClipboardTest : UiTest
         var copy = module.SetupVoid("copyToClipboard", "secret value");
         copy.SetVoidResult();
 
-        var component = Context.Render<CopyToClipboard>(p => p.Add(c => c.Text, "secret value"));
-        await FindIconButton(component, Icons.Material.Filled.ContentCopy).ClickAsync(new());
+        var component = Render<CopyToClipboard>(p => p.Add(c => c.Text, "secret value"));
+        await FindByLabel(component, "Copy to clipboard").ClickAsync(new());
 
         await Assert.That(copy.Invocations).HasSingleItem();
-        await Assert.That(SnackbarMessages).IsEmpty();
+        await Assert.That(ToastMessages).IsEmpty();
     }
 
     [Test]
@@ -38,8 +37,8 @@ public class CopyToClipboardTest : UiTest
     {
         var module = Context.JSInterop.SetupModule(Module);
 
-        var component = Context.Render<CopyToClipboard>(p => p.Add(c => c.Text, ""));
-        await FindIconButton(component, Icons.Material.Filled.ContentCopy).ClickAsync(new());
+        var component = Render<CopyToClipboard>(p => p.Add(c => c.Text, ""));
+        await FindByLabel(component, "Copy to clipboard").ClickAsync(new());
 
         await Assert.That(module.Invocations).IsEmpty();
     }
@@ -49,11 +48,11 @@ public class CopyToClipboardTest : UiTest
     {
         FailImport(Module, "not found");
 
-        var component = Context.Render<CopyToClipboard>(p => p.Add(c => c.Text, "secret value"));
-        await FindIconButton(component, Icons.Material.Filled.ContentCopy).ClickAsync(new());
+        var component = Render<CopyToClipboard>(p => p.Add(c => c.Text, "secret value"));
+        await FindByLabel(component, "Copy to clipboard").ClickAsync(new());
 
-        await Assert.That(SnackbarMessages).HasSingleItem();
-        await Assert.That(SnackbarMessages.Single()).Contains("not found");
+        await Assert.That(ToastMessages).HasSingleItem();
+        await Assert.That(ToastMessages.Single()).Contains("not found");
     }
 
     [Test]
@@ -62,9 +61,9 @@ public class CopyToClipboardTest : UiTest
         var module = Context.JSInterop.SetupModule(Module);
         module.SetupVoid("copyToClipboard", _ => true).SetException(new JSException("denied"));
 
-        var component = Context.Render<CopyToClipboard>(p => p.Add(c => c.Text, "secret value"));
-        await FindIconButton(component, Icons.Material.Filled.ContentCopy).ClickAsync(new());
+        var component = Render<CopyToClipboard>(p => p.Add(c => c.Text, "secret value"));
+        await FindByLabel(component, "Copy to clipboard").ClickAsync(new());
 
-        await Assert.That(SnackbarMessages).IsEquivalentTo(["Could not copy to the clipboard."]);
+        await Assert.That(ToastMessages).IsEquivalentTo(["Could not copy to the clipboard."]);
     }
 }

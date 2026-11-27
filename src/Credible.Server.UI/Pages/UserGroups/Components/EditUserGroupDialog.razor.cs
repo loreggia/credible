@@ -8,17 +8,17 @@ namespace Credible.Server.UI.Pages.UserGroups.Components;
 
 public partial class EditUserGroupDialog
 {
+    private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private bool _isLoading;
-    private bool _isValid;
 
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
 
     [CascadingParameter]
-    public IMudDialogInstance MudDialog { get; set; } = null!;
+    public IDialogInstance Dialog { get; set; } = null!;
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
     [Parameter, Required]
     public UserGroup UserGroup { get; set; } = null!;
@@ -26,12 +26,14 @@ public partial class EditUserGroupDialog
     [Parameter, Required]
     public IEnumerable<User> Users { get; set; } = null!;
 
-    private static string GetUserSelectionText(IReadOnlyList<string?>? values)
-    {
-        return $"{values?.Count ?? 0} selected";
-    }
+    private IEnumerable<User> SelectedUsers => Users.Where(u => UserGroup.Users?.Contains(u.Uid) == true);
 
-    private void Cancel() => MudDialog.Cancel();
+    private Task CancelAsync() => Dialog.CancelAsync();
+
+    private void OnSelectedUsersChanged(IEnumerable<User> users)
+    {
+        UserGroup.Users = users.Select(u => u.Uid).ToList();
+    }
 
     private async Task Submit()
     {
@@ -59,18 +61,18 @@ public partial class EditUserGroupDialog
                 );
             }
 
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
 
             if (response.IsSuccessStatusCode)
             {
-                MudDialog.Close();
+                await Dialog.CloseAsync();
             }
 
             response.Dispose();
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {

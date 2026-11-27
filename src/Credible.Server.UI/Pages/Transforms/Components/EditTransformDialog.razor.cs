@@ -8,10 +8,9 @@ namespace Credible.Server.UI.Pages.Transforms.Components;
 
 public partial class EditTransformDialog
 {
-    private TransformStep? _draggingStep;
+    private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private List<TransformHandlerListItem>? _handlers;
     private bool _isLoading;
-    private bool _isValid = true;
     private string? _previewError;
     private string? _previewInput;
     private string? _previewOutput;
@@ -21,10 +20,10 @@ public partial class EditTransformDialog
     public HttpClient HttpClient { get; set; } = null!;
 
     [CascadingParameter]
-    public IMudDialogInstance MudDialog { get; set; } = null!;
+    public IDialogInstance Dialog { get; set; } = null!;
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
     [Parameter, EditorRequired]
     public Guid? TransformUid { get; set; }
@@ -34,7 +33,7 @@ public partial class EditTransformDialog
         await LoadDataAsync();
     }
 
-    private void Cancel() => MudDialog.Cancel();
+    private Task CancelAsync() => Dialog.CancelAsync();
 
     private void HandleAddStep()
     {
@@ -45,21 +44,12 @@ public partial class EditTransformDialog
         }
     }
 
-    private void HandleDrop(TransformStep targetStep, bool before)
+    private void OnStepsReordered(IEnumerable<TransformStep> steps)
     {
-        if (_transform == null || _draggingStep == null)
+        var order = 0;
+        foreach (var step in steps)
         {
-            return;
-        }
-
-        var targetOrder = before ? targetStep.Order : targetStep.Order + 1;
-        _transform.Steps.Where(x => x.Order >= targetOrder).ToList().ForEach(x => x.Order++);
-        _draggingStep.Order = targetOrder;
-
-        var steps = _transform.Steps.OrderBy(x => x.Order).ToList();
-        for (var i = 0; i < steps.Count; i++)
-        {
-            steps[i].Order = i;
+            step.Order = order++;
         }
     }
 
@@ -68,6 +58,7 @@ public partial class EditTransformDialog
         if (_transform != null)
         {
             _transform.Steps.Remove(step);
+            OnStepsReordered(_transform.Steps.OrderBy(s => s.Order).ToList());
         }
     }
 
@@ -82,8 +73,8 @@ public partial class EditTransformDialog
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
-            MudDialog.Cancel();
+            await Notifications.HandleExceptionAsync(ex);
+            await Dialog.CancelAsync();
         }
         finally
         {
@@ -103,8 +94,8 @@ public partial class EditTransformDialog
         }
         else
         {
-            Snackbar.Add("Failed to load transform types.", Severity.Error);
-            MudDialog.Cancel();
+            await Notifications.ShowErrorAsync("Failed to load transform types.");
+            await Dialog.CancelAsync();
         }
     }
 
@@ -130,8 +121,8 @@ public partial class EditTransformDialog
         }
         else
         {
-            Snackbar.Add("Failed to load transform.", Severity.Error);
-            MudDialog.Cancel();
+            await Notifications.ShowErrorAsync("Failed to load transform.");
+            await Dialog.CancelAsync();
         }
     }
 
@@ -182,18 +173,18 @@ public partial class EditTransformDialog
                 );
             }
 
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
 
             if (response.IsSuccessStatusCode)
             {
-                MudDialog.Close();
+                await Dialog.CloseAsync();
             }
 
             response.Dispose();
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {
@@ -239,7 +230,7 @@ public partial class EditTransformDialog
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
     }
 }

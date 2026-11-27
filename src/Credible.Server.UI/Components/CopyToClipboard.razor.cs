@@ -1,18 +1,18 @@
 using Credible.Server.UI.Extensions;
 using Microsoft.JSInterop;
-using MudBlazor;
 
 namespace Credible.Server.UI.Components;
 
 public partial class CopyToClipboard : IAsyncDisposable
 {
+    private static readonly Icon CopiedIcon = new Icons.Regular.Size20.Checkmark();
+    private static readonly Icon CopyIcon = new Icons.Regular.Size20.Copy();
+
+    private bool _copied;
     private IJSObjectReference? _jsModule;
 
     [Parameter]
     public string? Class { get; set; }
-
-    [Parameter]
-    public bool DisableTopMargin { get; set; }
 
     [Parameter]
     public bool FullWidth { get; set; }
@@ -23,17 +23,26 @@ public partial class CopyToClipboard : IAsyncDisposable
     [Parameter]
     public string? Label { get; set; }
 
+    /// <summary>
+    /// Shows the text in a text area that grows with its lines, e.g. for JSON or several commands.
+    /// </summary>
+    [Parameter]
+    public bool Multiline { get; set; }
+
+    /// <summary>
+    /// Shows the text in a monospace font, e.g. for commands.
+    /// </summary>
+    [Parameter]
+    public bool Monospace { get; set; }
+
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
     [Parameter]
     public string? Style { get; set; }
 
     [Parameter]
     public string? Text { get; set; }
-
-    [Parameter]
-    public bool Underline { get; set; } = true;
 
     public async ValueTask DisposeAsync()
     {
@@ -58,7 +67,7 @@ public partial class CopyToClipboard : IAsyncDisposable
         }
         catch (JSException ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
     }
 
@@ -75,7 +84,13 @@ public partial class CopyToClipboard : IAsyncDisposable
         }
         catch (JSException)
         {
-            Snackbar.Add("Could not copy to the clipboard.", Severity.Error);
+            await Notifications.ShowErrorAsync("Could not copy to the clipboard.");
+            return;
         }
+
+        // show a checkmark for a moment as feedback (the component renders while waiting and when done)
+        _copied = true;
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        _copied = false;
     }
 }

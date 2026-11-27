@@ -9,10 +9,11 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 
 public partial class SecretsList
 {
+    private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
+    private FluentDataGrid<Secret>? _grid;
     private bool _isLoading;
     private Guid? _prevFolderId;
     private string? _searchValue;
-    private MudTable<Secret> _table = null!;
 
     [Inject]
     public IDialogService DialogService { get; set; } = null!;
@@ -24,14 +25,15 @@ public partial class SecretsList
     public HttpClient HttpClient { get; set; } = null!;
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
     protected override async Task OnParametersSetAsync()
     {
         if (FolderUid != _prevFolderId)
         {
-            await _table.ReloadServerData();
             _prevFolderId = FolderUid;
+            await _pagination.SetCurrentPageIndexAsync(0);
+            await RefreshAsync();
         }
 
         await base.OnParametersSetAsync();
@@ -39,18 +41,18 @@ public partial class SecretsList
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("Create secret", null);
+        await ShowEditDialogAsync("Create Secret", null);
     }
 
     private async Task DeleteAsync(Secret secret)
     {
-        var confirmation = await DialogService.ShowMessageBoxAsync(
-            "Confirmation",
+        var confirmed = await DialogService.ConfirmAsync(
+            "Delete Secret",
             $"Are you sure you want to delete the secret '{secret.Name}'?",
-            cancelText: "Cancel"
+            "Delete"
         );
 
-        if (confirmation != true)
+        if (!confirmed)
         {
             return;
         }
@@ -61,13 +63,13 @@ public partial class SecretsList
             StateHasChanged();
 
             using var response = await HttpClient.DeleteAsync($"Secrets/{secret.Uid}");
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
 
-            await _table.ReloadServerData();
+            await RefreshAsync();
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {
@@ -77,32 +79,35 @@ public partial class SecretsList
 
     private async Task EditAsync(Secret secret)
     {
-        await ShowEditDialogAsync("Edit secret", secret.Uid);
+        await ShowEditDialogAsync("Edit Secret", secret.Uid);
     }
 
-    private async Task<TableData<Secret>> GetDataAsync(TableState tableState, CancellationToken ct)
+    private async ValueTask<GridItemsProviderResult<Secret>> GetDataAsync(GridItemsProviderRequest<Secret> gridRequest)
     {
-        var result = new TableData<Secret> { Items = [] };
-
-        if (FolderUid == null)
+        if (FolderUid is not { } folderUid)
         {
-            return result;
+            return GridRequestExtensions.EmptyGridResult<Secret>();
         }
 
         try
         {
-            var request = new SecretListRequest(FolderUid.Value)
+            var request = new SecretListRequest(folderUid)
             {
-                PageIndex = tableState.Page,
-                PageSize = tableState.PageSize,
+                PageIndex = gridRequest.GetPageIndex(),
+                PageSize = gridRequest.GetPageSize(),
                 Filter = _searchValue,
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<SecretListItem>>("Secrets", request, ct);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<SecretListItem>>(
+                "Secrets",
+                request,
+                gridRequest.CancellationToken
+            );
 
             if (response?.Items != null)
             {
-                result.Items = response.Items.Select(i => new Secret(FolderUid.Value) { Uid = i.Uid, Name = i.Name });
-                result.TotalItems = (int)response.TotalCount;
+                return response
+                    .Items.Select(i => new Secret(folderUid) { Uid = i.Uid, Name = i.Name })
+                    .ToGridResult(response.TotalCount);
             }
         }
         catch (AccessTokenNotAvailableException ex)
@@ -110,13 +115,23 @@ public partial class SecretsList
             ex.Redirect();
         }
 
-        return result;
+        return GridRequestExtensions.EmptyGridResult<Secret>();
     }
 
-    private async Task SearchValueChangedAsync(string value)
+    private async Task RefreshAsync()
+    {
+        // the grid isn't rendered while no folder is selected
+        if (_grid != null)
+        {
+            await _grid.RefreshDataAsync();
+        }
+    }
+
+    private async Task SearchValueChangedAsync(string? value)
     {
         _searchValue = value;
-        await _table.ReloadServerData();
+        await _pagination.SetCurrentPageIndexAsync(0);
+        await RefreshAsync();
     }
 
     private async Task ShowEditDialogAsync(string title, Guid? secretUid)
@@ -126,13 +141,15 @@ public partial class SecretsList
             return;
         }
 
-        var parameters = new DialogParameters
+        var folderUid = FolderUid.Value;
+        await DialogService.ShowDrawerAsync<EditSecretDialog>(options =>
         {
-            { nameof(EditSecretDialog.SecretUid), secretUid },
-            { nameof(EditSecretDialog.FolderUid), FolderUid.Value },
-        };
-        var dialog = await DialogService.ShowAsync<EditSecretDialog>(title, parameters);
-        await dialog.Result;
-        await _table.ReloadServerData();
+            options.Header.Title = title;
+            options.Alignment = DialogAlignment.End;
+            options.Size = DialogSize.Medium;
+            options.Parameters.Add(nameof(EditSecretDialog.SecretUid), secretUid);
+            options.Parameters.Add(nameof(EditSecretDialog.FolderUid), folderUid);
+        });
+        await RefreshAsync();
     }
 }

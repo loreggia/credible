@@ -8,17 +8,17 @@ namespace Credible.Server.UI.Pages.Users.Components;
 
 public partial class EditUserDialog
 {
+    private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private bool _isLoading;
-    private bool _isValid;
+
+    [CascadingParameter]
+    public IDialogInstance Dialog { get; set; } = null!;
 
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
 
-    [CascadingParameter]
-    public IMudDialogInstance MudDialog { get; set; } = null!;
-
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
     [Parameter, Required]
     public User User { get; set; } = null!;
@@ -26,12 +26,15 @@ public partial class EditUserDialog
     [Parameter, Required]
     public IEnumerable<UserGroup> UserGroups { get; set; } = null!;
 
-    private static string GetUserGroupSelectionText(IReadOnlyList<string?>? values)
-    {
-        return $"{values?.Count ?? 0} selected";
-    }
+    private IEnumerable<UserGroup> SelectedUserGroups =>
+        UserGroups.Where(g => User.UserGroups?.Contains(g.Uid) == true);
 
-    private void Cancel() => MudDialog.Cancel();
+    private Task CancelAsync() => Dialog.CancelAsync();
+
+    private void OnSelectedUserGroupsChanged(IEnumerable<UserGroup> userGroups)
+    {
+        User.UserGroups = userGroups.Select(g => g.Uid).ToList();
+    }
 
     private async Task Submit()
     {
@@ -59,7 +62,7 @@ public partial class EditUserDialog
                 );
             }
 
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
 
             if (response.IsSuccessStatusCode)
             {
@@ -70,22 +73,20 @@ public partial class EditUserDialog
                     );
                     if (created is { SetPasswordMailSent: false })
                     {
-                        Snackbar.Add(
-                            "The mail to set a password couldn't be sent. Use \"Reset password\" to give the user a password.",
-                            Severity.Warning,
-                            options => options.RequireInteraction = true
+                        await Notifications.ShowWarningAsync(
+                            "The mail to set a password couldn't be sent. Use \"Reset password\" to give the user a password."
                         );
                     }
                 }
 
-                MudDialog.Close();
+                await Dialog.CloseAsync();
             }
 
             response.Dispose();
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {

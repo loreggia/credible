@@ -2,15 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Credible</title>
     <base href="/" />
 
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" />
-    <link rel="stylesheet" href="/lib/text-security/text-security.css" type="text/css" />
-    <link rel="stylesheet" href="/_content/MudBlazor/MudBlazor.min.css" />
+    <!-- Avoid a white flash before the Fluent UI styles are applied -->
+    <style>
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-color: #292929;
+          color: #ffffff;
+        }
+      }
+    </style>
 
+    <link rel="stylesheet" href="/lib/text-security/text-security.css" type="text/css" />
     <link rel="stylesheet" href="/css/Global.css" />
+    <!-- Scoped styles of the app and the Fluent UI Blazor library -->
     <link rel="stylesheet" href="/Credible.Server.UI.styles.css" />
   </head>
 
@@ -31,6 +39,5 @@
 
     <script src="/_content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js"></script>
     <script src="/_framework/blazor.webassembly.js"></script>
-    <script src="/_content/MudBlazor/MudBlazor.min.js"></script>
   </body>
 </html>

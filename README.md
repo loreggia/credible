@@ -254,11 +254,11 @@ environment explicitly):
 # Credits
 
 - [Docker](https://www.docker.com)
+- [Fluent UI Blazor](https://www.fluentui-blazor.net/)
 - [FluentValidation](https://fluentvalidation.net)
 - [IdentityModel](https://github.com/IdentityModel/IdentityModel)
 - [LibSassBuilder](https://github.com/johan-v-r/LibSassBuilder)
 - [Microsoft .NET](https://github.com/dotnet)
-- [MudBlazor](https://mudblazor.com/)
 - [Npgsql.EntityFrameworkCore.PostgreSQL](https://github.com/npgsql/efcore.pg)
 - [OpenIddict](https://github.com/openiddict)
 - [Quartz](https://www.quartz-scheduler.net)

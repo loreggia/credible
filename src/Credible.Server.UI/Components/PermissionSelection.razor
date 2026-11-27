@@ -1,83 +1,72 @@
 ﻿@using Credible.Shared.Models.Permissions
 
-<MudPaper Outlined Class="mt-2">
-    <MudExpansionPanel Expanded="@_isExpanded" ExpandedChanged="@OnIsExpandedChanged" Text="@Label" Gutters="@false">
-        <MudForm @bind-IsValid="@_newPermissionValid" Class="px-6">
-            <MudAutocomplete T="ObjectListItem"
-                             Label="New permission"
-                             SearchFunc="@LoadObjectsAsync"
-                             @bind-Value="@_newPermission"
-                             CloseIcon="@Icons.Material.Filled.Search"
-                             ToStringFunc="@(x => x?.Name)"
-                             DebounceInterval="500"
-                             Immediate
-                             Required
-                             Dense
-                             Variant="@Variant.Filled">
-                <ItemTemplate Context="item">
-                    <div class="d-flex align-center">
-                        <MudIcon Icon="@(item.Type == PermissionType.User ? Icons.Material.Filled.Person : Icons.Material.Filled.Group)" Class="mr-2" />
-                        <MudText Inline>@item.Name</MudText>
-                    </div>
-                </ItemTemplate>
-            </MudAutocomplete>
-            <div class="d-flex align-center mt-2">
-                <MudRadioGroup T="PermissionLevel" Name="NewPermissionLevel" @bind-Value="@_newPermissionLevel" Required>
-                    <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Read">Read</MudRadio>
-                    <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Write">Write</MudRadio>
-                    <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Deny">Deny</MudRadio>
-                </MudRadioGroup>
-                <MudButton OnClick="@AddPermissionAsync" Disabled="@(!_newPermissionValid)" Color="@Color.Primary" Variant="Variant.Outlined" Class="ml-auto">Add</MudButton>
-            </div>
-        </MudForm>
-        <MudDivider Class="my-4" />
-        <MudForm Class="px-6 relative">
-            <MudTextField T="string"
-                          Value="@_searchValue"
-                          ValueChanged="@OnSearchValueChanged"
-                          Label="Search permissions"
-                          Adornment="@Adornment.Start"
-                          AdornmentIcon="@Icons.Material.Filled.Search"
-                          IconSize="@Size.Medium"
-                          Class="mt-0"
-                          Clearable
-                          Immediate
-                          DebounceInterval="500"
-                          Variant="@Variant.Filled" />
-            <div style="max-height: 200px; overflow-y: auto;">
-                <MudList T="string">
-                    @if (_filteredPermissions.Count > 0)
-                    {
-                        @foreach (var permission in _filteredPermissions)
-                        {
-                            <MudListItem @key="permission.Uid" Gutters="false" Style="cursor:auto;" Icon="@GetPermissionIcon(permission)" IconSize="Size.Small">
-                                <div class="d-flex align-center">
-                                    <MudText Class="mud-typography-nowrap" title="@permission.Name" Style="margin-right: 0.5rem">@permission.Name</MudText>
-                                    <MudRadioGroup T="PermissionLevel" Name="@permission.ObjectUid.ToString()" @bind-Value="@permission.Level" Class="ml-auto">
-                                        <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Read">Read</MudRadio>
-                                        <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Write">Write</MudRadio>
-                                        <MudRadio Dense Size="Size.Small" Value="@PermissionLevel.Deny">Deny</MudRadio>
-                                    </MudRadioGroup>
-                                    <MudTooltip Text="Remove">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" OnClick="@(() => OnDeletePermissionAsync(permission))" />
-                                    </MudTooltip>
-                                </div>
-                            </MudListItem>
-                        }
-                    }
-                    else
-                    {
-                        <MudListItem Gutters="false">@EmptyText</MudListItem>
-                    }
-                </MudList>
-            </div>
+<FluentAccordion Block="true" Margin="@Margin.Top2">
+    <FluentAccordionItem Header="@Label" Expanded="@_isExpanded" ExpandedChanged="@OnIsExpandedChanged">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
+            <FluentAutocomplete TOption="ObjectListItem"
+                                TValue="string"
+                                Label="New permission"
+                                Multiple="false"
+                                Width="100%"
+                                Placeholder="Search users, groups and clients"
+                                ImmediateDelay="500"
+                                ShowProgressIndicator="true"
+                                OnOptionsSearch="@LoadObjectsAsync"
+                                OptionText="@(item => item!.Name)"
+                                @bind-SelectedItem="@_newPermission">
+                <OptionTemplate>
+                    <FluentStack Style="pointer-events: none;" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px">
+                        <FluentIcon Value="@GetPermissionIcon(context.Type)" />
+                        <span>@context.Name</span>
+                    </FluentStack>
+                </OptionTemplate>
+            </FluentAutocomplete>
+            <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                <PermissionLevelSelection @bind-Level="@_newPermissionLevel" Name="new-permission-level" />
+                <FluentSpacer />
+                <FluentButton OnClick="@AddPermissionAsync" Disabled="@(_newPermission == null)" Appearance="ButtonAppearance.Outline">Add</FluentButton>
+            </FluentStack>
+        </FluentStack>
 
-            @if (_isLoadingPermissions)
+        <FluentDivider Margin="@Margin.Vertical4" />
+
+        <FluentTextInput Value="@_searchValue"
+                         ValueChanged="@OnSearchValueChanged"
+                         Immediate="true"
+                         ImmediateDelay="300"
+                         Placeholder="Search permissions"
+                         AriaLabel="Search permissions"
+                         Width="100%">
+            <StartTemplate>
+                <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />
+            </StartTemplate>
+        </FluentTextInput>
+
+        <div style="position: relative; max-height: 200px; overflow-y: auto; margin-top: 8px;">
+            @if (_filteredPermissions.Count > 0)
             {
-                <MudOverlay Absolute>
-                    <MudProgressCircular Indeterminate />
-                </MudOverlay>
+                @foreach (var permission in _filteredPermissions)
+                {
+                    <FluentStack @key="permission.ObjectUid" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" Padding="@Padding.Vertical1" data-permission="@permission.Name">
+                        <FluentIcon Value="@GetPermissionIcon(permission.Type)" />
+                        <FluentText Truncate="true" Nowrap="true" title="@permission.Name">@permission.Name</FluentText>
+                        <FluentSpacer />
+                        <PermissionLevelSelection @bind-Level="@permission.Level" Name="@permission.ObjectUid.ToString()" />
+                        <FluentButton Appearance="ButtonAppearance.Transparent"
+                                      IconOnly="true"
+                                      IconStart="@(new Icons.Regular.Size20.Delete())"
+                                      Title="Remove"
+                                      aria-label="@($"Remove {permission.Name}")"
+                                      OnClick="@(() => OnDeletePermissionAsync(permission))" />
+                    </FluentStack>
+                }
             }
-        </MudForm>
-    </MudExpansionPanel>
-</MudPaper>
+            else
+            {
+                <FluentText As="TextTag.Paragraph">@EmptyText</FluentText>
+            }
+
+            <Loader IsLoading="@_isLoadingPermissions" />
+        </div>
+    </FluentAccordionItem>
+</FluentAccordion>

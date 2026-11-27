@@ -1,8 +1,8 @@
 ﻿@if (IsLoading)
 {
-    <MudOverlay Visible DarkBackground="true" Absolute="true">
-        <MudProgressCircular Color="Color.Secondary" Indeterminate="true"/>
-    </MudOverlay>
+    <FluentOverlay Visible="true" FullScreen="false">
+        <FluentSpinner />
+    </FluentOverlay>
 }
 
 @code

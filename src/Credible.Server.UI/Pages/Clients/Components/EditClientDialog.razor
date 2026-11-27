@@ -1,13 +1,13 @@
-﻿<MudDialog>
-    <DialogContent>
-        <MudForm @bind-IsValid="@_isValid">
-            <ValidateFormOnLoad />
-            <MudTextField T="string" Label="Name" @bind-Value="@Client.Name" Required Immediate />
-        </MudForm>
+﻿<FluentDialogBody>
+    <ChildContent>
+        <EditForm id="@_formId" Model="@Client" OnValidSubmit="@SubmitAsync">
+            <DataAnnotationsValidator />
+            <FluentTextInput Label="Name" @bind-Value="@Client.Name" Required="true" Immediate="true" Width="100%" Autofocus="true" />
+        </EditForm>
         <Loader IsLoading="@_isLoading" />
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="@Cancel">Cancel</MudButton>
-        <MudButton Color="@Color.Primary" Disabled="@(!_isValid || _isLoading)" OnClick="@SubmitAsync">Save</MudButton>
-    </DialogActions>
-</MudDialog>
+    </ChildContent>
+    <ActionTemplate>
+        <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@_isLoading">Save</FluentButton>
+    </ActionTemplate>
+</FluentDialogBody>

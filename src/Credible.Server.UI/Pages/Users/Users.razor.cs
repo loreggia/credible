@@ -11,9 +11,10 @@ namespace Credible.Server.UI.Pages.Users;
 public partial class Users
 {
     private readonly List<UserGroup> _userGroups = [];
+    private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
+    private FluentDataGrid<User> _grid = null!;
     private bool _isLoading;
     private string? _searchValue;
-    private MudTable<User> _table = null!;
 
     [Inject]
     public IDialogService DialogService { get; set; } = null!;
@@ -22,7 +23,7 @@ public partial class Users
     public HttpClient HttpClient { get; set; } = null!;
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
     protected override async Task OnInitializedAsync()
     {
@@ -36,13 +37,13 @@ public partial class Users
 
     private async Task DeleteAsync(User user)
     {
-        var confirmation = await DialogService.ShowMessageBoxAsync(
-            "Confirmation",
+        var confirmed = await DialogService.ConfirmAsync(
+            "Delete User",
             $"Are you sure you want to delete the user '{user.Email}'?",
-            cancelText: "Cancel"
+            "Delete"
         );
 
-        if (confirmation != true)
+        if (!confirmed)
         {
             return;
         }
@@ -53,13 +54,13 @@ public partial class Users
             StateHasChanged();
 
             using var response = await HttpClient.DeleteAsync($"Users/{user.Uid}");
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
 
-            await _table.ReloadServerData();
+            await _grid.RefreshDataAsync();
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {
@@ -72,30 +73,31 @@ public partial class Users
         await ShowEditDialogAsync("Edit User", user);
     }
 
-    private async Task<TableData<User>> GetDataAsync(TableState tableState, CancellationToken ct)
+    private async ValueTask<GridItemsProviderResult<User>> GetDataAsync(GridItemsProviderRequest<User> gridRequest)
     {
-        var result = new TableData<User>();
-
         try
         {
             var request = new UserListRequest
             {
-                PageIndex = tableState.Page,
-                PageSize = tableState.PageSize,
+                PageIndex = gridRequest.GetPageIndex(),
+                PageSize = gridRequest.GetPageSize(),
                 Filter = _searchValue,
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<UserListItem>>("Users", request, ct);
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<UserListItem>>(
+                "Users",
+                request,
+                gridRequest.CancellationToken
+            );
             if (response?.Items != null)
             {
-                result.Items = response
+                return response
                     .Items.Select(i => new User
                     {
                         Uid = i.Uid,
                         Email = i.Email,
                         IsAdmin = i.IsAdmin,
                     })
-                    .ToList();
-                result.TotalItems = (int)response.TotalCount;
+                    .ToGridResult(response.TotalCount);
             }
         }
         catch (AccessTokenNotAvailableException ex)
@@ -103,7 +105,7 @@ public partial class Users
             ex.Redirect();
         }
 
-        return result;
+        return GridRequestExtensions.EmptyGridResult<User>();
     }
 
     private async Task LoadUserGroupsAsync()
@@ -128,14 +130,13 @@ public partial class Users
 
     private async Task ResetPasswordAsync(User user)
     {
-        var confirmation = await DialogService.ShowMessageBoxAsync(
+        var confirmed = await DialogService.ConfirmAsync(
             "Reset password",
             $"Send '{user.Email}' a mail with a link to set a new password?",
-            yesText: "Send",
-            cancelText: "Cancel"
+            "Send"
         );
 
-        if (confirmation != true)
+        if (!confirmed)
         {
             return;
         }
@@ -153,22 +154,21 @@ public partial class Users
 
             if (response.SetPasswordMailSent)
             {
-                Snackbar.Add($"The mail was sent to '{user.Email}'.", Severity.Success);
+                await Notifications.ShowSuccessAsync($"The mail was sent to '{user.Email}'.");
                 return;
             }
 
             _isLoading = false;
             StateHasChanged();
 
-            var generate = await DialogService.ShowMessageBoxAsync(
+            var generate = await DialogService.ConfirmAsync(
                 "Reset password",
                 "The mail couldn't be sent, e.g. because email isn't configured. Generate a new password instead and "
                     + "pass it on to the user?",
-                yesText: "Generate",
-                cancelText: "Cancel"
+                "Generate"
             );
 
-            if (generate != true)
+            if (!generate)
             {
                 return;
             }
@@ -182,16 +182,17 @@ public partial class Users
                 return;
             }
 
-            var parameters = new DialogParameters
+            var password = response.Password;
+            await DialogService.ShowDialogAsync<PasswordDialog>(options =>
             {
-                { nameof(PasswordDialog.User), user },
-                { nameof(PasswordDialog.Password), response.Password },
-            };
-            await DialogService.ShowAsync<PasswordDialog>("New password", parameters);
+                options.Header.Title = "New password";
+                options.Parameters.Add(nameof(PasswordDialog.User), user);
+                options.Parameters.Add(nameof(PasswordDialog.Password), password);
+            });
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {
@@ -208,17 +209,18 @@ public partial class Users
 
         if (!response.IsSuccessStatusCode)
         {
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
             return null;
         }
 
         return await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Default.ResetUserPasswordResponse);
     }
 
-    private async Task SearchValueChangedAsync(string value)
+    private async Task SearchValueChangedAsync(string? value)
     {
         _searchValue = value;
-        await _table.ReloadServerData();
+        await _pagination.SetCurrentPageIndexAsync(0);
+        await _grid.RefreshDataAsync();
     }
 
     private async Task ShowEditDialogAsync(string title, User user)
@@ -235,17 +237,16 @@ public partial class Users
             }
         }
 
-        var parameters = new DialogParameters
+        var result = await DialogService.ShowDialogAsync<EditUserDialog>(options =>
         {
-            { nameof(EditUserDialog.User), user },
-            { nameof(EditUserDialog.UserGroups), _userGroups },
-        };
-        var dialog = await DialogService.ShowAsync<EditUserDialog>(title, parameters);
-        var result = await dialog.Result;
+            options.Header.Title = title;
+            options.Parameters.Add(nameof(EditUserDialog.User), user);
+            options.Parameters.Add(nameof(EditUserDialog.UserGroups), _userGroups);
+        });
 
-        if (result is not { Canceled: true })
+        if (!result.Cancelled)
         {
-            await _table.ReloadServerData();
+            await _grid.RefreshDataAsync();
         }
     }
 }

@@ -10,9 +10,10 @@ namespace Credible.Server.UI.Pages.Transforms;
 
 public partial class Transforms
 {
+    private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
+    private FluentDataGrid<Transform> _grid = null!;
     private bool _isLoading;
     private string? _searchValue;
-    private MudTable<Transform> _table = null!;
 
     [Inject]
     public IDialogService DialogService { get; set; } = null!;
@@ -21,7 +22,7 @@ public partial class Transforms
     public HttpClient HttpClient { get; set; } = null!;
 
     [Inject]
-    public ISnackbar Snackbar { get; set; } = null!;
+    public INotificationService Notifications { get; set; } = null!;
 
     private async Task CreateAsync()
     {
@@ -30,13 +31,13 @@ public partial class Transforms
 
     private async Task DeleteAsync(Transform transform)
     {
-        var confirmation = await DialogService.ShowMessageBoxAsync(
-            "Confirmation",
+        var confirmed = await DialogService.ConfirmAsync(
+            "Delete Transform",
             $"Are you sure you want to delete the transform '{transform.Name}'?",
-            cancelText: "Cancel"
+            "Delete"
         );
 
-        if (confirmation != true)
+        if (!confirmed)
         {
             return;
         }
@@ -47,13 +48,13 @@ public partial class Transforms
             StateHasChanged();
 
             using var response = await HttpClient.DeleteAsync($"Transforms/{transform.Uid}");
-            Snackbar.HandleResponse(response);
+            await Notifications.HandleResponseAsync(response);
 
-            await _table.ReloadServerData();
+            await _grid.RefreshDataAsync();
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
         finally
         {
@@ -66,28 +67,29 @@ public partial class Transforms
         await ShowEditDialogAsync(transform.Uid, "Edit Transform");
     }
 
-    private async Task<TableData<Transform>> GetDataAsync(TableState state, CancellationToken ct)
+    private async ValueTask<GridItemsProviderResult<Transform>> GetDataAsync(
+        GridItemsProviderRequest<Transform> gridRequest
+    )
     {
-        var result = new TableData<Transform>();
-
         try
         {
             var request = new TransformListRequest
             {
                 Filter = _searchValue,
-                PageIndex = state.Page,
-                PageSize = state.PageSize,
+                PageIndex = gridRequest.GetPageIndex(),
+                PageSize = gridRequest.GetPageSize(),
             };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<TransformListItem>>(
                 "Transforms",
                 request,
-                ct
+                gridRequest.CancellationToken
             );
 
             if (response?.Items != null)
             {
-                result.TotalItems = (int)response.TotalCount;
-                result.Items = response.Items.Select(item => new Transform(item.Uid, item.Name));
+                return response
+                    .Items.Select(item => new Transform(item.Uid, item.Name))
+                    .ToGridResult(response.TotalCount);
             }
         }
         catch (AccessTokenNotAvailableException ex)
@@ -96,27 +98,27 @@ public partial class Transforms
         }
         catch (Exception ex)
         {
-            Snackbar.HandleException(ex);
+            await Notifications.HandleExceptionAsync(ex);
         }
 
-        return result;
+        return GridRequestExtensions.EmptyGridResult<Transform>();
     }
 
-    private async Task SearchValueChangedAsync(string value)
+    private async Task SearchValueChangedAsync(string? value)
     {
         _searchValue = value;
-        await _table.ReloadServerData();
+        await _pagination.SetCurrentPageIndexAsync(0);
+        await _grid.RefreshDataAsync();
     }
 
     private async Task ShowEditDialogAsync(Guid? uid, string title)
     {
-        var parameters = new DialogParameters { { nameof(EditTransformDialog.TransformUid), uid } };
-        var dialog = await DialogService.ShowAsync<EditTransformDialog>(
-            title,
-            parameters,
-            new DialogOptions() { FullWidth = true, MaxWidth = MaxWidth.Large }
-        );
-        await dialog.Result;
-        await _table.ReloadServerData();
+        await DialogService.ShowDialogAsync<EditTransformDialog>(options =>
+        {
+            options.Header.Title = title;
+            options.Size = DialogSize.Large;
+            options.Parameters.Add(nameof(EditTransformDialog.TransformUid), uid);
+        });
+        await _grid.RefreshDataAsync();
     }
 }

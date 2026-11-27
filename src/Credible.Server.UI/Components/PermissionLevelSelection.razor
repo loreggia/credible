@@ -1,0 +1,28 @@
+@using Credible.Shared.Models.Permissions
+
+<FluentRadioGroup TValue="PermissionLevel" Name="@Name" Value="@Level" ValueChanged="@OnValueChanged" AriaLabel="Permission level">
+    <FluentRadio Value="@PermissionLevel.Read" Label="Read" />
+    <FluentRadio Value="@PermissionLevel.Write" Label="Write" />
+    <FluentRadio Value="@PermissionLevel.Deny" Label="Deny" />
+</FluentRadioGroup>
+
+@code
+{
+    [Parameter]
+    public PermissionLevel Level { get; set; }
+
+    [Parameter]
+    public EventCallback<PermissionLevel> LevelChanged { get; set; }
+
+    /// <summary>
+    /// The name of the radio group; must be unique on the page.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    private async Task OnValueChanged(PermissionLevel value)
+    {
+        Level = value;
+        await LevelChanged.InvokeAsync(value);
+    }
+}

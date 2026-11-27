@@ -1,15 +1,15 @@
 ﻿<PageTitle>@Title</PageTitle>
 
-<MudText Typo="Typo.h1">@Title</MudText>
+<FluentText As="TextTag.H1" Size="TextSize.Size800" Weight="TextWeight.Semibold" Block="true">@Title</FluentText>
 
 @if (!string.IsNullOrEmpty(Subtitle))
 {
-    <MudText Typo="Typo.subtitle1">@Subtitle</MudText>
+    <FluentText As="TextTag.Paragraph" Block="true">@Subtitle</FluentText>
 }
 
 @if (ShowDivider)
 {
-    <MudDivider Class="mb-4" />
+    <FluentDivider Margin="@Margin.Bottom4" />
 }
 
 @code

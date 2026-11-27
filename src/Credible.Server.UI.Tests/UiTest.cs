@@ -1,38 +1,65 @@
-using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.JSInterop;
-using MudBlazor;
-using MudBlazor.Services;
 
 namespace Credible.Server.UI.Tests;
 
 /// <summary>
-/// The base class of the component tests: a bUnit context per test with the MudBlazor services. JS interop runs in
-/// loose mode, so MudBlazor's own calls return defaults; the tests set up the modules and calls they check.
+/// The base class of the component tests: a bUnit context per test with the Fluent UI services. JS interop runs in
+/// loose mode, so Fluent UI's own calls return defaults; the tests set up the modules and calls they check. Toasts
+/// are rendered by the Fluent UI providers, see <see cref="ToastMessages" />; render the components with <see cref="Render{TComponent}" />.
 /// </summary>
-public abstract partial class UiTest : IAsyncDisposable
+public abstract class UiTest : IAsyncDisposable
 {
+    private IRenderedComponent<FluentProviders>? _providers;
+
     protected UiTest()
     {
         Context.JSInterop.Mode = JSRuntimeMode.Loose;
-        Context.Services.AddMudServices(options => options.PopoverOptions.CheckForPopoverProvider = false);
+        Context.Services.AddFluentUIComponents();
     }
 
     protected BunitContext Context { get; } = new();
 
     /// <summary>
-    /// The messages of the snackbars shown so far.
+    /// The Fluent UI providers (dialogs, toasts, tooltips, ...), as in the app's layout.
     /// </summary>
-    protected IEnumerable<string> SnackbarMessages =>
-        Context.Services.GetRequiredService<ISnackbar>().ShownSnackbars.Select(s => s.Message ?? "");
+    protected IRenderedComponent<FluentProviders> Providers => _providers ??= Context.Render<FluentProviders>();
+
+    /// <summary>
+    /// The titles of the toasts shown so far.
+    /// </summary>
+    protected IReadOnlyList<string> ToastMessages =>
+        Providers.FindAll("fluent-toast-b [id$='-title']").Select(t => t.TextContent.Trim()).ToList();
+
+    /// <summary>
+    /// Renders a component after the Fluent UI providers, so that its toasts and dialogs are shown.
+    /// </summary>
+    /// <param name="parameterBuilder">Sets the component's parameters.</param>
+    protected IRenderedComponent<TComponent> Render<TComponent>(
+        Action<ComponentParameterCollectionBuilder<TComponent>>? parameterBuilder = null
+    )
+        where TComponent : IComponent
+    {
+        _ = Providers;
+        return Context.Render(parameterBuilder);
+    }
 
     public async ValueTask DisposeAsync()
     {
         await Context.DisposeAsync();
         GC.SuppressFinalize(this);
     }
+
+    /// <summary>
+    /// Finds the element with the accessible name <paramref name="label" />, e.g. an icon-only button.
+    /// </summary>
+    /// <param name="component">The rendered component.</param>
+    /// <param name="label">The element's <c>aria-label</c>.</param>
+    protected static IElement FindByLabel(IRenderedComponent<IComponent> component, string label) =>
+        component.FindAll("[aria-label]").Single(e => e.GetAttribute("aria-label") == label);
 
     /// <summary>
     /// The number of times the JS module at <paramref name="path"/> was imported.
@@ -48,22 +75,6 @@ public abstract partial class UiTest : IAsyncDisposable
     /// <param name="message">The error message.</param>
     protected void FailImport(string path, string message) =>
         Context.JSInterop.AddInvocationHandler(new FailingImportHandler(path, message));
-
-    /// <summary>
-    /// Finds the button that shows the MudBlazor <paramref name="icon"/>, by the icon's SVG paths.
-    /// </summary>
-    /// <param name="component">The rendered component.</param>
-    /// <param name="icon">The icon, e.g. <c>Icons.Material.Filled.ContentCopy</c>.</param>
-    protected static IElement FindIconButton(IRenderedComponent<IComponent> component, string icon)
-    {
-        var paths = PathData().Matches(icon).Select(m => m.Groups[1].Value).Where(d => d != "M0 0h24v24H0z").ToList();
-        return component
-            .FindAll("button")
-            .Single(b => paths.All(d => b.InnerHtml.Contains(d, StringComparison.Ordinal)));
-    }
-
-    [GeneratedRegex("d=\"([^\"]+)\"")]
-    private static partial Regex PathData();
 
     private sealed class FailingImportHandler : JSRuntimeInvocationHandlerBase<IJSObjectReference>
     {

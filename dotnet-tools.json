@@ -11,6 +11,11 @@
       "version": "1.4.1",
       "commands": ["csharpier"],
       "rollForward": false
+    },
+    "microsoft.fluentui.aspnetcore.mcpserver": {
+      "version": "5.1.0",
+      "commands": ["fluentui-mcp"],
+      "rollForward": false
     }
   }
 }

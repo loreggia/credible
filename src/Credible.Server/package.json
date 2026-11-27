@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "build": "npm run build-scripts && npm run build-styles",
-    "build-scripts": "tsc && esbuild wwwroot/src/scripts/index.ts --bundle --outfile=wwwroot/js/site.js --target=es6",
+    "build-scripts": "tsc && esbuild wwwroot/src/scripts/index.ts --bundle --outfile=wwwroot/js/site.js --target=es6 && esbuild wwwroot/src/scripts/theme.ts --bundle --minify --outfile=wwwroot/js/theme.js --target=es6",
     "build-styles": "sass --load-path=../../node_modules --quiet-deps wwwroot/src/styles/index.scss wwwroot/css/site.css"
   },
   "dependencies": {
+    "@fluentui/tokens": "1.0.0-alpha.25",
     "qr": "0.7.2",
-    "bootstrap": "5.3.9",
     "jquery": "4.1.0",
     "jquery-validation": "1.22.1",
     "jquery-validation-unobtrusive": "4.0.0"

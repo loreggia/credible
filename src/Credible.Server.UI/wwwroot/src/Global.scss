@@ -1,24 +1,4 @@
-﻿body {
-    background-color: #32333dff;
-}
-
-.navbar {
-    .nav-link {
-        color: inherit !important;
-    }
-
-    .navbar-brand {
-        .nav-link:first-of-type {
-            padding-left: 0.5rem;
-
-            .b-bar-icon {
-                margin: 3px;
-            }
-        }
-    }
-}
-
-.text-security {
+﻿.text-security {
     font-family: text-security-disc;
 }
 
@@ -62,49 +42,4 @@ h1:focus-visible {
 
 .word-break-all {
     word-break: break-all;
-}
-
-.mud-treeview-item-content {
-    position: relative;
-}
-
-.mud-treeview-item-droptarget {
-    position: absolute;
-    width: 100%;
-    height: 30%;
-    left: 0;
-    border-color: var(--mud-palette-primary);
-    border-style: solid;
-    border-width: 0;
-
-    &.bottom {
-        bottom: 0;
-
-        &.hover {
-            border-bottom-width: 2px;
-        }
-    }
-
-    &.center {
-        top: 30%;
-        bottom: 30%;
-
-        &.hover {
-            border-width: 2px;
-        }
-
-        .inner {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-        }
-    }
-
-    &.top {
-        top: 0;
-
-        &.hover {
-            border-top-width: 2px;
-        }
-    }
 }

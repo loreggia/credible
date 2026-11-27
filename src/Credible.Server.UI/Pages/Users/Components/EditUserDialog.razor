@@ -1,22 +1,26 @@
-﻿<MudDialog ContentClass="relative">
-    <DialogContent>
-        <MudForm @bind-IsValid="@_isValid">
-            <ValidateFormOnLoad Disabled="@(User.Uid == null)" />
-            <MudStack Spacing="4">
-                <MudTextField Label="E-Mail" T="string" @bind-Value="@User.Email" Required Immediate />
-                <MudSelect Label="User Groups" T="Guid" @bind-SelectedValues="@User.UserGroups" MultiSelection MultiSelectionTextFunc="@GetUserGroupSelectionText" TransformOrigin="@Origin.BottomCenter">
-                    @foreach (var userGroup in UserGroups)
-                    {
-                        <MudSelectItem T="Guid" Value="@userGroup.Uid">@userGroup.Name</MudSelectItem>
-                    }
-                </MudSelect>
-                <MudSwitch Label="Administrator" T="bool" @bind-Value="@User.IsAdmin" />
-            </MudStack>
-        </MudForm>
+﻿<FluentDialogBody>
+    <ChildContent>
+        <EditForm id="@_formId" Model="@User" OnValidSubmit="@Submit">
+            <DataAnnotationsValidator />
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
+                <FluentTextInput Label="E-Mail" TextInputType="TextInputType.Email" @bind-Value="@User.Email" Required="true" Immediate="true" Width="100%" Autofocus="true" />
+                <FluentSelect TOption="UserGroup"
+                              TValue="Guid"
+                              Label="User Groups"
+                              Multiple="true"
+                              Width="100%"
+                              Items="@UserGroups"
+                              OptionText="@(g => g!.Name)"
+                              OptionValue="@(g => g!.Uid)"
+                              SelectedItems="@SelectedUserGroups"
+                              SelectedItemsChanged="@OnSelectedUserGroupsChanged" />
+                <FluentSwitch Label="Administrator" @bind-Value="@User.IsAdmin" />
+            </FluentStack>
+        </EditForm>
         <Loader IsLoading="@_isLoading" />
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="@Cancel">Cancel</MudButton>
-        <MudButton Color="@Color.Primary" Disabled="@(!_isValid || _isLoading)" OnClick="@Submit">Save</MudButton>
-    </DialogActions>
-</MudDialog>
+    </ChildContent>
+    <ActionTemplate>
+        <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@_isLoading">Save</FluentButton>
+    </ActionTemplate>
+</FluentDialogBody>
