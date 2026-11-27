@@ -1,12 +1,16 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Features.Folders;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.Folders;
 
 public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task ChangeParent()
     {

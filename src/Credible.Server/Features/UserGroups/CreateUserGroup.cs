@@ -1,6 +1,9 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Features.Roles;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.UserGroups;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -11,11 +14,13 @@ public static class CreateUserGroup
 {
     public sealed class Handler : IRequestHandler<CreateUserGroupRequest, CreateUserGroupResponse>
     {
+        private readonly IPermissionService _permissionService;
         private readonly ApplicationDbContext _dbContext;
         private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
+        public Handler(IPermissionService permissionService, ApplicationDbContext dbContext, RequestValidator validator)
         {
+            _permissionService = permissionService;
             _dbContext = dbContext;
             _validator = validator;
         }
@@ -25,6 +30,12 @@ public static class CreateUserGroup
             CancellationToken cancellationToken = default
         )
         {
+            await _permissionService.RequireAreaPermissionAsync(
+                PermissionArea.UserGroups,
+                PermissionLevel.Write,
+                cancellationToken
+            );
+
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var entity = new UserGroupEntity { Name = request.Name };
@@ -40,7 +51,19 @@ public static class CreateUserGroup
                 entity.Users.AddRange(users);
             }
 
+            if (request.Roles != null)
+            {
+                await RoleAssignment.SetRolesAsync(
+                    _permissionService,
+                    _dbContext,
+                    entity.Roles,
+                    request.Roles,
+                    cancellationToken
+                );
+            }
+
             await _dbContext.SaveChangesAsync(CancellationToken.None);
+            await _permissionService.RefreshCacheAsync();
 
             return new CreateUserGroupResponse(entity.Uid, entity.Name);
         }

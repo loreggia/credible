@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace Credible.Server.Features.UserGroups;
 
-[Authorize(ServerGlobals.Policies.AdminRole)]
+[Authorize(ServerGlobals.Policies.AdminScope)]
 public class UserGroupsController : ApiController
 {
     [HttpPost("")]

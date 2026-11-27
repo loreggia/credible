@@ -1,7 +1,9 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Users;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -12,11 +14,13 @@ public static class UserList
 {
     public sealed class Handler : IRequestHandler<UserListRequest, ListResponse<UserListItem>>
     {
+        private readonly IPermissionService _permissionService;
         private readonly ApplicationDbContext _dbContext;
         private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, RequestValidator validator)
+        public Handler(IPermissionService permissionService, ApplicationDbContext dbContext, RequestValidator validator)
         {
+            _permissionService = permissionService;
             _dbContext = dbContext;
             _validator = validator;
         }
@@ -26,6 +30,12 @@ public static class UserList
             CancellationToken cancellationToken = default
         )
         {
+            await _permissionService.RequireAreaPermissionAsync(
+                PermissionArea.Users,
+                PermissionLevel.Read,
+                cancellationToken
+            );
+
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var query = _dbContext.Users.Filtered(request, filter => g => g.Email!.ToLower().Contains(filter));

@@ -16,7 +16,7 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127001258_TokenCertificates";
+    public override string LastMigrationId => "20261127193146_AreaPermissions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -204,6 +204,10 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .IsConcurrencyToken()
                     .HasColumnType("nvarchar(max)");
 
+                b.Property<string>("Description")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
                 b.Property<string>("Name")
                     .HasMaxLength(256)
                     .HasColumnType("nvarchar(256)");
@@ -223,6 +227,31 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[NormalizedName] IS NOT NULL");
 
                 b.ToTable("AspNetRoles");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.RolePermissionEntity", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("Area")
+                    .HasColumnType("int");
+
+                b.Property<int>("Level")
+                    .HasColumnType("int");
+
+                b.Property<long>("RoleId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RoleId", "Area")
+                    .IsUnique();
+
+                b.ToTable("RolePermission");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
@@ -866,6 +895,21 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("OpenIddictTokens");
             });
 
+        modelBuilder.Entity("RoleEntityUserGroupEntity", b =>
+            {
+                b.Property<long>("RolesId")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("UserGroupsId")
+                    .HasColumnType("bigint");
+
+                b.HasKey("RolesId", "UserGroupsId");
+
+                b.HasIndex("UserGroupsId");
+
+                b.ToTable("UserGroup_Role");
+            });
+
         modelBuilder.Entity("UserEntityUserGroupEntity", b =>
             {
                 b.Property<long>("GroupsId")
@@ -908,6 +952,17 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserGroupEntityId");
 
                 b.Navigation("Folder");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.RolePermissionEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.RoleEntity", "Role")
+                    .WithMany("Permissions")
+                    .HasForeignKey("RoleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Role");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
@@ -1018,6 +1073,21 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Authorization");
             });
 
+        modelBuilder.Entity("RoleEntityUserGroupEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.RoleEntity", null)
+                    .WithMany()
+                    .HasForeignKey("RolesId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Credible.Server.DataAccess.Entities.UserGroupEntity", null)
+                    .WithMany()
+                    .HasForeignKey("UserGroupsId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("UserEntityUserGroupEntity", b =>
             {
                 b.HasOne("Credible.Server.DataAccess.Entities.UserGroupEntity", null)
@@ -1040,6 +1110,11 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Permissions");
 
                 b.Navigation("Secrets");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.RoleEntity", b =>
+            {
+                b.Navigation("Permissions");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>

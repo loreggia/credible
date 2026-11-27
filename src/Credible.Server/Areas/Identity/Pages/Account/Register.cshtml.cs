@@ -9,11 +9,14 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
 
 namespace Credible.Server.Areas.Identity.Pages.Account;
 
 public class RegisterModel : PageModel
 {
+    private readonly IOptions<AuthenticationOptions> _authenticationOptions;
     private readonly IIdentityEmailService _emailService;
     private readonly IUserEmailStore<UserEntity> _emailStore;
     private readonly ILogger<RegisterModel> _logger;
@@ -26,9 +29,11 @@ public class RegisterModel : PageModel
         IUserStore<UserEntity> userStore,
         SignInManager<UserEntity> signInManager,
         ILogger<RegisterModel> logger,
-        IIdentityEmailService emailService
+        IIdentityEmailService emailService,
+        IOptions<AuthenticationOptions> authenticationOptions
     )
     {
+        _authenticationOptions = authenticationOptions;
         _userManager = userManager;
         _userStore = userStore;
         _emailStore = GetEmailStore();
@@ -56,14 +61,25 @@ public class RegisterModel : PageModel
     /// </summary>
     public string ReturnUrl { get; set; }
 
-    public async Task OnGetAsync(string returnUrl = null)
+    public async Task<IActionResult> OnGetAsync(string returnUrl = null)
     {
+        if (!_authenticationOptions.Value.AllowRegistration)
+        {
+            return NotFound();
+        }
+
         ReturnUrl = returnUrl;
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+        return Page();
     }
 
     public async Task<IActionResult> OnPostAsync(string returnUrl = null)
     {
+        if (!_authenticationOptions.Value.AllowRegistration)
+        {
+            return NotFound();
+        }
+
         returnUrl ??= Url.Content("~/");
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         if (ModelState.IsValid)

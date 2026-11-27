@@ -10,12 +10,20 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Options;
+using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
 
 namespace Credible.Server.Areas.Identity.Pages.Account
 {
     [AllowAnonymous]
     public class ExternalLoginModel : PageModel
     {
+        /// <summary>
+        /// The error shown on the login page when an external login has no account and registration is off.
+        /// </summary>
+        public const string NoAccountMessage = "No account exists for this email; ask an administrator.";
+
+        private readonly IOptions<AuthenticationOptions> _authenticationOptions;
         private readonly IEmailSender _emailSender;
         private readonly IUserEmailStore<UserEntity> _emailStore;
         private readonly ILogger<ExternalLoginModel> _logger;
@@ -28,9 +36,11 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             UserManager<UserEntity> userManager,
             IUserStore<UserEntity> userStore,
             ILogger<ExternalLoginModel> logger,
-            IEmailSender emailSender
+            IEmailSender emailSender,
+            IOptions<AuthenticationOptions> authenticationOptions
         )
         {
+            _authenticationOptions = authenticationOptions;
             _signInManager = signInManager;
             _userManager = userManager;
             _userStore = userStore;
@@ -107,18 +117,30 @@ namespace Credible.Server.Areas.Identity.Pages.Account
                 // If the user does not have an account, then ask the user to create an account.
                 ReturnUrl = returnUrl;
                 ProviderDisplayName = info.ProviderDisplayName;
-                if (info.Principal.HasClaim(c => c.Type == ClaimTypes.Email))
-                {
-                    var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+                var email = info.Principal.FindFirstValue(ClaimTypes.Email);
 
+                // An account with the email exists (e.g. created by an administrator): link the login to it.
+                var existingUser = string.IsNullOrEmpty(email) ? null : await _userManager.FindByEmailAsync(email);
+                if (existingUser != null)
+                {
+                    return await LinkAndSignInAsync(existingUser, info, returnUrl);
+                }
+
+                if (!AllowRegistration)
+                {
+                    _logger.LogInformation(
+                        "{LoginProvider} login without an account was rejected because registration is off.",
+                        info.LoginProvider
+                    );
+                    ErrorMessage = NoAccountMessage;
+                    return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
+                }
+
+                if (!string.IsNullOrEmpty(email))
+                {
                     var user = new UserEntity();
 
                     var createResult = await CreateUserAsync(user, email, info);
-
-                    if (createResult.Errors.Any(e => e.Code == "DuplicateEmail"))
-                    {
-                        return RedirectToPage("./RegisterConfirmation", new { Email = email });
-                    }
 
                     if (createResult.Succeeded)
                     {
@@ -150,6 +172,11 @@ namespace Credible.Server.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnPostConfirmationAsync(string returnUrl = null)
         {
+            if (!AllowRegistration)
+            {
+                return NotFound();
+            }
+
             returnUrl = returnUrl ?? Url.Content("~/");
 
             // Get the information about the user from the external login provider
@@ -182,6 +209,43 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             ProviderDisplayName = info.ProviderDisplayName;
             ReturnUrl = returnUrl;
             return Page();
+        }
+
+        private bool AllowRegistration => _authenticationOptions.Value.AzureAd.AllowRegistration;
+
+        private async Task<IActionResult> LinkAndSignInAsync(UserEntity user, ExternalLoginInfo info, string returnUrl)
+        {
+            var linkResult = await _userManager.AddLoginAsync(user, info);
+            if (!linkResult.Succeeded)
+            {
+                ErrorMessage = string.Join(" ", linkResult.Errors.Select(e => e.Description));
+                return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
+            }
+
+            _logger.LogInformation(
+                "Linked the {LoginProvider} login to the existing account {Name}.",
+                info.LoginProvider,
+                user.UserName
+            );
+
+            // Sign in through the new login, so that lockout and account confirmation are checked as for any login.
+            var result = await _signInManager.ExternalLoginSignInAsync(
+                info.LoginProvider,
+                info.ProviderKey,
+                isPersistent: false,
+                bypassTwoFactor: true
+            );
+            if (result.Succeeded)
+            {
+                return LocalRedirect(returnUrl);
+            }
+            if (result.IsLockedOut)
+            {
+                return RedirectToPage("./Lockout");
+            }
+
+            ErrorMessage = "You can't sign in with this account yet. Confirm your email address first.";
+            return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
         }
 
         private async Task<IdentityResult> CreateUserAsync(UserEntity user, string email, ExternalLoginInfo info)

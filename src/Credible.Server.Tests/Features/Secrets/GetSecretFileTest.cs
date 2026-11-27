@@ -1,11 +1,15 @@
 using System.Net;
 using Credible.Server.Features.Secrets;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 
 namespace Credible.Server.Tests.Features.Secrets;
 
 public class GetSecretFileTest : FeatureTest<GetSecretFile.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task GetFile_ReturnsContent()
     {

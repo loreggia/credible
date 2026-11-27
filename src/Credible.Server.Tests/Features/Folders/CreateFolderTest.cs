@@ -9,6 +9,9 @@ namespace Credible.Server.Tests.Features.Folders;
 
 public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task CreateFolder_CheckSortOrder()
     {
@@ -130,6 +133,7 @@ public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
     {
         var userUid1 = Guid.NewGuid();
         UseNormalUser(userUid1);
+        await GrantAreaAsync(PermissionArea.Folders, PermissionLevel.Write);
 
         var request = new CreateFolderRequest("Parent", null, null);
         var parent = await Handler.HandleAsync(request);

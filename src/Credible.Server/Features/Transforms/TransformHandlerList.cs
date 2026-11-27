@@ -1,8 +1,10 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
 using Credible.Transforms.Configuration;
@@ -19,12 +21,19 @@ public static class TransformHandlerList
 
     public sealed class Handler : IRequestHandler<TransformHandlerListRequest, ListResponse<TransformHandlerListItem>>
     {
+        private readonly IPermissionService _permissionService;
         private readonly ILogger<Handler> _logger;
         private readonly ITransformHandlerProvider _provider;
         private readonly RequestValidator _validator;
 
-        public Handler(ITransformHandlerProvider provider, ILogger<Handler> logger, RequestValidator validator)
+        public Handler(
+            IPermissionService permissionService,
+            ITransformHandlerProvider provider,
+            ILogger<Handler> logger,
+            RequestValidator validator
+        )
         {
+            _permissionService = permissionService;
             _provider = provider;
             _logger = logger;
             _validator = validator;
@@ -35,6 +44,12 @@ public static class TransformHandlerList
             CancellationToken cancellationToken = default
         )
         {
+            await _permissionService.RequireAreaPermissionAsync(
+                PermissionArea.Transforms,
+                PermissionLevel.Read,
+                cancellationToken
+            );
+
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var items = new List<TransformHandlerListItem>();

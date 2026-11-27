@@ -3,6 +3,8 @@ using Credible.Server.UI.Pages.Users.Components;
 using Credible.Server.UI.Pages.Users.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Permissions;
+using Credible.Shared.Models.Roles;
 using Credible.Shared.Models.Users;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
@@ -10,6 +12,7 @@ namespace Credible.Server.UI.Pages.Users;
 
 public partial class Users
 {
+    private readonly List<RoleListItem> _roles = [];
     private readonly List<UserGroup> _userGroups = [];
     private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
     private FluentDataGrid<User> _grid = null!;
@@ -25,9 +28,27 @@ public partial class Users
     [Inject]
     public INotificationService Notifications { get; set; } = null!;
 
+    [Inject]
+    public IPermissionsService PermissionsService { get; set; } = null!;
+
+    private UserPermissions _permissions = UserPermissions.None;
+
     protected override async Task OnInitializedAsync()
     {
-        await LoadUserGroupsAsync();
+        _permissions = await PermissionsService.GetAsync();
+        if (!_permissions.CanWrite(PermissionArea.Users))
+        {
+            return;
+        }
+
+        // the dialog offers the groups and roles the user can see; the server checks which ones they may assign
+        var loads = new List<Task> { LoadRolesAsync() };
+        if (_permissions.CanRead(PermissionArea.UserGroups))
+        {
+            loads.Add(LoadUserGroupsAsync());
+        }
+
+        await Task.WhenAll(loads);
     }
 
     private async Task CreateAsync()
@@ -106,6 +127,31 @@ public partial class Users
         }
 
         return GridRequestExtensions.EmptyGridResult<User>();
+    }
+
+    private async Task LoadRolesAsync()
+    {
+        _roles.Clear();
+        try
+        {
+            var response = await HttpClient.GetFromJsonAsync(
+                "Roles",
+                GeneratedJsonContext.Default.ListResponseRoleListItem
+            );
+            if (response?.Items != null)
+            {
+                // the administrator role is set with its own switch
+                _roles.AddRange(response.Items.Where(r => !r.IsBuiltIn));
+            }
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            ex.Redirect();
+        }
+        catch (HttpRequestException ex)
+        {
+            await Notifications.HandleExceptionAsync(ex);
+        }
     }
 
     private async Task LoadUserGroupsAsync()
@@ -234,6 +280,7 @@ public partial class Users
             if (detailResponse != null)
             {
                 user.UserGroups = detailResponse.Groups;
+                user.Roles = detailResponse.Roles;
             }
         }
 
@@ -242,6 +289,8 @@ public partial class Users
             options.Header.Title = title;
             options.Parameters.Add(nameof(EditUserDialog.User), user);
             options.Parameters.Add(nameof(EditUserDialog.UserGroups), _userGroups);
+            options.Parameters.Add(nameof(EditUserDialog.Roles), _roles);
+            options.Parameters.Add(nameof(EditUserDialog.CanChangeAdmin), _permissions.IsAdmin);
         });
 
         if (!result.Cancelled)

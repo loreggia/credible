@@ -9,6 +9,8 @@ namespace Credible.Server.Tests.Features.Users;
 
 public class DeleteUserTest : FeatureTest<DeleteUser.Handler>
 {
+    protected override bool UseAdminByDefault => true;
+
     [Test]
     public async Task DeleteUser_DeletesData()
     {

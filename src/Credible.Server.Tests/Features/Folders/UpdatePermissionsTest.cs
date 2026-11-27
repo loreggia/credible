@@ -6,11 +6,15 @@ namespace Credible.Server.Tests.Features.Folders;
 
 public class UpdatePermissionsTest : FeatureTest<UpdatePermissions.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
+
     [Test]
     public async Task AddAndRemoveUserPermission()
     {
         var userUid1 = Guid.NewGuid();
         UseNormalUser(userUid1);
+        await GrantAreaAsync(PermissionArea.Folders, PermissionLevel.Write);
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
         var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Folder", null, null));
 

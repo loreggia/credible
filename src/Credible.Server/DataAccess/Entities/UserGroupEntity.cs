@@ -7,5 +7,7 @@ public class UserGroupEntity : Entity
 
     public List<PermissionEntity> Permissions { get; set; } = [];
 
+    public List<RoleEntity> Roles { get; set; } = [];
+
     public List<UserEntity> Users { get; set; } = [];
 }

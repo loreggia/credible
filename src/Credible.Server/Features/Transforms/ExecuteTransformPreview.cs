@@ -1,4 +1,6 @@
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
 
@@ -8,12 +10,19 @@ public static class ExecuteTransformPreview
 {
     public sealed class Handler : IRequestHandler<ExecuteTransformPreviewRequest, ExecuteTransformPreviewResponse>
     {
+        private readonly IPermissionService _permissionService;
         private readonly ITransformFactory _factory;
         private readonly ILogger<Handler> _logger;
         private readonly ITransformProcessor _processor;
 
-        public Handler(ITransformFactory factory, ITransformProcessor processor, ILogger<Handler> logger)
+        public Handler(
+            IPermissionService permissionService,
+            ITransformFactory factory,
+            ITransformProcessor processor,
+            ILogger<Handler> logger
+        )
         {
+            _permissionService = permissionService;
             _factory = factory;
             _processor = processor;
             _logger = logger;
@@ -24,6 +33,12 @@ public static class ExecuteTransformPreview
             CancellationToken cancellationToken = default
         )
         {
+            await _permissionService.RequireAreaPermissionAsync(
+                PermissionArea.Transforms,
+                PermissionLevel.Read,
+                cancellationToken
+            );
+
             var transform = _factory.Create(
                 null,
                 null,

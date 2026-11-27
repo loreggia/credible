@@ -18,6 +18,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     public DbSet<PermissionEntity> Permissions { get; set; } = null!;
 
+    public DbSet<RolePermissionEntity> RolePermissions { get; set; } = null!;
+
     public DbSet<SecretFileEntity> SecretFiles { get; set; } = null!;
 
     public DbSet<SecretEntity> Secrets { get; set; } = null!;
@@ -98,11 +100,20 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             t.HasOne(s => s.Transform).WithMany(tr => tr.Steps).OnDelete(DeleteBehavior.Cascade).IsRequired();
         });
 
+        builder.Entity<RolePermissionEntity>(t =>
+        {
+            t.ToTable("RolePermission");
+
+            t.HasOne(p => p.Role).WithMany(r => r.Permissions).OnDelete(DeleteBehavior.Cascade).IsRequired();
+            t.HasIndex(p => new { p.RoleId, p.Area }).IsUnique();
+        });
+
         builder.Entity<UserGroupEntity>(t =>
         {
             t.ToTable("UserGroup");
 
             t.HasMany(g => g.Users).WithMany(u => u.Groups).UsingEntity(e => e.ToTable("User_UserGroup"));
+            t.HasMany(g => g.Roles).WithMany(r => r.UserGroups).UsingEntity(e => e.ToTable("UserGroup_Role"));
         });
 
         builder.Entity<UserEntity>(t =>

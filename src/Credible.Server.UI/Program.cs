@@ -38,6 +38,8 @@ services.AddOidcAuthentication(options =>
     options.UserOptions.RoleClaim = "role";
 });
 
+services.AddScoped<IPermissionsService, PermissionsService>();
+
 services.AddFluentUIComponents();
 services.AddSingleton<IconProvider>();
 

@@ -25,6 +25,13 @@ public partial class EditTransformDialog
     [Inject]
     public INotificationService Notifications { get; set; } = null!;
 
+    /// <summary>
+    /// Shows the transform without changing it, for users with only Read permission on transforms. The preview still
+    /// works.
+    /// </summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
     [Parameter, EditorRequired]
     public Guid? TransformUid { get; set; }
 

@@ -1,0 +1,34 @@
+@using Credible.Server.UI.Pages.Roles.Models
+
+<FluentDialogBody>
+    <ChildContent>
+        <Loader IsLoading="@_isLoading" />
+
+        @if (_role != null)
+        {
+            <EditForm id="@_formId" Model="@_role" OnValidSubmit="@SubmitAsync">
+                <DataAnnotationsValidator />
+                <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
+                    <FluentTextInput Label="Name" @bind-Value="@_role.Name" Required="true" Immediate="true" Width="100%" Autofocus="true" />
+                    <FluentTextInput Label="Description" @bind-Value="@_role.Description" Width="100%" />
+
+                    <FluentText Weight="TextWeight.Semibold">Permissions</FluentText>
+                    @foreach (var area in Enum.GetValues<PermissionArea>())
+                    {
+                        <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="16px" data-area="@area">
+                            <FluentStack Orientation="Orientation.Vertical" VerticalGap="0" Width="200px">
+                                <FluentText>@GetLabel(area)</FluentText>
+                                <FluentText Size="TextSize.Size200">@GetHint(area)</FluentText>
+                            </FluentStack>
+                            <PermissionLevelSelection Name="@($"{_formId}-{area}")" @bind-Level="@_role.Levels[area]" Levels="@PermissionAreaLevels.Get(area)" />
+                        </FluentStack>
+                    }
+                </FluentStack>
+            </EditForm>
+        }
+    </ChildContent>
+    <ActionTemplate>
+        <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _role == null)">Save</FluentButton>
+    </ActionTemplate>
+</FluentDialogBody>

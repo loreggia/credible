@@ -1,11 +1,15 @@
 using Credible.Server.Features.Clients;
 using Credible.Shared.Models.Clients;
+using Credible.Shared.Models.Permissions;
 using OpenIddict.Abstractions;
 
 namespace Credible.Server.Tests.Features.Clients;
 
 public class DeleteClientTest : FeatureTest<DeleteClient.Handler>
 {
+    protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
+        [new(PermissionArea.Clients, PermissionLevel.Write)];
+
     [Test]
     public async Task Delete()
     {

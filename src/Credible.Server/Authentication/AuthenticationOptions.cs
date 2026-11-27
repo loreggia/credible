@@ -9,6 +9,12 @@ public class AuthenticationOptions
         AzureAd = new AzureAdOptions();
     }
 
+    /// <summary>
+    /// Whether visitors can create a local account on the registration page. Off by default: administrators create
+    /// the users, and the first administrator signs in with the admin bootstrap token.
+    /// </summary>
+    public bool AllowRegistration { get; set; }
+
     [Required]
     public string Authority { get; set; } = null!;
 
@@ -35,6 +41,12 @@ public class AuthenticationOptions
         {
             Instance = "https://login.microsoftonline.com/";
         }
+
+        /// <summary>
+        /// Whether an Azure AD login without a matching account creates one. On by default. When off, only users that
+        /// already exist (matched by email) can sign in with Azure AD.
+        /// </summary>
+        public bool AllowRegistration { get; set; } = true;
 
         [Required]
         public string ApplicationId { get; set; } = null!;

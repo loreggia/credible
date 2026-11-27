@@ -2,6 +2,8 @@ using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +14,7 @@ public static class ExecuteTransform
 {
     public sealed class Handler : IRequestHandler<ExecuteTransformRequest, ExecuteTransformResponse>
     {
+        private readonly IPermissionService _permissionService;
         private readonly ApplicationDbContext _dbContext;
         private readonly ITransformFactory _factory;
         private readonly GetSecretValue.Handler _getSecretValue;
@@ -19,6 +22,7 @@ public static class ExecuteTransform
         private readonly ITransformProcessor _processor;
 
         public Handler(
+            IPermissionService permissionService,
             ApplicationDbContext dbContext,
             ITransformFactory factory,
             ITransformProcessor processor,
@@ -26,6 +30,7 @@ public static class ExecuteTransform
             ILogger<Handler> logger
         )
         {
+            _permissionService = permissionService;
             _dbContext = dbContext;
             _factory = factory;
             _getSecretValue = getSecretValue;
@@ -38,6 +43,15 @@ public static class ExecuteTransform
             CancellationToken cancellationToken = default
         )
         {
+            if (!_permissionService.IsClient)
+            {
+                await _permissionService.RequireAreaPermissionAsync(
+                    PermissionArea.Transforms,
+                    PermissionLevel.Read,
+                    cancellationToken
+                );
+            }
+
             var uid = Guid.TryParse(request.UidOrName, out var parsed) ? parsed : (Guid?)null;
 
             TransformEntity? entity;

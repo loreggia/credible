@@ -1,23 +1,32 @@
 @page "/clients"
+@using Credible.Shared.Models.Permissions
 
 <PageHeader Title="Clients" />
 
-<GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
-    <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@OnAdd">Create Client</FluentButton>
-</GridToolbar>
+<AreaAccess Area="@PermissionArea.Clients" Context="permissions">
+    <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
+        @if (permissions.CanWrite(PermissionArea.Clients))
+        {
+            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@OnAdd">Create Client</FluentButton>
+        }
+    </GridToolbar>
 
-<FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="1fr auto auto">
-    <ChildContent>
-        <PropertyColumn Title="Name" Property="@(c => c.Name)" Sortable="false" />
-        <TemplateColumn Title="Client ID">
-            <CopyToClipboard Text="@context.Id" Monospace="true" Inline="true" />
-        </TemplateColumn>
-        <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
-            <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => OnEdit(context))" />
-            <IconButton Icon="@(new Icons.Regular.Size20.KeyReset())" Text="Reset Secret" OnClick="@(() => OnResetSecret(context))" />
-            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Delete" OnClick="@(() => OnDelete(context))" />
-        </TemplateColumn>
-    </ChildContent>
-    <EmptyContent>No matching records found</EmptyContent>
-</FluentDataGrid>
-<FluentPaginator State="@_pagination" />
+    <FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="1fr auto auto">
+        <ChildContent>
+            <PropertyColumn Title="Name" Property="@(c => c.Name)" Sortable="false" />
+            <TemplateColumn Title="Client ID">
+                <CopyToClipboard Text="@context.Id" Monospace="true" Inline="true" />
+            </TemplateColumn>
+            <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                @if (permissions.CanWrite(PermissionArea.Clients))
+                {
+                    <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => OnEdit(context))" />
+                    <IconButton Icon="@(new Icons.Regular.Size20.KeyReset())" Text="Reset Secret" OnClick="@(() => OnResetSecret(context))" />
+                    <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Delete" OnClick="@(() => OnDelete(context))" />
+                }
+            </TemplateColumn>
+        </ChildContent>
+        <EmptyContent>No matching records found</EmptyContent>
+    </FluentDataGrid>
+    <FluentPaginator State="@_pagination" />
+</AreaAccess>

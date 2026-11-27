@@ -12,6 +12,8 @@ namespace Credible.Server.Tests.Features.Permissions;
 
 public class ObjectListTest : FeatureTest<ObjectList.Handler>
 {
+    protected override bool UseAdminByDefault => true;
+
     [Test]
     public async Task List_ContainsUsersGroupsAndClients_SortedByName()
     {

@@ -3,6 +3,8 @@ using Credible.Server.UI.Pages.UserGroups.Components;
 using Credible.Server.UI.Pages.UserGroups.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Permissions;
+using Credible.Shared.Models.Roles;
 using Credible.Shared.Models.UserGroups;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
@@ -11,6 +13,7 @@ namespace Credible.Server.UI.Pages.UserGroups;
 public partial class UserGroups
 {
     private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
+    private readonly List<RoleListItem> _roles = [];
     private readonly List<User> _users = [];
     private FluentDataGrid<UserGroup> _grid = null!;
     private bool _isLoading;
@@ -25,9 +28,49 @@ public partial class UserGroups
     [Inject]
     public INotificationService Notifications { get; set; } = null!;
 
+    [Inject]
+    public IPermissionsService PermissionsService { get; set; } = null!;
+
     protected override async Task OnInitializedAsync()
     {
-        await LoadUsersAsync();
+        var permissions = await PermissionsService.GetAsync();
+        if (!permissions.CanWrite(PermissionArea.UserGroups))
+        {
+            return;
+        }
+
+        // the dialog offers the users and roles the user can see; the server checks which ones they may assign
+        var loads = new List<Task> { LoadRolesAsync() };
+        if (permissions.CanRead(PermissionArea.Users))
+        {
+            loads.Add(LoadUsersAsync());
+        }
+
+        await Task.WhenAll(loads);
+    }
+
+    private async Task LoadRolesAsync()
+    {
+        _roles.Clear();
+        try
+        {
+            var response = await HttpClient.GetFromJsonAsync(
+                "Roles",
+                GeneratedJsonContext.Default.ListResponseRoleListItem
+            );
+            if (response?.Items != null)
+            {
+                _roles.AddRange(response.Items.Where(r => !r.IsBuiltIn));
+            }
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            ex.Redirect();
+        }
+        catch (HttpRequestException ex)
+        {
+            await Notifications.HandleExceptionAsync(ex);
+        }
     }
 
     private async Task CreateAsync()
@@ -143,6 +186,7 @@ public partial class UserGroups
             if (detailResponse != null)
             {
                 userGroup.Users = detailResponse.Users;
+                userGroup.Roles = detailResponse.Roles;
             }
         }
 
@@ -151,6 +195,7 @@ public partial class UserGroups
             options.Header.Title = title;
             options.Parameters.Add(nameof(EditUserGroupDialog.UserGroup), userGroup);
             options.Parameters.Add(nameof(EditUserGroupDialog.Users), _users);
+            options.Parameters.Add(nameof(EditUserGroupDialog.Roles), _roles);
         });
 
         if (!result.Cancelled)

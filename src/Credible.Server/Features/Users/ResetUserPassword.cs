@@ -1,6 +1,8 @@
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Features.Roles;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Users;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
@@ -12,16 +14,19 @@ public static class ResetUserPassword
 {
     public sealed class Handler : IRequestHandler<ResetUserPasswordRequest, ResetUserPasswordResponse>
     {
+        private readonly IPermissionService _permissionService;
         private readonly IIdentityEmailService _emailService;
         private readonly UserManager<UserEntity> _userManager;
         private readonly RequestValidator _validator;
 
         public Handler(
+            IPermissionService permissionService,
             UserManager<UserEntity> userManager,
             IIdentityEmailService emailService,
             RequestValidator validator
         )
         {
+            _permissionService = permissionService;
             _userManager = userManager;
             _emailService = emailService;
             _validator = validator;
@@ -32,10 +37,20 @@ public static class ResetUserPassword
             CancellationToken cancellationToken = default
         )
         {
+            await _permissionService.RequireAreaPermissionAsync(
+                PermissionArea.Users,
+                PermissionLevel.Write,
+                cancellationToken
+            );
+
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var user = await _userManager.Users.FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
+            var user = await _userManager
+                .Users.Include(u => u.Roles)
+                .FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
+
+            RoleAssignment.EnsureCanEditUser(_permissionService, user);
 
             // users created by an administrator before the address was confirmed on creation couldn't sign in
             if (!user.EmailConfirmed)

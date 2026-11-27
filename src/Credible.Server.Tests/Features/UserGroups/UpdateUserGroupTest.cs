@@ -9,6 +9,8 @@ namespace Credible.Server.Tests.Features.UserGroups;
 
 public class UpdateUserGroupTest : FeatureTest<UpdateUserGroup.Handler>
 {
+    protected override bool UseAdminByDefault => true;
+
     [Test]
     public async Task NonExisting()
     {
