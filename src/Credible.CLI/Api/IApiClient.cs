@@ -1,3 +1,4 @@
+using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
@@ -17,6 +18,11 @@ public interface IApiClient
     /// Downloads the content of a secret file into <paramref name="destination"/>.
     /// </summary>
     Task DownloadSecretFileAsync(Guid fileUid, Stream destination, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The environments, in their sort order.
+    /// </summary>
+    Task<IReadOnlyList<EnvironmentListItem>> GetEnvironmentsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The folders the client can read.

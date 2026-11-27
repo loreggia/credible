@@ -11,7 +11,8 @@ public static class PermissionAreaLevels
 
     /// <summary>
     /// Gets the levels a role can grant on an area, without <see cref="PermissionLevel.None"/>: the audit log can only
-    /// be read, and the folders area only controls creating root folders.
+    /// be read, the folders area only controls creating root folders,
+    /// and the environments area only controls changing environments.
     /// </summary>
     /// <param name="area">The area.</param>
     /// <returns>The levels, lowest first.</returns>
@@ -19,7 +20,7 @@ public static class PermissionAreaLevels
         area switch
         {
             PermissionArea.Audit => ReadOnly,
-            PermissionArea.Folders => WriteOnly,
+            PermissionArea.Folders or PermissionArea.Environments => WriteOnly,
             _ => ReadWrite,
         };
 

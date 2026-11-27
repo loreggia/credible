@@ -73,6 +73,68 @@ public class GlobalOptionTests
     }
 
     [Test]
+    public async Task Environment_IsNotSetByDefault()
+    {
+        using var host = new CliTestHost();
+
+        await host.RunAsync("tc");
+
+        await Assert.That(EnvironmentName(host)).IsNull();
+    }
+
+    [Test]
+    public async Task Environment_OptionOverridesConfigurationAndVariable()
+    {
+        using var host = new CliTestHost();
+        host.Configuration[EnvironmentOptions.Key] = "staging";
+        host.Configuration[EnvironmentOptions.Variable] = "development";
+
+        var exitCode = await host.RunAsync("tc", "-e", "production");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(EnvironmentName(host)).IsEqualTo("production");
+    }
+
+    [Test]
+    public async Task Environment_ConfigurationOverridesVariable()
+    {
+        using var host = new CliTestHost();
+        host.Configuration[EnvironmentOptions.Key] = "staging";
+        host.Configuration[EnvironmentOptions.Variable] = "development";
+
+        await host.RunAsync("tc");
+
+        await Assert.That(EnvironmentName(host)).IsEqualTo("staging");
+    }
+
+    [Test]
+    public async Task Environment_FallsBackToTheVariable()
+    {
+        using var host = new CliTestHost();
+        host.Configuration[EnvironmentOptions.Variable] = "development";
+
+        await host.RunAsync("tc");
+
+        await Assert.That(EnvironmentName(host)).IsEqualTo("development");
+    }
+
+    [Test]
+    [Arguments("prod/eu")]
+    [Arguments("with space")]
+    public async Task Environment_InvalidName_IsInvalidArgument(string name)
+    {
+        using var host = new CliTestHost();
+
+        var exitCode = await host.RunAsync("tc", "--environment", name);
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
+        await Assert.That(host.ParseErrors.ToString()).Contains("Not a valid environment name.");
+    }
+
+    private static string? EnvironmentName(CliTestHost host) =>
+        host.Services!.GetRequiredService<IOptions<EnvironmentOptions>>().Value.Name;
+
+    [Test]
     public async Task Verbose_LowersTheDefaultLogLevel()
     {
         using var host = new CliTestHost();

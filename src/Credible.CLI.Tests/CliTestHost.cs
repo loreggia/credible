@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using Credible.CLI.Api;
 using Credible.CLI.Infrastructure;
+using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -101,6 +102,8 @@ public sealed class CliTestHost : IDisposable
 
         public Dictionary<string, ExecuteTransformResponse> Transforms { get; } = new();
 
+        public List<EnvironmentListItem> Environments { get; } = [];
+
         public List<FolderListItem> Folders { get; } = [];
 
         /// <summary>
@@ -173,6 +176,12 @@ public sealed class CliTestHost : IDisposable
                 Transforms.GetValueOrDefault(request.UidOrName)
                     ?? throw NotFound($"The transform {request.UidOrName} does not exist.")
             );
+        }
+
+        public Task<IReadOnlyList<EnvironmentListItem>> GetEnvironmentsAsync(CancellationToken ct = default)
+        {
+            ThrowIfError();
+            return Task.FromResult<IReadOnlyList<EnvironmentListItem>>(Environments);
         }
 
         public Task<IReadOnlyList<FolderListItem>> GetFoldersAsync(CancellationToken ct = default)

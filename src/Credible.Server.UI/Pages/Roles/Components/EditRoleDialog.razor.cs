@@ -71,6 +71,7 @@ public partial class EditRoleDialog
         area switch
         {
             PermissionArea.Folders => "Write: create root folders",
+            PermissionArea.Environments => "Write: manage environments",
             PermissionArea.Audit => "Read: see the audit log",
             _ => "Read: view, Write: change",
         };

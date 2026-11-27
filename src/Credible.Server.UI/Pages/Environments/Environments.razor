@@ -1,0 +1,30 @@
+@page "/environments"
+
+<PageHeader Title="Environments" Subtitle="Secret values can be overridden per environment. Pipelines pick one with --environment." />
+
+<GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
+    @if (_canWrite)
+    {
+        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create Environment</FluentButton>
+    }
+</GridToolbar>
+
+<div style="position: relative;">
+    <FluentDataGrid @ref="@_grid" TGridItem="EnvironmentListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(e => e.Uid)" GridTemplateColumns="1fr 2fr auto auto">
+        <ChildContent>
+            <PropertyColumn Title="Name" Property="@(e => e.Name)" Sortable="false" />
+            <PropertyColumn Title="Description" Property="@(e => e.Description)" Sortable="false" />
+            <PropertyColumn Title="Sort Order" Property="@(e => e.SortOrder)" Sortable="false" />
+            <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                @if (_canWrite)
+                {
+                    <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => EditAsync(context))" />
+                    <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Delete" OnClick="@(() => DeleteAsync(context))" />
+                }
+            </TemplateColumn>
+        </ChildContent>
+        <EmptyContent>No matching records found</EmptyContent>
+    </FluentDataGrid>
+    <Loader IsLoading="@_isLoading" />
+</div>
+<FluentPaginator State="@_pagination" />
