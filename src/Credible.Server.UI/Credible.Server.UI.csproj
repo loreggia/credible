@@ -4,6 +4,8 @@
     <!--<TrimMode>full</TrimMode>-->
     <!--<PublishTrimmed>true</PublishTrimmed>
     <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>-->
+    <!-- Fills the import map and the fingerprint of blazor.webassembly.js in index.html (the SDK does this for JS only). -->
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <NpmCompileInputs>wwwroot/src/**/*.ts;wwwroot/src/**/*.scss;Components/**/*.scss;Pages/**/*.scss;../../node_modules/text-security/**/*</NpmCompileInputs>
   </PropertyGroup>
 
