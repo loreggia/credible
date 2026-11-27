@@ -81,19 +81,22 @@ public class AuditInterceptor : SaveChangesInterceptor
 
                 if (!Equals(property.OriginalValue, property.CurrentValue))
                 {
+                    var isRedacted = AuditRedaction.IsRedacted(property.Metadata);
+                    object? Value(object? value) => isRedacted && value != null ? AuditRedaction.RedactedValue : value;
+
                     if (type == AuditType.Create)
                     {
-                        newValues[propertyName] = property.CurrentValue;
+                        newValues[propertyName] = Value(property.CurrentValue);
                     }
                     else if (type == AuditType.Delete)
                     {
-                        oldValues[propertyName] = property.OriginalValue;
+                        oldValues[propertyName] = Value(property.OriginalValue);
                     }
                     else if (type == AuditType.Update)
                     {
                         affectedColumns.Add(propertyName);
-                        oldValues[propertyName] = property.OriginalValue;
-                        newValues[propertyName] = property.CurrentValue;
+                        oldValues[propertyName] = Value(property.OriginalValue);
+                        newValues[propertyName] = Value(property.CurrentValue);
                     }
                 }
             }
