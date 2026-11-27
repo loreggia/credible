@@ -1,6 +1,8 @@
 using Credible.Server.Authentication;
 using Credible.Server.Extensions;
 using Credible.Server.Services;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 
 namespace Credible.Server.Tests.Features;
@@ -18,10 +20,15 @@ public abstract class FeatureTest : DbContextTest
         services.AddRouting();
 
         services.AddTestIdentity();
+        services.AddSingleton<LinkGenerator, TestLinkGenerator>();
+        services.AddSingleton<TestEmailSender>();
+        services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<TestEmailSender>());
 
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
     }
+
+    protected TestEmailSender EmailSender => ServiceProvider.GetRequiredService<TestEmailSender>();
 
     protected virtual void UseAdminUser(Guid? userUid = null)
     {

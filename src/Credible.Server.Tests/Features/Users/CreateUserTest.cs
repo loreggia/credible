@@ -1,8 +1,10 @@
 using Credible.Server.DataAccess;
+using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.UserGroups;
 using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.Users;
@@ -18,13 +20,56 @@ public class CreateUserTest : FeatureTest<CreateUser.Handler>
 
         await Assert.That(response.Email).IsEqualTo("test@localhost");
         await Assert.That(response.Uid).IsNotEqualTo(Guid.Empty);
-        Assert.NotNull(response.Password);
 
         var entity = await DbContext.Users.FindByUidAsync(response.Uid);
         Assert.NotNull(entity);
         await Assert.That(entity.Email).IsEqualTo("test@localhost");
         await Assert.That(entity.UserName).IsEqualTo(entity.Email);
-        Assert.NotNull(entity.PasswordHash);
+    }
+
+    [Test]
+    public async Task CreateUser_ConfirmsTheEmailAndSendsTheSetPasswordMail()
+    {
+        var response = await Handler.HandleAsync(new CreateUserRequest("test@localhost", false, null));
+
+        await Assert.That(response.SetPasswordMailSent).IsTrue();
+
+        var entity = await DbContext.Users.FindByUidAsync(response.Uid);
+        await Assert.That(entity!.EmailConfirmed).IsTrue();
+        await Assert.That(entity.PasswordHash).IsNull();
+
+        var message = EmailSender.Messages.Single();
+        await Assert.That(message.Email).IsEqualTo("test@localhost");
+        await Assert.That(message.Subject).IsEqualTo("Set your password");
+    }
+
+    [Test]
+    public async Task CreatedUser_CanSignInAfterSettingThePassword()
+    {
+        var response = await Handler.HandleAsync(new CreateUserRequest("test@localhost", false, null));
+        var userManager = ServiceProvider.GetRequiredService<UserManager<UserEntity>>();
+        var user = await userManager.FindByEmailAsync("test@localhost");
+
+        // what the reset password page does with the link's token
+        var token = await userManager.GeneratePasswordResetTokenAsync(user!);
+        var result = await userManager.ResetPasswordAsync(user!, token, "A-new-password1");
+
+        await Assert.That(response.SetPasswordMailSent).IsTrue();
+        await Assert.That(result.Succeeded).IsTrue();
+        await Assert.That(await userManager.CheckPasswordAsync(user!, "A-new-password1")).IsTrue();
+        var signInManager = ServiceProvider.GetRequiredService<SignInManager<UserEntity>>();
+        await Assert.That(await signInManager.CanSignInAsync(user!)).IsTrue();
+    }
+
+    [Test]
+    public async Task CreateUser_MailFails_CreatesTheUserAnyway()
+    {
+        EmailSender.Fail = true;
+
+        var response = await Handler.HandleAsync(new CreateUserRequest("test@localhost", false, null));
+
+        await Assert.That(response.SetPasswordMailSent).IsFalse();
+        await Assert.That(await DbContext.Users.FindByUidAsync(response.Uid)).IsNotNull();
     }
 
     [Test]
@@ -42,7 +87,6 @@ public class CreateUserTest : FeatureTest<CreateUser.Handler>
         Assert.NotNull(entity);
         await Assert.That(entity.Email).IsEqualTo("asdf@localhost");
         await Assert.That(entity.UserName).IsEqualTo(entity.Email);
-        Assert.NotNull(entity.PasswordHash);
         await Assert.That(entity.Groups).Contains(g => g.Uid == userGroup.Uid);
     }
 
