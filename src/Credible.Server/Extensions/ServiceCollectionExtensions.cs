@@ -1,5 +1,6 @@
 using System.Reflection;
 using Credible.Server.Authentication;
+using Credible.Server.Authentication.TokenCertificates;
 using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
@@ -14,8 +15,11 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
+using OpenIddict.Server;
+using OpenIddict.Validation;
 using Quartz;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -114,6 +118,16 @@ public static class ServiceCollectionExtensions
                         .WithSimpleSchedule(s => s.WithInterval(TimeSpan.FromMinutes(5)).RepeatForever())
                         .StartNow();
                 });
+
+            // the first refresh runs on startup (Program), before the server handles requests
+            options
+                .AddJob<TokenCertificateRefreshJob>(j => j.WithIdentity(TokenCertificateRefreshJob.Key))
+                .AddTrigger(t =>
+                {
+                    t.ForJob(TokenCertificateRefreshJob.Key)
+                        .WithSimpleSchedule(s => s.WithInterval(TokenCertificateRefreshJob.Interval).RepeatForever())
+                        .StartAt(DateTimeOffset.UtcNow + TokenCertificateRefreshJob.Interval);
+                });
         });
 
         // authentication options, also used by OpenIddict
@@ -177,7 +191,20 @@ public static class ServiceCollectionExtensions
                 options.UseAspNetCore();
             });
         services.AddHostedService<RegisterClientStartupService>();
-        services.AddHostedService<DevelopmentCertificateWarningStartupService>();
+
+        // generated token certificates, for the ones that aren't configured
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<TokenCertificateChanges>();
+        services.AddSingleton<TokenCertificateStore>();
+        services.AddSingleton<IConfigureOptions<OpenIddictServerOptions>, TokenCertificateServerOptions>();
+        services.AddSingleton<
+            IOptionsChangeTokenSource<OpenIddictServerOptions>,
+            TokenCertificateChanges.ServerSource
+        >();
+        services.AddSingleton<
+            IOptionsChangeTokenSource<OpenIddictValidationOptions>,
+            TokenCertificateChanges.ValidationSource
+        >();
 
         // add authentication
         // OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
@@ -269,6 +296,7 @@ public static class ServiceCollectionExtensions
 
     private static void AddCertificates(OpenIddictServerBuilder options, AuthenticationOptions authOptions)
     {
+        // the certificates that aren't configured are generated and added by TokenCertificateServerOptions
         const string section = AuthenticationOptions.Section;
 
         if (authOptions.EncryptionCertificate.IsConfigured)
@@ -277,20 +305,12 @@ public static class ServiceCollectionExtensions
                 CertificateLoader.Load(authOptions.EncryptionCertificate, $"{section}:EncryptionCertificate")
             );
         }
-        else
-        {
-            options.AddDevelopmentEncryptionCertificate();
-        }
 
         if (authOptions.SigningCertificate.IsConfigured)
         {
             options.AddSigningCertificate(
                 CertificateLoader.Load(authOptions.SigningCertificate, $"{section}:SigningCertificate")
             );
-        }
-        else
-        {
-            options.AddDevelopmentSigningCertificate();
         }
     }
 }

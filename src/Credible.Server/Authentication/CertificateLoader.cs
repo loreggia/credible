@@ -10,6 +10,13 @@ namespace Credible.Server.Authentication;
 public static class CertificateLoader
 {
     /// <summary>
+    /// The flags for loading a certificate's private key: it isn't persisted anywhere (macOS doesn't support ephemeral
+    /// keys).
+    /// </summary>
+    public static X509KeyStorageFlags KeyStorageFlags =>
+        OperatingSystem.IsMacOS() ? X509KeyStorageFlags.DefaultKeySet : X509KeyStorageFlags.EphemeralKeySet;
+
+    /// <summary>
     /// Loads the certificate configured in <paramref name="options"/>.
     /// </summary>
     /// <param name="options">The configured certificate.</param>
@@ -46,12 +53,9 @@ public static class CertificateLoader
             throw Invalid(name, $"The file '{path}' doesn't exist.");
         }
 
-        // don't persist the private key anywhere (macOS doesn't support ephemeral keys)
-        var flags = OperatingSystem.IsMacOS() ? X509KeyStorageFlags.DefaultKeySet : X509KeyStorageFlags.EphemeralKeySet;
-
         try
         {
-            return X509CertificateLoader.LoadPkcs12FromFile(path, password, flags);
+            return X509CertificateLoader.LoadPkcs12FromFile(path, password, KeyStorageFlags);
         }
         catch (CryptographicException ex)
         {

@@ -20,6 +20,11 @@ public abstract class DbContextTest : IAsyncInitializer, IAsyncDisposable
     protected ApplicationDbContext DbContext => ServiceProvider.GetRequiredService<ApplicationDbContext>();
     protected IServiceProvider ServiceProvider => _scope.ServiceProvider;
 
+    /// <summary>
+    /// Whether changes are written to the audit log, as in the server.
+    /// </summary>
+    protected virtual bool UseAuditInterceptor => false;
+
     public virtual async ValueTask DisposeAsync()
     {
         await _connection.DisposeAsync();
@@ -65,6 +70,10 @@ public abstract class DbContextTest : IAsyncInitializer, IAsyncDisposable
             {
                 options.UseSqlite(_connection);
                 options.AddInterceptors(sp.GetRequiredService<EntityInterceptor>());
+                if (UseAuditInterceptor)
+                {
+                    options.AddInterceptors(new AuditInterceptor(sp.GetRequiredService<IClaimsPrincipalAccessor>()));
+                }
             }
         );
         services.AddRouting();

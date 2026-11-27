@@ -13,11 +13,11 @@ services:
       - Credible__Email__FromAddress=credible@${HOSTNAME}
       - Credible__Email__Provider=Smtp
       - ConnectionStrings__Smtp=Endpoint=smtp://${HOSTNAME}:25
-      # token certificates (see the README), mounted from ./certs
-      - Credible__Authentication__SigningCertificate__Path=/certs/signing.pfx
-      - Credible__Authentication__SigningCertificate__Password=${SIGNING_CERTIFICATE_PASSWORD}
-      - Credible__Authentication__EncryptionCertificate__Path=/certs/encryption.pfx
-      - Credible__Authentication__EncryptionCertificate__Password=${ENCRYPTION_CERTIFICATE_PASSWORD}
+      # optional token certificates (see the README), mounted from ./certs; without them they're generated
+      #- Credible__Authentication__SigningCertificate__Path=/certs/signing.pfx
+      #- Credible__Authentication__SigningCertificate__Password=${SIGNING_CERTIFICATE_PASSWORD}
+      #- Credible__Authentication__EncryptionCertificate__Path=/certs/encryption.pfx
+      #- Credible__Authentication__EncryptionCertificate__Password=${ENCRYPTION_CERTIFICATE_PASSWORD}
       # TLS is terminated by the proxy: trust its X-Forwarded-* headers and let it redirect to HTTPS
       - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
       - Credible__Http__EnableHttpsRedirection=false
@@ -27,8 +27,8 @@ services:
       - VIRTUAL_PORT=80
       - LETSENCRYPT_HOST=${HOSTNAME}
       #- LETSENCRYPT_EMAIL=info@${HOSTNAME}
-    volumes:
-      - ./certs:/certs:ro
+    #volumes:
+    #  - ./certs:/certs:ro
     depends_on:
       - database
     networks:

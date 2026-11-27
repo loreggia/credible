@@ -22,6 +22,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     public DbSet<SecretEntity> Secrets { get; set; } = null!;
 
+    public DbSet<TokenCertificateEntity> TokenCertificates { get; set; } = null!;
+
     public DbSet<TransformEntity> Transforms { get; set; } = null!;
 
     public DbSet<TransformStepEntity> TransformSteps { get; set; } = null!;
@@ -75,6 +77,13 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             t.ToTable("SecretFile");
 
             t.HasOne(f => f.Secret).WithMany(s => s.Files).OnDelete(DeleteBehavior.Cascade).IsRequired();
+        });
+
+        builder.Entity<TokenCertificateEntity>(t =>
+        {
+            t.ToTable("TokenCertificate");
+
+            t.HasIndex(c => new { c.Usage, c.Generation }).IsUnique();
         });
 
         builder.Entity<TransformEntity>(t =>
