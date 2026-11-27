@@ -44,6 +44,9 @@
                 <MudTooltip Text="Edit">
                     <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="@(() => EditAsync(context))" />
                 </MudTooltip>
+                <MudTooltip Text="Reset password">
+                    <MudIconButton Icon="@Icons.Material.Filled.LockReset" OnClick="@(() => ResetPasswordAsync(context))" />
+                </MudTooltip>
                 <MudTooltip Text="Delete">
                     <MudIconButton Icon="@Icons.Material.Filled.Delete" OnClick="@(() => DeleteAsync(context))" />
                 </MudTooltip>

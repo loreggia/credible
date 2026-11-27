@@ -126,6 +126,95 @@ public partial class Users
         }
     }
 
+    private async Task ResetPasswordAsync(User user)
+    {
+        var confirmation = await DialogService.ShowMessageBoxAsync(
+            "Reset password",
+            $"Send '{user.Email}' a mail with a link to set a new password?",
+            yesText: "Send",
+            cancelText: "Cancel"
+        );
+
+        if (confirmation != true)
+        {
+            return;
+        }
+
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            var response = await SendResetPasswordAsync(user, generatePassword: false);
+            if (response == null)
+            {
+                return;
+            }
+
+            if (response.SetPasswordMailSent)
+            {
+                Snackbar.Add($"The mail was sent to '{user.Email}'.", Severity.Success);
+                return;
+            }
+
+            _isLoading = false;
+            StateHasChanged();
+
+            var generate = await DialogService.ShowMessageBoxAsync(
+                "Reset password",
+                "The mail couldn't be sent, e.g. because email isn't configured. Generate a new password instead and "
+                    + "pass it on to the user?",
+                yesText: "Generate",
+                cancelText: "Cancel"
+            );
+
+            if (generate != true)
+            {
+                return;
+            }
+
+            _isLoading = true;
+            StateHasChanged();
+
+            response = await SendResetPasswordAsync(user, generatePassword: true);
+            if (response?.Password == null)
+            {
+                return;
+            }
+
+            var parameters = new DialogParameters
+            {
+                { nameof(PasswordDialog.User), user },
+                { nameof(PasswordDialog.Password), response.Password },
+            };
+            await DialogService.ShowAsync<PasswordDialog>("New password", parameters);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.HandleException(ex);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task<ResetUserPasswordResponse?> SendResetPasswordAsync(User user, bool generatePassword)
+    {
+        using var response = await HttpClient.PutAsync(
+            $"Users/{user.Uid}/ResetPassword?generatePassword={(generatePassword ? "true" : "false")}",
+            null
+        );
+
+        if (!response.IsSuccessStatusCode)
+        {
+            Snackbar.HandleResponse(response);
+            return null;
+        }
+
+        return await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Default.ResetUserPasswordResponse);
+    }
+
     private async Task SearchValueChangedAsync(string value)
     {
         _searchValue = value;

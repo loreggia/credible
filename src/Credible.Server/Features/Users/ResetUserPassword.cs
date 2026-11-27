@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared.Models.Users;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
@@ -11,12 +12,18 @@ public static class ResetUserPassword
 {
     public sealed class Handler : IRequestHandler<ResetUserPasswordRequest, ResetUserPasswordResponse>
     {
+        private readonly IIdentityEmailService _emailService;
         private readonly UserManager<UserEntity> _userManager;
         private readonly RequestValidator _validator;
 
-        public Handler(UserManager<UserEntity> userManager, RequestValidator validator)
+        public Handler(
+            UserManager<UserEntity> userManager,
+            IIdentityEmailService emailService,
+            RequestValidator validator
+        )
         {
             _userManager = userManager;
+            _emailService = emailService;
             _validator = validator;
         }
 
@@ -30,6 +37,26 @@ public static class ResetUserPassword
             var user = await _userManager.Users.FirstOrDefaultAsync(u => u.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
+            // users created by an administrator before the address was confirmed on creation couldn't sign in
+            if (!user.EmailConfirmed)
+            {
+                user.EmailConfirmed = true;
+                var updateResult = await _userManager.UpdateAsync(user);
+                if (!updateResult.Succeeded)
+                {
+                    throw ApiException.Error(
+                        "Password reset failed.",
+                        updateResult.Errors.Select(e => e.Description).ToArray()
+                    );
+                }
+            }
+
+            if (!request.GeneratePassword)
+            {
+                var mailSent = await _emailService.TrySendSetPasswordMessageAsync(user);
+                return new ResetUserPasswordResponse(user.Uid, mailSent, null);
+            }
+
             var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
             var password = Guid.NewGuid().ToString();
             var result = await _userManager.ResetPasswordAsync(user, resetToken, password);
@@ -39,7 +66,7 @@ public static class ResetUserPassword
                 throw ApiException.Error("Password reset failed.", result.Errors.Select(e => e.Description).ToArray());
             }
 
-            return new ResetUserPasswordResponse(user.Uid, password);
+            return new ResetUserPasswordResponse(user.Uid, false, password);
         }
     }
 

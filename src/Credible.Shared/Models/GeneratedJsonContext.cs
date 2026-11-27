@@ -56,6 +56,8 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(ListResponse<UserListItem>))]
 [JsonSerializable(typeof(UserGroupDetailResponse))]
 [JsonSerializable(typeof(CreateUserRequest))]
+[JsonSerializable(typeof(CreateUserResponse))]
+[JsonSerializable(typeof(ResetUserPasswordResponse))]
 [JsonSerializable(typeof(UpdateUserRequest))]
 [JsonSerializable(typeof(ListResponse<UserGroupListItem>))]
 [JsonSerializable(typeof(UserDetailResponse))]

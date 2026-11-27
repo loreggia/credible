@@ -28,6 +28,12 @@ public class EmailOptions
     public SendGridOptions SendGrid { get; set; }
 
     public SmtpOptions Smtp { get; set; }
+
+    /// <summary>
+    /// How long sending a mail may take before it's cancelled. Mails are sent while the user waits, e.g. for a password
+    /// reset, so this should be short.
+    /// </summary>
+    public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(10);
 }
 
 public class SendGridOptions

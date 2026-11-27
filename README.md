@@ -54,6 +54,7 @@ invalid, the server prints `Invalid configuration: ...` and exits with code 1.
 | `Credible:Email:FromName`                                  |                                      | The sender name                                                                             |
 | `ConnectionStrings:Smtp`                                   |                                      | `Endpoint=smtp://<user>:<password>@<host>:<port>`; user and password are optional           |
 | `Credible:Email:Smtp:EnableSsl`                            | `true`                               | Use TLS for SMTP                                                                            |
+| `Credible:Email:Timeout`                                   | `00:00:10`                           | How long sending a mail may take before it's cancelled                                      |
 | `Credible:Email:SendGrid:ApiKey`                           |                                      | The SendGrid API key                                                                        |
 | `Credible:Http:EnableHttpsRedirection`                     | `true`                               | Redirect HTTP requests to HTTPS                                                             |
 | `Credible:Http:EnableHsts`                                 | `true`                               | Send HSTS headers (not in the Development environment)                                      |

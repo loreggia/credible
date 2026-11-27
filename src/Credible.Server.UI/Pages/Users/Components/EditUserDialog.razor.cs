@@ -63,6 +63,21 @@ public partial class EditUserDialog
 
             if (response.IsSuccessStatusCode)
             {
+                if (User.Uid == null)
+                {
+                    var created = await response.Content.ReadFromJsonAsync(
+                        GeneratedJsonContext.Default.CreateUserResponse
+                    );
+                    if (created is { SetPasswordMailSent: false })
+                    {
+                        Snackbar.Add(
+                            "The mail to set a password couldn't be sent. Use \"Reset password\" to give the user a password.",
+                            Severity.Warning,
+                            options => options.RequireInteraction = true
+                        );
+                    }
+                }
+
                 MudDialog.Close();
             }
 

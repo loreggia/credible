@@ -53,10 +53,11 @@ public class UsersController : ApiController
     public async Task<ResetUserPasswordResponse> ResetPasswordAsync(
         [FromRoute] Guid uid,
         [FromServices] ResetUserPassword.Handler handler,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        [FromQuery] bool generatePassword = false
     )
     {
-        var request = new ResetUserPasswordRequest(uid);
+        var request = new ResetUserPasswordRequest(uid, generatePassword);
         return await handler.HandleAsync(request, cancellationToken);
     }
 

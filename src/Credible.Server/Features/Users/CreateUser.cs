@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Models.Users;
 using FluentValidation;
@@ -14,12 +15,19 @@ public static class CreateUser
     public sealed class Handler : IRequestHandler<CreateUserRequest, CreateUserResponse>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IIdentityEmailService _emailService;
         private readonly UserManager<UserEntity> _userManager;
         private readonly RequestValidator _validator;
 
-        public Handler(UserManager<UserEntity> userManager, ApplicationDbContext dbContext, RequestValidator validator)
+        public Handler(
+            UserManager<UserEntity> userManager,
+            ApplicationDbContext dbContext,
+            IIdentityEmailService emailService,
+            RequestValidator validator
+        )
         {
             _userManager = userManager;
+            _emailService = emailService;
             _dbContext = dbContext;
             _validator = validator;
         }
@@ -31,10 +39,16 @@ public static class CreateUser
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var user = new UserEntity { UserName = request.Email, Email = request.Email };
+            // an administrator vouches for the address: without a confirmed address the user can't sign in or reset
+            // their password. The user sets their password with the link in the mail sent below.
+            var user = new UserEntity
+            {
+                UserName = request.Email,
+                Email = request.Email,
+                EmailConfirmed = true,
+            };
 
-            var password = Guid.NewGuid().ToString();
-            var result = await _userManager.CreateAsync(user, password);
+            var result = await _userManager.CreateAsync(user);
 
             if (!result.Succeeded)
             {
@@ -61,7 +75,9 @@ public static class CreateUser
                 isAdmin = addToRoleResult.Succeeded;
             }
 
-            return new CreateUserResponse(user.Uid, user.Email, password, isAdmin);
+            var mailSent = await _emailService.TrySendSetPasswordMessageAsync(user);
+
+            return new CreateUserResponse(user.Uid, user.Email, isAdmin, mailSent);
         }
     }
 

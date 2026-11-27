@@ -3,22 +3,12 @@ using Credible.Server.Features.UserGroups;
 using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
-using Microsoft.AspNetCore.Identity.UI.Services;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 
 namespace Credible.Server.Tests.Features.Users;
 
 public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
 {
-    private readonly TestEmailSender _emailSender;
-
-    public UpdateUserTest()
-    {
-        _emailSender = new TestEmailSender();
-    }
-
     [Test]
     public async Task NonExisting()
     {
@@ -38,7 +28,7 @@ public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
         var createUserGroupHandler = ServiceProvider.GetRequiredService<CreateUserGroup.Handler>();
         var userGroup = await createUserGroupHandler.HandleAsync(new CreateUserGroupRequest("Usergroup", null));
 
-        _emailSender.EmailRecipients.Clear();
+        EmailSender.Messages.Clear();
 
         var request = new UpdateUserRequest(user.Uid, "new@email", false, [userGroup.Uid]);
         await Handler.HandleAsync(request);
@@ -48,7 +38,7 @@ public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
         await Assert.That(entity.Email).IsEqualTo("new@email");
         await Assert.That(entity.UserName).IsEqualTo("new@email");
         await Assert.That(entity.Groups).Contains(x => x.Uid == userGroup.Uid);
-        await Assert.That(_emailSender.EmailRecipients).Contains("new@email");
+        await Assert.That(EmailSender.Messages.Select(m => m.Email)).Contains("new@email");
     }
 
     [Test]
@@ -66,23 +56,5 @@ public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
         await Assert.ThrowsAsync<ValidationException>(() =>
             Handler.HandleAsync(new UpdateUserRequest(Guid.NewGuid(), "email@", false, null))
         );
-    }
-
-    protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
-    {
-        services.AddSingleton<LinkGenerator, TestLinkGenerator>();
-        base.ConfigureServices(services, config);
-        services.AddTransient<IEmailSender>(_ => _emailSender);
-    }
-
-    private class TestEmailSender : IEmailSender
-    {
-        public List<string> EmailRecipients { get; } = [];
-
-        public Task SendEmailAsync(string email, string subject, string htmlMessage)
-        {
-            EmailRecipients.Add(email);
-            return Task.CompletedTask;
-        }
     }
 }

@@ -58,7 +58,9 @@ public class SmtpEmailSender : IEmailSender
 
         try
         {
-            await client.SendMailAsync(message);
+            // SmtpClient.Timeout only applies to the synchronous Send
+            using var timeout = new CancellationTokenSource(options.Timeout);
+            await client.SendMailAsync(message, timeout.Token);
             _logger.LogInformation("SMTP message sent to {email}.", email);
         }
         catch (Exception ex)

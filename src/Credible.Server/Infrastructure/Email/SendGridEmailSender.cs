@@ -27,7 +27,8 @@ public class SendGridEmailSender : IEmailSender
         var to = new EmailAddress(email);
         var message = MailHelper.CreateSingleEmail(from, to, subject, htmlMessage, htmlMessage);
         message.SetClickTracking(false, false);
-        var response = await client.SendEmailAsync(message);
+        using var timeout = new CancellationTokenSource(options.Timeout);
+        var response = await client.SendEmailAsync(message, timeout.Token);
 
         if (response.IsSuccessStatusCode)
         {
@@ -36,6 +37,7 @@ public class SendGridEmailSender : IEmailSender
         else
         {
             _logger.LogError("Failed to send email to {to} via SendGrid. Subject: {subject}", email, subject);
+            throw new InvalidOperationException($"SendGrid returned {(int)response.StatusCode} {response.StatusCode}.");
         }
     }
 }
