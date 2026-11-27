@@ -16,7 +16,7 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126223211_TransformStepOrder";
+    public override string LastMigrationId => "20261127001301_TokenCertificates";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -311,6 +311,38 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("SecretId");
 
                 b.ToTable("SecretFile");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.TokenCertificateEntity", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<byte[]>("Data")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.Property<int>("Generation")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("NotAfter")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("NotBefore")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Usage")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Usage", "Generation")
+                    .IsUnique();
+
+                b.ToTable("TokenCertificate");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>

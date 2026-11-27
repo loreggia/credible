@@ -48,7 +48,11 @@ public class AuditInterceptor : SaveChangesInterceptor
         var userId = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid();
         var entries = dbContext
             .ChangeTracker.Entries()
-            .Where(e => e.Entity is not AuditEntity && e.State is not (EntityState.Detached or EntityState.Unchanged))
+            .Where(e =>
+                e.Entity is not AuditEntity
+                && e.State is not (EntityState.Detached or EntityState.Unchanged)
+                && !Attribute.IsDefined(e.Entity.GetType(), typeof(ExcludeFromAuditAttribute))
+            )
             .ToList();
 
         foreach (var entry in entries)

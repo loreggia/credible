@@ -1,4 +1,5 @@
 using Credible.Server.Authentication;
+using Credible.Server.Authentication.TokenCertificates;
 using Credible.Server.DataAccess;
 using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
@@ -64,6 +65,10 @@ try
     using var startupScope = app.Services.CreateScope();
     var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     dbContext.Database.Migrate();
+
+    // load or generate the token certificates before OpenIddict needs them
+    await startupScope.ServiceProvider.GetRequiredService<TokenCertificateStore>().RefreshAsync();
+
     var httpOptions = startupScope.ServiceProvider.GetRequiredService<IOptions<HttpOptions>>();
 
     // Configure the HTTP request pipeline.

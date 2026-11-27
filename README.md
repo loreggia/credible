@@ -77,13 +77,14 @@ the proxy's `X-Forwarded-Proto` and `X-Forwarded-For` headers (by default they'r
 
 ### Token certificates
 
-The server signs and encrypts the tokens it issues (for the admin UI and the CLI) with two certificates. Without
-configured certificates it generates development certificates and stores them in the current user's certificate store,
-and outside the Development environment it warns about that on startup. Configure your own certificates when the store
-doesn't survive, e.g. in a container that's recreated on every update, or when you run several instances: otherwise
-all issued tokens become invalid, and users and pipelines have to sign in or request a token again.
+The server signs and encrypts the tokens it issues (for the admin UI and the CLI) with two certificates. By default it
+generates them and stores them in the database, so they survive restarts and container updates and are shared by all
+instances. A generated certificate is valid for a year; 30 days before it expires the server generates the next one,
+which is used from the following day on, and keeps the old one until it expires, so issued tokens stay valid.
 
-Each certificate needs an RSA key; create them e.g. with OpenSSL:
+The private keys of the generated certificates are stored unencrypted in the database: anyone who can read the
+database can issue valid tokens. If that's not acceptable, configure your own certificates instead, as PFX files or
+by thumbprint (see the settings above). Each certificate needs an RSA key; create them e.g. with OpenSSL:
 
 ```sh
 openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 3650 -subj "/CN=Credible Signing" \
@@ -103,8 +104,8 @@ Credible__Authentication__EncryptionCertificate__Password=...
 ```
 
 In the Docker image the server runs as the user `app` (UID 1654), which needs to be able to read the mounted files.
-Keep the PFX files and their passwords as secret as the database: anyone with the signing certificate can issue valid
-tokens. Replacing a certificate invalidates the tokens issued with the old one.
+Keep the PFX files and their passwords secret: anyone with the signing certificate can issue valid tokens. Configured
+certificates aren't rotated; replacing one invalidates the tokens issued with the old one.
 
 ### First sign-in
 
