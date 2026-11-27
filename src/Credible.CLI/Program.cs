@@ -135,7 +135,7 @@ public class Program
 
         rootCommand.SetAction(_ =>
         {
-            AnsiConsole.Write(new FigletText("Credible CLI").Color(Color.Green));
+            Banner.Write(AnsiConsole.Console);
             Console.WriteLine("Pass --help for usage information.");
         });
 

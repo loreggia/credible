@@ -4,13 +4,24 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Credible</title>
+    <link rel="icon" href="~/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="~/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="~/apple-touch-icon.png" />
     @* sets the light or dark theme before the page is shown *@
     <script src="~/js/theme.js" asp-append-version="true"></script>
+    @* the fonts and the brand tokens of the admin UI *@
+    <link rel="stylesheet" href="~/lib/fonts/inter/index.css" />
+    <link rel="stylesheet" href="~/lib/fonts/manrope/index.css" />
+    <link rel="stylesheet" href="~/lib/fonts/jetbrains-mono/index.css" />
+    <link rel="stylesheet" href="~/css/brand.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <header class="app-header">
-        <a class="app-title" href="~/">Credible</a>
+        <a class="app-title" href="~/">
+            <img src="~/img/logo-symbol-white.svg" alt="" />
+            Credible
+        </a>
         @{ await Html.RenderPartialAsync("_LoginPartial"); }
     </header>
 

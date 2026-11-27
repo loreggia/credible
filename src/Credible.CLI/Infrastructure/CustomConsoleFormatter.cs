@@ -49,11 +49,12 @@ public class CustomConsoleFormatter : ConsoleFormatter
         {
             LogLevel.Trace => "grey",
             LogLevel.Debug => "grey",
-            LogLevel.Information => "white",
+            // the terminal's own text color, readable on dark and light backgrounds
+            LogLevel.Information => "default",
             LogLevel.Warning => "yellow",
-            LogLevel.Error => "red",
+            LogLevel.Error => "bold red",
             LogLevel.Critical => "white on red",
-            _ => "white",
+            _ => "default",
         };
 }
 

@@ -1,0 +1,39 @@
+{
+  "$comment": "The Credible brand (Aperture). generate-theme.mjs turns it into wwwroot/css/brand.css. The ramp is the Fluent UI 2 BrandVariants from the brand kit; the primary color is step 80. darkOverrides moves brand text in the dark theme one step lighter (step 110, as the kit specifies for dark backgrounds), so it keeps a 4.5:1 contrast on Fluent's dark neutral backgrounds.",
+  "brand": {
+    "10": "#001314",
+    "20": "#001E20",
+    "30": "#002A2C",
+    "40": "#003739",
+    "50": "#004447",
+    "60": "#005155",
+    "70": "#006064",
+    "80": "#007075",
+    "90": "#008287",
+    "100": "#2C9297",
+    "110": "#4FA1A5",
+    "120": "#6EB2B6",
+    "130": "#8FC6C9",
+    "140": "#AEDBDD",
+    "150": "#CCEEEF",
+    "160": "#ECFAFB"
+  },
+  "fonts": {
+    "fontFamilyBase": "\"Inter Variable\", \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, \"Helvetica Neue\", sans-serif",
+    "fontFamilyNumeric": "\"Inter Variable\", \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, \"Helvetica Neue\", sans-serif",
+    "fontFamilyMonospace": "\"JetBrains Mono Variable\", ui-monospace, \"Cascadia Mono\", Consolas, \"Courier New\", monospace",
+    "credibleFontFamilyDisplay": "\"Manrope Variable\", \"Inter Variable\", \"Segoe UI\", system-ui, sans-serif"
+  },
+  "darkOverrides": {
+    "colorBrandForeground1": 110,
+    "colorBrandForegroundLink": 110,
+    "colorBrandForegroundLinkHover": 120,
+    "colorBrandForegroundLinkSelected": 110,
+    "colorCompoundBrandForeground1": 110,
+    "colorCompoundBrandForeground1Hover": 120,
+    "colorNeutralForeground2BrandHover": 110,
+    "colorNeutralForeground2BrandSelected": 110,
+    "colorNeutralForeground3BrandHover": 110,
+    "colorNeutralForeground3BrandSelected": 110
+  }
+}

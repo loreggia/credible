@@ -26,6 +26,12 @@ h4 {
     font-weight: var(--fontWeightSemibold);
 }
 
+h1,
+h2,
+h3 {
+    font-family: var(--credibleFontFamilyDisplay);
+}
+
 h1 {
     font-size: var(--fontSizeHero800);
     line-height: var(--lineHeightHero800);
@@ -78,9 +84,18 @@ kbd {
     }
 
     .app-title {
+        display: flex;
+        align-items: center;
+        gap: var(--spacingHorizontalS);
+        font-family: var(--credibleFontFamilyDisplay);
         font-size: var(--fontSizeBase500);
-        font-weight: var(--fontWeightSemibold);
+        font-weight: 700;
         margin-right: auto;
+
+        img {
+            height: 24px;
+            width: auto;
+        }
     }
 
     .navbar-nav {
