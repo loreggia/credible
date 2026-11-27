@@ -41,7 +41,7 @@ CI (`.github/workflows/ci.yml`) runs restore → build → test on ubuntu.
 - **Credible.Shared** – request/response DTOs (`Models/<Feature>/`), shared between server, UI, and CLI, plus generic extensions.
 - **Credible.Transforms** – pluggable transform pipeline (`ITransformHandler`, `TransformProcessor`; JSON and Text handlers) used to inject secrets into files/text.
 - **Credible.AppHost / Credible.ServiceDefaults** – .NET Aspire orchestration and shared telemetry/health defaults. The CLI resource gets its client credentials from the AppHost parameters `cli-client-id` / `cli-client-secret` (AppHost user secrets `Parameters:cli-client-id` / `Parameters:cli-client-secret`, or entered in the dashboard); no credentials are committed.
-- Tests: `Credible.Server.Tests`, `Credible.CLI.Tests`, `Credible.Shared.Tests`, `Credible.Transforms.Tests`, with `Credible.Tests.Common` for shared mocks.
+- Tests: `Credible.Server.Tests`, `Credible.Server.UI.Tests`, `Credible.CLI.Tests`, `Credible.Shared.Tests`, `Credible.Transforms.Tests`, with `Credible.Tests.Common` for shared mocks.
 
 ### Server feature pattern (vertical slices)
 
@@ -62,6 +62,8 @@ Server settings are under the `Credible` section (`Database`, `Authentication`, 
 ### Tests
 
 Server tests are handler-level, not HTTP-level: `DbContextTest` builds a DI container with an in-memory SQLite DB per test; `FeatureTest<THandler>` adds feature handlers and exposes `Handler`, with `UseAdminUser()` / `UseNormalUser()` to switch the current principal (`TestClaimsPrincipalAccessor`). Assertions use TUnit's `await Assert.That(...)`.
+
+UI tests (`Credible.Server.UI.Tests`) are bUnit component tests, mirroring the UI's folders (`Components/`, `Pages/<Area>/`). Each test class derives from `UiTest`, which creates a `BunitContext` per test with the MudBlazor services and JS interop in loose mode (MudBlazor's own JS calls return defaults). Tests set up the modules they check with `Context.JSInterop.SetupModule("./js/...")` and verify the calls on the returned module; `ImportCount(path)` checks that a module is imported once, `FailImport(path, message)` makes the import throw a `JSException`, and `SnackbarMessages` lists the shown snackbars. Find MudBlazor icon buttons with `FindIconButton(component, Icons...)`. Dialogs are shown through `IDialogService` with a rendered `MudDialogProvider` (a `MudDialog` renders nothing on its own), and API calls go to an `HttpClient` with a fake handler. The TypeScript modules themselves aren't tested (no browser).
 
 ## Conventions
 
