@@ -121,14 +121,14 @@ public static class UpdateRole
     }
 
     /// <summary>
-    /// Sets the levels of a role, keeping only areas above Deny.
+    /// Sets the levels of a role, keeping only areas above None.
     /// </summary>
     /// <param name="role">The role, with its permissions loaded.</param>
     /// <param name="permissions">The levels per area; missing areas are denied.</param>
     internal static void SetPermissions(RoleEntity role, IEnumerable<AreaPermission>? permissions)
     {
         var wanted = (permissions ?? [])
-            .Where(p => p.Level > PermissionLevel.Deny)
+            .Where(p => p.Level > PermissionLevel.None)
             .ToDictionary(p => p.Area, p => p.Level);
 
         role.Permissions.RemoveAll(p => !wanted.ContainsKey(p.Area));

@@ -95,13 +95,13 @@ public class PermissionService : IPermissionService
         var userUid = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid();
         if (userUid == null)
         {
-            return PermissionLevel.Deny;
+            return PermissionLevel.None;
         }
 
         var folder = await _folderService.GetFolderTreeAsync(folderUid, cancellationToken);
         if (folder == null)
         {
-            return PermissionLevel.Deny;
+            return PermissionLevel.None;
         }
 
         return folder.GetPermission(userUid.Value);
@@ -144,7 +144,7 @@ public class PermissionService : IPermissionService
         CancellationToken cancellationToken
     )
     {
-        var result = Enum.GetValues<PermissionArea>().ToDictionary(a => a, _ => PermissionLevel.Deny);
+        var result = Enum.GetValues<PermissionArea>().ToDictionary(a => a, _ => PermissionLevel.None);
 
         if (IsAdmin)
         {

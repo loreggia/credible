@@ -57,7 +57,7 @@ public class RolesTest : FeatureTest
                     null,
                     [
                         new AreaPermission(PermissionArea.Transforms, PermissionLevel.Read),
-                        new AreaPermission(PermissionArea.Clients, PermissionLevel.Deny),
+                        new AreaPermission(PermissionArea.Clients, PermissionLevel.None),
                     ]
                 )
             );

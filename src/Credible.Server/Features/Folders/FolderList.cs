@@ -48,7 +48,7 @@ public static class FolderList
             var items = await data.SelectAsync(async x =>
             {
                 var permission = await _permissionService.GetFolderPermissionAsync(x.Uid, cancellationToken);
-                return permission != PermissionLevel.Deny
+                return permission != PermissionLevel.None
                     ? new FolderListItem(x.Uid, x.Name, x.ParentUid, x.Icon, x.SortOrder, permission)
                     : null;
             });

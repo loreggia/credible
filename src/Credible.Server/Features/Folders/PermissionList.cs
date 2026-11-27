@@ -31,7 +31,7 @@ public static class PermissionList
 
             var permission = await _permissionService.GetFolderPermissionAsync(request.FolderUid, cancellationToken);
 
-            if (permission == PermissionLevel.Deny)
+            if (permission == PermissionLevel.None)
             {
                 throw ApiException.Forbidden();
             }

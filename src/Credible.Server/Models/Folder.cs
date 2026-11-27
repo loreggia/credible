@@ -49,7 +49,7 @@ public class Folder
 
     public PermissionLevel GetPermission(Guid userUid)
     {
-        var level = PermissionLevel.Deny;
+        var level = PermissionLevel.None;
 
         var permissions = _permissions.Values.Where(p => p.UserUids.Contains(userUid));
         foreach (var permission in permissions)

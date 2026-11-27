@@ -27,7 +27,7 @@ public class PermissionServiceTest : DbContextTest
     }
 
     [Test]
-    public async Task GetFolderPermission_Deny()
+    public async Task GetFolderPermission_None()
     {
         var dbContext = ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var claimsPrincipalAccessor = (TestClaimsPrincipalAccessor)
@@ -40,7 +40,7 @@ public class PermissionServiceTest : DbContextTest
         var service = ServiceProvider.GetRequiredService<IPermissionService>();
         var permission = await service.GetFolderPermissionAsync(folder.Uid);
 
-        await Assert.That(permission).IsEqualTo(PermissionLevel.Deny);
+        await Assert.That(permission).IsEqualTo(PermissionLevel.None);
     }
 
     [Test]

@@ -9,7 +9,7 @@
     {
         <FluentRadio Value="@PermissionLevel.Write" Label="Write" />
     }
-    <FluentRadio Value="@PermissionLevel.Deny" Label="Deny" />
+    <FluentRadio Value="@PermissionLevel.None" Label="None" />
 </FluentRadioGroup>
 
 @code
@@ -21,7 +21,7 @@
     public EventCallback<PermissionLevel> LevelChanged { get; set; }
 
     /// <summary>
-    /// The levels to offer besides Deny, or null for Read and Write.
+    /// The levels to offer besides None, or null for Read and Write.
     /// </summary>
     [Parameter]
     public IReadOnlyCollection<PermissionLevel>? Levels { get; set; }

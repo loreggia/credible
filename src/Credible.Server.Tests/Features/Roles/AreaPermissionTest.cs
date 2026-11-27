@@ -28,7 +28,7 @@ public class AreaPermissionTest : FeatureTest
     {
         var permissions = await PermissionService.GetAreaPermissionsAsync();
 
-        await Assert.That(permissions.Values).All().Satisfy(l => l.IsEqualTo(PermissionLevel.Deny));
+        await Assert.That(permissions.Values).All().Satisfy(l => l.IsEqualTo(PermissionLevel.None));
     }
 
     [Test]
@@ -48,7 +48,7 @@ public class AreaPermissionTest : FeatureTest
 
         var permissions = await PermissionService.GetAreaPermissionsAsync();
 
-        await Assert.That(permissions.Values).All().Satisfy(l => l.IsEqualTo(PermissionLevel.Deny));
+        await Assert.That(permissions.Values).All().Satisfy(l => l.IsEqualTo(PermissionLevel.None));
     }
 
     [Test]
@@ -67,7 +67,7 @@ public class AreaPermissionTest : FeatureTest
             .IsEqualTo(PermissionLevel.Read);
         await Assert
             .That(await PermissionService.GetAreaPermissionAsync(PermissionArea.Users))
-            .IsEqualTo(PermissionLevel.Deny);
+            .IsEqualTo(PermissionLevel.None);
     }
 
     [Test]
@@ -108,7 +108,7 @@ public class AreaPermissionTest : FeatureTest
 
         await Assert
             .That(await PermissionService.GetAreaPermissionAsync(PermissionArea.Clients))
-            .IsEqualTo(PermissionLevel.Deny);
+            .IsEqualTo(PermissionLevel.None);
     }
 
     [Test]

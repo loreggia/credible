@@ -55,7 +55,7 @@ public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
 
         UseNormalUser(Guid.NewGuid());
         permission = await permissionService.GetFolderPermissionAsync(response.Uid);
-        await Assert.That(permission).IsEqualTo(PermissionLevel.Deny);
+        await Assert.That(permission).IsEqualTo(PermissionLevel.None);
     }
 
     [Test]

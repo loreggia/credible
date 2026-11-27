@@ -22,7 +22,7 @@ public interface IPermissionService
 
     /// <summary>
     /// Gets the level the current principal has on an area: Write for admins, the highest level granted by the user's
-    /// own roles and the roles of their groups for other users, and Deny for clients. Read from the database on every
+    /// own roles and the roles of their groups for other users, and None for clients. Read from the database on every
     /// call, so changed roles apply at once.
     /// </summary>
     /// <param name="area">The area.</param>

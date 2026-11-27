@@ -10,7 +10,7 @@ public static class PermissionAreaLevels
     private static readonly IReadOnlyList<PermissionLevel> WriteOnly = [PermissionLevel.Write];
 
     /// <summary>
-    /// Gets the levels a role can grant on an area, without <see cref="PermissionLevel.Deny"/>: the audit log can only
+    /// Gets the levels a role can grant on an area, without <see cref="PermissionLevel.None"/>: the audit log can only
     /// be read, and the folders area only controls creating root folders.
     /// </summary>
     /// <param name="area">The area.</param>
@@ -24,11 +24,11 @@ public static class PermissionAreaLevels
         };
 
     /// <summary>
-    /// Whether a role can grant a level on an area; <see cref="PermissionLevel.Deny"/> is always allowed.
+    /// Whether a role can grant a level on an area; <see cref="PermissionLevel.None"/> is always allowed.
     /// </summary>
     /// <param name="area">The area.</param>
     /// <param name="level">The level.</param>
     /// <returns><c>true</c> if the level means something for the area.</returns>
     public static bool IsValid(PermissionArea area, PermissionLevel level) =>
-        level == PermissionLevel.Deny || Get(area).Contains(level);
+        level == PermissionLevel.None || Get(area).Contains(level);
 }

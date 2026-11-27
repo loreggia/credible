@@ -96,7 +96,7 @@ public partial class EditRoleDialog
         try
         {
             var permissions = _role
-                .Levels.Where(l => l.Value > PermissionLevel.Deny)
+                .Levels.Where(l => l.Value > PermissionLevel.None)
                 .Select(l => new AreaPermission(l.Key, l.Value))
                 .ToList();
 
