@@ -1,0 +1,4 @@
+// the panel is focused only to bring it into view and to screen readers
+.form-error:focus {
+    outline: none;
+}

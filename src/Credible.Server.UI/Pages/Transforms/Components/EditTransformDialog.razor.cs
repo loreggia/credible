@@ -10,6 +10,7 @@ public partial class EditTransformDialog
 {
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private List<TransformHandlerListItem>? _handlers;
+    private ErrorResponse? _error;
     private bool _isLoading;
     private string? _previewError;
     private string? _previewInput;
@@ -51,8 +52,13 @@ public partial class EditTransformDialog
         }
     }
 
-    private void OnStepsReordered(IEnumerable<TransformStep> steps)
+    private void OnStepsReordered(IEnumerable<TransformStep>? steps)
     {
+        if (steps == null)
+        {
+            return;
+        }
+
         var order = 0;
         foreach (var step in steps)
         {
@@ -135,6 +141,8 @@ public partial class EditTransformDialog
 
     private async Task SubmitAsync()
     {
+        _error = null;
+
         if (_transform == null)
         {
             return;
@@ -180,10 +188,11 @@ public partial class EditTransformDialog
                 );
             }
 
-            await Notifications.HandleResponseAsync(response);
+            _error = await response.GetErrorResponseAsync();
 
-            if (response.IsSuccessStatusCode)
+            if (_error is null)
             {
+                await Notifications.ShowSuccessAsync("Changes saved.");
                 await Dialog.CloseAsync();
             }
 
@@ -191,7 +200,7 @@ public partial class EditTransformDialog
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
         finally
         {
@@ -237,7 +246,7 @@ public partial class EditTransformDialog
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
     }
 }

@@ -2,6 +2,7 @@
 
 <FluentDialogBody>
     <ChildContent>
+        <FormError Error="@_error" />
         <EditForm id="@_formId" Model="@UserGroup" OnValidSubmit="@Submit">
             <DataAnnotationsValidator />
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">

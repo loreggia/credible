@@ -10,6 +10,7 @@ namespace Credible.Server.UI.Pages.Users.Components;
 public partial class EditUserDialog
 {
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
+    private ErrorResponse? _error;
     private bool _isLoading;
 
     [CascadingParameter]
@@ -58,6 +59,8 @@ public partial class EditUserDialog
 
     private async Task Submit()
     {
+        _error = null;
+
         _isLoading = true;
 
         try
@@ -88,10 +91,11 @@ public partial class EditUserDialog
                 );
             }
 
-            await Notifications.HandleResponseAsync(response);
+            _error = await response.GetErrorResponseAsync();
 
-            if (response.IsSuccessStatusCode)
+            if (_error is null)
             {
+                await Notifications.ShowSuccessAsync("Changes saved.");
                 if (User.Uid == null)
                 {
                     var created = await response.Content.ReadFromJsonAsync(
@@ -112,7 +116,7 @@ public partial class EditUserDialog
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
         finally
         {

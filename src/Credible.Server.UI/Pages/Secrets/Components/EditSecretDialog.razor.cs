@@ -17,6 +17,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private string? _baseAddress;
     private IJSObjectReference? _fileDownloadModule;
+    private ErrorResponse? _error;
     private bool _isLoading;
     private Secret? _secret;
 
@@ -73,7 +74,8 @@ public partial class EditSecretDialog : IAsyncDisposable
         }
         catch (JSException ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
+            StateHasChanged();
         }
     }
 
@@ -106,6 +108,8 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     private Task CancelAsync() => Dialog.CancelAsync();
 
+    private void ShowError(ErrorResponse error) => _error = error;
+
     /// <summary>
     /// Downloads a saved file with a one-time token, so the browser downloads it directly.
     /// </summary>
@@ -115,7 +119,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     {
         if (_fileDownloadModule == null)
         {
-            await Notifications.ShowErrorAsync("File download is not available.");
+            _error = new ErrorResponse("File download is not available.");
             return;
         }
 
@@ -135,7 +139,7 @@ public partial class EditSecretDialog : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
         finally
         {
@@ -205,7 +209,7 @@ public partial class EditSecretDialog : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
     }
 
@@ -216,6 +220,8 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     private async Task Submit()
     {
+        _error = null;
+
         if (_secret == null)
         {
             return;
@@ -257,10 +263,11 @@ public partial class EditSecretDialog : IAsyncDisposable
                 response = await HttpClient.PutAsync($"Secrets/{_secret.Uid}", content);
             }
 
-            await Notifications.HandleResponseAsync(response);
+            _error = await response.GetErrorResponseAsync();
 
-            if (response.IsSuccessStatusCode)
+            if (_error is null)
             {
+                await Notifications.ShowSuccessAsync("Changes saved.");
                 await Dialog.CloseAsync();
             }
 
@@ -268,7 +275,7 @@ public partial class EditSecretDialog : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
         finally
         {

@@ -8,6 +8,7 @@ namespace Credible.Server.UI.Pages.Environments.Components;
 public partial class EditEnvironmentDialog
 {
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
+    private ErrorResponse? _error;
     private bool _isLoading;
 
     [CascadingParameter]
@@ -29,6 +30,8 @@ public partial class EditEnvironmentDialog
 
     private async Task SubmitAsync()
     {
+        _error = null;
+
         _isLoading = true;
 
         try
@@ -50,16 +53,17 @@ public partial class EditEnvironmentDialog
                     GeneratedJsonContext.Default.CreateEnvironmentRequest
                 );
 
-            await Notifications.HandleResponseAsync(response);
+            _error = await response.GetErrorResponseAsync();
 
-            if (response.IsSuccessStatusCode)
+            if (_error is null)
             {
+                await Notifications.ShowSuccessAsync("Changes saved.");
                 await Dialog.CloseAsync();
             }
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
         finally
         {

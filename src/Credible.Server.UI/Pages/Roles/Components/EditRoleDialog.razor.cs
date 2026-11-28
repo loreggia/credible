@@ -9,6 +9,7 @@ namespace Credible.Server.UI.Pages.Roles.Components;
 public partial class EditRoleDialog
 {
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
+    private ErrorResponse? _error;
     private bool _isLoading;
     private Role? _role;
 
@@ -87,6 +88,8 @@ public partial class EditRoleDialog
 
     private async Task SubmitAsync()
     {
+        _error = null;
+
         if (_role == null)
         {
             return;
@@ -119,10 +122,11 @@ public partial class EditRoleDialog
                 );
             }
 
-            await Notifications.HandleResponseAsync(response);
+            _error = await response.GetErrorResponseAsync();
 
-            if (response.IsSuccessStatusCode)
+            if (_error is null)
             {
+                await Notifications.ShowSuccessAsync("Changes saved.");
                 await Dialog.CloseAsync();
             }
 
@@ -130,7 +134,7 @@ public partial class EditRoleDialog
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
         finally
         {

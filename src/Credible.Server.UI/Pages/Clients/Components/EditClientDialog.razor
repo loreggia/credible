@@ -1,5 +1,6 @@
 ﻿<FluentDialogBody>
     <ChildContent>
+        <FormError Error="@_error" />
         <EditForm id="@_formId" Model="@Client" OnValidSubmit="@SubmitAsync">
             <DataAnnotationsValidator />
             <FluentTextInput Label="Name" @bind-Value="@Client.Name" Required="true" Immediate="true" Width="100%" Autofocus="true" />

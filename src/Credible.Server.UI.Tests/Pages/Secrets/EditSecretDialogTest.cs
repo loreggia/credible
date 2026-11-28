@@ -21,57 +21,70 @@ public class EditSecretDialogTest : UiTest
 
     private string? _savedRequest;
 
+    // the server's answer to saving the secret
+    private readonly SaveAnswer _save = new();
+
     public EditSecretDialogTest()
     {
-        var api = new RoutingHandler(request =>
-            (request.Method.Method, request.RequestUri!.AbsolutePath) switch
-            {
-                ("GET", var path) when path == $"/api/v1/Secrets/{SecretUid}" => JsonContent.Create(
-                    new GetSecretResponse(
-                        SecretUid,
-                        FolderUid,
-                        "name",
-                        SecretKind.Value,
-                        "value",
-                        null,
-                        [new SecretEnvironmentValue(Production, "production", "prod value")]
+        var api = new RoutingHandler(
+            request =>
+                (request.Method.Method, request.RequestUri!.AbsolutePath) switch
+                {
+                    ("GET", var path) when path == $"/api/v1/Secrets/{SecretUid}" => JsonContent.Create(
+                        new GetSecretResponse(
+                            SecretUid,
+                            FolderUid,
+                            "name",
+                            SecretKind.Value,
+                            "value",
+                            null,
+                            [new SecretEnvironmentValue(Production, "production", "prod value")]
+                        ),
+                        GeneratedJsonContext.Default.GetSecretResponse
                     ),
-                    GeneratedJsonContext.Default.GetSecretResponse
-                ),
-                ("GET", var path) when path == $"/api/v1/Secrets/{FileSecretUid}" => JsonContent.Create(
-                    new GetSecretResponse(
-                        FileSecretUid,
-                        FolderUid,
-                        "cert",
-                        SecretKind.File,
-                        null,
-                        new SecretFileInfo("file.txt", "text/plain", 4300),
-                        [
-                            new SecretEnvironmentValue(
-                                Production,
-                                "production",
-                                null,
-                                new SecretFileInfo("prod.txt", "text/plain", 12)
-                            ),
-                        ]
+                    ("GET", var path) when path == $"/api/v1/Secrets/{FileSecretUid}" => JsonContent.Create(
+                        new GetSecretResponse(
+                            FileSecretUid,
+                            FolderUid,
+                            "cert",
+                            SecretKind.File,
+                            null,
+                            new SecretFileInfo("file.txt", "text/plain", 4300),
+                            [
+                                new SecretEnvironmentValue(
+                                    Production,
+                                    "production",
+                                    null,
+                                    new SecretFileInfo("prod.txt", "text/plain", 12)
+                                ),
+                            ]
+                        ),
+                        GeneratedJsonContext.Default.GetSecretResponse
                     ),
-                    GeneratedJsonContext.Default.GetSecretResponse
-                ),
-                ("GET", "/api/v1/Environments") => JsonContent.Create(
-                    new ListResponse<EnvironmentListItem>(
-                        2,
-                        [
-                            new EnvironmentListItem(Staging, "staging", null, 1),
-                            new EnvironmentListItem(Production, "production", null, 2),
-                        ]
+                    ("GET", "/api/v1/Environments") => JsonContent.Create(
+                        new ListResponse<EnvironmentListItem>(
+                            2,
+                            [
+                                new EnvironmentListItem(Staging, "staging", null, 1),
+                                new EnvironmentListItem(Production, "production", null, 2),
+                            ]
+                        ),
+                        GeneratedJsonContext.Default.ListResponseEnvironmentListItem
                     ),
-                    GeneratedJsonContext.Default.ListResponseEnvironmentListItem
-                ),
-                ("PUT", _) => Save(request),
-                ("POST", "/api/v1/Secrets") => Save(request),
-                ("POST", "/connect/ott") => JsonContent.Create("one-time-token", GeneratedJsonContext.Default.String),
-                _ => null,
-            }
+                    ("PUT", _) => Save(request),
+                    ("POST", "/api/v1/Secrets") => Save(request),
+                    ("POST", "/connect/ott") => JsonContent.Create(
+                        "one-time-token",
+                        GeneratedJsonContext.Default.String
+                    ),
+                    _ => null,
+                },
+            request =>
+                _save.Error != null
+                && request.Method != HttpMethod.Get
+                && request.RequestUri!.AbsolutePath.Contains("Secrets")
+                    ? HttpStatusCode.BadRequest
+                    : HttpStatusCode.OK
         );
         Context.Services.AddSingleton(new HttpClient(api) { BaseAddress = new Uri("https://server/api/v1/") });
     }
@@ -157,12 +170,12 @@ public class EditSecretDialogTest : UiTest
         FailImport(Module, "not found");
 
         var component = await RenderDialogAsync(FileSecretUid);
+        await Assert.That(FormErrorText(component)).Contains("not found");
+
         await FindByLabel(component, "Download").ClickAsync(new());
 
-        var messages = ToastMessages.ToList();
-        await Assert.That(messages).Count().IsEqualTo(2);
-        await Assert.That(messages[0]).Contains("not found");
-        await Assert.That(messages[1]).IsEqualTo("File download is not available.");
+        await Assert.That(FormErrorText(component)).IsEqualTo("File download is not available.");
+        await Assert.That(ToastMessages).IsEmpty();
     }
 
     [Test]
@@ -175,9 +188,40 @@ public class EditSecretDialogTest : UiTest
         var button = FindByLabel(component, "Download");
         await button.ClickAsync(new());
 
-        await Assert.That(ToastMessages.Single()).Contains("blocked");
+        await Assert.That(FormErrorText(component)).Contains("blocked");
+        await Assert.That(ToastMessages).IsEmpty();
         // the dialog isn't left loading
         await Assert.That(FindByLabel(component, "Download").HasAttribute("disabled")).IsFalse();
+    }
+
+    [Test]
+    public async Task SaveRefused_ShowsTheServersErrorInTheDialog()
+    {
+        Context.JSInterop.SetupModule(Module);
+        _save.Error = new ErrorResponse("Invalid request", new ErrorDetail("'Name' is too long.", "Name"));
+
+        var component = await RenderDialogAsync();
+        await component.Find("form").SubmitAsync();
+
+        await Assert.That(FormErrorText(component)).StartsWith("Invalid request").And.Contains("'Name' is too long.");
+        await Assert.That(ToastMessages).IsEmpty();
+        // the dialog stays open, so the user can fix the form
+        await Assert.That(component.FindAll("form")).Count().IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task SaveAfterAnError_ClearsTheErrorAndConfirms()
+    {
+        Context.JSInterop.SetupModule(Module);
+        _save.Error = new ErrorResponse("Invalid request");
+
+        var component = await RenderDialogAsync();
+        await component.Find("form").SubmitAsync();
+        _save.Error = null;
+        await component.Find("form").SubmitAsync();
+
+        component.WaitForState(() => component.FindAll("form").Count == 0);
+        await Assert.That(ToastMessages).IsEquivalentTo(["Changes saved."]);
     }
 
     [Test]
@@ -269,7 +313,9 @@ public class EditSecretDialogTest : UiTest
     private HttpContent Save(HttpRequestMessage request)
     {
         _savedRequest = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
-        return new StringContent("");
+        return _save.Error == null
+            ? new StringContent("")
+            : JsonContent.Create(_save.Error, GeneratedJsonContext.Default.ErrorResponse);
     }
 
     private async Task<IRenderedComponent<FluentProviders>> RenderDialogAsync(Guid? secretUid = null)
@@ -290,13 +336,26 @@ public class EditSecretDialogTest : UiTest
         return provider;
     }
 
+    private sealed class SaveAnswer
+    {
+        /// <summary>
+        /// The error the server answers with, or null when saving succeeds.
+        /// </summary>
+        public ErrorResponse? Error { get; set; }
+    }
+
     private sealed class RoutingHandler : HttpMessageHandler
     {
         private readonly Func<HttpRequestMessage, HttpContent?> _route;
+        private readonly Func<HttpRequestMessage, HttpStatusCode> _status;
 
-        public RoutingHandler(Func<HttpRequestMessage, HttpContent?> route)
+        public RoutingHandler(
+            Func<HttpRequestMessage, HttpContent?> route,
+            Func<HttpRequestMessage, HttpStatusCode> status
+        )
         {
             _route = route;
+            _status = status;
         }
 
         protected override Task<HttpResponseMessage> SendAsync(
@@ -305,7 +364,7 @@ public class EditSecretDialogTest : UiTest
         ) =>
             Task.FromResult(
                 _route(request) is { } content
-                    ? new HttpResponseMessage(HttpStatusCode.OK) { Content = content }
+                    ? new HttpResponseMessage(_status(request)) { Content = content }
                     : new HttpResponseMessage(HttpStatusCode.NotFound)
             );
     }

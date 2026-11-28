@@ -2,6 +2,7 @@
 
 <FluentDialogBody>
     <ChildContent>
+        <FormError Error="@_error" />
         <Loader IsLoading="@_isLoading" />
 
         @if (_transform != null)
@@ -88,8 +89,8 @@
                                                                           Label="@option.Name"
                                                                           Width="100%"
                                                                           Items="@option.EnumValues"
-                                                                          OptionText="@(e => e.Name)"
-                                                                          OptionValue="@(e => e.Value)"
+                                                                          OptionText="@(e => e!.Name)"
+                                                                          OptionValue="@(e => e!.Value)"
                                                                           @bind-Value="@step.Options[option.Name]" />
                                                         }
                                                         break;

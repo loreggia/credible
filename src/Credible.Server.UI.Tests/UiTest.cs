@@ -72,6 +72,13 @@ public abstract class UiTest : IAsyncDisposable
     }
 
     /// <summary>
+    /// The text of the error panel a dialog shows (its message and validation errors), or null when none is shown.
+    /// </summary>
+    /// <param name="component">The rendered dialog or component.</param>
+    protected static string? FormErrorText(IRenderedComponent<IComponent> component) =>
+        component.FindAll("[data-testid='form-error']").SingleOrDefault()?.TextContent.Trim();
+
+    /// <summary>
     /// Finds the element with the accessible name <paramref name="label" />, e.g. an icon-only button.
     /// </summary>
     /// <param name="component">The rendered component.</param>
