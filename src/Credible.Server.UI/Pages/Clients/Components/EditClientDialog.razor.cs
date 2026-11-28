@@ -8,6 +8,7 @@ namespace Credible.Server.UI.Pages.Clients.Components;
 public partial class EditClientDialog
 {
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
+    private ErrorResponse? _error;
     private bool _isLoading;
 
     [Parameter, EditorRequired]
@@ -26,6 +27,8 @@ public partial class EditClientDialog
 
     private async Task SubmitAsync()
     {
+        _error = null;
+
         _isLoading = true;
 
         try
@@ -59,10 +62,11 @@ public partial class EditClientDialog
                 );
             }
 
-            await Notifications.HandleResponseAsync(response);
+            _error = await response.GetErrorResponseAsync();
 
-            if (response.IsSuccessStatusCode)
+            if (_error is null)
             {
+                await Notifications.ShowSuccessAsync("Changes saved.");
                 await Dialog.CloseAsync(DialogResult.Ok(result));
             }
 
@@ -70,7 +74,7 @@ public partial class EditClientDialog
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
         finally
         {

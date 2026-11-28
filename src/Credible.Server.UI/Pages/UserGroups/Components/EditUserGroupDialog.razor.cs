@@ -10,6 +10,7 @@ namespace Credible.Server.UI.Pages.UserGroups.Components;
 public partial class EditUserGroupDialog
 {
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
+    private ErrorResponse? _error;
     private bool _isLoading;
 
     [Inject]
@@ -51,6 +52,8 @@ public partial class EditUserGroupDialog
 
     private async Task Submit()
     {
+        _error = null;
+
         try
         {
             _isLoading = true;
@@ -80,10 +83,11 @@ public partial class EditUserGroupDialog
                 );
             }
 
-            await Notifications.HandleResponseAsync(response);
+            _error = await response.GetErrorResponseAsync();
 
-            if (response.IsSuccessStatusCode)
+            if (_error is null)
             {
+                await Notifications.ShowSuccessAsync("Changes saved.");
                 await Dialog.CloseAsync();
             }
 
@@ -91,7 +95,7 @@ public partial class EditUserGroupDialog
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
         finally
         {

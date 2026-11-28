@@ -10,6 +10,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 public partial class EditFolderDialog
 {
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
+    private ErrorResponse? _error;
     private bool _isLoading;
 
     [Parameter, Required]
@@ -28,6 +29,8 @@ public partial class EditFolderDialog
 
     private async Task Submit()
     {
+        _error = null;
+
         try
         {
             _isLoading = true;
@@ -59,9 +62,9 @@ public partial class EditFolderDialog
                 );
             }
 
-            if (!response.IsSuccessStatusCode)
+            _error = await response.GetErrorResponseAsync();
+            if (_error is not null)
             {
-                await Notifications.HandleResponseAsync(response);
                 return;
             }
 
@@ -92,10 +95,11 @@ public partial class EditFolderDialog
                 );
             }
 
-            await Notifications.HandleResponseAsync(response);
+            _error = await response.GetErrorResponseAsync();
 
-            if (response.IsSuccessStatusCode)
+            if (_error is null)
             {
+                await Notifications.ShowSuccessAsync("Changes saved.");
                 await Dialog.CloseAsync();
             }
 
@@ -103,7 +107,7 @@ public partial class EditFolderDialog
         }
         catch (Exception ex)
         {
-            await Notifications.HandleExceptionAsync(ex);
+            _error = ex.ToErrorResponse();
         }
         finally
         {

@@ -1,5 +1,6 @@
 <FluentDialogBody>
     <ChildContent>
+        <FormError Error="@_error" />
         <Loader IsLoading="@_isLoading" />
 
         <EditForm id="@_formId" Model="@Environment" OnValidSubmit="@SubmitAsync">

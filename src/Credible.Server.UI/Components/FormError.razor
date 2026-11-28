@@ -1,0 +1,58 @@
+@*
+    Shows why a dialog's or a drawer's request failed, in the dialog itself: the user's attention is on it, and toasts
+    shown over a modal dialog can't be dismissed. Validation errors are listed below the message.
+    A message alone uses the single-line layout (which still wraps): the multi-line one keeps a gap at the bottom for
+    its actions row, even when there are no actions.
+*@
+@if (Error is not null)
+{
+    <div @ref="_element" tabindex="-1" class="form-error" data-testid="form-error">
+        <FluentMessageBar Intent="MessageBarIntent.Error"
+                          Layout="@(Details.Count == 0 ? MessageBarLayout.SingleLine : MessageBarLayout.MultiLine)"
+                          Title="@Error.Message"
+                          AllowDismiss="false"
+                          Margin="@Margin.Bottom3">
+            @if (Details.Count == 1)
+            {
+                @Details[0]
+            }
+            else if (Details.Count > 1)
+            {
+                <ul>
+                    @foreach (var detail in Details)
+                    {
+                        <li>@detail</li>
+                    }
+                </ul>
+            }
+        </FluentMessageBar>
+    </div>
+}
+
+@code
+{
+    private ElementReference _element;
+    private ErrorResponse? _shown;
+
+    /// <summary>
+    /// The error to show, or null for none.
+    /// </summary>
+    [Parameter]
+    public ErrorResponse? Error { get; set; }
+
+    private List<string> Details =>
+        Error?.Details.Select(d => d.Description).Where(d => !string.IsNullOrWhiteSpace(d)).ToList() ?? [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Error is null || ReferenceEquals(Error, _shown))
+        {
+            _shown = Error;
+            return;
+        }
+
+        // a new error: bring it into view, e.g. when the form is scrolled down to its Save button
+        _shown = Error;
+        await _element.FocusAsync();
+    }
+}
