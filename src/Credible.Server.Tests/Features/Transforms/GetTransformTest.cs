@@ -8,7 +8,7 @@ namespace Credible.Server.Tests.Features.Transforms;
 public class GetTransformTest : FeatureTest<GetTransform.Handler>
 {
     protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
-        [new(PermissionArea.Transforms, PermissionLevel.Write), new(PermissionArea.Folders, PermissionLevel.Write)];
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
 
     [Test]
     public async Task Get_ReturnsStepsWithOptions()

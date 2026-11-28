@@ -2,6 +2,7 @@ using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
+using Credible.Server.Models;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
@@ -16,6 +17,7 @@ public static class ExecuteTransform
     {
         private readonly IPermissionService _permissionService;
         private readonly ApplicationDbContext _dbContext;
+        private readonly IFolderService _folderService;
         private readonly ITransformFactory _factory;
         private readonly GetSecretValue.Handler _getSecretValue;
         private readonly ILogger<Handler> _logger;
@@ -24,6 +26,7 @@ public static class ExecuteTransform
         public Handler(
             IPermissionService permissionService,
             ApplicationDbContext dbContext,
+            IFolderService folderService,
             ITransformFactory factory,
             ITransformProcessor processor,
             GetSecretValue.Handler getSecretValue,
@@ -32,6 +35,7 @@ public static class ExecuteTransform
         {
             _permissionService = permissionService;
             _dbContext = dbContext;
+            _folderService = folderService;
             _factory = factory;
             _getSecretValue = getSecretValue;
             _processor = processor;
@@ -43,36 +47,14 @@ public static class ExecuteTransform
             CancellationToken cancellationToken = default
         )
         {
-            if (!_permissionService.IsClient)
-            {
-                await _permissionService.RequireAreaPermissionAsync(
-                    PermissionArea.Transforms,
-                    PermissionLevel.Read,
-                    cancellationToken
-                );
-            }
+            var entity = await FindAsync(request.UidOrName, cancellationToken);
+            var folder = await _folderService.GetFolderTreeAsync(entity.Folder.Uid, cancellationToken);
 
-            var uid = Guid.TryParse(request.UidOrName, out var parsed) ? parsed : (Guid?)null;
-
-            TransformEntity? entity;
-
-            if (uid == null)
-            {
-                entity = await _dbContext
-                    .Transforms.Include(t => t.Steps)
-                    .FirstOrDefaultAsync(t => t.Name == request.UidOrName, cancellationToken);
-            }
-            else
-            {
-                entity = await _dbContext
-                    .Transforms.Include(t => t.Steps)
-                    .FirstOrDefaultAsync(t => t.Uid == uid, cancellationToken);
-            }
-
-            if (entity == null)
-            {
-                throw ApiException.NotFound($"The transform {request.UidOrName} does not exist.");
-            }
+            await _permissionService.RequireFolderPermissionAsync(
+                entity.Folder.Uid,
+                PermissionLevel.Read,
+                cancellationToken
+            );
 
             var input = request.Input;
             var steps = entity
@@ -83,19 +65,12 @@ public static class ExecuteTransform
 
             if (!request.KeepVariables)
             {
-                // placeholders can be in the input or in the step values; the latter are replaced before the
-                // steps run so that the handlers escape the secret values (e.g. JSON strings)
-                var placeholders = new SecretPlaceholders(_getSecretValue, request.Environment);
+                // placeholders can be in the input or in the step values
+                var placeholders = new SecretPlaceholders(_getSecretValue, request.Environment, folder?.GetPath());
                 try
                 {
                     input = await placeholders.ReplaceAsync(input, cancellationToken);
-                    foreach (var options in steps.Select(s => s.Options).OfType<Dictionary<string, string?>>())
-                    {
-                        foreach (var (key, value) in options.Where(o => o.Value != null).ToList())
-                        {
-                            options[key] = await placeholders.ReplaceAsync(value!, cancellationToken);
-                        }
-                    }
+                    await placeholders.ReplaceInOptionsAsync(steps.Select(s => s.Options), cancellationToken);
                 }
                 catch (SecretPlaceholderException ex)
                 {
@@ -119,6 +94,57 @@ public static class ExecuteTransform
                 _logger.LogInformation(ex, "Error during transform execution.");
                 return new ExecuteTransformResponse(false, ex.Message);
             }
+        }
+
+        /// <summary>
+        /// Finds a transform by its uid or its path. A name without a folder, as used before transforms were stored
+        /// in folders, finds the only transform with that name in the folders the caller may read.
+        /// </summary>
+        private async Task<TransformEntity> FindAsync(string uidOrPath, CancellationToken cancellationToken)
+        {
+            var transforms = _dbContext.Transforms.Include(t => t.Steps).Include(t => t.Folder);
+
+            if (Guid.TryParse(uidOrPath, out var uid))
+            {
+                return await transforms.FirstOrDefaultAsync(t => t.Uid == uid, cancellationToken)
+                    ?? throw ApiException.NotFound($"The transform {uidOrPath} does not exist.");
+            }
+
+            var path = uidOrPath.Trim('/');
+            var separator = path.LastIndexOf('/');
+            var name = path[(separator + 1)..].ToLower();
+
+            if (separator >= 0)
+            {
+                var root = await _folderService.GetFolderTreeAsync(Guid.Empty, cancellationToken);
+                var folder = root?.FindByPath(path[..separator].Split('/'))
+                    ?? throw ApiException.NotFound($"The transform {path} does not exist.");
+
+                return await transforms.FirstOrDefaultAsync(
+                    t => t.FolderId == folder.Id && t.Name.ToLower() == name,
+                    cancellationToken
+                ) ?? throw ApiException.NotFound($"The transform {path} does not exist.");
+            }
+
+            var candidates = await transforms.Where(t => t.Name.ToLower() == name).ToListAsync(cancellationToken);
+            var readable = new List<TransformEntity>();
+            foreach (var candidate in candidates)
+            {
+                var level = await _permissionService.GetFolderPermissionAsync(candidate.Folder.Uid, cancellationToken);
+                if (level >= PermissionLevel.Read)
+                {
+                    readable.Add(candidate);
+                }
+            }
+
+            return readable.Count switch
+            {
+                1 => readable[0],
+                0 => throw ApiException.NotFound($"The transform {path} does not exist."),
+                _ => throw ApiException.BadRequest(
+                    $"There are several transforms named {path}; use the path of one, e.g. Folder/{path}."
+                ),
+            };
         }
     }
 }

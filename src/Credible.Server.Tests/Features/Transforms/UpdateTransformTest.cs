@@ -11,7 +11,7 @@ namespace Credible.Server.Tests.Features.Transforms;
 public class UpdateTransformTest : FeatureTest<UpdateTransform.Handler>
 {
     protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
-        [new(PermissionArea.Transforms, PermissionLevel.Write), new(PermissionArea.Folders, PermissionLevel.Write)];
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
 
     [Test]
     public async Task Update_RenamesAndUpdatesAddsAndRemovesSteps()

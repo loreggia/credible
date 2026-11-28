@@ -218,11 +218,22 @@ public sealed class CliTestHost : IDisposable
             );
         }
 
-        public Task<IReadOnlyList<TransformListItem>> GetTransformsAsync(CancellationToken ct = default)
+        /// <summary>
+        /// Lists <see cref="Transforms"/>, whose keys are the paths, filtered by folder like the server.
+        /// </summary>
+        public Task<IReadOnlyList<TransformListItem>> GetTransformsAsync(
+            string? folder = null,
+            CancellationToken ct = default
+        )
         {
             ThrowIfError();
             return Task.FromResult<IReadOnlyList<TransformListItem>>(
-                Transforms.Keys.Select(name => new TransformListItem(Guid.NewGuid(), name)).ToList()
+                Transforms
+                    .Keys.Where(path =>
+                        folder == null || path.StartsWith(folder.Trim('/') + "/", StringComparison.OrdinalIgnoreCase)
+                    )
+                    .Select(path => new TransformListItem(Guid.NewGuid(), path.Split('/')[^1], path))
+                    .ToList()
             );
         }
 

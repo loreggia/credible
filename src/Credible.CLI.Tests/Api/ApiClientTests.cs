@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using Credible.CLI.Api;
+using Credible.Shared.Models.Transforms;
 
 namespace Credible.CLI.Tests.Api;
 
@@ -73,6 +74,23 @@ public class ApiClientTests
         await client.GetSecretValueAsync("Apps/My Db", environment);
 
         await Assert.That(handler.LastRequest!.RequestUri!.PathAndQuery).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("Apps/My Web/appsettings", "/api/v1/Transforms/Execute/Apps/My%20Web/appsettings")]
+    [Arguments("appsettings", "/api/v1/Transforms/Execute/appsettings")]
+    [Arguments(
+        "0f8fad5b-d9cb-469f-a165-70867728950e",
+        "/api/v1/Transforms/0f8fad5b-d9cb-469f-a165-70867728950e/Execute"
+    )]
+    public async Task ExecuteTransform_ByPathOrUid(string transform, string expected)
+    {
+        var handler = new StubHandler(HttpStatusCode.OK, """{"success":true,"output":"x"}""", "application/json");
+        var client = new ApiClient(new HttpClient(handler) { BaseAddress = new Uri("https://credible.test") });
+
+        await client.ExecuteTransformAsync(new ExecuteTransformRequest(transform, "input"));
+
+        await Assert.That(handler.LastRequest!.RequestUri!.AbsolutePath).IsEqualTo(expected);
     }
 
     private static ApiClient CreateClient(

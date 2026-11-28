@@ -1,0 +1,62 @@
+// The editor has a fixed height so the dialog doesn't scroll as a whole: the dialog may be as tall as the viewport,
+// and its title, actions and padding take about 180px of that. The steps list takes the rest of its column and
+// scrolls; the preview scrolls on its own when the window is low.
+.transform-editor {
+    display: flex;
+    flex-direction: column;
+    height: min(900px, calc(100dvh - 200px));
+    min-height: 400px;
+}
+
+.transform-columns {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--spacingHorizontalXXL);
+    min-height: 0;
+}
+
+.transform-column {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.transform-steps {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+// positioned, so the sortable list's absolutely positioned helper (a 1px live region at its end) scrolls with it
+// instead of making the dialog scroll
+.transform-steps-scroll {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.transform-preview {
+    overflow-y: auto;
+}
+
+// one column on narrow screens, where the editor scrolls as a whole
+@media (max-width: 700px) {
+    .transform-editor {
+        height: auto;
+    }
+
+    .transform-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .transform-steps-scroll {
+        max-height: 60dvh;
+    }
+}

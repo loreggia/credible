@@ -37,6 +37,19 @@ public class FoldersController : ApiController
         return await handler.HandleAsync(request, cancellationToken);
     }
 
+    /// <summary>
+    /// Lists the secrets and transforms of a folder together.
+    /// </summary>
+    [HttpGet("Items")]
+    public async Task<ListResponse<FolderItem>> GetItemsAsync(
+        [FromQuery] FolderItemListRequest request,
+        [FromServices] FolderItemList.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await handler.HandleAsync(request, cancellationToken);
+    }
+
     [HttpGet("{uid:guid}/Permissions")]
     public async Task<ListResponse<PermissionListItem>> GetPermissionsAsync(
         [FromQuery] FolderPermissionListRequest request,

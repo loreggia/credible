@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128131141_AddFileSecrets";
+    public override string LastMigrationId => "20261128193356_AddTransformFolders";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -424,6 +424,9 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("TEXT");
 
+                b.Property<long>("FolderId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<long>("Modified")
                     .HasColumnType("INTEGER");
 
@@ -439,6 +442,8 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.HasKey("Id");
+
+                b.HasIndex("FolderId");
 
                 b.ToTable("Transforms");
             });
@@ -1014,6 +1019,17 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Secret");
             });
 
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.FolderEntity", "Folder")
+                    .WithMany("Transforms")
+                    .HasForeignKey("FolderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Folder");
+            });
+
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformStepEntity", b =>
             {
                 b.HasOne("Credible.Server.DataAccess.Entities.TransformEntity", "Transform")
@@ -1142,6 +1158,8 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Permissions");
 
                 b.Navigation("Secrets");
+
+                b.Navigation("Transforms");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.RoleEntity", b =>

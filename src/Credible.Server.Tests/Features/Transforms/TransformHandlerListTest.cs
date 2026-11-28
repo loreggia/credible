@@ -11,7 +11,7 @@ namespace Credible.Server.Tests.Features.Transforms;
 public class TransformHandlerListTest : FeatureTest<TransformHandlerList.Handler>
 {
     protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
-        [new(PermissionArea.Transforms, PermissionLevel.Write), new(PermissionArea.Folders, PermissionLevel.Write)];
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {

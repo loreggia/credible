@@ -1,19 +1,23 @@
 using Credible.Server.UI.Extensions;
-using Credible.Server.UI.Pages.Secrets.Models;
+using Credible.Server.UI.Pages.Transforms.Components;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.JSInterop;
 
 namespace Credible.Server.UI.Pages.Secrets.Components;
 
+/// <summary>
+/// The secrets and transforms of a folder.
+/// </summary>
 public partial class SecretsList : IAsyncDisposable
 {
     private IJSObjectReference? _fileDownloadModule;
     private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
     private Guid? _environmentUid;
-    private FluentDataGrid<Secret>? _grid;
+    private FluentDataGrid<FolderItem>? _grid;
     private bool _isLoading;
     private Guid? _prevFolderId;
     private string? _searchValue;
@@ -63,7 +67,7 @@ public partial class SecretsList : IAsyncDisposable
     /// <summary>
     /// Downloads the file of a file secret in the list's environment, with a one-time token.
     /// </summary>
-    private async Task DownloadAsync(Secret secret)
+    private async Task DownloadAsync(FolderItem secret)
     {
         try
         {
@@ -78,8 +82,8 @@ public partial class SecretsList : IAsyncDisposable
             var baseAddress = HttpClient.BaseAddress?.ToString().TrimEnd('/');
             await _fileDownloadModule.InvokeVoidAsync(
                 "triggerFileDownload",
-                SecretFileUrls.Get(baseAddress, secret.Uid!.Value, environment, ott),
-                secret.ListFile?.FileName ?? secret.Name
+                SecretFileUrls.Get(baseAddress, secret.Uid, environment, ott),
+                secret.File?.FileName ?? secret.Name
             );
         }
         catch (Exception ex)
@@ -98,11 +102,12 @@ public partial class SecretsList : IAsyncDisposable
         await RefreshAsync();
     }
 
-    private async Task DeleteAsync(Secret secret)
+    private async Task DeleteAsync(FolderItem item)
     {
+        var isTransform = item.Type == FolderItemType.Transform;
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete Secret",
-            $"Are you sure you want to delete the secret '{secret.Name}'?",
+            isTransform ? "Delete Transform" : "Delete Secret",
+            $"Are you sure you want to delete the {(isTransform ? "transform" : "secret")} '{item.Name}'?",
             "Delete"
         );
 
@@ -116,7 +121,9 @@ public partial class SecretsList : IAsyncDisposable
             _isLoading = true;
             StateHasChanged();
 
-            using var response = await HttpClient.DeleteAsync($"Secrets/{secret.Uid}");
+            using var response = await HttpClient.DeleteAsync(
+                isTransform ? $"Transforms/{item.Uid}" : $"Secrets/{item.Uid}"
+            );
             await Notifications.HandleResponseAsync(response);
 
             await RefreshAsync();
@@ -131,13 +138,25 @@ public partial class SecretsList : IAsyncDisposable
         }
     }
 
-    private async Task EditAsync(Secret secret)
+    private async Task EditAsync(FolderItem item)
     {
-        await ShowEditDialogAsync(
-            secret.Kind == SecretKind.File ? "Edit File" : "Edit Secret",
-            secret.Uid,
-            secret.Kind
-        );
+        switch (item.Type)
+        {
+            case FolderItemType.Transform:
+                await ShowTransformDialogAsync("Edit Transform", item.Uid);
+                break;
+            case FolderItemType.File:
+                await ShowEditDialogAsync("Edit File", item.Uid, SecretKind.File);
+                break;
+            default:
+                await ShowEditDialogAsync("Edit Secret", item.Uid, SecretKind.Value);
+                break;
+        }
+    }
+
+    private async Task CreateTransformAsync()
+    {
+        await ShowTransformDialogAsync("Create Transform", null);
     }
 
     private async Task<string?> GetEnvironmentNameAsync()
@@ -154,40 +173,33 @@ public partial class SecretsList : IAsyncDisposable
         return environments?.Items.FirstOrDefault(e => e.Uid == uid)?.Name;
     }
 
-    private async ValueTask<GridItemsProviderResult<Secret>> GetDataAsync(GridItemsProviderRequest<Secret> gridRequest)
+    private async ValueTask<GridItemsProviderResult<FolderItem>> GetDataAsync(
+        GridItemsProviderRequest<FolderItem> gridRequest
+    )
     {
         if (FolderUid is not { } folderUid)
         {
-            return GridRequestExtensions.EmptyGridResult<Secret>();
+            return GridRequestExtensions.EmptyGridResult<FolderItem>();
         }
 
         try
         {
-            var request = new SecretListRequest(folderUid)
+            var request = new FolderItemListRequest(folderUid)
             {
                 PageIndex = gridRequest.GetPageIndex(),
                 PageSize = gridRequest.GetPageSize(),
                 Filter = _searchValue,
                 EnvironmentUid = _environmentUid,
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<SecretListItem>>(
-                "Secrets",
+            var response = await HttpClient.GetFromJsonAsync<ListResponse<FolderItem>>(
+                "Folders/Items",
                 request,
                 gridRequest.CancellationToken
             );
 
             if (response?.Items != null)
             {
-                return response
-                    .Items.Select(i => new Secret(folderUid)
-                    {
-                        Uid = i.Uid,
-                        Name = i.Name,
-                        ValueSource = i.ValueSource,
-                        Kind = i.Kind,
-                        ListFile = i.File,
-                    })
-                    .ToGridResult(response.TotalCount);
+                return response.Items.ToGridResult(response.TotalCount);
             }
         }
         catch (AccessTokenNotAvailableException ex)
@@ -195,7 +207,7 @@ public partial class SecretsList : IAsyncDisposable
             ex.Redirect();
         }
 
-        return GridRequestExtensions.EmptyGridResult<Secret>();
+        return GridRequestExtensions.EmptyGridResult<FolderItem>();
     }
 
     private async Task RefreshAsync()
@@ -235,6 +247,24 @@ public partial class SecretsList : IAsyncDisposable
             options.Parameters.Add(nameof(EditSecretDialog.SecretUid), secretUid);
             options.Parameters.Add(nameof(EditSecretDialog.FolderUid), folderUid);
             options.Parameters.Add(nameof(EditSecretDialog.Kind), kind);
+        });
+        await RefreshAsync();
+    }
+
+    private async Task ShowTransformDialogAsync(string title, Guid? transformUid)
+    {
+        if (FolderUid == null)
+        {
+            return;
+        }
+
+        var folderUid = FolderUid.Value;
+        await DialogService.ShowDialogAsync<EditTransformDialog>(options =>
+        {
+            options.Header.Title = title;
+            options.Size = DialogSize.Large;
+            options.Parameters.Add(nameof(EditTransformDialog.TransformUid), transformUid);
+            options.Parameters.Add(nameof(EditTransformDialog.FolderUid), folderUid);
         });
         await RefreshAsync();
     }

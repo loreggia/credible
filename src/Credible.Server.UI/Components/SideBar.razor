@@ -11,12 +11,6 @@
         <FluentNavItem Href="/environments" IconRest="@(new Icons.Regular.Size20.Layer())" IconActive="@(new Icons.Filled.Size20.Layer())">
             Environments
         </FluentNavItem>
-        @if (_permissions.CanRead(PermissionArea.Transforms))
-        {
-            <FluentNavItem Href="/transforms" IconRest="@(new Icons.Regular.Size20.ArrowSwap())" IconActive="@(new Icons.Filled.Size20.ArrowSwap())">
-                Transforms
-            </FluentNavItem>
-        }
         @if (HasSecurityItems)
         {
             <FluentNavCategory Title="Security" Expanded="true" IconRest="@(new Icons.Regular.Size20.Shield())" IconActive="@(new Icons.Filled.Size20.Shield())">

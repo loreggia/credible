@@ -108,6 +108,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
         builder.Entity<TransformEntity>(t =>
         {
             t.ToTable("Transforms");
+
+            t.HasOne(tr => tr.Folder).WithMany(f => f.Transforms).OnDelete(DeleteBehavior.Cascade).IsRequired();
         });
 
         builder.Entity<TransformStepEntity>(t =>

@@ -1,5 +1,9 @@
+using Credible.Server.Features.Environments;
+using Credible.Server.Features.Secrets;
 using Credible.Server.Features.Transforms;
+using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Permissions;
+using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms.Extensions;
 using Microsoft.Extensions.Configuration;
@@ -10,7 +14,7 @@ namespace Credible.Server.Tests.Features.Transforms;
 public class ExecuteTransformPreviewTest : FeatureTest<ExecuteTransformPreview.Handler>
 {
     protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
-        [new(PermissionArea.Transforms, PermissionLevel.Write), new(PermissionArea.Folders, PermissionLevel.Write)];
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
@@ -37,11 +41,43 @@ public class ExecuteTransformPreviewTest : FeatureTest<ExecuteTransformPreview.H
     }
 
     [Test]
-    public async Task Preview_DoesNotResolveSecretPlaceholders()
+    public async Task Preview_DoesNotResolveSecretPlaceholders_UnlessAsked()
     {
         var response = await Handler.HandleAsync(new ExecuteTransformPreviewRequest("${secret:Apps/Password}", []));
 
         await Assert.That(response.Output).IsEqualTo("${secret:Apps/Password}");
+    }
+
+    [Test]
+    public async Task Preview_ReplaceSecrets_InTheEnvironment_RelativeToTheFolder()
+    {
+        var apps = await ServiceProvider.EnsureFolderAsync("Apps");
+        await GrantAreaAsync(PermissionArea.Environments, PermissionLevel.Write);
+        var environment = await ServiceProvider
+            .GetRequiredService<CreateEnvironment.Handler>()
+            .HandleAsync(new CreateEnvironmentRequest("Staging", null, 0));
+        await ServiceProvider
+            .GetRequiredService<CreateSecret.Handler>()
+            .HandleAsync(
+                new CreateSecretRequest(
+                    apps,
+                    "Password",
+                    "default",
+                    [new SecretValueOverride(environment.Uid, "staging")]
+                )
+            );
+
+        var response = await Handler.HandleAsync(
+            new ExecuteTransformPreviewRequest("${secret:Password}", [])
+            {
+                ReplaceSecrets = true,
+                EnvironmentUid = environment.Uid,
+                FolderUid = apps,
+            }
+        );
+
+        await Assert.That(response.Success).IsTrue();
+        await Assert.That(response.Output).IsEqualTo("staging");
     }
 
     [Test]

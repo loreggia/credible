@@ -24,7 +24,7 @@ public class TransformCommand : Command
 
     private static readonly Option<string> TransformOption = new("--transform", "-t")
     {
-        Description = "The UID or name of the transform to execute",
+        Description = "The path (e.g. 'Folder/Name') or UID of the transform to execute",
         Required = true,
     };
 

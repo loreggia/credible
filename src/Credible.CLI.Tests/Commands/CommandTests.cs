@@ -480,15 +480,27 @@ public class CommandTests
     }
 
     [Test]
-    public async Task TransformList_WritesNames()
+    public async Task TransformList_WritesPaths()
     {
-        _host.Api.Transforms["web.config"] = new ExecuteTransformResponse(true, "");
-        _host.Api.Transforms["appsettings"] = new ExecuteTransformResponse(true, "");
+        _host.Api.Transforms["Web/web.config"] = new ExecuteTransformResponse(true, "");
+        _host.Api.Transforms["Apps/appsettings"] = new ExecuteTransformResponse(true, "");
 
         var exitCode = await _host.RunAsync("transform", "list");
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
-        await Assert.That(_host.Stdout).IsEqualTo("appsettings\nweb.config\n");
+        await Assert.That(_host.Stdout).IsEqualTo("Apps/appsettings\nWeb/web.config\n");
+    }
+
+    [Test]
+    public async Task TransformList_Folder_OnlyThatFolder()
+    {
+        _host.Api.Transforms["Web/web.config"] = new ExecuteTransformResponse(true, "");
+        _host.Api.Transforms["Apps/appsettings"] = new ExecuteTransformResponse(true, "");
+
+        var exitCode = await _host.RunAsync("transform", "list", "--folder", "Apps");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("Apps/appsettings\n");
     }
 
     [Test]

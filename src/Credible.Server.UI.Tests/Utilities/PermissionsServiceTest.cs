@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using Credible.Server.UI.Utilities;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Account;
@@ -23,8 +22,8 @@ public class PermissionsServiceTest
         await Assert.That(handler.Requests).IsEqualTo(1);
         await Assert.That(second).IsSameReferenceAs(first);
         await Assert.That(first.IsAdmin).IsFalse();
-        await Assert.That(first.CanRead(PermissionArea.Transforms)).IsTrue();
-        await Assert.That(first.CanWrite(PermissionArea.Transforms)).IsFalse();
+        await Assert.That(first.CanRead(PermissionArea.Audit)).IsTrue();
+        await Assert.That(first.CanWrite(PermissionArea.Audit)).IsFalse();
         await Assert.That(first.CanRead(PermissionArea.Clients)).IsFalse();
     }
 
@@ -67,7 +66,7 @@ public class PermissionsServiceTest
                 response.Content = JsonContent.Create(
                     new AccountPermissionsResponse(
                         false,
-                        [new AreaPermission(PermissionArea.Transforms, PermissionLevel.Read)]
+                        [new AreaPermission(PermissionArea.Audit, PermissionLevel.Read)]
                     ),
                     GeneratedJsonContext.Default.AccountPermissionsResponse
                 );
