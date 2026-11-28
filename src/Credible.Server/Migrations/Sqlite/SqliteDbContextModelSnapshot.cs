@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128000223_AddSecretValues";
+    public override string LastMigrationId => "20261128131141_AddFileSecrets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -304,6 +304,9 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("FolderId")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("Kind")
+                    .HasColumnType("INTEGER");
+
                 b.Property<long>("Modified")
                     .HasColumnType("INTEGER");
 
@@ -325,56 +328,18 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Secret");
             });
 
-        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretFileEntity", b =>
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretValueEntity", b =>
             {
                 b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
                 b.Property<byte[]>("Content")
-                    .IsRequired()
                     .HasColumnType("BLOB");
 
                 b.Property<string>("ContentType")
-                    .IsRequired()
+                    .HasMaxLength(255)
                     .HasColumnType("TEXT");
-
-                b.Property<long>("Created")
-                    .HasColumnType("INTEGER");
-
-                b.Property<string>("Creator")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<long>("Modified")
-                    .HasColumnType("INTEGER");
-
-                b.Property<string>("Modifier")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<long>("SecretId")
-                    .HasColumnType("INTEGER");
-
-                b.Property<Guid>("Uid")
-                    .HasColumnType("TEXT");
-
-                b.HasKey("Id");
-
-                b.HasIndex("SecretId");
-
-                b.ToTable("SecretFile");
-            });
-
-        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretValueEntity", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER");
 
                 b.Property<long>("Created")
                     .HasColumnType("INTEGER");
@@ -385,6 +350,10 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long?>("EnvironmentId")
                     .HasColumnType("INTEGER");
+
+                b.Property<string>("FileName")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT");
 
                 b.Property<long>("Modified")
                     .HasColumnType("INTEGER");
@@ -1027,17 +996,6 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Folder");
             });
 
-        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretFileEntity", b =>
-            {
-                b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
-                    .WithMany("Files")
-                    .HasForeignKey("SecretId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("Secret");
-            });
-
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretValueEntity", b =>
             {
                 b.HasOne("Credible.Server.DataAccess.Entities.EnvironmentEntity", "Environment")
@@ -1193,8 +1151,6 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
             {
-                b.Navigation("Files");
-
                 b.Navigation("Values");
             });
 

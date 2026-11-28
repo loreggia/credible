@@ -10,7 +10,7 @@ public class GeneratedJsonContextTest
     public async Task Default_UsesApiJsonNaming()
     {
         var uid = Guid.NewGuid();
-        var json = $$"""{"uid":"{{uid}}","name":"Secret","value":"Value","source":2}""";
+        var json = $$"""{"uid":"{{uid}}","name":"Secret","value":"Value","source":2,"kind":0,"file":null}""";
 
         var response = JsonSerializer.Deserialize(json, GeneratedJsonContext.Default.GetSecretValueResponse);
 

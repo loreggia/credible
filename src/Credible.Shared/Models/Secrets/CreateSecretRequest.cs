@@ -1,17 +1,20 @@
 namespace Credible.Shared.Models.Secrets;
 
 /// <summary>
-/// Creates a secret.
+/// Creates a secret. The files of a file secret are uploaded as multipart parts named by <see cref="SecretFileParts"/>.
 /// </summary>
 /// <param name="FolderUid">The folder.</param>
 /// <param name="Name">The secret's name.</param>
-/// <param name="Value">The default value, or null for none.</param>
-/// <param name="Overrides">The values overridden per environment.</param>
+/// <param name="Value">The default value of a value secret, or null for none; always null for a file secret.</param>
+/// <param name="Overrides">The values overridden per environment. Those of a file secret have no value: their file
+/// is uploaded.</param>
+/// <param name="Kind">Whether the secret holds a value or a file.</param>
 public sealed record CreateSecretRequest(
     Guid FolderUid,
     string Name,
     string? Value,
-    IEnumerable<SecretValueOverride>? Overrides = null
+    IEnumerable<SecretValueOverride>? Overrides = null,
+    SecretKind Kind = SecretKind.Value
 ) : IFileUploadRequest
 {
     public object? Files { get; set; }

@@ -107,9 +107,9 @@ public class CommandTests
     // secret get-file
 
     [Test]
-    public async Task GetFile_SingleFile_SavesInCurrentDirectory()
+    public async Task GetFile_SavesInCurrentDirectory()
     {
-        _host.Api.AddSecret("Folder/Secret", null, ("cert.pfx", [1, 2, 3]));
+        _host.Api.AddFileSecret("Folder/Secret", "cert.pfx", [1, 2, 3]);
 
         var exitCode = await _host.RunAsync("secret", "get-file", "--secret", "Folder/Secret");
 
@@ -122,48 +122,71 @@ public class CommandTests
     [Test]
     public async Task GetFile_ToStdout()
     {
-        _host.Api.AddSecret("Folder/Secret", null, ("a.txt", "a"u8.ToArray()), ("b.txt", "b"u8.ToArray()));
+        _host.Api.AddFileSecret("Folder/Secret", "b.txt", "b"u8.ToArray());
 
-        var exitCode = await _host.RunAsync(
-            "secret",
-            "get-file",
-            "--secret",
-            "Folder/Secret",
-            "-f",
-            "B.TXT",
-            "-o",
-            "-"
-        );
+        var exitCode = await _host.RunAsync("secret", "get-file", "--secret", "Folder/Secret", "-o", "-");
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
         await Assert.That(_host.Stdout).IsEqualTo("b");
     }
 
     [Test]
-    public async Task GetFile_SeveralFilesWithoutName_IsInvalidArgument()
+    public async Task GetFile_WithEnvironment_SavesTheEnvironmentsFile()
     {
-        _host.Api.AddSecret("Folder/Secret", null, ("a.txt", [1]), ("b.txt", [2]));
+        _host.Api.AddFileSecret("Folder/Secret", "cert.pfx", [1]);
+        _host.Api.FileOverrides[("Folder/Secret", "production")] = ("prod.pfx", [2, 2]);
+
+        var exitCode = await _host.RunAsync("secret", "get-file", "--secret", "Folder/Secret", "-e", "production");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert
+            .That(await File.ReadAllBytesAsync(_host.PathIn("prod.pfx")))
+            .IsEquivalentTo(new byte[] { 2, 2 }, CollectionOrdering.Matching);
+        await Assert.That(_host.Api.DownloadEnvironments).IsEquivalentTo([(string?)"production"]);
+    }
+
+    [Test]
+    public async Task GetFile_FileOption_IsIgnoredWithAWarning()
+    {
+        _host.Api.AddFileSecret("Folder/Secret", "cert.pfx", [1]);
+
+        var exitCode = await _host.RunAsync("secret", "get-file", "--secret", "Folder/Secret", "-f", "other.txt");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(File.Exists(_host.PathIn("cert.pfx"))).IsTrue();
+        await Assert.That(string.Join(" ", _host.Logs.Entries.Select(e => e.Message))).Contains("--file is deprecated");
+    }
+
+    [Test]
+    public async Task GetFile_ValueSecret_IsInvalidArgument()
+    {
+        _host.Api.AddSecret("Folder/Secret", "value");
 
         var exitCode = await _host.RunAsync("secret", "get-file", "--secret", "Folder/Secret");
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
+        await Assert.That(string.Join(" ", _host.Logs.Entries.Select(e => e.Message))).Contains("use 'secret get'");
         await Assert.That(Directory.GetFiles(_host.Environment.CurrentDirectory)).IsEmpty();
     }
 
     [Test]
-    public async Task GetFile_UnknownName_IsFileNotFound()
+    public async Task Get_FileSecret_IsInvalidArgument()
     {
-        _host.Api.AddSecret("Folder/Secret", null, ("a.txt", [1]));
+        _host.Api.AddFileSecret("Folder/Secret", "cert.pfx", [1]);
 
-        var exitCode = await _host.RunAsync("secret", "get-file", "--secret", "Folder/Secret", "-f", "other.txt");
+        var exitCode = await _host.RunAsync("secret", "get", "--secret", "Folder/Secret");
 
-        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.FileNotFound);
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
+        await Assert
+            .That(string.Join(" ", _host.Logs.Entries.Select(e => e.Message)))
+            .Contains("use 'secret get-file'");
+        await Assert.That(_host.Stdout).IsEmpty();
     }
 
     [Test]
     public async Task GetFile_FailedDownload_KeepsExistingFile()
     {
-        _host.Api.AddSecret("Folder/Secret", null, ("cert.pfx", [1, 2, 3, 4]));
+        _host.Api.AddFileSecret("Folder/Secret", "cert.pfx", [1, 2, 3, 4]);
         _host.Api.FailDownloadAfterBytes = 2;
         var target = _host.PathIn("cert.pfx");
         await File.WriteAllTextAsync(target, "old");

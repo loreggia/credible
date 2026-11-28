@@ -24,11 +24,16 @@ public class ApiClient : IApiClient
 
     public Uri? BaseAddress => _httpClient.BaseAddress;
 
-    public async Task DownloadSecretFileAsync(Guid fileUid, Stream destination, CancellationToken ct = default)
+    public async Task DownloadSecretFileAsync(
+        Guid secretUid,
+        string? environment,
+        Stream destination,
+        CancellationToken ct = default
+    )
     {
         // authenticated with the bearer token like every other API call; the one-time token alternative is for browsers
         using var response = await _httpClient.GetAsync(
-            $"/api/v1/Secrets/File/{fileUid}",
+            $"/api/v1/Secrets/File/{secretUid}" + EnvironmentQuery(environment),
             HttpCompletionOption.ResponseHeadersRead,
             ct
         );
@@ -72,8 +77,8 @@ public class ApiClient : IApiClient
     public async Task<IReadOnlyList<TransformListItem>> GetTransformsAsync(CancellationToken ct = default) =>
         (await GetAsync("/api/v1/Transforms", GeneratedJsonContext.Default.ListResponseTransformListItem, ct)).Items;
 
-    public Task<GetSecretResponse> GetSecretAsync(Guid uid, CancellationToken ct = default) =>
-        GetAsync($"/api/v1/Secrets/{uid}", GeneratedJsonContext.Default.GetSecretResponse, ct);
+    private static string EnvironmentQuery(string? environment) =>
+        environment is { Length: > 0 } ? $"?environment={Uri.EscapeDataString(environment)}" : "";
 
     public Task<GetSecretValueResponse> GetSecretValueAsync(
         string path,
@@ -82,7 +87,7 @@ public class ApiClient : IApiClient
     ) =>
         GetAsync(
             $"/api/v1/Secrets/{string.Join('/', path.Split('/').Select(Uri.EscapeDataString))}"
-                + (environment is { Length: > 0 } ? $"?environment={Uri.EscapeDataString(environment)}" : ""),
+                + EnvironmentQuery(environment),
             GeneratedJsonContext.Default.GetSecretValueResponse,
             ct
         );

@@ -58,6 +58,7 @@ invalid, the server prints `Invalid configuration: ...` and exits with code 1.
 | `Credible:Email:SendGrid:ApiKey`                           |                                      | The SendGrid API key                                                                        |
 | `Credible:Http:EnableHttpsRedirection`                     | `true`                               | Redirect HTTP requests to HTTPS                                                             |
 | `Credible:Http:EnableHsts`                                 | `true`                               | Send HSTS headers (not in the Development environment)                                      |
+| `Credible:Secrets:MaxFileSize`                             | `5242880`                            | The largest file a file secret can hold, per environment, in bytes                          |
 
 For example, with PostgreSQL:
 
@@ -154,6 +155,7 @@ Without it, the default values are read. An unknown environment name fails like 
 ### Secrets
 
 Secrets are addressed by their path, `<folder>/<subfolder>/<secret>` (case-insensitive), e.g. `Apps/Web/DbPassword`.
+A secret holds either a text value or a file (e.g. a certificate); both can be overridden per environment.
 
 `secret get --secret <path> [--format <format>] [--variable <name>]` outputs a secret's value:
 
@@ -167,13 +169,20 @@ Secrets are addressed by their path, `<folder>/<subfolder>/<secret>` (case-insen
 
 Every format except `raw` needs `--variable`.
 
-`secret get-file --secret <path> [--file <name>] [--out <path>]` downloads a file of a secret. `--file` can be
-omitted if the secret has only one file. `--out` is a file path, a directory (keeping the file's name) or `-` for
-stdout; by default the file is saved with its name in the current directory.
+`secret get-file --secret <path> [--out <path>]` downloads the file of a file secret. `--out` is a file path, a
+directory (keeping the file's name) or `-` for stdout; by default the file is saved with its name in the current
+directory. `--file` is no longer needed and is ignored. `secret get` on a file secret, and `secret get-file` on a
+value secret, fail with exit code 2.
 
 `secret set-env-var --secret <path> --variable <name> [--user | --system]` sets an environment variable of the
 current user or the system (Windows only). Without `--user` or `--system` it's only set for the CLI process itself,
 so in pipelines use `secret get` with the `github` or `azure` format instead.
+
+Files used to be attached to secrets. When upgrading, a secret without a value and with exactly one file becomes
+a file secret with the same name. Every other file becomes a file secret of its own in the same folder, named after
+the file, or `<file> (<secret>)` (e.g. `cert.pfx (Api)`) if the folder already has a secret or another file with
+that name. Pipelines that downloaded such a file need the new path, e.g. `Apps/Api/cert.pfx` instead of `Apps/Api`
+with `--file cert.pfx`.
 
 ### Listing
 
@@ -218,10 +227,10 @@ Errors are written to stderr, and the exit code tells a pipeline what went wrong
 | 11   | Authentication failed (wrong client ID or secret, or the token was rejected) |
 | 12   | Permission denied (the client has no access to the folder)                   |
 | 13   | The server rejected or failed the request                                    |
-| 20   | File not found (the input file of `transform`, or a file of a secret)        |
+| 20   | File not found (the input file of `transform`)                               |
 | 21   | The transform failed                                                         |
 | 22   | Transform not found                                                          |
-| 30   | Secret not found                                                             |
+| 30   | Secret not found (or it has no value for the environment)                    |
 | 31   | Folder not found (or not readable)                                           |
 
 ### Pipeline examples

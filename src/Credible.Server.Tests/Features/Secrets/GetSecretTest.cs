@@ -19,9 +19,7 @@ public class GetSecretTest : FeatureTest<GetSecret.Handler>
         var createSecretHandler = ServiceProvider.GetRequiredService<CreateSecret.Handler>();
         var secret = await createSecretHandler.HandleAsync(new CreateSecretRequest(folder.Uid, "Secret", "Value"));
         var updateSecretHandler = ServiceProvider.GetRequiredService<UpdateSecret.Handler>();
-        await updateSecretHandler.HandleAsync(
-            new UpdateSecretRequest(secret.Uid, secret.Name, "Value", null) { Files = Utils.CreateTestFileCollection() }
-        );
+        await updateSecretHandler.HandleAsync(new UpdateSecretRequest(secret.Uid, secret.Name, "Value"));
 
         var request = new GetSecretRequest(secret.Uid);
         var response = await Handler.HandleAsync(request);
@@ -30,8 +28,22 @@ public class GetSecretTest : FeatureTest<GetSecret.Handler>
         await Assert.That(response.Uid).IsEqualTo(secret.Uid);
         await Assert.That(response.FolderUid).IsEqualTo(folder.Uid);
         await Assert.That(response.Name).IsEqualTo("Secret");
+        await Assert.That(response.Kind).IsEqualTo(SecretKind.Value);
         await Assert.That(response.Value).IsEqualTo("Value");
-        await Assert.That(response.Files).HasSingleItem();
+        await Assert.That(response.File).IsNull();
+    }
+
+    [Test]
+    public async Task FileSecret_HasItsFileWithoutTheContent()
+    {
+        var folder = await ServiceProvider.CreateFolderAsync("Files");
+        var uid = await ServiceProvider.CreateSecretAsync(folder.Uid, "Cert", withFile: true);
+
+        var response = await Handler.HandleAsync(new GetSecretRequest(uid));
+
+        await Assert.That(response.Kind).IsEqualTo(SecretKind.File);
+        await Assert.That(response.Value).IsNull();
+        await Assert.That(response.File).IsEqualTo(new SecretFileInfo("test.txt", "text/plain", 4));
     }
 
     [Test]

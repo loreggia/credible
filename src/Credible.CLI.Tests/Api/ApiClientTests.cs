@@ -40,7 +40,7 @@ public class ApiClientTests
         var client = CreateClient(HttpStatusCode.BadGateway, "<html>proxy error</html>", "text/html");
 
         var exception = await Assert.ThrowsAsync<ApiRequestException>(() =>
-            client.DownloadSecretFileAsync(Guid.NewGuid(), Stream.Null)
+            client.DownloadSecretFileAsync(Guid.NewGuid(), null, Stream.Null)
         );
 
         await Assert.That(exception!.ServerMessage).IsNull();

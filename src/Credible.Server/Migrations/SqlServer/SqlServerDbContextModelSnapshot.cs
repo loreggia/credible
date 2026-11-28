@@ -16,7 +16,7 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128000226_AddSecretValues";
+    public override string LastMigrationId => "20261128131144_AddFileSecrets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -322,6 +322,9 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("FolderId")
                     .HasColumnType("bigint");
 
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
+
                 b.Property<DateTimeOffset>("Modified")
                     .HasColumnType("datetimeoffset");
 
@@ -343,7 +346,7 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Secret");
             });
 
-        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretFileEntity", b =>
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretValueEntity", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -352,51 +355,11 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
                 b.Property<byte[]>("Content")
-                    .IsRequired()
                     .HasColumnType("varbinary(max)");
 
                 b.Property<string>("ContentType")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTimeOffset>("Created")
-                    .HasColumnType("datetimeoffset");
-
-                b.Property<string>("Creator")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTimeOffset>("Modified")
-                    .HasColumnType("datetimeoffset");
-
-                b.Property<string>("Modifier")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<long>("SecretId")
-                    .HasColumnType("bigint");
-
-                b.Property<Guid>("Uid")
-                    .HasColumnType("uniqueidentifier");
-
-                b.HasKey("Id");
-
-                b.HasIndex("SecretId");
-
-                b.ToTable("SecretFile");
-            });
-
-        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretValueEntity", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                    .HasMaxLength(255)
+                    .HasColumnType("nvarchar(255)");
 
                 b.Property<DateTimeOffset>("Created")
                     .HasColumnType("datetimeoffset");
@@ -407,6 +370,10 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long?>("EnvironmentId")
                     .HasColumnType("bigint");
+
+                b.Property<string>("FileName")
+                    .HasMaxLength(255)
+                    .HasColumnType("nvarchar(255)");
 
                 b.Property<DateTimeOffset>("Modified")
                     .HasColumnType("datetimeoffset");
@@ -1068,17 +1035,6 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Folder");
             });
 
-        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretFileEntity", b =>
-            {
-                b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
-                    .WithMany("Files")
-                    .HasForeignKey("SecretId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("Secret");
-            });
-
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretValueEntity", b =>
             {
                 b.HasOne("Credible.Server.DataAccess.Entities.EnvironmentEntity", "Environment")
@@ -1234,8 +1190,6 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
             {
-                b.Navigation("Files");
-
                 b.Navigation("Values");
             });
 

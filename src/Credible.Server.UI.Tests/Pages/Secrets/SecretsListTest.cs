@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using Credible.Server.UI.Pages.Secrets.Components;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
@@ -24,8 +23,20 @@ public class SecretsListTest : UiTest
         component.WaitForElement("[data-source='override']");
 
         await Assert.That(component.FindAll("[data-source='override']")).Count().IsEqualTo(1);
-        await Assert.That(component.FindAll("[data-source='default']")).Count().IsEqualTo(1);
+        await Assert.That(component.FindAll("[data-source='default']")).Count().IsEqualTo(2);
         await Assert.That(component.FindAll("[data-source='none']")).Count().IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task FileSecrets_ShowTheirSize_AndCanBeDownloaded()
+    {
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+        component.WaitForElement("[data-kind='file']");
+
+        await Assert.That(component.Find("[data-kind='file']").TextContent).IsEqualTo("File · 4.2 KB");
+        await Assert.That(component.FindAll("[data-kind='value']")).Count().IsEqualTo(3);
+        await Assert.That(component.FindAll("[aria-label='Download']")).Count().IsEqualTo(1);
+        await Assert.That(component.Markup).Contains("Upload File");
     }
 
     private sealed class ListHandler : HttpMessageHandler
@@ -41,11 +52,18 @@ public class SecretsListTest : UiTest
                     {
                         Content = JsonContent.Create(
                             new ListResponse<SecretListItem>(
-                                3,
+                                4,
                                 [
                                     new SecretListItem(Guid.NewGuid(), "A", SecretValueSource.Override),
                                     new SecretListItem(Guid.NewGuid(), "B", SecretValueSource.Default),
                                     new SecretListItem(Guid.NewGuid(), "C", SecretValueSource.None),
+                                    new SecretListItem(
+                                        Guid.NewGuid(),
+                                        "D",
+                                        SecretValueSource.Default,
+                                        SecretKind.File,
+                                        new SecretFileInfo("cert.pfx", "application/x-pkcs12", 4300)
+                                    ),
                                 ]
                             ),
                             GeneratedJsonContext.Default.ListResponseSecretListItem

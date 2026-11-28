@@ -1,9 +1,7 @@
-using Credible.Server.DataAccess;
 using Credible.Server.Features.Folders;
 using Credible.Server.Features.Secrets;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
-using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.Secrets;
 
@@ -16,10 +14,10 @@ internal static class SecretTestData
     }
 
     /// <summary>
-    /// Creates a secret, optionally with the test file from <see cref="Utils.CreateTestFileCollection"/>, and returns
-    /// its UID and the UIDs of its files.
+    /// Creates a value secret with the value <c>Value</c>, or a file secret with the test file from
+    /// <see cref="Utils.CreateTestFileCollection"/>, and returns its UID.
     /// </summary>
-    public static async Task<(Guid Uid, List<Guid> FileUids)> CreateSecretAsync(
+    public static async Task<Guid> CreateSecretAsync(
         this IServiceProvider serviceProvider,
         Guid folderUid,
         string name,
@@ -27,20 +25,13 @@ internal static class SecretTestData
     )
     {
         var handler = serviceProvider.GetRequiredService<CreateSecret.Handler>();
-        var request = new CreateSecretRequest(folderUid, name, "Value");
-        if (withFile)
-        {
-            request.Files = Utils.CreateTestFileCollection();
-        }
+        var request = withFile
+            ? new CreateSecretRequest(folderUid, name, null, null, SecretKind.File)
+            {
+                Files = Utils.CreateTestFileCollection(),
+            }
+            : new CreateSecretRequest(folderUid, name, "Value");
 
-        var response = await handler.HandleAsync(request);
-
-        var dbContext = serviceProvider.GetRequiredService<ApplicationDbContext>();
-        var fileUids = await dbContext
-            .SecretFiles.Where(f => f.Secret.Uid == response.Uid)
-            .Select(f => f.Uid)
-            .ToListAsync();
-
-        return (response.Uid, fileUids);
+        return (await handler.HandleAsync(request)).Uid;
     }
 }

@@ -15,9 +15,18 @@ public interface IApiClient
     );
 
     /// <summary>
-    /// Downloads the content of a secret file into <paramref name="destination"/>.
+    /// Downloads the file of a file secret into <paramref name="destination"/>.
     /// </summary>
-    Task DownloadSecretFileAsync(Guid fileUid, Stream destination, CancellationToken cancellationToken = default);
+    /// <param name="secretUid">The file secret.</param>
+    /// <param name="environment">The environment whose file is downloaded, or null for the default file.</param>
+    /// <param name="destination">Where the file's content is written.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task DownloadSecretFileAsync(
+        Guid secretUid,
+        string? environment,
+        Stream destination,
+        CancellationToken cancellationToken = default
+    );
 
     /// <summary>
     /// The environments, in their sort order.
@@ -28,8 +37,6 @@ public interface IApiClient
     /// The folders the client can read.
     /// </summary>
     Task<IReadOnlyList<FolderListItem>> GetFoldersAsync(CancellationToken cancellationToken = default);
-
-    Task<GetSecretResponse> GetSecretAsync(Guid uid, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Reads the value of a secret by its path.

@@ -1,58 +1,9 @@
 using Credible.CLI.Commands.Secret;
-using Credible.Shared.Models.Secrets;
 
 namespace Credible.CLI.Tests.Commands.Secret;
 
 public class SecretFileTargetTests
 {
-    private static readonly SecretFile Cert = new(Guid.NewGuid(), "cert.pfx", "application/x-pkcs12", default);
-    private static readonly SecretFile Key = new(Guid.NewGuid(), "key.pem", "application/x-pem-file", default);
-
-    [Test]
-    public async Task SelectFile_ByName_IgnoresCase()
-    {
-        var file = SecretFileTarget.SelectFile([Cert, Key], "KEY.PEM", out var error);
-
-        await Assert.That(file).IsEqualTo(Key);
-        await Assert.That(error).IsNull();
-    }
-
-    [Test]
-    public async Task SelectFile_NoName_SingleFile()
-    {
-        var file = SecretFileTarget.SelectFile([Cert], null, out var error);
-
-        await Assert.That(file).IsEqualTo(Cert);
-        await Assert.That(error).IsNull();
-    }
-
-    [Test]
-    public async Task SelectFile_NoName_SeveralFiles_ListsNames()
-    {
-        var file = SecretFileTarget.SelectFile([Cert, Key], null, out var error);
-
-        await Assert.That(file).IsNull();
-        await Assert.That(error).Contains("cert.pfx, key.pem");
-    }
-
-    [Test]
-    public async Task SelectFile_UnknownName_ListsNames()
-    {
-        var file = SecretFileTarget.SelectFile([Cert, Key], "other.txt", out var error);
-
-        await Assert.That(file).IsNull();
-        await Assert.That(error).Contains("cert.pfx, key.pem");
-    }
-
-    [Test]
-    public async Task SelectFile_NoFiles()
-    {
-        var file = SecretFileTarget.SelectFile([], null, out var error);
-
-        await Assert.That(file).IsNull();
-        await Assert.That(error).IsEqualTo("The secret has no files.");
-    }
-
     [Test]
     public async Task GetOutputPath_NoOut_UsesCurrentDirectory()
     {

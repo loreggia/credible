@@ -57,10 +57,25 @@ public static class GetSecretValue
 
             var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
 
-            // a secret without a value (e.g. one with only files) is still found, so its files can be looked up
             var resolved = await _resolver.ResolveAsync(secret.Id, environment?.Id, cancellationToken);
+            if (resolved.Source == SecretValueSource.None)
+            {
+                throw ApiException.NotFound(
+                    environment == null
+                        ? $"The secret {folder.Name}/{secretName} has no value."
+                        : $"The secret {folder.Name}/{secretName} has no value for {environment.Name}."
+                );
+            }
 
-            return new GetSecretValueResponse(secret.Uid, secret.Name, resolved.Value, resolved.Source);
+            // a file secret's file is downloaded separately, from Secrets/File/{uid}
+            return new GetSecretValueResponse(
+                secret.Uid,
+                secret.Name,
+                resolved.Value,
+                resolved.Source,
+                secret.Kind,
+                resolved.File
+            );
         }
     }
 }

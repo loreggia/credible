@@ -3,21 +3,34 @@ using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Secrets;
 
+/// <summary>
+/// Downloads the file of a file secret for an environment: the environment's file if it has one, else the default.
+/// </summary>
 public static class GetSecretFile
 {
     public sealed class Handler : IRequestHandler<GetSecretFileRequest, GetSecretFileResponse>
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
+        private readonly ISecretValueResolver _resolver;
+        private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService)
+        public Handler(
+            ApplicationDbContext dbContext,
+            IPermissionService permissionService,
+            ISecretValueResolver resolver,
+            RequestValidator validator
+        )
         {
             _dbContext = dbContext;
             _permissionService = permissionService;
+            _resolver = resolver;
+            _validator = validator;
         }
 
         public async Task<GetSecretFileResponse> HandleAsync(
@@ -25,25 +38,48 @@ public static class GetSecretFile
             CancellationToken cancellationToken = default
         )
         {
-            var file = await _dbContext
-                .SecretFiles.Select(f => new
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
+            var secret = await _dbContext
+                .Secrets.Where(s => s.Uid == request.Uid)
+                .Select(s => new
                 {
-                    f.Uid,
-                    f.Name,
-                    f.ContentType,
-                    f.Content,
-                    FolderUid = f.Secret.Folder.Uid,
+                    s.Id,
+                    s.Name,
+                    s.Kind,
+                    FolderUid = s.Folder.Uid,
                 })
-                .FirstOrDefaultAsync(f => f.Uid == request.Uid, cancellationToken)
-                ?? throw ApiException.NotFound("The file does not exist.");
+                .FirstOrDefaultAsync(cancellationToken)
+                ?? throw ApiException.NotFound("The secret does not exist.");
 
             await _permissionService.RequireFolderPermissionAsync(
-                file.FolderUid,
+                secret.FolderUid,
                 PermissionLevel.Read,
                 cancellationToken
             );
 
-            return new GetSecretFileResponse(file.Name, file.ContentType, new MemoryStream(file.Content));
+            if (secret.Kind != SecretKind.File)
+            {
+                throw ApiException.BadRequest($"The secret {secret.Name} is not a file secret.");
+            }
+
+            var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
+            var file = await _resolver.ResolveFileAsync(secret.Id, environment?.Id, cancellationToken)
+                ?? throw ApiException.NotFound(
+                    environment == null
+                        ? $"The secret {secret.Name} has no file."
+                        : $"The secret {secret.Name} has no file for {environment.Name}."
+                );
+
+            return new GetSecretFileResponse(file.FileName, file.ContentType, new MemoryStream(file.Content));
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<GetSecretFileRequest>
+    {
+        public RequestValidator()
+        {
+            RuleFor(x => x.Uid).NotEqual(Guid.Empty);
         }
     }
 }

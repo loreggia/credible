@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Tests.Features;
+using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.EntityFrameworkCore.Models;
@@ -76,14 +77,15 @@ public class AuditRedactionTest : FeatureTest
     [Test]
     public async Task SecretFileContent_IsLeftOut()
     {
-        var file = new SecretFileEntity
+        var file = new SecretValueEntity
         {
-            Name = "file.txt",
+            FileName = "file.txt",
             ContentType = "text/plain",
             Content = "file content"u8.ToArray(),
             Secret = new SecretEntity
             {
                 Name = "name",
+                Kind = SecretKind.File,
                 Folder = new FolderEntity { Name = "folder" },
             },
         };
@@ -93,7 +95,7 @@ public class AuditRedactionTest : FeatureTest
         file.Content = "new content"u8.ToArray();
         await DbContext.SaveChangesAsync();
 
-        var entry = await DbContext.Audit.SingleAsync(a => a.Table == "SecretFile" && a.Type == "Update");
+        var entry = await DbContext.Audit.SingleAsync(a => a.Table == "SecretValue" && a.Type == "Update");
         await Assert.That(Values(entry.OldValues)["Content"]!.ToString()).IsEqualTo(AuditRedaction.RedactedValue);
         await Assert.That(Values(entry.NewValues)["Content"]!.ToString()).IsEqualTo(AuditRedaction.RedactedValue);
     }
@@ -124,6 +126,8 @@ public class AuditRedactionTest : FeatureTest
 
         await AssertRedacted(typeof(SecretValueEntity), nameof(SecretValueEntity.Value), true);
         await AssertRedacted(typeof(SecretValueEntity), nameof(SecretValueEntity.EnvironmentId), false);
+        await AssertRedacted(typeof(SecretValueEntity), nameof(SecretValueEntity.Content), true);
+        await AssertRedacted(typeof(SecretValueEntity), nameof(SecretValueEntity.FileName), false);
         await AssertRedacted(typeof(SecretEntity), nameof(SecretEntity.Name), false);
         await AssertRedacted(typeof(OneTimeTokenEntity), nameof(OneTimeTokenEntity.Token), true);
         await AssertRedacted(typeof(UserEntity), nameof(UserEntity.PasswordHash), true);
