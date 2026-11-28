@@ -224,6 +224,7 @@ public partial class EditSecretDialog : IAsyncDisposable
                     Name = response.Name,
                     Value = response.Value,
                     Version = response.Version,
+                    Revocation = response.Revocation,
                 };
                 _secret.File.Saved = response.File;
                 foreach (var o in response.Overrides)
@@ -231,6 +232,7 @@ public partial class EditSecretDialog : IAsyncDisposable
                     var secretOverride = new SecretOverride(o.EnvironmentUid, o.EnvironmentName, o.Value)
                     {
                         Version = o.Version,
+                        Revocation = o.Revocation,
                     };
                     secretOverride.File.Saved = o.File;
                     _secret.Overrides.Add(secretOverride);

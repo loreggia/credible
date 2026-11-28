@@ -29,6 +29,14 @@ public sealed class ApiException : Exception
     public static ApiException Error(string message = "Unknown error", params string[] errors) =>
         new(HttpStatusCode.InternalServerError, message, errors);
 
+    /// <summary>
+    /// What was asked for existed but is gone for good, e.g. a revoked secret value.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    /// <param name="errors">More details.</param>
+    public static ApiException Gone(string message = "Gone", params string[] errors) =>
+        new(HttpStatusCode.Gone, message, errors);
+
     public static ApiException Forbidden(string message = "Forbidden", params string[] errors) =>
         new(HttpStatusCode.Forbidden, message, errors);
 

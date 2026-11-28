@@ -78,6 +78,15 @@ public static class GetSecretValue
                 );
             }
 
+            if (resolved.Revocation != null)
+            {
+                throw ApiException.Gone(
+                    environment == null || resolved.Source == SecretValueSource.Default
+                        ? $"{request.Path} is revoked."
+                        : $"{request.Path} is revoked for {environment.Name}."
+                );
+            }
+
             // a file secret's file is downloaded separately, from Secrets/File/{uid}
             return new GetSecretValueResponse(
                 secret.Uid,

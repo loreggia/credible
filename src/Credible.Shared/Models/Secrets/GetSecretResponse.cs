@@ -24,6 +24,11 @@ public sealed record GetSecretResponse(
     /// The number of the default value's version, or null if there's no default value.
     /// </summary>
     public int? Version { get; init; }
+
+    /// <summary>
+    /// The default value's revocation, or null if it isn't revoked.
+    /// </summary>
+    public SecretRevocation? Revocation { get; init; }
 }
 
 /// <summary>
@@ -44,4 +49,9 @@ public sealed record SecretEnvironmentValue(
     /// The number of the value's version.
     /// </summary>
     public int Version { get; init; }
+
+    /// <summary>
+    /// The value's revocation, or null if it isn't revoked.
+    /// </summary>
+    public SecretRevocation? Revocation { get; init; }
 }

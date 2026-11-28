@@ -49,6 +49,9 @@ public static class GetSecret
                             v.FileName,
                             v.ContentType,
                             v.Version,
+                            v.RevokedAt,
+                            v.RevokedBy,
+                            v.RevocationReason,
                             Size = v.Content == null ? 0 : v.Content.Length,
                         })
                         .ToList(),
@@ -85,11 +88,20 @@ public static class GetSecret
                     )
                     {
                         Version = v.Version,
+                        Revocation = SecretRevocations.Of(v.RevokedAt, v.RevokedBy, v.RevocationReason),
                     })
                     .ToList()
             )
             {
                 Version = defaultValue?.Version,
+                Revocation =
+                    defaultValue == null
+                        ? null
+                        : SecretRevocations.Of(
+                            defaultValue.RevokedAt,
+                            defaultValue.RevokedBy,
+                            defaultValue.RevocationReason
+                        ),
             };
         }
     }

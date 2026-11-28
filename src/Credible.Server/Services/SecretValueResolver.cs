@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Secrets;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +47,9 @@ public sealed class SecretValueResolver : ISecretValueResolver
                 v.FileName,
                 v.ContentType,
                 v.Version,
+                v.RevokedAt,
+                v.RevokedBy,
+                v.RevocationReason,
                 Size = v.Content == null ? (long?)null : v.Content.Length,
             })
             .ToListAsync(cancellationToken);
@@ -60,7 +64,13 @@ public sealed class SecretValueResolver : ISecretValueResolver
             value.FileName != null
                 ? new SecretFileInfo(value.FileName, value.ContentType ?? "application/octet-stream", value.Size ?? 0)
                 : null;
-        return new ResolvedSecretValue(value.Value, Source(value.EnvironmentId), file, value.Version);
+        return new ResolvedSecretValue(
+            value.Value,
+            Source(value.EnvironmentId),
+            file,
+            value.Version,
+            SecretRevocations.Of(value.RevokedAt, value.RevokedBy, value.RevocationReason)
+        );
     }
 
     public async Task<ResolvedSecretFile?> ResolveFileAsync(
@@ -77,6 +87,7 @@ public sealed class SecretValueResolver : ISecretValueResolver
                 v.FileName,
                 v.ContentType,
                 v.Content,
+                v.RevokedAt,
             })
             .ToListAsync(cancellationToken);
 
@@ -86,7 +97,8 @@ public sealed class SecretValueResolver : ISecretValueResolver
             : new ResolvedSecretFile(
                 file.FileName ?? "file",
                 file.ContentType ?? "application/octet-stream",
-                file.Content!
+                file.Content!,
+                file.RevokedAt != null
             );
     }
 

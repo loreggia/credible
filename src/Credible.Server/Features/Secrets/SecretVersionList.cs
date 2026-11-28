@@ -77,6 +77,9 @@ public static class SecretVersionList
                     v.Creator,
                     v.FileName,
                     v.ContentType,
+                    v.RevokedAt,
+                    v.RevokedBy,
+                    v.RevocationReason,
                     Size = v.Content == null ? 0 : v.Content.Length,
                 })
                 .ToListAsync(cancellationToken);
@@ -92,7 +95,10 @@ public static class SecretVersionList
                         v.FileName == null
                             ? null
                             : new SecretFileInfo(v.FileName, v.ContentType ?? "application/octet-stream", v.Size)
-                    ))
+                    )
+                    {
+                        Revocation = SecretRevocations.Of(v.RevokedAt, v.RevokedBy, v.RevocationReason),
+                    })
                     .ToList()
             );
         }

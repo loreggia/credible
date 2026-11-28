@@ -35,4 +35,22 @@ public class SecretValueEntity : Entity
     /// The number of the value's version, see <see cref="SecretValueVersionEntity"/>.
     /// </summary>
     public int Version { get; set; }
+
+    /// <summary>
+    /// When the value was revoked, e.g. because it leaked; null if it isn't. A revoked value can't be read until a new
+    /// value is set or the revocation is undone.
+    /// </summary>
+    public DateTimeOffset? RevokedAt { get; set; }
+
+    /// <summary>
+    /// Who revoked the value.
+    /// </summary>
+    [MaxLength(255)]
+    public string? RevokedBy { get; set; }
+
+    /// <summary>
+    /// Why the value was revoked, if given.
+    /// </summary>
+    [MaxLength(1000)]
+    public string? RevocationReason { get; set; }
 }

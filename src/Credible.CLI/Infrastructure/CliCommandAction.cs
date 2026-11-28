@@ -84,6 +84,8 @@ public abstract class CliCommandAction : AsynchronousCommandLineAction
             HttpStatusCode.Unauthorized => Globals.ExitCodes.AuthenticationFailed,
             HttpStatusCode.Forbidden => Globals.ExitCodes.PermissionDenied,
             HttpStatusCode.NotFound => NotFoundExitCode,
+            // a revoked secret value
+            HttpStatusCode.Gone => Globals.ExitCodes.SecretRevoked,
             _ => Globals.ExitCodes.RequestFailed,
         };
 }

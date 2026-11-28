@@ -182,6 +182,11 @@ to read an older version; reading one is recorded in the audit log. In the admin
 versions, and restoring one saves it again as the newest version. The server keeps `Credible:Secrets:MaxVersions`
 versions of each value and removes older ones every hour.
 
+A value that leaked or must not be used anymore can be revoked in the admin UI: the current version of the default
+value or of one override, so the other environments keep working. Reading a revoked value fails with `410 Gone`, and
+`secret get` and `secret get-file` exit with code 32. Setting a new value replaces it (as a new version), or the
+revocation can be undone. The history keeps which versions were revoked; those can't be read or restored.
+
 `secret set-env-var --secret <path> --variable <name> [--user | --system]` sets an environment variable of the
 current user or the system (Windows only). Without `--user` or `--system` it's only set for the CLI process itself,
 so in pipelines use `secret get` with the `github` or `azure` format instead.
@@ -206,7 +211,8 @@ the client can read has that name. Secret placeholders `${secret:<folder>/<secre
 transform steps; `${secret:<secret>}` is a secret in the transform's own folder. Values set by a step are escaped by it
 (e.g. as a JSON string), values in the file are inserted as they are. The client needs read permission on the
 folders; if a secret can't be read the transform fails and the file is left unchanged. Pass `--keep-variables` to
-leave the placeholders as they are.
+leave the placeholders as they are. A revoked secret fails the transform too, unless you pass `--skip-revoked`: its
+placeholders are then left as they are and a warning names it.
 
 The result is written with the file's encoding (UTF-8 without BOM if the file has no byte order mark), line
 endings and trailing newline.
@@ -245,6 +251,7 @@ Errors are written to stderr, and the exit code tells a pipeline what went wrong
 | 22   | Transform not found                                                          |
 | 30   | Secret not found (or it has no value for the environment)                    |
 | 31   | Folder not found (or not readable)                                           |
+| 32   | The secret's value is revoked                                                |
 
 ### Pipeline examples
 

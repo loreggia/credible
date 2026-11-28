@@ -53,11 +53,13 @@ public interface ISecretValueResolver
 /// <param name="Source">Where the value comes from; <see cref="SecretValueSource.None"/> if there is none.</param>
 /// <param name="File">The file of a file secret, without its content.</param>
 /// <param name="Version">The number of the value's version; 0 if there's no value.</param>
+/// <param name="Revocation">The value's revocation, or null if it isn't revoked.</param>
 public sealed record ResolvedSecretValue(
     string? Value,
     SecretValueSource Source,
     SecretFileInfo? File = null,
-    int Version = 0
+    int Version = 0,
+    SecretRevocation? Revocation = null
 );
 
 /// <summary>
@@ -66,4 +68,5 @@ public sealed record ResolvedSecretValue(
 /// <param name="FileName">The file's name.</param>
 /// <param name="ContentType">The file's media type.</param>
 /// <param name="Content">The file's content.</param>
-public sealed record ResolvedSecretFile(string FileName, string ContentType, byte[] Content);
+/// <param name="IsRevoked">Whether the file is revoked.</param>
+public sealed record ResolvedSecretFile(string FileName, string ContentType, byte[] Content, bool IsRevoked = false);

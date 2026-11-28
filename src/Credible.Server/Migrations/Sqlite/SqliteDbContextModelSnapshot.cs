@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128201746_AddSecretVersions";
+    public override string LastMigrationId => "20261128210423_AddSecretRevocation";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -362,6 +362,17 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("TEXT");
 
+                b.Property<string>("RevocationReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("RevokedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("RevokedBy")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT");
+
                 b.Property<long>("SecretId")
                     .HasColumnType("INTEGER");
 
@@ -416,6 +427,17 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Modifier")
                     .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("RevocationReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("RevokedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("RevokedBy")
+                    .HasMaxLength(255)
                     .HasColumnType("TEXT");
 
                 b.Property<long>("SecretId")

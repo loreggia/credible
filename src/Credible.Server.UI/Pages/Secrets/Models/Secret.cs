@@ -46,6 +46,11 @@ public class Secret
     public int? Version { get; set; }
 
     /// <summary>
+    /// The saved default value's revocation, or null if it isn't revoked.
+    /// </summary>
+    public SecretRevocation? Revocation { get; set; }
+
+    /// <summary>
     /// Where the value comes from in the list's environment.
     /// </summary>
     public SecretValueSource ValueSource { get; set; }
@@ -81,6 +86,11 @@ public class SecretOverride
     /// The version of the saved override, or null if it isn't saved yet.
     /// </summary>
     public int? Version { get; set; }
+
+    /// <summary>
+    /// The saved override's revocation, or null if it isn't revoked.
+    /// </summary>
+    public SecretRevocation? Revocation { get; set; }
 }
 
 /// <summary>
