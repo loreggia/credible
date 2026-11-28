@@ -4,6 +4,7 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Transforms;
 
@@ -24,16 +25,18 @@ public static class DeleteTransform
 
         public async Task HandleAsync(DeleteTransformRequest request, CancellationToken cancellationToken = default)
         {
-            await _permissionService.RequireAreaPermissionAsync(
-                PermissionArea.Transforms,
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
+            var entity = await _dbContext
+                .Transforms.Include(t => t.Folder)
+                .FindByUidAsync(request.Uid, cancellationToken)
+                ?? throw ApiException.NotFound();
+
+            await _permissionService.RequireFolderPermissionAsync(
+                entity.Folder.Uid,
                 PermissionLevel.Write,
                 cancellationToken
             );
-
-            await _validator.ValidateAndThrowAsync(request, cancellationToken);
-
-            var entity = await _dbContext.Transforms.FindByUidAsync(request.Uid, cancellationToken)
-                ?? throw ApiException.NotFound();
 
             _dbContext.Transforms.Remove(entity);
             await _dbContext.SaveChangesAsync(CancellationToken.None);

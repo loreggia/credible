@@ -52,7 +52,15 @@ public interface IApiClient
 
     Task<IReadOnlyList<SecretListItem>> GetSecretsAsync(Guid folderUid, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<TransformListItem>> GetTransformsAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Gets the transforms the client can read, with their paths.
+    /// </summary>
+    /// <param name="folder">Only the transforms in this folder and its subfolders, by path; null for all.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task<IReadOnlyList<TransformListItem>> GetTransformsAsync(
+        string? folder = null,
+        CancellationToken cancellationToken = default
+    );
 
     Task<bool> TestConnectionAsync(CancellationToken cancellationToken = default);
 }

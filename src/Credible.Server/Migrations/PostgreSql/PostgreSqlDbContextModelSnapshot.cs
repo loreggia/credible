@@ -16,7 +16,7 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128131146_AddFileSecrets";
+    public override string LastMigrationId => "20261128193400_AddTransformFolders";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -447,6 +447,9 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<long>("FolderId")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTimeOffset>("Modified")
                     .HasColumnType("timestamp with time zone");
 
@@ -462,6 +465,8 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
+
+                b.HasIndex("FolderId");
 
                 b.ToTable("Transforms");
             });
@@ -1047,6 +1052,17 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Secret");
             });
 
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.FolderEntity", "Folder")
+                    .WithMany("Transforms")
+                    .HasForeignKey("FolderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Folder");
+            });
+
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformStepEntity", b =>
             {
                 b.HasOne("Credible.Server.DataAccess.Entities.TransformEntity", "Transform")
@@ -1175,6 +1191,8 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Permissions");
 
                 b.Navigation("Secrets");
+
+                b.Navigation("Transforms");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.RoleEntity", b =>

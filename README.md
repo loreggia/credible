@@ -186,14 +186,16 @@ with `--file cert.pfx`.
 
 ### Listing
 
-`folder list`, `secret list [--folder <path>]` and `transform list` write one path or name per line, e.g. `Apps/Web/ConnectionString`,
-which can be passed to `secret get --secret`. Only folders and secrets the client can read are listed.
+`folder list`, `secret list [--folder <path>]` and `transform list [--folder <path>]` write one path or name per line, e.g. `Apps/Web/ConnectionString`,
+which can be passed to `secret get --secret` or `transform -t`. Only the folders, secrets and transforms the client can read are listed.
 
 ### Transforms
 
-`transform -t <transform> -f <file> [-o <out-file>]` runs a transform defined in the admin UI on a file. Secret
-placeholders `${secret:<folder>/<secret>}`, e.g. `${secret:Apps/Web/ConnectionString}`, are replaced with the
-secret values, both in the file and in the values of the transform steps. Values set by a step are escaped by it
+`transform -t <transform> -f <file> [-o <out-file>]` runs a transform defined in the admin UI on a file. The transform
+is given by its path, e.g. `Apps/Web/appsettings`, or its UID; a name without a folder works while only one transform
+the client can read has that name. Secret placeholders `${secret:<folder>/<secret>}`, e.g.
+`${secret:Apps/Web/ConnectionString}`, are replaced with the secret values, both in the file and in the values of the
+transform steps; `${secret:<secret>}` is a secret in the transform's own folder. Values set by a step are escaped by it
 (e.g. as a JSON string), values in the file are inserted as they are. The client needs read permission on the
 folders; if a secret can't be read the transform fails and the file is left unchanged. Pass `--keep-variables` to
 leave the placeholders as they are.
@@ -201,7 +203,10 @@ leave the placeholders as they are.
 The result is written with the file's encoding (UTF-8 without BOM if the file has no byte order mark), line
 endings and trailing newline.
 
-Clients can list and run transforms. Creating, viewing and editing them is done in the admin UI.
+Transforms are stored in folders, next to the secrets, and use the folder permissions: Read to list and run one,
+Write to change it. Creating, viewing and editing them is done in the admin UI. Transforms created before they were
+stored in folders were moved to a root folder named `Transforms`: the users and groups whose roles granted the former
+Transforms area got the same level on it, and all clients Read.
 
 A transform is a list of steps, each run by one of these handlers:
 

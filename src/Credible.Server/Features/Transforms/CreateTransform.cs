@@ -5,6 +5,7 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Transforms;
 
@@ -28,15 +29,22 @@ public static class CreateTransform
             CancellationToken cancellationToken = default
         )
         {
-            await _permissionService.RequireAreaPermissionAsync(
-                PermissionArea.Transforms,
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
+            await _permissionService.RequireFolderPermissionAsync(
+                request.FolderUid,
                 PermissionLevel.Write,
                 cancellationToken
             );
 
-            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+            var folder = await _dbContext.Folders.FirstOrDefaultAsync(
+                f => f.Uid == request.FolderUid,
+                cancellationToken
+            ) ?? throw ApiException.NotFound("The folder does not exist.");
 
-            var entity = new TransformEntity { Name = request.Name };
+            await TransformNames.EnsureNameIsFreeAsync(_dbContext, folder.Id, request.Name, null, cancellationToken);
+
+            var entity = new TransformEntity { Folder = folder, Name = request.Name };
             entity.Steps.AddRange(
                 request.Steps.Select(
                     (s, index) =>
@@ -61,7 +69,8 @@ public static class CreateTransform
     {
         public RequestValidator()
         {
-            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.FolderUid).NotEqual(Guid.Empty);
+            TransformNames.AddRules(this, x => x.Name);
         }
     }
 }

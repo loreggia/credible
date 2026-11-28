@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Models;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
@@ -14,12 +15,19 @@ public static class GetTransform
     {
         private readonly IPermissionService _permissionService;
         private readonly ApplicationDbContext _dbContext;
+        private readonly IFolderService _folderService;
         private readonly RequestValidator _validator;
 
-        public Handler(IPermissionService permissionService, ApplicationDbContext dbContext, RequestValidator validator)
+        public Handler(
+            IPermissionService permissionService,
+            ApplicationDbContext dbContext,
+            IFolderService folderService,
+            RequestValidator validator
+        )
         {
             _permissionService = permissionService;
             _dbContext = dbContext;
+            _folderService = folderService;
             _validator = validator;
         }
 
@@ -28,12 +36,6 @@ public static class GetTransform
             CancellationToken cancellationToken = default
         )
         {
-            await _permissionService.RequireAreaPermissionAsync(
-                PermissionArea.Transforms,
-                PermissionLevel.Read,
-                cancellationToken
-            );
-
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var data = await _dbContext
@@ -42,6 +44,7 @@ public static class GetTransform
                 {
                     t.Uid,
                     t.Name,
+                    FolderUid = t.Folder.Uid,
                     Steps = t
                         .Steps.OrderBy(s => s.Order)
                         .ThenBy(s => s.Id)
@@ -56,6 +59,14 @@ public static class GetTransform
                 .SingleOrDefaultAsync(cancellationToken)
                 ?? throw ApiException.NotFound();
 
+            await _permissionService.RequireFolderPermissionAsync(
+                data.FolderUid,
+                PermissionLevel.Read,
+                cancellationToken
+            );
+
+            var folder = await _folderService.GetFolderTreeAsync(data.FolderUid, cancellationToken);
+
             return new GetTransformResponse(
                 data.Uid,
                 data.Name,
@@ -65,7 +76,9 @@ public static class GetTransform
                         step.Name,
                         Shared.DeserializeOptions(step.Options)
                     ))
-                    .ToList()
+                    .ToList(),
+                data.FolderUid,
+                folder?.GetItemPath(data.Name) ?? data.Name
             );
         }
     }

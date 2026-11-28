@@ -59,16 +59,11 @@ public partial class Home
         _tiles =
         [
             new("Folders", new Icons.Regular.Size24.Folder(), "/secrets", () => CountAsync<FolderListItem>("Folders")),
+            // transforms are stored in folders, so they're counted in the folders the user may read
+            new("Transforms", new Icons.Regular.Size24.ArrowSwap(), "/secrets", () =>
+                CountAsync<TransformListItem>("Transforms")
+            ),
         ];
-
-        if (permissions.CanRead(PermissionArea.Transforms))
-        {
-            _tiles.Add(
-                new("Transforms", new Icons.Regular.Size24.ArrowSwap(), "/transforms", () =>
-                    CountAsync<TransformListItem>("Transforms")
-                )
-            );
-        }
 
         if (permissions.CanRead(PermissionArea.Clients))
         {

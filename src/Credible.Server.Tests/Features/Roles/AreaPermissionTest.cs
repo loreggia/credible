@@ -55,12 +55,12 @@ public class AreaPermissionTest : FeatureTest
     public async Task DirectRole_GrantsItsLevels()
     {
         await GrantAreasAsync([
-            new AreaPermission(PermissionArea.Transforms, PermissionLevel.Write),
+            new AreaPermission(PermissionArea.Audit, PermissionLevel.Write),
             new AreaPermission(PermissionArea.Clients, PermissionLevel.Read),
         ]);
 
         await Assert
-            .That(await PermissionService.GetAreaPermissionAsync(PermissionArea.Transforms))
+            .That(await PermissionService.GetAreaPermissionAsync(PermissionArea.Audit))
             .IsEqualTo(PermissionLevel.Write);
         await Assert
             .That(await PermissionService.GetAreaPermissionAsync(PermissionArea.Clients))
@@ -115,9 +115,6 @@ public class AreaPermissionTest : FeatureTest
     public async Task WithoutRole_AreaHandlersAreForbidden()
     {
         await AssertForbiddenAsync(() =>
-            ServiceProvider.GetRequiredService<TransformList.Handler>().HandleAsync(new TransformListRequest())
-        );
-        await AssertForbiddenAsync(() =>
             ServiceProvider.GetRequiredService<ClientList.Handler>().HandleAsync(new ClientListRequest())
         );
         await AssertForbiddenAsync(() =>
@@ -141,25 +138,13 @@ public class AreaPermissionTest : FeatureTest
     [Test]
     public async Task ReadRole_CanListButNotChange()
     {
-        await GrantAreasAsync([
-            new AreaPermission(PermissionArea.Transforms, PermissionLevel.Read),
-            new AreaPermission(PermissionArea.Clients, PermissionLevel.Read),
-        ]);
+        await GrantAreasAsync([new AreaPermission(PermissionArea.Clients, PermissionLevel.Read)]);
 
-        var transforms = await ServiceProvider
-            .GetRequiredService<TransformList.Handler>()
-            .HandleAsync(new TransformListRequest());
-        await Assert.That(transforms.TotalCount).IsEqualTo(0);
         var clients = await ServiceProvider
             .GetRequiredService<ClientList.Handler>()
             .HandleAsync(new ClientListRequest());
         await Assert.That(clients.TotalCount).IsEqualTo(0);
 
-        await AssertForbiddenAsync(() =>
-            ServiceProvider
-                .GetRequiredService<CreateTransform.Handler>()
-                .HandleAsync(new CreateTransformRequest("Transform", []))
-        );
         await AssertForbiddenAsync(() =>
             ServiceProvider.GetRequiredService<CreateClient.Handler>().HandleAsync(new CreateClientRequest("Client"))
         );

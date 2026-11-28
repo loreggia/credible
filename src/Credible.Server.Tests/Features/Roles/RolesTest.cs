@@ -27,10 +27,10 @@ public class RolesTest : FeatureTest
 
         var created = await CreateRole.HandleAsync(
             new CreateRoleRequest(
-                "Transform editors",
-                "Edit transforms",
+                "User managers",
+                "Manage users",
                 [
-                    new AreaPermission(PermissionArea.Transforms, PermissionLevel.Write),
+                    new AreaPermission(PermissionArea.Users, PermissionLevel.Write),
                     new AreaPermission(PermissionArea.Clients, PermissionLevel.Read),
                 ]
             )
@@ -39,12 +39,12 @@ public class RolesTest : FeatureTest
         var detail = await ServiceProvider
             .GetRequiredService<RoleDetail.Handler>()
             .HandleAsync(new RoleDetailRequest(created.Uid));
-        await Assert.That(detail.Name).IsEqualTo("Transform editors");
-        await Assert.That(detail.Description).IsEqualTo("Edit transforms");
+        await Assert.That(detail.Name).IsEqualTo("User managers");
+        await Assert.That(detail.Description).IsEqualTo("Manage users");
         await Assert
             .That(detail.Permissions)
             .IsEquivalentTo([
-                new AreaPermission(PermissionArea.Transforms, PermissionLevel.Write),
+                new AreaPermission(PermissionArea.Users, PermissionLevel.Write),
                 new AreaPermission(PermissionArea.Clients, PermissionLevel.Read),
             ]);
 
@@ -53,10 +53,10 @@ public class RolesTest : FeatureTest
             .HandleAsync(
                 new UpdateRoleRequest(
                     created.Uid,
-                    "Transform readers",
+                    "User readers",
                     null,
                     [
-                        new AreaPermission(PermissionArea.Transforms, PermissionLevel.Read),
+                        new AreaPermission(PermissionArea.Users, PermissionLevel.Read),
                         new AreaPermission(PermissionArea.Clients, PermissionLevel.None),
                     ]
                 )
@@ -65,11 +65,11 @@ public class RolesTest : FeatureTest
         detail = await ServiceProvider
             .GetRequiredService<RoleDetail.Handler>()
             .HandleAsync(new RoleDetailRequest(created.Uid));
-        await Assert.That(detail.Name).IsEqualTo("Transform readers");
+        await Assert.That(detail.Name).IsEqualTo("User readers");
         await Assert.That(detail.Description).IsNull();
         await Assert
             .That(detail.Permissions)
-            .IsEquivalentTo([new AreaPermission(PermissionArea.Transforms, PermissionLevel.Read)]);
+            .IsEquivalentTo([new AreaPermission(PermissionArea.Users, PermissionLevel.Read)]);
 
         await ServiceProvider.GetRequiredService<DeleteRole.Handler>().HandleAsync(new DeleteRoleRequest(created.Uid));
 

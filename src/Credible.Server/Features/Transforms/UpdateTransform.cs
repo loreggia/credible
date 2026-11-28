@@ -29,18 +29,27 @@ public static class UpdateTransform
             CancellationToken cancellationToken = default
         )
         {
-            await _permissionService.RequireAreaPermissionAsync(
-                PermissionArea.Transforms,
-                PermissionLevel.Write,
-                cancellationToken
-            );
-
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var entity = await _dbContext
                 .Transforms.Include(t => t.Steps)
+                .Include(t => t.Folder)
                 .FindByUidAsync(request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
+
+            await _permissionService.RequireFolderPermissionAsync(
+                entity.Folder.Uid,
+                PermissionLevel.Write,
+                cancellationToken
+            );
+
+            await TransformNames.EnsureNameIsFreeAsync(
+                _dbContext,
+                entity.FolderId,
+                request.Name,
+                entity.Id,
+                cancellationToken
+            );
 
             entity.Name = request.Name;
 
@@ -76,7 +85,7 @@ public static class UpdateTransform
         public RequestValidator()
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
-            RuleFor(x => x.Name).NotEmpty();
+            TransformNames.AddRules(this, x => x.Name);
         }
     }
 }

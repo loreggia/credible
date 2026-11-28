@@ -44,9 +44,9 @@ public class RoleAssignmentTest : FeatureTest
     {
         await GrantAreasAsync([
             new AreaPermission(PermissionArea.Users, PermissionLevel.Write),
-            new AreaPermission(PermissionArea.Transforms, PermissionLevel.Write),
+            new AreaPermission(PermissionArea.Audit, PermissionLevel.Write),
         ]);
-        var role = await CreateRoleAsync([new AreaPermission(PermissionArea.Transforms, PermissionLevel.Read)]);
+        var role = await CreateRoleAsync([new AreaPermission(PermissionArea.Audit, PermissionLevel.Read)]);
 
         var user = await CreateUser.HandleAsync(new CreateUserRequest("user@localhost", false, null, [role.Uid]));
 

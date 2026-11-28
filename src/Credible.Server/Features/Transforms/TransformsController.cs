@@ -6,9 +6,10 @@ using Microsoft.AspNetCore.Authorization;
 namespace Credible.Server.Features.Transforms;
 
 /// <summary>
-/// Transforms can be listed and executed with the API scope (e.g. by CLI clients). Reading their definitions and
-/// changing them needs the admin scope (the admin UI). Secrets referenced by a transform are checked against the
-/// caller's folder permissions when it's executed.
+/// Transforms are stored in folders: reading and executing one needs Read on its folder, changing it Write. They can
+/// be listed and executed with the API scope (e.g. by CLI clients); reading their definitions and changing them needs
+/// the admin scope (the admin UI). Secrets referenced by a transform are checked against the caller's folder
+/// permissions when it's executed.
 /// </summary>
 public class TransformsController : ApiController
 {
@@ -45,6 +46,28 @@ public class TransformsController : ApiController
         return await handler.HandleAsync(request, cancellationToken);
     }
 
+    /// <summary>
+    /// Executes a transform by its path, e.g. <c>Execute/Apps/Web/appsettings</c>.
+    /// </summary>
+    [HttpPost("Execute/{**path}")]
+    public async Task<ExecuteTransformResponse> ExecuteByPathAsync(
+        [FromRoute] string path,
+        [FromBody] ExecuteTransformRequest request,
+        [FromServices] ExecuteTransform.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        if (path.Trim('/') != request.UidOrName.Trim('/'))
+        {
+            throw ApiException.BadRequest();
+        }
+
+        return await handler.HandleAsync(request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Executes a transform by its uid, or by its name if it's the only one with that name the caller may read.
+    /// </summary>
     [HttpPost("{uidOrName}/Execute")]
     public async Task<ExecuteTransformResponse> ExecuteAsync(
         [FromRoute] string uidOrName,

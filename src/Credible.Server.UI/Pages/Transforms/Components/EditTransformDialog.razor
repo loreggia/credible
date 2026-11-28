@@ -2,6 +2,8 @@
 
 <FluentDialogBody>
     <ChildContent>
+        @* the editor fills the dialog's height: the steps and the preview scroll inside their columns *@
+        <div class="transform-editor">
         <FormError Error="@_error" />
         <Loader IsLoading="@_isLoading" />
 
@@ -15,8 +17,8 @@
 
         <FluentDivider Margin="@Margin.Vertical4" />
 
-        <FluentGrid Spacing="4">
-            <FluentGridItem Xs="12" Sm="6">
+        <div class="transform-columns">
+            <div class="transform-column">
                 <FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
                     <FluentText Weight="TextWeight.Semibold">Steps</FluentText>
                     <FluentSpacer />
@@ -29,8 +31,8 @@
                 @if (_transform != null && _handlers != null)
                 {
                     @* a disabled fieldset disables the step inputs, which are form-associated *@
-                    <fieldset disabled="@ReadOnly" style="border: 0; margin: 0; padding: 0; min-width: 0;">
-                    <div style="max-height: 500px; overflow-y: auto;">
+                    <fieldset disabled="@ReadOnly" class="transform-steps">
+                    <div class="transform-steps-scroll">
                         <FluentSortableList TItem="TransformStep"
                                             Items="@_transform.Steps.OrderBy(s => s.Order)"
                                             ItemsChanged="@OnStepsReordered"
@@ -68,13 +70,15 @@
                                         {
                                             foreach (var option in handler.Options)
                                             {
+                                                // a bind expression can index only with a local, not with a property
+                                                var optionName = option.Name;
                                                 switch (option.Type)
                                                 {
                                                     case OptionType.String:
-                                                        <FluentTextInput Label="@option.Name" @bind-Value="@step.Options[option.Name]" Width="100%" />
+                                                        <FluentTextInput Label="@option.Name" @bind-Value="@step.Options[optionName]" Width="100%" />
                                                         break;
                                                     case OptionType.Number:
-                                                        <FluentTextInput Label="@option.Name" TextInputType="TextInputType.Number" @bind-Value="@step.Options[option.Name]" Width="100%" />
+                                                        <FluentTextInput Label="@option.Name" TextInputType="TextInputType.Number" @bind-Value="@step.Options[optionName]" Width="100%" />
                                                         break;
                                                     case OptionType.Boolean:
                                                         <FluentSwitch Label="@option.Name"
@@ -91,7 +95,7 @@
                                                                           Items="@option.EnumValues"
                                                                           OptionText="@(e => e!.Name)"
                                                                           OptionValue="@(e => e!.Value)"
-                                                                          @bind-Value="@step.Options[option.Name]" />
+                                                                          @bind-Value="@step.Options[optionName]" />
                                                         }
                                                         break;
                                                 }
@@ -104,20 +108,26 @@
                     </div>
                     </fieldset>
                 }
-            </FluentGridItem>
-            <FluentGridItem Xs="12" Sm="6">
+            </div>
+            <div class="transform-column transform-preview">
                 <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
                     <FluentText Weight="TextWeight.Semibold">Preview</FluentText>
-                    <FluentTextArea Label="Input" @bind-Value="@_previewInput" Width="100%" Height="200px" />
+                    <FluentTextArea Label="Input" @bind-Value="@_previewInput" Width="100%" Height="160px" />
+                    <FluentSwitch Label="Insert secret values" @bind-Value="@_previewReplaceSecrets" />
+                    @if (_previewReplaceSecrets)
+                    {
+                        <EnvironmentSelection Width="100%" @bind-Value="@_previewEnvironmentUid" />
+                    }
                     <FluentButton IconStart="@(new Icons.Regular.Size20.ArrowSync())" OnClick="@UpdatePreviewAsync">Refresh Preview</FluentButton>
                     @if (_previewError != null)
                     {
                         <FluentMessageBar Intent="MessageBarIntent.Error" Layout="MessageBarLayout.MultiLine">@_previewError</FluentMessageBar>
                     }
-                    <FluentTextArea Label="Output" Value="@_previewOutput" ReadOnly="true" Width="100%" Height="200px" />
+                    <FluentTextArea Label="Output" Value="@_previewOutput" ReadOnly="true" Width="100%" Height="160px" />
                 </FluentStack>
-            </FluentGridItem>
-        </FluentGrid>
+            </div>
+        </div>
+        </div>
     </ChildContent>
     <ActionTemplate>
         @if (ReadOnly)

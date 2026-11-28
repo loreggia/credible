@@ -32,11 +32,11 @@ public class SideBarTest : UiTest
     public async Task ShowsTheAreasTheUserCanRead()
     {
         Context.AddAuthorization().SetAuthorized("user@localhost");
-        UsePermissions((PermissionArea.Transforms, PermissionLevel.Read), (PermissionArea.Audit, PermissionLevel.Read));
+        UsePermissions((PermissionArea.Clients, PermissionLevel.Read), (PermissionArea.Audit, PermissionLevel.Read));
 
         var component = Render<SideBar>();
 
-        await Assert.That(Links(component)).IsEquivalentTo(["/", "/secrets", "/environments", "/transforms", "/audit"]);
+        await Assert.That(Links(component)).IsEquivalentTo(["/", "/secrets", "/environments", "/clients", "/audit"]);
     }
 
     [Test]
@@ -53,7 +53,6 @@ public class SideBarTest : UiTest
                 "/",
                 "/secrets",
                 "/environments",
-                "/transforms",
                 "/clients",
                 "/users",
                 "/usergroups",

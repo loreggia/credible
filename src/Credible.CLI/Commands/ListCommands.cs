@@ -14,6 +14,12 @@ public static class ListCommands
         Description = "Only list the secrets of this folder, e.g. 'Parent/Child' [default: all readable folders]",
     };
 
+    public static readonly Option<string> TransformFolderOption = new("--folder")
+    {
+        Description =
+            "Only list the transforms in this folder and its subfolders, e.g. 'Parent/Child' [default: all readable folders]",
+    };
+
     public static Command Environments(IServiceProvider serviceProvider)
     {
         var command = new Command(Globals.Commands.List, "Lists the environments, in their sort order");
@@ -46,7 +52,13 @@ public static class ListCommands
 
     public static Command Transforms(IServiceProvider serviceProvider)
     {
-        var command = new Command(Globals.Commands.List, "Lists the transforms");
+        var command = new Command(
+            Globals.Commands.List,
+            "Lists the transforms the client can read, as '<folder>/<transform>'"
+        )
+        {
+            TransformFolderOption,
+        };
         command.Aliases.Add(Globals.Commands.ListAlias);
         command.SetAction(serviceProvider.GetCommandAction<ListTransformsAction>());
         return command;
@@ -168,8 +180,9 @@ public static class ListCommands
 
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
-            var transforms = await _apiClient.GetTransformsAsync(ct);
-            await WriteLinesAsync(_environment, transforms.Select(t => t.Name).Order(StringComparer.OrdinalIgnoreCase));
+            var folder = parseResult.GetValue(TransformFolderOption);
+            var transforms = await _apiClient.GetTransformsAsync(folder, ct);
+            await WriteLinesAsync(_environment, transforms.Select(t => t.Path).Order(StringComparer.OrdinalIgnoreCase));
             return Globals.ExitCodes.Success;
         }
     }

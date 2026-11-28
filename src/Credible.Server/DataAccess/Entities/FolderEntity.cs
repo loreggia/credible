@@ -18,4 +18,6 @@ public class FolderEntity : Entity
     public List<SecretEntity> Secrets { get; set; } = [];
 
     public int SortOrder { get; set; }
+
+    public List<TransformEntity> Transforms { get; set; } = [];
 }

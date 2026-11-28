@@ -14,7 +14,7 @@ namespace Credible.Server.Tests.Features.Transforms;
 public class ExecuteTransformTest : FeatureTest<ExecuteTransform.Handler>
 {
     protected override IEnumerable<AreaPermission> DefaultAreaPermissions =>
-        [new(PermissionArea.Transforms, PermissionLevel.Write), new(PermissionArea.Folders, PermissionLevel.Write)];
+        [new(PermissionArea.Folders, PermissionLevel.Write)];
 
     private const string Placeholder = "${secret:Apps/Web/Password}";
 
@@ -157,13 +157,88 @@ public class ExecuteTransformTest : FeatureTest<ExecuteTransform.Handler>
     }
 
     [Test]
+    public async Task Execute_ByPath_IgnoringCase()
+    {
+        var folderUid = await ServiceProvider.EnsureFolderAsync("Apps/Web");
+        await ServiceProvider.CreateTransformAsync(folderUid, "appsettings", TextStep("a", "b"));
+
+        var response = await Handler.HandleAsync(new ExecuteTransformRequest("apps/WEB/AppSettings", "aa"));
+
+        await Assert.That(response.Output).IsEqualTo("bb");
+    }
+
+    [Test]
+    public async Task Execute_NameInSeveralFolders_NeedsThePath()
+    {
+        await ServiceProvider.CreateTransformAsync(
+            await ServiceProvider.EnsureFolderAsync("Apps"),
+            "t",
+            TextStep("a", "b")
+        );
+        await ServiceProvider.CreateTransformAsync(
+            await ServiceProvider.EnsureFolderAsync("Other"),
+            "t",
+            TextStep("a", "c")
+        );
+
+        var exception = await Assert.ThrowsAsync<ApiException>(() =>
+            Handler.HandleAsync(new ExecuteTransformRequest("t", "a"))
+        );
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+
+        var response = await Handler.HandleAsync(new ExecuteTransformRequest("Other/t", "a"));
+        await Assert.That(response.Output).IsEqualTo("c");
+    }
+
+    [Test]
+    public async Task Execute_PlaceholderWithoutFolder_IsASecretInTheTransformsFolder()
+    {
+        await CreateSecretAsync("p@ss");
+        var web = await ServiceProvider.EnsureFolderAsync("Apps/Web");
+        await ServiceProvider.CreateTransformAsync(web, "t", TextStep("unused", "x"));
+
+        var response = await Handler.HandleAsync(new ExecuteTransformRequest("Apps/Web/t", "${secret:Password}"));
+
+        await Assert.That(response.Success).IsTrue();
+        await Assert.That(response.Output).IsEqualTo("p@ss");
+    }
+
+    [Test]
+    public async Task Execute_ClientWithoutReadOnTheFolder_IsForbidden()
+    {
+        await CreateTransformAsync("t", TextStep("a", "b"));
+
+        UseClient(Guid.NewGuid());
+        var exception = await Assert.ThrowsAsync<ApiException>(() =>
+            Handler.HandleAsync(new ExecuteTransformRequest("Transforms/t", "a"))
+        );
+
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
+    }
+
+    [Test]
+    public async Task Execute_ClientWithReadOnTheFolder_RunsIt()
+    {
+        await CreateTransformAsync("t", TextStep("a", "b"));
+        var clientUid = Guid.NewGuid();
+        await GrantClientReadAsync(clientUid, TransformTestData.FolderName);
+
+        UseClient(clientUid);
+        var response = await Handler.HandleAsync(new ExecuteTransformRequest("t", "a"));
+
+        await Assert.That(response.Output).IsEqualTo("b");
+    }
+
+    [Test]
     public async Task Execute_SecretWithoutPermission_Fails()
     {
         await CreateSecretAsync("p@ss");
         await CreateTransformAsync("t", TextStep("TOKEN", Placeholder));
+        var clientUid = Guid.NewGuid();
+        await GrantClientReadAsync(clientUid, TransformTestData.FolderName);
 
-        // a client without permissions on the secret's folder, as the CLI
-        UseClient(Guid.NewGuid());
+        // a client that may run the transform but not read the secret's folder, as the CLI
+        UseClient(clientUid);
         var response = await Handler.HandleAsync(new ExecuteTransformRequest("t", "TOKEN"));
 
         await Assert.That(response.Success).IsFalse();
@@ -172,18 +247,28 @@ public class ExecuteTransformTest : FeatureTest<ExecuteTransform.Handler>
 
     private async Task CreateSecretAsync(string value)
     {
-        var createFolder = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
-        var apps = await createFolder.HandleAsync(new CreateFolderRequest("Apps", null, null));
-        var web = await createFolder.HandleAsync(new CreateFolderRequest("Web", apps.Uid, null));
+        var web = await ServiceProvider.EnsureFolderAsync("Apps/Web");
 
         var createSecret = ServiceProvider.GetRequiredService<CreateSecret.Handler>();
-        await createSecret.HandleAsync(new CreateSecretRequest(web.Uid, "Password", value));
+        await createSecret.HandleAsync(new CreateSecretRequest(web, "Password", value));
     }
 
     private async Task CreateTransformAsync(string name, params CreateTransformRequest.TransformStep[] steps)
     {
-        var createTransform = ServiceProvider.GetRequiredService<CreateTransform.Handler>();
-        await createTransform.HandleAsync(new CreateTransformRequest(name, steps));
+        await ServiceProvider.CreateTransformAsync(name, steps);
+    }
+
+    private async Task GrantClientReadAsync(Guid clientUid, string folderName)
+    {
+        var folderUid = await ServiceProvider.EnsureFolderAsync(folderName);
+        await ServiceProvider
+            .GetRequiredService<UpdatePermissions.Handler>()
+            .HandleAsync(
+                new UpdateFolderPermissionsRequest(
+                    folderUid,
+                    [new PermissionUpdateItem(null, clientUid, PermissionType.Client, PermissionLevel.Read)]
+                )
+            );
     }
 
     private static CreateTransformRequest.TransformStep TextStep(string expression, string value) =>

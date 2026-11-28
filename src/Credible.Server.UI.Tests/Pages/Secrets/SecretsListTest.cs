@@ -2,6 +2,7 @@ using System.Net;
 using Credible.Server.UI.Pages.Secrets.Components;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
+using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -39,6 +40,18 @@ public class SecretsListTest : UiTest
         await Assert.That(component.Markup).Contains("Upload File");
     }
 
+    [Test]
+    public async Task Transforms_AreListedWithTheSecrets_WithoutAValue()
+    {
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+        component.WaitForElement("[data-kind='transform']");
+
+        await Assert.That(component.FindAll("[data-kind='transform']")).Count().IsEqualTo(1);
+        // the four secrets have a value badge, the transform doesn't
+        await Assert.That(component.FindAll("[data-source]")).Count().IsEqualTo(4);
+        await Assert.That(component.Markup).Contains("Create Transform");
+    }
+
     private sealed class ListHandler : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(
@@ -48,25 +61,36 @@ public class SecretsListTest : UiTest
             Task.FromResult(
                 request.RequestUri!.AbsolutePath switch
                 {
-                    "/api/v1/Secrets" => new HttpResponseMessage(HttpStatusCode.OK)
+                    "/api/v1/Folders/Items" => new HttpResponseMessage(HttpStatusCode.OK)
                     {
                         Content = JsonContent.Create(
-                            new ListResponse<SecretListItem>(
-                                4,
+                            new ListResponse<FolderItem>(
+                                5,
                                 [
-                                    new SecretListItem(Guid.NewGuid(), "A", SecretValueSource.Override),
-                                    new SecretListItem(Guid.NewGuid(), "B", SecretValueSource.Default),
-                                    new SecretListItem(Guid.NewGuid(), "C", SecretValueSource.None),
-                                    new SecretListItem(
+                                    new FolderItem(
+                                        Guid.NewGuid(),
+                                        "A",
+                                        FolderItemType.Value,
+                                        SecretValueSource.Override
+                                    ),
+                                    new FolderItem(
+                                        Guid.NewGuid(),
+                                        "B",
+                                        FolderItemType.Value,
+                                        SecretValueSource.Default
+                                    ),
+                                    new FolderItem(Guid.NewGuid(), "C", FolderItemType.Value, SecretValueSource.None),
+                                    new FolderItem(
                                         Guid.NewGuid(),
                                         "D",
+                                        FolderItemType.File,
                                         SecretValueSource.Default,
-                                        SecretKind.File,
                                         new SecretFileInfo("cert.pfx", "application/x-pkcs12", 4300)
                                     ),
+                                    new FolderItem(Guid.NewGuid(), "E", FolderItemType.Transform),
                                 ]
                             ),
-                            GeneratedJsonContext.Default.ListResponseSecretListItem
+                            GeneratedJsonContext.Default.ListResponseFolderItem
                         ),
                     },
                     "/api/v1/Environments" => new HttpResponseMessage(HttpStatusCode.OK)

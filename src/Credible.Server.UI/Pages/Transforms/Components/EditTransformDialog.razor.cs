@@ -11,10 +11,13 @@ public partial class EditTransformDialog
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private List<TransformHandlerListItem>? _handlers;
     private ErrorResponse? _error;
+    private Guid? _folderUid;
     private bool _isLoading;
+    private Guid? _previewEnvironmentUid;
     private string? _previewError;
     private string? _previewInput;
     private string? _previewOutput;
+    private bool _previewReplaceSecrets;
     private Transform? _transform;
 
     [Inject]
@@ -27,7 +30,13 @@ public partial class EditTransformDialog
     public INotificationService Notifications { get; set; } = null!;
 
     /// <summary>
-    /// Shows the transform without changing it, for users with only Read permission on transforms. The preview still
+    /// The folder a new transform is created in; an existing transform stays in its own folder.
+    /// </summary>
+    [Parameter]
+    public Guid? FolderUid { get; set; }
+
+    /// <summary>
+    /// Shows the transform without changing it, for users with only Read permission on its folder. The preview still
     /// works.
     /// </summary>
     [Parameter]
@@ -116,6 +125,7 @@ public partial class EditTransformDialog
     {
         if (TransformUid == null)
         {
+            _folderUid = FolderUid;
             _transform = new Transform();
             return;
         }
@@ -126,6 +136,7 @@ public partial class EditTransformDialog
         );
         if (response != null)
         {
+            _folderUid = response.FolderUid;
             _transform = new Transform(
                 response.Uid,
                 response.Name,
@@ -148,6 +159,12 @@ public partial class EditTransformDialog
             return;
         }
 
+        if (_transform.Uid == null && _folderUid == null)
+        {
+            _error = new ErrorResponse("Select a folder for the transform.");
+            return;
+        }
+
         _isLoading = true;
 
         try
@@ -163,7 +180,7 @@ public partial class EditTransformDialog
                         s.Type!,
                         s.Options.ToDictionary(x => x.Key, x => x.Value)
                     ));
-                var request = new CreateTransformRequest(_transform.Name!, steps);
+                var request = new CreateTransformRequest(_folderUid!.Value, _transform.Name!, steps);
                 response = await HttpClient.PostAsJsonAsync(
                     "Transforms",
                     request,
@@ -224,12 +241,24 @@ public partial class EditTransformDialog
                     s.Type!,
                     s.Options.ToDictionary(x => x.Key, x => x.Value)
                 ));
-            var request = new ExecuteTransformPreviewRequest(_previewInput ?? "", steps);
-            var httpResponse = await HttpClient.PostAsJsonAsync(
+            var request = new ExecuteTransformPreviewRequest(_previewInput ?? "", steps)
+            {
+                ReplaceSecrets = _previewReplaceSecrets,
+                EnvironmentUid = _previewEnvironmentUid,
+                FolderUid = _folderUid,
+            };
+            using var httpResponse = await HttpClient.PostAsJsonAsync(
                 "Transforms/ExecutePreview",
                 request,
                 GeneratedJsonContext.Default.ExecuteTransformPreviewRequest
             );
+            if (await httpResponse.GetErrorResponseAsync() is { } error)
+            {
+                _previewError = error.Message;
+                _previewOutput = null;
+                return;
+            }
+
             var response = await httpResponse.Content.ReadFromJsonAsync(
                 GeneratedJsonContext.Default.ExecuteTransformResponse
             );

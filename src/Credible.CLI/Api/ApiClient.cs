@@ -48,8 +48,13 @@ public class ApiClient : IApiClient
         CancellationToken ct = default
     )
     {
+        // a uid has its own route; a path is passed as segments, since an escaped '/' isn't decoded in a route value
+        var url = Guid.TryParse(request.UidOrName, out var uid)
+            ? $"/api/v1/Transforms/{uid}/Execute"
+            : "/api/v1/Transforms/Execute/"
+                + string.Join('/', request.UidOrName.Trim('/').Split('/').Select(Uri.EscapeDataString));
         using var response = await _httpClient.PostAsJsonAsync(
-            $"/api/v1/Transforms/{Uri.EscapeDataString(request.UidOrName)}/Execute",
+            url,
             request,
             GeneratedJsonContext.Default.ExecuteTransformRequest,
             ct
@@ -74,8 +79,17 @@ public class ApiClient : IApiClient
             )
         ).Items;
 
-    public async Task<IReadOnlyList<TransformListItem>> GetTransformsAsync(CancellationToken ct = default) =>
-        (await GetAsync("/api/v1/Transforms", GeneratedJsonContext.Default.ListResponseTransformListItem, ct)).Items;
+    public async Task<IReadOnlyList<TransformListItem>> GetTransformsAsync(
+        string? folder = null,
+        CancellationToken ct = default
+    ) =>
+        (
+            await GetAsync(
+                folder == null ? "/api/v1/Transforms" : $"/api/v1/Transforms?Folder={Uri.EscapeDataString(folder)}",
+                GeneratedJsonContext.Default.ListResponseTransformListItem,
+                ct
+            )
+        ).Items;
 
     private static string EnvironmentQuery(string? environment) =>
         environment is { Length: > 0 } ? $"?environment={Uri.EscapeDataString(environment)}" : "";
