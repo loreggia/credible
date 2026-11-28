@@ -1,4 +1,5 @@
 using Credible.CLI.Api;
+using Credible.CLI.Configuration;
 
 namespace Credible.CLI.Commands.Secret;
 
@@ -47,12 +48,19 @@ public sealed class SetEnvVarCommand : Command
         private readonly IApiClient _apiClient;
         private readonly ICliEnvironment _environment;
         private readonly ILogger<SetEnvVarAction> _logger;
+        private readonly IOptions<EnvironmentOptions> _options;
 
-        public SetEnvVarAction(IApiClient apiClient, ICliEnvironment environment, ILogger<SetEnvVarAction> logger)
+        public SetEnvVarAction(
+            IApiClient apiClient,
+            ICliEnvironment environment,
+            IOptions<EnvironmentOptions> options,
+            ILogger<SetEnvVarAction> logger
+        )
             : base(logger)
         {
             _apiClient = apiClient;
             _environment = environment;
+            _options = options;
             _logger = logger;
         }
 
@@ -81,7 +89,7 @@ public sealed class SetEnvVarCommand : Command
                 secret
             );
 
-            var result = await _apiClient.GetSecretValueAsync(secret, ct);
+            var result = await _apiClient.GetSecretValueAsync(secret, _options.Value.Name, ct);
             _environment.SetEnvironmentVariable(variable, result.Value, target);
             _logger.LogInformation("Done.");
 

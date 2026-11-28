@@ -35,7 +35,18 @@ public static class GetSecret
                 {
                     s.Uid,
                     s.Name,
-                    s.Value,
+                    Value = s.Values.Where(v => v.EnvironmentId == null).Select(v => v.Value).FirstOrDefault(),
+                    Overrides = s
+                        .Values.Where(v => v.Environment != null)
+                        .OrderBy(v => v.Environment!.SortOrder)
+                        .ThenBy(v => v.Environment!.NormalizedName)
+                        .Select(v => new
+                        {
+                            v.Environment!.Uid,
+                            v.Environment.Name,
+                            v.Value,
+                        })
+                        .ToList(),
                     FolderUid = s.Folder.Uid,
                     Files = s.Files.Select(f => new
                     {
@@ -59,7 +70,8 @@ public static class GetSecret
                 secret.FolderUid,
                 secret.Name,
                 secret.Value,
-                secret.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.Created)).ToList()
+                secret.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.Created)).ToList(),
+                secret.Overrides.Select(o => new SecretEnvironmentValue(o.Uid, o.Name, o.Value)).ToList()
             );
         }
     }

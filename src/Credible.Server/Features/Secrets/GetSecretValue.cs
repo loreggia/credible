@@ -14,16 +14,19 @@ public static class GetSecretValue
         private readonly ApplicationDbContext _dbContext;
         private readonly IFolderService _folderService;
         private readonly IPermissionService _permissionService;
+        private readonly ISecretValueResolver _resolver;
 
         public Handler(
             ApplicationDbContext dbContext,
             IFolderService folderService,
-            IPermissionService permissionService
+            IPermissionService permissionService,
+            ISecretValueResolver resolver
         )
         {
             _dbContext = dbContext;
             _folderService = folderService;
             _permissionService = permissionService;
+            _resolver = resolver;
         }
 
         public async Task<GetSecretValueResponse> HandleAsync(
@@ -52,7 +55,12 @@ public static class GetSecretValue
                 cancellationToken
             ) ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
 
-            return new GetSecretValueResponse(secret.Uid, secret.Name, secret.Value);
+            var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
+
+            // a secret without a value (e.g. one with only files) is still found, so its files can be looked up
+            var resolved = await _resolver.ResolveAsync(secret.Id, environment?.Id, cancellationToken);
+
+            return new GetSecretValueResponse(secret.Uid, secret.Name, resolved.Value, resolved.Source);
         }
     }
 }

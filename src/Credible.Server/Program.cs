@@ -57,6 +57,7 @@ try
 
     services.AddScoped<IFolderService, FolderService>();
     services.AddScoped<IPermissionService, PermissionService>();
+    services.AddScoped<ISecretValueResolver, SecretValueResolver>();
     services.AddScoped<IOneTimeTokenService, OneTimeTokenService>();
 
     // configure app

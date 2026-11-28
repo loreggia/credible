@@ -29,6 +29,7 @@ public abstract class FeatureTest : DbContextTest
 
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
+        services.AddScoped<ISecretValueResolver, SecretValueResolver>();
     }
 
     protected TestEmailSender EmailSender => ServiceProvider.GetRequiredService<TestEmailSender>();

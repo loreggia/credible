@@ -25,9 +25,12 @@ public class UpdateSecretTest : FeatureTest<UpdateSecret.Handler>
             }
         );
 
-        var entity = await DbContext.Secrets.AsNoTracking().SingleAsync(s => s.Uid == secret.Uid);
+        var entity = await DbContext
+            .Secrets.Include(s => s.Values)
+            .AsNoTracking()
+            .SingleAsync(s => s.Uid == secret.Uid);
         await Assert.That(entity.Name).IsEqualTo("Renamed");
-        await Assert.That(entity.Value).IsEqualTo("New value");
+        await Assert.That(entity.Values.Single(v => v.EnvironmentId == null).Value).IsEqualTo("New value");
 
         var fileUids = await DbContext
             .SecretFiles.Where(f => f.Secret.Uid == secret.Uid)

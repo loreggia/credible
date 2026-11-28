@@ -175,6 +175,69 @@ public class CommandTests
         await Assert.That(Directory.GetFiles(_host.Environment.CurrentDirectory)).HasSingleItem();
     }
 
+    // environments
+
+    [Test]
+    public async Task Get_WithEnvironment_ReadsTheEnvironmentsValue()
+    {
+        _host.Api.AddSecret("Folder/Secret", "default");
+        _host.Api.Overrides[("Folder/Secret", "production")] = "prod";
+
+        var exitCode = await _host.RunAsync("secret", "get", "--secret", "Folder/Secret", "-e", "production");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("prod");
+    }
+
+    [Test]
+    public async Task Get_WithEnvironmentFromConfiguration_ReadsTheEnvironmentsValue()
+    {
+        _host.Configuration["CREDIBLE_ENVIRONMENT"] = "production";
+        _host.Api.AddSecret("Folder/Secret", "default");
+        _host.Api.Overrides[("Folder/Secret", "production")] = "prod";
+
+        await _host.RunAsync("secret", "get", "--secret", "Folder/Secret");
+
+        await Assert.That(_host.Stdout).IsEqualTo("prod");
+    }
+
+    [Test]
+    public async Task Get_WithoutEnvironment_ReadsTheDefault()
+    {
+        _host.Api.AddSecret("Folder/Secret", "default");
+        _host.Api.Overrides[("Folder/Secret", "production")] = "prod";
+
+        await _host.RunAsync("secret", "get", "--secret", "Folder/Secret");
+
+        await Assert.That(_host.Stdout).IsEqualTo("default");
+        await Assert.That(_host.Api.ValueEnvironments).IsEquivalentTo([(string?)null]);
+    }
+
+    [Test]
+    public async Task SetEnvVar_WithEnvironment_SetsTheEnvironmentsValue()
+    {
+        _host.Api.AddSecret("Folder/Secret", "default");
+        _host.Api.Overrides[("Folder/Secret", "staging")] = "stage";
+
+        await _host.RunAsync("secret", "set-env-var", "--secret", "Folder/Secret", "-var", "X", "-e", "staging");
+
+        await Assert
+            .That(_host.Environment.SetVariables)
+            .IsEquivalentTo([("X", (string?)"stage", EnvironmentVariableTarget.Process)]);
+    }
+
+    [Test]
+    public async Task Transform_PassesTheEnvironment()
+    {
+        _host.Api.Transforms["t"] = new ExecuteTransformResponse(true, "output");
+        var file = _host.PathIn("in.json");
+        await File.WriteAllTextAsync(file, "input");
+
+        await _host.RunAsync("transform", "-t", "t", "-f", file, "--environment", "staging");
+
+        await Assert.That(_host.Api.TransformRequests.Single().Environment).IsEqualTo("staging");
+    }
+
     // secret set-env-var
 
     [Test]

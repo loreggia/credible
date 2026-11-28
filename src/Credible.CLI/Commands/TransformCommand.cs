@@ -1,4 +1,5 @@
 using Credible.CLI.Api;
+using Credible.CLI.Configuration;
 using Credible.Shared.Models.Transforms;
 
 namespace Credible.CLI.Commands;
@@ -46,11 +47,17 @@ public class TransformCommand : Command
     {
         private readonly IApiClient _apiClient;
         private readonly ILogger<TransformAction> _logger;
+        private readonly IOptions<EnvironmentOptions> _options;
 
-        public TransformAction(IApiClient apiClient, ILogger<TransformAction> logger)
+        public TransformAction(
+            IApiClient apiClient,
+            IOptions<EnvironmentOptions> options,
+            ILogger<TransformAction> logger
+        )
             : base(logger)
         {
             _apiClient = apiClient;
+            _options = options;
             _logger = logger;
         }
 
@@ -79,7 +86,7 @@ public class TransformCommand : Command
             // the output is written with the input's encoding, line endings and trailing newline
             var (input, format) = TextFileFormat.Read(await File.ReadAllBytesAsync(file.FullName, cancellationToken));
 
-            var request = new ExecuteTransformRequest(transform, input, keepVariables);
+            var request = new ExecuteTransformRequest(transform, input, keepVariables, _options.Value.Name);
             var response = await _apiClient.ExecuteTransformAsync(request, cancellationToken);
 
             if (!response.Success)

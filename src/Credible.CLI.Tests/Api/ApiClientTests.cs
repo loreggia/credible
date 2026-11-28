@@ -14,7 +14,7 @@ public class ApiClientTests
             """{"message":"Validation failed.","details":[{"description":"Required.","propertyName":"Name"},{"description":"Other."}]}"""
         );
 
-        var exception = await Assert.ThrowsAsync<ApiRequestException>(() => client.GetSecretValueAsync("a/b"));
+        var exception = await Assert.ThrowsAsync<ApiRequestException>(() => client.GetSecretValueAsync("a/b", null));
 
         await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
         await Assert
@@ -52,10 +52,27 @@ public class ApiClientTests
         var uid = Guid.NewGuid();
         var client = CreateClient(HttpStatusCode.OK, $$"""{"uid":"{{uid}}","name":"Secret","value":"Value"}""");
 
-        var response = await client.GetSecretValueAsync("a/b");
+        var response = await client.GetSecretValueAsync("a/b", null);
 
         await Assert.That(response.Uid).IsEqualTo(uid);
         await Assert.That(response.Value).IsEqualTo("Value");
+    }
+
+    [Test]
+    [Arguments(null, "/api/v1/Secrets/Apps/My%20Db")]
+    [Arguments("staging", "/api/v1/Secrets/Apps/My%20Db?environment=staging")]
+    public async Task SecretValue_PassesTheEnvironment(string? environment, string expected)
+    {
+        var handler = new StubHandler(
+            HttpStatusCode.OK,
+            """{"uid":"00000000-0000-0000-0000-000000000001","name":"Db"}""",
+            "application/json"
+        );
+        var client = new ApiClient(new HttpClient(handler) { BaseAddress = new Uri("https://credible.test") });
+
+        await client.GetSecretValueAsync("Apps/My Db", environment);
+
+        await Assert.That(handler.LastRequest!.RequestUri!.PathAndQuery).IsEqualTo(expected);
     }
 
     private static ApiClient CreateClient(
@@ -70,11 +87,14 @@ public class ApiClientTests
 
     private sealed class StubHandler(HttpStatusCode statusCode, string? body, string mediaType) : HttpMessageHandler
     {
+        public HttpRequestMessage? LastRequest { get; private set; }
+
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
         )
         {
+            LastRequest = request;
             var response = new HttpResponseMessage(statusCode);
             if (body is not null)
             {

@@ -75,9 +75,14 @@ public class ApiClient : IApiClient
     public Task<GetSecretResponse> GetSecretAsync(Guid uid, CancellationToken ct = default) =>
         GetAsync($"/api/v1/Secrets/{uid}", GeneratedJsonContext.Default.GetSecretResponse, ct);
 
-    public Task<GetSecretValueResponse> GetSecretValueAsync(string path, CancellationToken ct = default) =>
+    public Task<GetSecretValueResponse> GetSecretValueAsync(
+        string path,
+        string? environment,
+        CancellationToken ct = default
+    ) =>
         GetAsync(
-            $"/api/v1/Secrets/{string.Join('/', path.Split('/').Select(Uri.EscapeDataString))}",
+            $"/api/v1/Secrets/{string.Join('/', path.Split('/').Select(Uri.EscapeDataString))}"
+                + (environment is { Length: > 0 } ? $"?environment={Uri.EscapeDataString(environment)}" : ""),
             GeneratedJsonContext.Default.GetSecretValueResponse,
             ct
         );

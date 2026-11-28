@@ -1,3 +1,4 @@
+using System.Net;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Environments.Components;
 using Credible.Server.UI.Pages.Environments.Models;
@@ -61,8 +62,34 @@ public partial class Environments
             _isLoading = true;
             StateHasChanged();
 
-            using var response = await HttpClient.DeleteAsync($"Environments/{environment.Uid}");
-            await Notifications.HandleResponseAsync(response);
+            var response = await HttpClient.DeleteAsync($"Environments/{environment.Uid}");
+
+            // the environment has overridden secret values: deleting it deletes them too
+            if (response.StatusCode == HttpStatusCode.Conflict)
+            {
+                response.Dispose();
+                _isLoading = false;
+
+                var deleteOverrides = await DialogService.ConfirmAsync(
+                    "Delete Overridden Values",
+                    $"Secrets have values overridden for '{environment.Name}'. Deleting the environment deletes these "
+                        + "values too; the secrets keep their default values.",
+                    "Delete"
+                );
+                if (!deleteOverrides)
+                {
+                    return;
+                }
+
+                _isLoading = true;
+                StateHasChanged();
+                response = await HttpClient.DeleteAsync($"Environments/{environment.Uid}?force=true");
+            }
+
+            using (response)
+            {
+                await Notifications.HandleResponseAsync(response);
+            }
 
             await _grid.RefreshDataAsync();
         }

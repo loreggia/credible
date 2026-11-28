@@ -79,7 +79,12 @@ public class AuditInterceptor : SaveChangesInterceptor
                     continue;
                 }
 
-                if (!Equals(property.OriginalValue, property.CurrentValue))
+                // created and deleted rows are recorded with all their values (e.g. the environment of a secret
+                // value), changed rows with the values that changed
+                if (
+                    type is AuditType.Create or AuditType.Delete
+                    || !Equals(property.OriginalValue, property.CurrentValue)
+                )
                 {
                     var isRedacted = AuditRedaction.IsRedacted(property.Metadata);
                     object? Value(object? value) => isRedacted && value != null ? AuditRedaction.RedactedValue : value;

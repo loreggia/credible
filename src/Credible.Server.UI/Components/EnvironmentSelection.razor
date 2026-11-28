@@ -1,16 +1,16 @@
-@using Credible.Shared.Models.Environments
-
 @* Picks an environment, or the default value (no environment). *@
 <FluentSelect TOption="EnvironmentOption"
               TValue="Guid?"
               Label="@Label"
+              AriaLabel="@(AriaLabel ?? Label)"
               Width="@Width"
               Items="@_options"
               OptionText="@(o => o!.Name)"
               OptionValue="@(o => o!.Uid)"
               Value="@Value"
               ValueChanged="@ValueChanged"
-              Disabled="@(_options.Count == 0)" />
+              Disabled="@(_options.Count == 0)"
+              @attributes="@AdditionalAttributes" />
 
 @code
 {
@@ -18,8 +18,20 @@
 
     private List<EnvironmentOption> _options = [];
 
+    /// <summary>
+    /// Attributes for the select, e.g. an <c>aria-label</c> where there's no label.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
+
+    /// <summary>
+    /// The accessible name where there's no <see cref="Label"/>.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
 
     [Parameter]
     public string? Label { get; set; } = "Environment";

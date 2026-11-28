@@ -48,10 +48,27 @@ public static class SecretList
 
             var totalCount = await query.CountAsync(cancellationToken);
 
+            long? environmentId = null;
+            if (request.EnvironmentUid is { } environmentUid)
+            {
+                environmentId = await _dbContext
+                    .Environments.Where(e => e.Uid == environmentUid)
+                    .Select(e => (long?)e.Id)
+                    .FirstOrDefaultAsync(cancellationToken)
+                    ?? throw ApiException.NotFound("The environment does not exist.");
+            }
+
             var result = await query
                 .OrderBy(s => s.Name)
                 .Paged(request)
-                .Select(s => new SecretListItem(s.Uid, s.Name))
+                .Select(s => new SecretListItem(
+                    s.Uid,
+                    s.Name,
+                    environmentId != null && s.Values.Any(v => v.EnvironmentId == environmentId)
+                            ? SecretValueSource.Override
+                        : s.Values.Any(v => v.EnvironmentId == null) ? SecretValueSource.Default
+                        : SecretValueSource.None
+                ))
                 .ToArrayAsync(cancellationToken);
 
             return new ListResponse<SecretListItem>(totalCount, result);

@@ -214,11 +214,30 @@ public sealed class CliTestHost : IDisposable
             );
         }
 
-        public Task<GetSecretValueResponse> GetSecretValueAsync(string path, CancellationToken ct = default)
+        /// <summary>
+        /// Values overridden per environment, by secret path and environment name.
+        /// </summary>
+        public Dictionary<(string Path, string Environment), string> Overrides { get; } = new();
+
+        /// <summary>
+        /// The environment of each secret value that was read.
+        /// </summary>
+        public List<string?> ValueEnvironments { get; } = [];
+
+        public Task<GetSecretValueResponse> GetSecretValueAsync(
+            string path,
+            string? environment,
+            CancellationToken ct = default
+        )
         {
             ThrowIfError();
+            ValueEnvironments.Add(environment);
             var secret = Secrets.GetValueOrDefault(path) ?? throw NotFound($"The secret {path} does not exist.");
-            return Task.FromResult(new GetSecretValueResponse(secret.Uid, secret.Name, secret.Value));
+            return Task.FromResult(
+                environment != null && Overrides.TryGetValue((path, environment), out var overridden)
+                    ? new GetSecretValueResponse(secret.Uid, secret.Name, overridden, SecretValueSource.Override)
+                    : new GetSecretValueResponse(secret.Uid, secret.Name, secret.Value)
+            );
         }
 
         public Task<bool> TestConnectionAsync(CancellationToken ct = default)

@@ -10,6 +10,8 @@ public class SecretEntity : Entity
 
     public string Name { get; set; } = null!;
 
-    [ExcludeFromAudit]
-    public string? Value { get; set; }
+    /// <summary>
+    /// The default value and the values overridden per environment.
+    /// </summary>
+    public List<SecretValueEntity> Values { get; set; } = [];
 }

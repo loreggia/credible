@@ -31,7 +31,17 @@ public interface IApiClient
 
     Task<GetSecretResponse> GetSecretAsync(Guid uid, CancellationToken cancellationToken = default);
 
-    Task<GetSecretValueResponse> GetSecretValueAsync(string path, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Reads the value of a secret by its path.
+    /// </summary>
+    /// <param name="path">The secret's path.</param>
+    /// <param name="environment">The environment whose value is read, or null for the default value.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task<GetSecretValueResponse> GetSecretValueAsync(
+        string path,
+        string? environment,
+        CancellationToken cancellationToken = default
+    );
 
     Task<IReadOnlyList<SecretListItem>> GetSecretsAsync(Guid folderUid, CancellationToken cancellationToken = default);
 

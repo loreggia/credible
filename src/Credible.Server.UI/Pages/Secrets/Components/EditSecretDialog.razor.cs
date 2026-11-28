@@ -4,6 +4,7 @@ using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
@@ -14,13 +15,14 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 public partial class EditSecretDialog : IAsyncDisposable
 {
     private readonly List<Guid> _deletedFiles = [];
+    private List<EnvironmentListItem> _environments = [];
+    private Guid? _newOverrideEnvironment;
     private readonly string _fileInputId = $"file-input-{Guid.NewGuid():N}";
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private string? _baseAddress;
     private IJSObjectReference? _fileDownloadModule;
     private bool _isLoading;
     private Secret? _secret;
-    private bool _valueInputDots = true;
 
     [Parameter, Required]
     public Guid FolderUid { get; set; }
@@ -39,6 +41,12 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     [Inject]
     public INotificationService Notifications { get; set; } = null!;
+
+    /// <summary>
+    /// The environments that don't have an override yet.
+    /// </summary>
+    private List<EnvironmentListItem> AvailableEnvironments =>
+        _environments.Where(e => _secret?.Overrides.All(o => o.EnvironmentUid != e.Uid) == true).ToList();
 
     public async ValueTask DisposeAsync()
     {
@@ -69,16 +77,32 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadDataAsync();
+        await Task.WhenAll(LoadDataAsync(), LoadEnvironmentsAsync());
         _baseAddress = HttpClient.BaseAddress?.ToString().TrimEnd('/');
     }
 
-    private Task CancelAsync() => Dialog.CancelAsync();
-
-    private void ChangeValueInputType()
+    private void AddOverride()
     {
-        _valueInputDots = !_valueInputDots;
+        if (
+            _secret == null
+            || _environments.Find(e => e.Uid == _newOverrideEnvironment) is not { } environment
+            || _secret.Overrides.Exists(o => o.EnvironmentUid == environment.Uid)
+        )
+        {
+            return;
+        }
+
+        // keep the environments' order
+        _secret.Overrides.Add(new SecretOverride(environment.Uid, environment.Name, ""));
+        _secret.Overrides.Sort(
+            (a, b) =>
+                _environments.FindIndex(e => e.Uid == a.EnvironmentUid)
+                - _environments.FindIndex(e => e.Uid == b.EnvironmentUid)
+        );
+        _newOverrideEnvironment = null;
     }
+
+    private Task CancelAsync() => Dialog.CancelAsync();
 
     private void DeleteFile(SecretFile file)
     {
@@ -147,6 +171,13 @@ public partial class EditSecretDialog : IAsyncDisposable
                     response.Value,
                     response.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.UploadDate))
                 );
+                _secret.Overrides.AddRange(
+                    (response.Overrides ?? []).Select(o => new SecretOverride(
+                        o.EnvironmentUid,
+                        o.EnvironmentName,
+                        o.Value
+                    ))
+                );
             }
             else
             {
@@ -163,6 +194,27 @@ public partial class EditSecretDialog : IAsyncDisposable
         {
             _isLoading = false;
         }
+    }
+
+    private async Task LoadEnvironmentsAsync()
+    {
+        try
+        {
+            var response = await HttpClient.GetFromJsonAsync(
+                "Environments",
+                GeneratedJsonContext.Default.ListResponseEnvironmentListItem
+            );
+            _environments = response?.Items.ToList() ?? [];
+        }
+        catch (Exception ex)
+        {
+            await Notifications.HandleExceptionAsync(ex);
+        }
+    }
+
+    private void RemoveOverride(SecretOverride secretOverride)
+    {
+        _secret?.Overrides.Remove(secretOverride);
     }
 
     private async Task Submit()
@@ -188,15 +240,25 @@ public partial class EditSecretDialog : IAsyncDisposable
                 content.Add(fileContent, nameof(CreateSecretRequest.Files), file.Name);
             }
 
+            var overrides = _secret
+                .Overrides.Select(o => new SecretValueOverride(o.EnvironmentUid, o.Value ?? ""))
+                .ToList();
+
             if (_secret.Uid == null)
             {
-                var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, _secret.Value);
+                var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, _secret.Value, overrides);
                 content.Add(JsonContent.Create(request, GeneratedJsonContext.Default.CreateSecretRequest), "request");
                 response = await HttpClient.PostAsync("Secrets", content);
             }
             else
             {
-                var request = new UpdateSecretRequest(_secret.Uid.Value, _secret.Name!, _secret.Value, _deletedFiles);
+                var request = new UpdateSecretRequest(
+                    _secret.Uid.Value,
+                    _secret.Name!,
+                    _secret.Value,
+                    _deletedFiles,
+                    overrides
+                );
                 content.Add(JsonContent.Create(request, GeneratedJsonContext.Default.UpdateSecretRequest), "request");
                 response = await HttpClient.PutAsync($"Secrets/{_secret.Uid}", content);
             }

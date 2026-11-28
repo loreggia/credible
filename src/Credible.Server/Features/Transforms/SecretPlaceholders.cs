@@ -7,16 +7,20 @@ namespace Credible.Server.Features.Transforms;
 
 /// <summary>
 /// Resolves secret placeholders (<c>${secret:Folder/Sub/Name}</c>) with the values of the secrets, read with the
-/// caller's folder permissions.
+/// caller's folder permissions, in one environment.
 /// </summary>
 public sealed partial class SecretPlaceholders
 {
+    private readonly string? _environment;
     private readonly GetSecretValue.Handler _getSecretValue;
     private readonly Dictionary<string, string> _values = new(StringComparer.OrdinalIgnoreCase);
 
-    public SecretPlaceholders(GetSecretValue.Handler getSecretValue)
+    /// <param name="getSecretValue">Reads the secrets.</param>
+    /// <param name="environment">The environment whose values are used, by name; null for the default values.</param>
+    public SecretPlaceholders(GetSecretValue.Handler getSecretValue, string? environment = null)
     {
         _getSecretValue = getSecretValue;
+        _environment = environment;
     }
 
     /// <summary>
@@ -31,7 +35,10 @@ public sealed partial class SecretPlaceholders
         {
             try
             {
-                var secret = await _getSecretValue.HandleAsync(new GetSecretValueRequest(path), cancellationToken);
+                var secret = await _getSecretValue.HandleAsync(
+                    new GetSecretValueRequest(path, _environment),
+                    cancellationToken
+                );
                 _values[path] = secret.Value ?? string.Empty;
             }
             catch (ApiException ex)

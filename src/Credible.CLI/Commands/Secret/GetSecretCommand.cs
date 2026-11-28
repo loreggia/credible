@@ -1,5 +1,6 @@
 using System.Text;
 using Credible.CLI.Api;
+using Credible.CLI.Configuration;
 
 namespace Credible.CLI.Commands.Secret;
 
@@ -68,12 +69,19 @@ public sealed class GetSecretCommand : Command
         private readonly IApiClient _apiClient;
         private readonly ICliEnvironment _environment;
         private readonly ILogger<GetSecretAction> _logger;
+        private readonly IOptions<EnvironmentOptions> _options;
 
-        public GetSecretAction(IApiClient apiClient, ICliEnvironment environment, ILogger<GetSecretAction> logger)
+        public GetSecretAction(
+            IApiClient apiClient,
+            ICliEnvironment environment,
+            IOptions<EnvironmentOptions> options,
+            ILogger<GetSecretAction> logger
+        )
             : base(logger)
         {
             _apiClient = apiClient;
             _environment = environment;
+            _options = options;
             _logger = logger;
         }
 
@@ -94,7 +102,7 @@ public sealed class GetSecretCommand : Command
 
             _logger.LogDebug("Getting secret {name} as {format}.", secret, format);
 
-            var result = await _apiClient.GetSecretValueAsync(secret, ct);
+            var result = await _apiClient.GetSecretValueAsync(secret, _options.Value.Name, ct);
             var value = result.Value ?? string.Empty;
 
             // stdout is for the secret only (logs go to stderr), always UTF-8 and without a BOM, so it can be piped
