@@ -16,7 +16,7 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128201749_AddSecretVersions";
+    public override string LastMigrationId => "20261128210425_AddSecretRevocation";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -382,6 +382,17 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
+                b.Property<string>("RevocationReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("RevokedBy")
+                    .HasMaxLength(255)
+                    .HasColumnType("nvarchar(255)");
+
                 b.Property<long>("SecretId")
                     .HasColumnType("bigint");
 
@@ -440,6 +451,17 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Modifier")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("RevocationReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("RevokedBy")
+                    .HasMaxLength(255)
+                    .HasColumnType("nvarchar(255)");
 
                 b.Property<long>("SecretId")
                     .HasColumnType("bigint");

@@ -25,10 +25,23 @@ public class SecretVersionHistoryTest : UiTest
         );
         component.WaitForElement("[data-version='2']");
 
-        await Assert.That(component.FindAll("[data-version]").Select(e => e.TextContent)).IsEquivalentTo(["v2", "v1"]);
+        await Assert
+            .That(component.FindAll("[data-version]").Select(e => e.TextContent))
+            .IsEquivalentTo(["v2", "v1", "v0"]);
         await Assert.That(component.FindAll("[aria-label='Restore v2']")).IsEmpty();
         await Assert.That(component.FindAll("[aria-label='Restore v1']")).Count().IsEqualTo(1);
         await Assert.That(_api.Requests).Contains("GET /api/v1/Secrets/" + SecretUid + "/Versions?environment=staging");
+    }
+
+    [Test]
+    public async Task RevokedVersions_AreMarked_AndCanNotBeShownOrRestored()
+    {
+        var component = Render<SecretVersionHistory>(p => p.Add(x => x.SecretUid, SecretUid));
+        component.WaitForElement("[data-version='0']");
+
+        await Assert.That(component.FindAll("[data-revoked]")).Count().IsEqualTo(1);
+        await Assert.That(component.FindAll("[aria-label='Show v0']")).IsEmpty();
+        await Assert.That(component.FindAll("[aria-label='Restore v0']")).IsEmpty();
     }
 
     [Test]
@@ -102,6 +115,11 @@ public class SecretVersionHistoryTest : UiTest
                             [
                                 new SecretVersionListItem(2, DateTimeOffset.Now, "editor@localhost", true),
                                 new SecretVersionListItem(1, DateTimeOffset.Now.AddDays(-1), "editor@localhost", false),
+                                // a revoked version, which can't be shown or restored
+                                new SecretVersionListItem(0, DateTimeOffset.Now.AddDays(-2), "editor@localhost", false)
+                                {
+                                    Revocation = new SecretRevocation(DateTimeOffset.Now, "admin@localhost", "leaked"),
+                                },
                             ]
                         ),
                         GeneratedJsonContext.Default.ListResponseSecretVersionListItem

@@ -47,6 +47,7 @@ public static class Globals
         public const int TransformNotFound = 22;
         public const int SecretNotFound = 30;
         public const int FolderNotFound = 31;
+        public const int SecretRevoked = 32;
     }
 
     public static class GlobalOptions

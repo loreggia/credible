@@ -40,4 +40,22 @@ public class SecretValueVersionEntity : Entity
     /// The version's number, starting at 1 for each secret and environment.
     /// </summary>
     public int Version { get; set; }
+
+    /// <summary>
+    /// When the value was revoked, e.g. because it leaked; null if it isn't. Set together with the current value's, so
+    /// the history shows which versions were revoked.
+    /// </summary>
+    public DateTimeOffset? RevokedAt { get; set; }
+
+    /// <summary>
+    /// Who revoked the value.
+    /// </summary>
+    [MaxLength(255)]
+    public string? RevokedBy { get; set; }
+
+    /// <summary>
+    /// Why the value was revoked, if given.
+    /// </summary>
+    [MaxLength(1000)]
+    public string? RevocationReason { get; set; }
 }

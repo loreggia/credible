@@ -74,6 +74,11 @@ public static class GetSecretVersion
                 cancellationToken
             );
 
+            if (version.RevokedAt != null)
+            {
+                throw ApiException.Gone($"v{version.Version} of {secret.Name} is revoked.");
+            }
+
             await SecretVersions.AuditReadAsync(_dbContext, _claimsPrincipalAccessor, version, cancellationToken);
 
             return new GetSecretValueResponse(

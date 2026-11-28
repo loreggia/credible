@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.RegularExpressions;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
@@ -14,8 +15,15 @@ public sealed partial class SecretPlaceholders
 {
     private readonly string? _environment;
     private readonly string? _folderPath;
+    private readonly bool _skipRevoked;
     private readonly GetSecretValue.Handler _getSecretValue;
+    private readonly HashSet<string> _skipped = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _values = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// A warning for each revoked value whose placeholders were left as they are.
+    /// </summary>
+    public IReadOnlyList<string> Warnings => _skipped.Select(p => $"{p} is revoked, skipped.").ToList();
 
     /// <summary>
     /// Creates a resolver that reads every secret once.
@@ -24,14 +32,18 @@ public sealed partial class SecretPlaceholders
     /// <param name="environment">The environment whose values are used, by name; null for the default values.</param>
     /// <param name="folderPath">The path of the transform's folder, for placeholders without a folder; null if the
     /// transform has no folder yet.</param>
+    /// <param name="skipRevoked">Whether placeholders of revoked values are left as they are, with a warning, instead
+    /// of failing.</param>
     public SecretPlaceholders(
         GetSecretValue.Handler getSecretValue,
         string? environment = null,
-        string? folderPath = null
+        string? folderPath = null,
+        bool skipRevoked = false
     )
     {
         _getSecretValue = getSecretValue;
         _environment = environment;
+        _skipRevoked = skipRevoked;
         _folderPath = string.IsNullOrEmpty(folderPath) ? null : folderPath;
     }
 
@@ -45,7 +57,7 @@ public sealed partial class SecretPlaceholders
     {
         var paths = PlaceholderRegex().Matches(text).Select(GetPath).Distinct(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var path in paths.Where(p => !_values.ContainsKey(p)))
+        foreach (var path in paths.Where(p => !_values.ContainsKey(p) && !_skipped.Contains(p)))
         {
             try
             {
@@ -60,13 +72,18 @@ public sealed partial class SecretPlaceholders
 
                 _values[path] = secret.Value ?? string.Empty;
             }
+            catch (ApiException ex) when (_skipRevoked && ex.StatusCode == HttpStatusCode.Gone)
+            {
+                _skipped.Add(path);
+            }
             catch (ApiException ex)
             {
                 throw new SecretPlaceholderException($"The secret '{path}' can't be read: {ex.Message}", ex);
             }
         }
 
-        return PlaceholderRegex().Replace(text, m => _values[GetPath(m)]);
+        // a skipped placeholder stays as it is
+        return PlaceholderRegex().Replace(text, m => _values.TryGetValue(GetPath(m), out var value) ? value : m.Value);
     }
 
     /// <summary>

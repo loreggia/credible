@@ -1,4 +1,6 @@
+using System.Net;
 using System.Text;
+using Credible.CLI.Api;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
@@ -85,6 +87,34 @@ public class CommandTests
                 "2\t2026-11-28T12:00:00+00:00\tci@localhost\tcurrent\n1\t2026-11-27T09:30:00+00:00\tadmin@localhost\n"
             );
         await Assert.That(_host.Api.VersionEnvironments.Single()).IsEqualTo("staging");
+    }
+
+    [Test]
+    public async Task Get_Revoked_IsSecretRevoked()
+    {
+        _host.Api.Error = new ApiRequestException(HttpStatusCode.Gone, "Folder/Secret is revoked.");
+
+        var exitCode = await _host.RunAsync("secret", "get", "--secret", "Folder/Secret");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.SecretRevoked);
+        await Assert.That(_host.Stdout).IsEmpty();
+    }
+
+    [Test]
+    public async Task Transform_SkipRevoked_IsSent()
+    {
+        _host.Api.Transforms["t"] = new ExecuteTransformResponse(true, "output")
+        {
+            Warnings = ["Apps/Db is revoked, skipped."],
+        };
+        var file = _host.PathIn("in.json");
+        await File.WriteAllTextAsync(file, "input");
+
+        var exitCode = await _host.RunAsync("transform", "-t", "t", "-f", file, "--skip-revoked");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Api.TransformRequests.Single().SkipRevoked).IsTrue();
+        await Assert.That(await File.ReadAllTextAsync(file)).IsEqualTo("output");
     }
 
     [Test]

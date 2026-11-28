@@ -16,7 +16,7 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128201751_AddSecretVersions";
+    public override string LastMigrationId => "20261128210427_AddSecretRevocation";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -381,6 +381,17 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<string>("RevocationReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("RevokedBy")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
+
                 b.Property<long>("SecretId")
                     .HasColumnType("bigint");
 
@@ -438,6 +449,17 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Modifier")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<string>("RevocationReason")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("RevokedBy")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
 
                 b.Property<long>("SecretId")
                     .HasColumnType("bigint");

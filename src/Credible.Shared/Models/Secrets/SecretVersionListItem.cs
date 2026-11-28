@@ -14,4 +14,10 @@ public sealed record SecretVersionListItem(
     string Creator,
     bool IsCurrent,
     SecretFileInfo? File = null
-);
+)
+{
+    /// <summary>
+    /// The version's revocation, or null if it isn't revoked.
+    /// </summary>
+    public SecretRevocation? Revocation { get; init; }
+}

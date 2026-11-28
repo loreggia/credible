@@ -13,11 +13,13 @@ namespace Credible.Shared.Models.Folders;
 /// <param name="File">The file of a file secret for the environment of the request.</param>
 /// <param name="Version">The version of the secret's value for the environment of the request; null for a transform
 /// or a secret without a value.</param>
+/// <param name="IsRevoked">Whether the secret's value for the environment of the request is revoked.</param>
 public sealed record FolderItem(
     Guid Uid,
     string Name,
     FolderItemType Type,
     SecretValueSource ValueSource = SecretValueSource.None,
     SecretFileInfo? File = null,
-    int? Version = null
+    int? Version = null,
+    bool IsRevoked = false
 );

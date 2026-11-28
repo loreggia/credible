@@ -52,6 +52,18 @@ public class SecretsListTest : UiTest
         await Assert.That(component.Markup).Contains("Create Transform");
     }
 
+    [Test]
+    public async Task RevokedValues_ShowABadge_AndCanBeUnrevoked_OthersRevoked()
+    {
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+        component.WaitForElement("[data-revoked]");
+
+        await Assert.That(component.FindAll("[data-revoked]")).Count().IsEqualTo(1);
+        await Assert.That(component.FindAll("[aria-label='Undo revocation']")).Count().IsEqualTo(1);
+        // A and D have a value; C has none, and E is a transform
+        await Assert.That(component.FindAll("[aria-label='Revoke']")).Count().IsEqualTo(2);
+    }
+
     private sealed class ListHandler : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(
@@ -77,7 +89,8 @@ public class SecretsListTest : UiTest
                                         Guid.NewGuid(),
                                         "B",
                                         FolderItemType.Value,
-                                        SecretValueSource.Default
+                                        SecretValueSource.Default,
+                                        IsRevoked: true
                                     ),
                                     new FolderItem(Guid.NewGuid(), "C", FolderItemType.Value, SecretValueSource.None),
                                     new FolderItem(

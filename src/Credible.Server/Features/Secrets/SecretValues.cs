@@ -185,6 +185,8 @@ internal static class SecretValues
 
         foreach (var value in changed)
         {
+            // a new value replaces a revoked one
+            SecretRevocations.Clear(value);
             value.Version = Math.Max(newest.GetValueOrDefault(value.EnvironmentId ?? 0), value.Version) + 1;
             secret.Versions.Add(
                 new SecretValueVersionEntity

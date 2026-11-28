@@ -121,6 +121,44 @@ public class SecretsController : ApiController
     }
 
     /// <summary>
+    /// Revokes the current value of the secret's default or of one override.
+    /// </summary>
+    [HttpPost("{uid:guid}/Revoke")]
+    public async Task RevokeAsync(
+        [FromRoute] Guid uid,
+        [FromBody] RevokeSecretValueRequest request,
+        [FromServices] RevokeSecretValue.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        if (uid != request.SecretUid)
+        {
+            throw ApiException.BadRequest();
+        }
+
+        await handler.HandleAsync(request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Undoes the revocation of the secret's default or of one override.
+    /// </summary>
+    [HttpPost("{uid:guid}/Unrevoke")]
+    public async Task UnrevokeAsync(
+        [FromRoute] Guid uid,
+        [FromBody] UnrevokeSecretValueRequest request,
+        [FromServices] UnrevokeSecretValue.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        if (uid != request.SecretUid)
+        {
+            throw ApiException.BadRequest();
+        }
+
+        await handler.HandleAsync(request, cancellationToken);
+    }
+
+    /// <summary>
     /// Reads a secret's value by its path: the current value, or a version of it (recorded in the audit log).
     /// </summary>
     [HttpGet("{**path}")]

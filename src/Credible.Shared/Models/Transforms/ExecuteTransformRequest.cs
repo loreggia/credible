@@ -15,9 +15,14 @@ namespace Credible.Shared.Models.Transforms;
 /// <param name="Environment">
 /// The environment whose secret values replace the placeholders, by name; null for the default values.
 /// </param>
+/// <param name="SkipRevoked">
+/// If set, placeholders of revoked secret values are left as they are, with a warning, instead of failing the
+/// transform.
+/// </param>
 public record ExecuteTransformRequest(
     string UidOrName,
     string Input,
     bool KeepVariables = false,
-    string? Environment = null
+    string? Environment = null,
+    bool SkipRevoked = false
 );

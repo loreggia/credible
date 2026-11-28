@@ -63,14 +63,21 @@ public static class ExecuteTransform
                 .Select(s => (s.Type, Options: Shared.DeserializeOptions(s.Options)))
                 .ToList();
 
+            IReadOnlyList<string> warnings = [];
             if (!request.KeepVariables)
             {
                 // placeholders can be in the input or in the step values
-                var placeholders = new SecretPlaceholders(_getSecretValue, request.Environment, folder?.GetPath());
+                var placeholders = new SecretPlaceholders(
+                    _getSecretValue,
+                    request.Environment,
+                    folder?.GetPath(),
+                    request.SkipRevoked
+                );
                 try
                 {
                     input = await placeholders.ReplaceAsync(input, cancellationToken);
                     await placeholders.ReplaceInOptionsAsync(steps.Select(s => s.Options), cancellationToken);
+                    warnings = placeholders.Warnings;
                 }
                 catch (SecretPlaceholderException ex)
                 {
@@ -87,7 +94,7 @@ public static class ExecuteTransform
             try
             {
                 var output = await _processor.ExecuteAsync(transform, input, cancellationToken);
-                return new ExecuteTransformResponse(true, output);
+                return new ExecuteTransformResponse(true, output) { Warnings = warnings };
             }
             catch (Exception ex)
             {

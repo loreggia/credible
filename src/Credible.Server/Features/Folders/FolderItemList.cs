@@ -113,6 +113,11 @@ public static class FolderItemList
                         .OrderBy(v => v.EnvironmentId == null ? 1 : 0)
                         .Select(v => (int?)v.Version)
                         .FirstOrDefault(),
+                    IsRevoked = s
+                        .Values.Where(v => v.EnvironmentId == environmentId || v.EnvironmentId == null)
+                        .OrderBy(v => v.EnvironmentId == null ? 1 : 0)
+                        .Select(v => v.RevokedAt != null)
+                        .FirstOrDefault(),
                 })
                 .ToDictionaryAsync(s => s.Id, cancellationToken);
 
@@ -124,7 +129,8 @@ public static class FolderItemList
                             i.Kind == SecretKind.File ? FolderItemType.File : FolderItemType.Value,
                             details[id].Source,
                             details[id].File,
-                            details[id].Version
+                            details[id].Version,
+                            details[id].IsRevoked
                         )
                         : new FolderItem(i.Uid, i.Name, FolderItemType.Transform)
                 )

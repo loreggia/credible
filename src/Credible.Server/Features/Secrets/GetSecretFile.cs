@@ -80,6 +80,11 @@ public static class GetSecretFile
                     number,
                     cancellationToken
                 );
+                if (version.RevokedAt != null)
+                {
+                    throw ApiException.Gone($"v{version.Version} of {secret.Name} is revoked.");
+                }
+
                 await SecretVersions.AuditReadAsync(_dbContext, _claimsPrincipalAccessor, version, cancellationToken);
 
                 return new GetSecretFileResponse(
@@ -95,6 +100,11 @@ public static class GetSecretFile
                         ? $"The secret {secret.Name} has no file."
                         : $"The secret {secret.Name} has no file for {environment.Name}."
                 );
+
+            if (file.IsRevoked)
+            {
+                throw ApiException.Gone($"The file of {secret.Name} is revoked.");
+            }
 
             return new GetSecretFileResponse(file.FileName, file.ContentType, new MemoryStream(file.Content));
         }

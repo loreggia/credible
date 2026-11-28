@@ -17,6 +17,12 @@ public class TransformCommand : Command
         Description = "If set, secret placeholders like ${secret:Folder/Name} are not replaced",
     };
 
+    private static readonly Option<bool> SkipRevokedOption = new("--skip-revoked")
+    {
+        Description =
+            "If set, placeholders of revoked secrets are left as they are, with a warning, instead of failing the transform",
+    };
+
     private static readonly Option<FileInfo> OutFileOption = new("--out-file", "-o")
     {
         Description = "If specified, will save the output to this file instead of transforming the file in place",
@@ -37,6 +43,7 @@ public class TransformCommand : Command
         Add(FileOption);
         Add(OutFileOption);
         Add(KeepVariablesOption);
+        Add(SkipRevokedOption);
 
         Add(ListCommands.Transforms(serviceProvider));
 
@@ -69,6 +76,7 @@ public class TransformCommand : Command
             var file = parseResult.GetRequiredValue(FileOption);
             var outFile = parseResult.GetValue(OutFileOption);
             var keepVariables = parseResult.GetValue(KeepVariablesOption);
+            var skipRevoked = parseResult.GetValue(SkipRevokedOption);
 
             if (!file.Exists)
             {
@@ -86,8 +94,19 @@ public class TransformCommand : Command
             // the output is written with the input's encoding, line endings and trailing newline
             var (input, format) = TextFileFormat.Read(await File.ReadAllBytesAsync(file.FullName, cancellationToken));
 
-            var request = new ExecuteTransformRequest(transform, input, keepVariables, _options.Value.Name);
+            var request = new ExecuteTransformRequest(
+                transform,
+                input,
+                keepVariables,
+                _options.Value.Name,
+                skipRevoked
+            );
             var response = await _apiClient.ExecuteTransformAsync(request, cancellationToken);
+
+            foreach (var warning in response.Warnings)
+            {
+                _logger.LogWarning("{warning}", warning);
+            }
 
             if (!response.Success)
             {

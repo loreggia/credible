@@ -63,6 +63,11 @@ public static class RestoreSecretVersion
                 cancellationToken
             );
 
+            if (version.RevokedAt != null)
+            {
+                throw ApiException.BadRequest($"v{version.Version} is revoked and can't be restored.");
+            }
+
             await SecretValues.RestoreAsync(_dbContext, secret, version, cancellationToken);
             await _dbContext.SaveChangesAsync(CancellationToken.None);
 

@@ -154,6 +154,52 @@ public partial class SecretsList : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// The environment whose value a row shows: the list's environment if the secret overrides it, else the default.
+    /// </summary>
+    private async Task<string?> GetValueEnvironmentAsync(FolderItem item) =>
+        item.ValueSource == SecretValueSource.Override ? await GetEnvironmentNameAsync() : null;
+
+    private async Task RevokeAsync(FolderItem item)
+    {
+        var environment = await GetValueEnvironmentAsync(item);
+        await DialogService.ShowDialogAsync<RevokeSecretDialog>(options =>
+        {
+            options.Header.Title = $"Revoke {item.Name}";
+            options.Parameters.Add(nameof(RevokeSecretDialog.SecretUid), item.Uid);
+            options.Parameters.Add(nameof(RevokeSecretDialog.SecretName), item.Name);
+            options.Parameters.Add(nameof(RevokeSecretDialog.Environment), environment);
+        });
+        await RefreshAsync();
+    }
+
+    private async Task UnrevokeAsync(FolderItem item)
+    {
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            var request = new UnrevokeSecretValueRequest(item.Uid, await GetValueEnvironmentAsync(item));
+            using var response = await HttpClient.PostAsJsonAsync(
+                $"Secrets/{item.Uid}/Unrevoke",
+                request,
+                GeneratedJsonContext.Default.UnrevokeSecretValueRequest
+            );
+            await Notifications.HandleResponseAsync(response);
+
+            await RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            await Notifications.HandleExceptionAsync(ex);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
     private async Task CreateTransformAsync()
     {
         await ShowTransformDialogAsync("Create Transform", null);
