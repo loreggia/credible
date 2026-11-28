@@ -10,13 +10,14 @@ public class GeneratedJsonContextTest
     public async Task Default_UsesApiJsonNaming()
     {
         var uid = Guid.NewGuid();
-        var json = $$"""{"uid":"{{uid}}","name":"Secret","value":"Value","source":2,"kind":0,"file":null}""";
+        var json =
+            $$"""{"uid":"{{uid}}","name":"Secret","value":"Value","source":2,"kind":0,"file":null,"version":3}""";
 
         var response = JsonSerializer.Deserialize(json, GeneratedJsonContext.Default.GetSecretValueResponse);
 
         await Assert
             .That(response)
-            .IsEqualTo(new GetSecretValueResponse(uid, "Secret", "Value", SecretValueSource.Override));
+            .IsEqualTo(new GetSecretValueResponse(uid, "Secret", "Value", SecretValueSource.Override) { Version = 3 });
         await Assert
             .That(JsonSerializer.Serialize(response!, GeneratedJsonContext.Default.GetSecretValueResponse))
             .IsEqualTo(json);
