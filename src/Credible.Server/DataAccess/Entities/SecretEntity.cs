@@ -19,4 +19,9 @@ public class SecretEntity : Entity
     /// The default value and the values overridden per environment.
     /// </summary>
     public List<SecretValueEntity> Values { get; set; } = [];
+
+    /// <summary>
+    /// The versions of the default value and of the overrides.
+    /// </summary>
+    public List<SecretValueVersionEntity> Versions { get; set; } = [];
 }

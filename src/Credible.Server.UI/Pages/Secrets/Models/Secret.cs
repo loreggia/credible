@@ -41,6 +41,11 @@ public class Secret
     public string? Value { get; set; }
 
     /// <summary>
+    /// The version of the saved default value, or null if none is saved.
+    /// </summary>
+    public int? Version { get; set; }
+
+    /// <summary>
     /// Where the value comes from in the list's environment.
     /// </summary>
     public SecretValueSource ValueSource { get; set; }
@@ -71,6 +76,11 @@ public class SecretOverride
     /// The value for the environment, for a value secret.
     /// </summary>
     public string? Value { get; set; }
+
+    /// <summary>
+    /// The version of the saved override, or null if it isn't saved yet.
+    /// </summary>
+    public int? Version { get; set; }
 }
 
 /// <summary>

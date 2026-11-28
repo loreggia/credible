@@ -48,6 +48,7 @@ public static class GetSecret
                             v.Value,
                             v.FileName,
                             v.ContentType,
+                            v.Version,
                             Size = v.Content == null ? 0 : v.Content.Length,
                         })
                         .ToList(),
@@ -81,9 +82,15 @@ public static class GetSecret
                         v.EnvironmentName,
                         v.Value,
                         FileOf(v.FileName, v.ContentType, v.Size)
-                    ))
+                    )
+                    {
+                        Version = v.Version,
+                    })
                     .ToList()
-            );
+            )
+            {
+                Version = defaultValue?.Version,
+            };
         }
     }
 

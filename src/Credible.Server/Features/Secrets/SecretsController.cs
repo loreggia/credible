@@ -47,11 +47,12 @@ public class SecretsController : ApiController
     public async Task<FileResult> GetFileAsync(
         [FromRoute] Guid uid,
         [FromQuery] string? environment,
+        [FromQuery] int? version,
         [FromServices] GetSecretFile.Handler handler,
         CancellationToken cancellationToken
     )
     {
-        var request = new GetSecretFileRequest(uid, environment);
+        var request = new GetSecretFileRequest(uid, environment, version);
         var response = await handler.HandleAsync(request, cancellationToken);
         return File(response.Stream, response.ContentType, response.Name);
     }
@@ -67,15 +68,72 @@ public class SecretsController : ApiController
         return await handler.HandleAsync(request, cancellationToken);
     }
 
+    /// <summary>
+    /// Lists the versions of a secret's value for an environment, without the values.
+    /// </summary>
+    [HttpGet("{uid:guid}/Versions")]
+    public async Task<ListResponse<SecretVersionListItem>> GetVersionsAsync(
+        [FromRoute] Guid uid,
+        [FromQuery] string? environment,
+        [FromQuery] int? pageIndex,
+        [FromQuery] int? pageSize,
+        [FromServices] SecretVersionList.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        var request = new SecretVersionListRequest(uid)
+        {
+            Environment = environment,
+            PageIndex = pageIndex,
+            PageSize = pageSize,
+        };
+        return await handler.HandleAsync(request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads a version of a secret's value, which is recorded in the audit log.
+    /// </summary>
+    /// <remarks>The route's <c>{version}</c> is the API version, so the version's number is <c>{number}</c>.</remarks>
+    [HttpGet("{uid:guid}/Versions/{number:int}")]
+    public async Task<GetSecretValueResponse> GetVersionAsync(
+        [FromRoute] Guid uid,
+        [FromRoute] int number,
+        [FromQuery] string? environment,
+        [FromServices] GetSecretVersion.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await handler.HandleAsync(new GetSecretVersionRequest(uid, number, environment), cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes a version of a secret's value the current value again, as a new version.
+    /// </summary>
+    [HttpPost("{uid:guid}/Versions/{number:int}/Restore")]
+    public async Task<RestoreSecretVersionResponse> RestoreVersionAsync(
+        [FromRoute] Guid uid,
+        [FromRoute] int number,
+        [FromQuery] string? environment,
+        [FromServices] RestoreSecretVersion.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await handler.HandleAsync(new RestoreSecretVersionRequest(uid, number, environment), cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads a secret's value by its path: the current value, or a version of it (recorded in the audit log).
+    /// </summary>
     [HttpGet("{**path}")]
     public async Task<GetSecretValueResponse> GetSecretValueAsync(
         [FromRoute] string path,
         [FromQuery] string? environment,
+        [FromQuery] int? version,
         [FromServices] GetSecretValue.Handler handler,
         CancellationToken cancellationToken
     )
     {
-        var request = new GetSecretValueRequest(path, environment);
+        var request = new GetSecretValueRequest(path, environment, version);
         return await handler.HandleAsync(request, cancellationToken);
     }
 

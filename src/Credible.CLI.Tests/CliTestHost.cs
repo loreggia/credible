@@ -158,15 +158,48 @@ public sealed class CliTestHost : IDisposable
         /// </summary>
         public List<string?> DownloadEnvironments { get; } = [];
 
+        /// <summary>
+        /// The version of each file that was downloaded.
+        /// </summary>
+        public List<int?> DownloadVersions { get; } = [];
+
+        /// <summary>
+        /// Old values by secret path and version, for reads with a version.
+        /// </summary>
+        public Dictionary<(string Path, int Version), string> OldValues { get; } = new();
+
+        /// <summary>
+        /// The versions of each secret, by its uid, as the server lists them.
+        /// </summary>
+        public Dictionary<Guid, List<SecretVersionListItem>> Versions { get; } = new();
+
+        /// <summary>
+        /// The environment of each version list that was read.
+        /// </summary>
+        public List<string?> VersionEnvironments { get; } = [];
+
+        public Task<IReadOnlyList<SecretVersionListItem>> GetSecretVersionsAsync(
+            Guid secretUid,
+            string? environment,
+            CancellationToken ct = default
+        )
+        {
+            ThrowIfError();
+            VersionEnvironments.Add(environment);
+            return Task.FromResult<IReadOnlyList<SecretVersionListItem>>(Versions.GetValueOrDefault(secretUid) ?? []);
+        }
+
         public async Task DownloadSecretFileAsync(
             Guid secretUid,
             string? environment,
+            int? version,
             Stream destination,
             CancellationToken ct = default
         )
         {
             ThrowIfError();
             DownloadEnvironments.Add(environment);
+            DownloadVersions.Add(version);
             var (path, secret) = Secrets.FirstOrDefault(s => s.Value.Uid == secretUid);
             var content = (path, secret) switch
             {
@@ -250,12 +283,27 @@ public sealed class CliTestHost : IDisposable
         public Task<GetSecretValueResponse> GetSecretValueAsync(
             string path,
             string? environment,
+            int? version = null,
             CancellationToken ct = default
         )
         {
             ThrowIfError();
             ValueEnvironments.Add(environment);
             var secret = Secrets.GetValueOrDefault(path) ?? throw NotFound($"The secret {path} does not exist.");
+            if (version is { } number && secret.FileName is null)
+            {
+                return Task.FromResult(
+                    new GetSecretValueResponse(
+                        secret.Uid,
+                        secret.Name,
+                        OldValues.GetValueOrDefault((path, number))
+                            ?? throw NotFound($"The secret {path} has no version {number}.")
+                    )
+                    {
+                        Version = number,
+                    }
+                );
+            }
             if (secret.FileName is not null)
             {
                 var (name, content, source) =

@@ -90,7 +90,7 @@ public sealed class SetEnvVarCommand : Command
                 secret
             );
 
-            var result = await _apiClient.GetSecretValueAsync(secret, _options.Value.Name, ct);
+            var result = await _apiClient.GetSecretValueAsync(secret, _options.Value.Name, null, ct);
             if (result.Kind == SecretKind.File)
             {
                 _logger.LogError("{name} is a file secret, use 'secret get-file' to download it.", secret);

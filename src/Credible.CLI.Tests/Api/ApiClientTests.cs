@@ -41,7 +41,7 @@ public class ApiClientTests
         var client = CreateClient(HttpStatusCode.BadGateway, "<html>proxy error</html>", "text/html");
 
         var exception = await Assert.ThrowsAsync<ApiRequestException>(() =>
-            client.DownloadSecretFileAsync(Guid.NewGuid(), null, Stream.Null)
+            client.DownloadSecretFileAsync(Guid.NewGuid(), null, null, Stream.Null)
         );
 
         await Assert.That(exception!.ServerMessage).IsNull();
@@ -91,6 +91,23 @@ public class ApiClientTests
         await client.ExecuteTransformAsync(new ExecuteTransformRequest(transform, "input"));
 
         await Assert.That(handler.LastRequest!.RequestUri!.AbsolutePath).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("staging", 2, "/api/v1/Secrets/Apps/Db?environment=staging&version=2")]
+    [Arguments(null, 2, "/api/v1/Secrets/Apps/Db?version=2")]
+    public async Task SecretValue_PassesTheVersion(string? environment, int version, string expected)
+    {
+        var handler = new StubHandler(
+            HttpStatusCode.OK,
+            """{"uid":"00000000-0000-0000-0000-000000000001","name":"Db"}""",
+            "application/json"
+        );
+        var client = new ApiClient(new HttpClient(handler) { BaseAddress = new Uri("https://credible.test") });
+
+        await client.GetSecretValueAsync("Apps/Db", environment, version);
+
+        await Assert.That(handler.LastRequest!.RequestUri!.PathAndQuery).IsEqualTo(expected);
     }
 
     private static ApiClient CreateClient(

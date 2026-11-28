@@ -1,0 +1,82 @@
+using Credible.Server.DataAccess;
+using Credible.Server.Infrastructure;
+using Credible.Server.Services;
+using Credible.Shared.Models.Permissions;
+using Credible.Shared.Models.Secrets;
+using FluentValidation;
+using Microsoft.EntityFrameworkCore;
+
+namespace Credible.Server.Features.Secrets;
+
+/// <summary>
+/// Makes a version of a secret's value the current value again. It's copied as a new version, so the versions in
+/// between are kept.
+/// </summary>
+public static class RestoreSecretVersion
+{
+    public sealed class Handler : IRequestHandler<RestoreSecretVersionRequest, RestoreSecretVersionResponse>
+    {
+        private readonly ApplicationDbContext _dbContext;
+        private readonly IPermissionService _permissionService;
+        private readonly ISecretValueResolver _resolver;
+        private readonly RequestValidator _validator;
+
+        public Handler(
+            ApplicationDbContext dbContext,
+            IPermissionService permissionService,
+            ISecretValueResolver resolver,
+            RequestValidator validator
+        )
+        {
+            _dbContext = dbContext;
+            _permissionService = permissionService;
+            _resolver = resolver;
+            _validator = validator;
+        }
+
+        public async Task<RestoreSecretVersionResponse> HandleAsync(
+            RestoreSecretVersionRequest request,
+            CancellationToken cancellationToken = default
+        )
+        {
+            await _validator.ValidateAndThrowAsync(request, cancellationToken);
+
+            var secret = await _dbContext
+                .Secrets.Include(s => s.Values)
+                .Include(s => s.Folder)
+                .FirstOrDefaultAsync(s => s.Uid == request.SecretUid, cancellationToken)
+                ?? throw ApiException.NotFound("The secret does not exist.");
+
+            await _permissionService.RequireFolderPermissionAsync(
+                secret.Folder.Uid,
+                PermissionLevel.Write,
+                cancellationToken
+            );
+
+            var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
+            var version = await SecretVersions.FindAsync(
+                _dbContext,
+                secret.Id,
+                secret.Name,
+                environment,
+                request.Version,
+                cancellationToken
+            );
+
+            await SecretValues.RestoreAsync(_dbContext, secret, version, cancellationToken);
+            await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+            var restored = secret.Values.First(v => v.EnvironmentId == version.EnvironmentId);
+            return new RestoreSecretVersionResponse(restored.Version);
+        }
+    }
+
+    public sealed class RequestValidator : AbstractValidator<RestoreSecretVersionRequest>
+    {
+        public RequestValidator()
+        {
+            RuleFor(x => x.SecretUid).NotEqual(Guid.Empty);
+            RuleFor(x => x.Version).GreaterThan(0);
+        }
+    }
+}

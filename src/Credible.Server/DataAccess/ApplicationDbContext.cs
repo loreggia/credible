@@ -26,6 +26,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     public DbSet<SecretValueEntity> SecretValues { get; set; } = null!;
 
+    public DbSet<SecretValueVersionEntity> SecretValueVersions { get; set; } = null!;
+
     public DbSet<TokenCertificateEntity> TokenCertificates { get; set; } = null!;
 
     public DbSet<TransformEntity> Transforms { get; set; } = null!;
@@ -96,6 +98,24 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             // one value per secret and environment; providers that treat nulls as distinct allow several defaults
             // here, which the handlers prevent
             t.HasIndex(v => new { v.SecretId, v.EnvironmentId }).IsUnique();
+        });
+
+        builder.Entity<SecretValueVersionEntity>(t =>
+        {
+            t.ToTable("SecretValueVersion");
+
+            t.HasOne(v => v.Secret).WithMany(s => s.Versions).OnDelete(DeleteBehavior.Cascade).IsRequired();
+            t.HasOne(v => v.Environment)
+                .WithMany(e => e.SecretValueVersions)
+                .OnDelete(DeleteBehavior.Cascade)
+                .IsRequired(false);
+
+            t.HasIndex(v => new
+            {
+                v.SecretId,
+                v.EnvironmentId,
+                v.Version,
+            });
         });
 
         builder.Entity<TokenCertificateEntity>(t =>

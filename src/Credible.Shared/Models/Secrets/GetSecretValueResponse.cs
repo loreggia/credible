@@ -16,4 +16,10 @@ public record GetSecretValueResponse(
     SecretValueSource Source = SecretValueSource.Default,
     SecretKind Kind = SecretKind.Value,
     SecretFileInfo? File = null
-);
+)
+{
+    /// <summary>
+    /// The number of the value's version.
+    /// </summary>
+    public int Version { get; init; }
+}

@@ -27,6 +27,7 @@ public sealed class GetSecretFileCommand : Command
         Add(SetEnvVarCommand.SecretOption);
         Add(FileOption);
         Add(OutOption);
+        Add(GetSecretCommand.VersionOption);
 
         SetAction(serviceProvider.GetCommandAction<GetSecretFileAction>());
     }
@@ -59,13 +60,14 @@ public sealed class GetSecretFileCommand : Command
             var secretPath = parseResult.GetRequiredValue(SetEnvVarCommand.SecretOption);
             var outPath = parseResult.GetValue(OutOption);
             var environment = _options.Value.Name;
+            var version = parseResult.GetValue(GetSecretCommand.VersionOption);
 
             if (parseResult.GetValue(FileOption) is not null)
             {
                 _logger.LogWarning("--file is deprecated and ignored: a file secret has one file.");
             }
 
-            var secret = await _apiClient.GetSecretValueAsync(secretPath, environment, ct);
+            var secret = await _apiClient.GetSecretValueAsync(secretPath, environment, version, ct);
             if (secret.Kind != SecretKind.File || secret.File is not { } file)
             {
                 _logger.LogError("{name} is not a file secret, use 'secret get' to read its value.", secretPath);
@@ -76,7 +78,7 @@ public sealed class GetSecretFileCommand : Command
             {
                 _logger.LogDebug("Writing file {file} of secret {name} to stdout.", file.FileName, secretPath);
                 await using var stdout = _environment.OpenStandardOutput();
-                await _apiClient.DownloadSecretFileAsync(secret.Uid, environment, stdout, ct);
+                await _apiClient.DownloadSecretFileAsync(secret.Uid, environment, version, stdout, ct);
                 return Globals.ExitCodes.Success;
             }
 
@@ -89,7 +91,7 @@ public sealed class GetSecretFileCommand : Command
             {
                 await using (var stream = new FileStream(partialPath, FileMode.CreateNew, FileAccess.Write))
                 {
-                    await _apiClient.DownloadSecretFileAsync(secret.Uid, environment, stream, ct);
+                    await _apiClient.DownloadSecretFileAsync(secret.Uid, environment, version, stream, ct);
                 }
                 File.Move(partialPath, targetPath, overwrite: true);
             }

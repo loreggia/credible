@@ -18,7 +18,13 @@ public sealed record GetSecretResponse(
     string? Value,
     SecretFileInfo? File,
     IReadOnlyList<SecretEnvironmentValue> Overrides
-);
+)
+{
+    /// <summary>
+    /// The number of the default value's version, or null if there's no default value.
+    /// </summary>
+    public int? Version { get; init; }
+}
 
 /// <summary>
 /// A value overridden for an environment.
@@ -32,4 +38,10 @@ public sealed record SecretEnvironmentValue(
     string EnvironmentName,
     string? Value,
     SecretFileInfo? File = null
-);
+)
+{
+    /// <summary>
+    /// The number of the value's version.
+    /// </summary>
+    public int Version { get; init; }
+}

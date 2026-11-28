@@ -52,7 +52,13 @@ public interface ISecretValueResolver
 /// <param name="Value">The value of a value secret, or null.</param>
 /// <param name="Source">Where the value comes from; <see cref="SecretValueSource.None"/> if there is none.</param>
 /// <param name="File">The file of a file secret, without its content.</param>
-public sealed record ResolvedSecretValue(string? Value, SecretValueSource Source, SecretFileInfo? File = null);
+/// <param name="Version">The number of the value's version; 0 if there's no value.</param>
+public sealed record ResolvedSecretValue(
+    string? Value,
+    SecretValueSource Source,
+    SecretFileInfo? File = null,
+    int Version = 0
+);
 
 /// <summary>
 /// A resolved file of a file secret.

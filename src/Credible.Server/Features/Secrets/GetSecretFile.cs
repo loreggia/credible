@@ -1,3 +1,4 @@
+using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
@@ -9,12 +10,14 @@ using Microsoft.EntityFrameworkCore;
 namespace Credible.Server.Features.Secrets;
 
 /// <summary>
-/// Downloads the file of a file secret for an environment: the environment's file if it has one, else the default.
+/// Downloads the file of a file secret for an environment: the environment's file if it has one, else the default. A
+/// version of the file can be downloaded too, which is recorded in the audit log.
 /// </summary>
 public static class GetSecretFile
 {
     public sealed class Handler : IRequestHandler<GetSecretFileRequest, GetSecretFileResponse>
     {
+        private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
         private readonly ISecretValueResolver _resolver;
@@ -24,9 +27,11 @@ public static class GetSecretFile
             ApplicationDbContext dbContext,
             IPermissionService permissionService,
             ISecretValueResolver resolver,
+            IClaimsPrincipalAccessor claimsPrincipalAccessor,
             RequestValidator validator
         )
         {
+            _claimsPrincipalAccessor = claimsPrincipalAccessor;
             _dbContext = dbContext;
             _permissionService = permissionService;
             _resolver = resolver;
@@ -64,6 +69,26 @@ public static class GetSecretFile
             }
 
             var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
+
+            if (request.Version is { } number)
+            {
+                var version = await SecretVersions.FindAsync(
+                    _dbContext,
+                    secret.Id,
+                    secret.Name,
+                    environment,
+                    number,
+                    cancellationToken
+                );
+                await SecretVersions.AuditReadAsync(_dbContext, _claimsPrincipalAccessor, version, cancellationToken);
+
+                return new GetSecretFileResponse(
+                    version.FileName ?? "file",
+                    version.ContentType ?? "application/octet-stream",
+                    new MemoryStream(version.Content ?? [])
+                );
+            }
+
             var file = await _resolver.ResolveFileAsync(secret.Id, environment?.Id, cancellationToken)
                 ?? throw ApiException.NotFound(
                     environment == null
@@ -80,6 +105,7 @@ public static class GetSecretFile
         public RequestValidator()
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
+            RuleFor(x => x.Version).GreaterThan(0);
         }
     }
 }

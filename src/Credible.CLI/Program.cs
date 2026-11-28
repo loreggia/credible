@@ -125,6 +125,7 @@ public class Program
         services.AddSingleton<GetSecretCommand.GetSecretAction>();
         services.AddSingleton<GetSecretFileCommand.GetSecretFileAction>();
         services.AddSingleton<SetEnvVarCommand.SetEnvVarAction>();
+        services.AddSingleton<SecretVersionsCommand.SecretVersionsAction>();
         services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
         services.AddSingleton<TransformCommand.TransformAction>();
         services.AddSingleton<ListCommands.ListEnvironmentsAction>();

@@ -22,6 +22,7 @@ public static class Globals
         public const string List = "list";
         public const string ListAlias = "ls";
         public const string Secret = "secret";
+        public const string SecretVersions = "versions";
         public const string SecretAlias = "s";
         public const string SetEnvVar = "set-env-var";
         public const string SetEnvVarAlias = "var";
