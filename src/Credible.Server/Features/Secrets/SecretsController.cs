@@ -64,11 +64,12 @@ public class SecretsController : ApiController
     [HttpGet("{**path}")]
     public async Task<GetSecretValueResponse> GetSecretValueAsync(
         [FromRoute] string path,
+        [FromQuery] string? environment,
         [FromServices] GetSecretValue.Handler handler,
         CancellationToken cancellationToken
     )
     {
-        var request = new GetSecretValueRequest(path);
+        var request = new GetSecretValueRequest(path, environment);
         return await handler.HandleAsync(request, cancellationToken);
     }
 

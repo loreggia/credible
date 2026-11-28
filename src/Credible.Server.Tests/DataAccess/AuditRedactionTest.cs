@@ -13,30 +13,38 @@ public class AuditRedactionTest : FeatureTest
     protected override bool UseAuditInterceptor => true;
 
     [Test]
-    public async Task SecretValue_IsLeftOutOnUpdate()
+    public async Task SecretValue_IsLeftOutOnUpdate_AndTheEnvironmentIsKept()
     {
-        var secret = new SecretEntity
+        var environment = new EnvironmentEntity { Name = "staging", NormalizedName = "STAGING" };
+        DbContext.Add(environment);
+        await DbContext.SaveChangesAsync();
+
+        var value = new SecretValueEntity
         {
-            Name = "name",
             Value = "created-value",
-            Folder = new FolderEntity { Name = "folder" },
+            Environment = environment,
+            Secret = new SecretEntity
+            {
+                Name = "name",
+                Folder = new FolderEntity { Name = "folder" },
+            },
         };
-        DbContext.Add(secret);
+        DbContext.Add(value);
         await DbContext.SaveChangesAsync();
 
-        secret.Name = "renamed";
-        secret.Value = "updated-value";
+        value.Value = "updated-value";
         await DbContext.SaveChangesAsync();
 
-        var entry = await DbContext.Audit.SingleAsync(a => a.Table == "Secret" && a.Type == "Update");
+        var entry = await DbContext.Audit.SingleAsync(a => a.Table == "SecretValue" && a.Type == "Update");
         await Assert.That(entry.AffectedColumns).Contains("Value");
 
         var oldValues = Values(entry.OldValues);
         var newValues = Values(entry.NewValues);
         await Assert.That(oldValues["Value"]!.ToString()).IsEqualTo(AuditRedaction.RedactedValue);
         await Assert.That(newValues["Value"]!.ToString()).IsEqualTo(AuditRedaction.RedactedValue);
-        await Assert.That(oldValues["Name"]!.ToString()).IsEqualTo("name");
-        await Assert.That(newValues["Name"]!.ToString()).IsEqualTo("renamed");
+
+        var created = await DbContext.Audit.SingleAsync(a => a.Table == "SecretValue" && a.Type == "Create");
+        await Assert.That(Values(created.NewValues)["EnvironmentId"]!.ToString()).IsEqualTo(environment.Id.ToString());
 
         var all = string.Join(" ", await DbContext.Audit.Select(a => a.OldValues + a.NewValues).ToListAsync());
         await Assert.That(all).DoesNotContain("created-value").And.DoesNotContain("updated-value");
@@ -45,19 +53,22 @@ public class AuditRedactionTest : FeatureTest
     [Test]
     public async Task SecretValue_ChangedToNull_IsLeftOut()
     {
-        var secret = new SecretEntity
+        var value = new SecretValueEntity
         {
-            Name = "name",
             Value = "created-value",
-            Folder = new FolderEntity { Name = "folder" },
+            Secret = new SecretEntity
+            {
+                Name = "name",
+                Folder = new FolderEntity { Name = "folder" },
+            },
         };
-        DbContext.Add(secret);
+        DbContext.Add(value);
         await DbContext.SaveChangesAsync();
 
-        secret.Value = null;
+        value.Value = null;
         await DbContext.SaveChangesAsync();
 
-        var entry = await DbContext.Audit.SingleAsync(a => a.Table == "Secret" && a.Type == "Update");
+        var entry = await DbContext.Audit.SingleAsync(a => a.Table == "SecretValue" && a.Type == "Update");
         await Assert.That(Values(entry.OldValues)["Value"]!.ToString()).IsEqualTo(AuditRedaction.RedactedValue);
         await Assert.That(Values(entry.NewValues)["Value"]).IsNull();
     }
@@ -111,7 +122,8 @@ public class AuditRedactionTest : FeatureTest
             await Assert.That(AuditRedaction.IsRedacted(entity.FindProperty(property)!)).IsEqualTo(expected);
         }
 
-        await AssertRedacted(typeof(SecretEntity), nameof(SecretEntity.Value), true);
+        await AssertRedacted(typeof(SecretValueEntity), nameof(SecretValueEntity.Value), true);
+        await AssertRedacted(typeof(SecretValueEntity), nameof(SecretValueEntity.EnvironmentId), false);
         await AssertRedacted(typeof(SecretEntity), nameof(SecretEntity.Name), false);
         await AssertRedacted(typeof(OneTimeTokenEntity), nameof(OneTimeTokenEntity.Token), true);
         await AssertRedacted(typeof(UserEntity), nameof(UserEntity.PasswordHash), true);

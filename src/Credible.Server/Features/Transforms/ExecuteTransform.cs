@@ -85,7 +85,7 @@ public static class ExecuteTransform
             {
                 // placeholders can be in the input or in the step values; the latter are replaced before the
                 // steps run so that the handlers escape the secret values (e.g. JSON strings)
-                var placeholders = new SecretPlaceholders(_getSecretValue);
+                var placeholders = new SecretPlaceholders(_getSecretValue, request.Environment);
                 try
                 {
                     input = await placeholders.ReplaceAsync(input, cancellationToken);

@@ -16,7 +16,7 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127233140_AddEnvironments";
+    public override string LastMigrationId => "20261128000228_AddSecretValues";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -335,9 +335,6 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("Uid")
                     .HasColumnType("uuid");
 
-                b.Property<string>("Value")
-                    .HasColumnType("text");
-
                 b.HasKey("Id");
 
                 b.HasIndex("FolderId");
@@ -390,6 +387,50 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("SecretId");
 
                 b.ToTable("SecretFile");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretValueEntity", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("Created")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Creator")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<long?>("EnvironmentId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("Modified")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Modifier")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<long>("SecretId")
+                    .HasColumnType("bigint");
+
+                b.Property<Guid>("Uid")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Value")
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EnvironmentId");
+
+                b.HasIndex("SecretId", "EnvironmentId")
+                    .IsUnique();
+
+                b.ToTable("SecretValue");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TokenCertificateEntity", b =>
@@ -1032,6 +1073,24 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Secret");
             });
 
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretValueEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.EnvironmentEntity", "Environment")
+                    .WithMany("SecretValues")
+                    .HasForeignKey("EnvironmentId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
+                    .WithMany("Values")
+                    .HasForeignKey("SecretId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Environment");
+
+                b.Navigation("Secret");
+            });
+
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformStepEntity", b =>
             {
                 b.HasOne("Credible.Server.DataAccess.Entities.TransformEntity", "Transform")
@@ -1148,6 +1207,11 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.EnvironmentEntity", b =>
+            {
+                b.Navigation("SecretValues");
+            });
+
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.FolderEntity", b =>
             {
                 b.Navigation("Children");
@@ -1165,6 +1229,8 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.SecretEntity", b =>
             {
                 b.Navigation("Files");
+
+                b.Navigation("Values");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>

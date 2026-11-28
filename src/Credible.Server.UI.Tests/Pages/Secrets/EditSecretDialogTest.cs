@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Credible.Server.UI.Pages.Secrets.Components;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,8 +16,12 @@ public class EditSecretDialogTest : UiTest
     private const string Module = "./js/FileDownload.js";
 
     private static readonly Guid FileUid = Guid.NewGuid();
+    private static readonly Guid Production = Guid.NewGuid();
+    private static readonly Guid Staging = Guid.NewGuid();
     private static readonly Guid FolderUid = Guid.NewGuid();
     private static readonly Guid SecretUid = Guid.NewGuid();
+
+    private string? _savedRequest;
 
     public EditSecretDialogTest()
     {
@@ -29,10 +34,22 @@ public class EditSecretDialogTest : UiTest
                         FolderUid,
                         "name",
                         "value",
-                        [new SecretFile(FileUid, "file.txt", "text/plain", DateTimeOffset.Now)]
+                        [new SecretFile(FileUid, "file.txt", "text/plain", DateTimeOffset.Now)],
+                        [new SecretEnvironmentValue(Production, "production", "prod value")]
                     ),
                     GeneratedJsonContext.Default.GetSecretResponse
                 ),
+                ("GET", "/api/v1/Environments") => JsonContent.Create(
+                    new ListResponse<EnvironmentListItem>(
+                        2,
+                        [
+                            new EnvironmentListItem(Staging, "staging", null, 1),
+                            new EnvironmentListItem(Production, "production", null, 2),
+                        ]
+                    ),
+                    GeneratedJsonContext.Default.ListResponseEnvironmentListItem
+                ),
+                ("PUT", var path) when path == $"/api/v1/Secrets/{SecretUid}" => Save(request),
                 ("POST", "/connect/ott") => JsonContent.Create("one-time-token", GeneratedJsonContext.Default.String),
                 _ => null,
             }
@@ -97,6 +114,52 @@ public class EditSecretDialogTest : UiTest
         await Assert.That(ToastMessages.Single()).Contains("blocked");
         // the dialog isn't left loading
         await Assert.That(FindByLabel(component, "Download").HasAttribute("disabled")).IsFalse();
+    }
+
+    [Test]
+    public async Task ShowsTheOverrides_AndOffersTheOtherEnvironments()
+    {
+        Context.JSInterop.SetupModule(Module);
+
+        var component = await RenderDialogAsync();
+        component.WaitForElement("[data-override='production']");
+
+        await Assert.That(component.Markup).Contains("Add Override");
+        await Assert.That(component.FindAll("[data-override]")).Count().IsEqualTo(1);
+        await Assert.That(ToastMessages).IsEmpty();
+    }
+
+    [Test]
+    public async Task RemovedOverride_IsLeftOutWhenSaving()
+    {
+        Context.JSInterop.SetupModule(Module);
+
+        var component = await RenderDialogAsync();
+        component.WaitForElement("[data-override='production']");
+        await FindByLabel(component, "Remove production override").ClickAsync(new());
+        await component.Find("form").SubmitAsync();
+
+        component.WaitForState(() => _savedRequest != null);
+        await Assert.That(_savedRequest).Contains("\"overrides\":[]");
+    }
+
+    [Test]
+    public async Task KeptOverride_IsSaved()
+    {
+        Context.JSInterop.SetupModule(Module);
+
+        var component = await RenderDialogAsync();
+        component.WaitForElement("[data-override='production']");
+        await component.Find("form").SubmitAsync();
+
+        component.WaitForState(() => _savedRequest != null);
+        await Assert.That(_savedRequest).Contains(Production.ToString()).And.Contains("prod value");
+    }
+
+    private HttpContent Save(HttpRequestMessage request)
+    {
+        _savedRequest = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+        return new StringContent("");
     }
 
     private async Task<IRenderedComponent<FluentProviders>> RenderDialogAsync()

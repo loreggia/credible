@@ -146,8 +146,10 @@ or as environment variables (e.g. pipeline secrets), or in an `appsettings.json`
 Environments (e.g. `development`, `staging`, `production`) are managed in the admin UI; users need a role with Write
 on Environments to change them, and everyone can list them. `environment list` writes their names, one per line.
 
-`--environment` (`-e`) picks the environment whose secret values the commands read. Without it, the default values
-are read. Overriding values per environment is not available yet.
+A secret has a default value and can override it per environment, e.g. a different connection string in
+`production`. `--environment` (`-e`) picks the environment whose values `secret get`, `secret set-env-var` and
+`transform` (for its placeholders) read: the environment's override if the secret has one, else the default value.
+Without it, the default values are read. An unknown environment name fails like a missing secret.
 
 ### Secrets
 

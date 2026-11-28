@@ -29,7 +29,8 @@ public static class UpdateSecret
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var query = await _dbContext
-                .Secrets.Select(s => new { Secret = s, FolderUid = s.Folder.Uid })
+                .Secrets.Include(s => s.Values)
+                .Select(s => new { Secret = s, FolderUid = s.Folder.Uid })
                 .FirstOrDefaultAsync(x => x.Secret.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound();
 
@@ -42,7 +43,11 @@ public static class UpdateSecret
             var secret = query.Secret;
 
             secret.Name = request.Name;
-            secret.Value = request.Value;
+            SecretValues.SetDefault(secret, request.Value);
+            if (request.Overrides != null)
+            {
+                await SecretValues.SetOverridesAsync(_dbContext, secret, request.Overrides, cancellationToken);
+            }
 
             // delete files
             if (request.DeletedFiles != null)
@@ -69,6 +74,7 @@ public static class UpdateSecret
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
             RuleFor(x => x.Name).NotEmpty();
+            SecretValues.AddRules(this, x => x.Overrides);
         }
     }
 }

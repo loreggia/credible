@@ -10,6 +10,7 @@ namespace Credible.Server.UI.Pages.Secrets.Components;
 public partial class SecretsList
 {
     private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
+    private Guid? _environmentUid;
     private FluentDataGrid<Secret>? _grid;
     private bool _isLoading;
     private Guid? _prevFolderId;
@@ -42,6 +43,12 @@ public partial class SecretsList
     private async Task CreateAsync()
     {
         await ShowEditDialogAsync("Create Secret", null);
+    }
+
+    private async Task EnvironmentChangedAsync(Guid? environmentUid)
+    {
+        _environmentUid = environmentUid;
+        await RefreshAsync();
     }
 
     private async Task DeleteAsync(Secret secret)
@@ -96,6 +103,7 @@ public partial class SecretsList
                 PageIndex = gridRequest.GetPageIndex(),
                 PageSize = gridRequest.GetPageSize(),
                 Filter = _searchValue,
+                EnvironmentUid = _environmentUid,
             };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<SecretListItem>>(
                 "Secrets",
@@ -106,7 +114,12 @@ public partial class SecretsList
             if (response?.Items != null)
             {
                 return response
-                    .Items.Select(i => new Secret(folderUid) { Uid = i.Uid, Name = i.Name })
+                    .Items.Select(i => new Secret(folderUid)
+                    {
+                        Uid = i.Uid,
+                        Name = i.Name,
+                        ValueSource = i.ValueSource,
+                    })
                     .ToGridResult(response.TotalCount);
             }
         }

@@ -10,13 +10,20 @@
               OptionValue="@(o => o!.Uid)"
               Value="@Value"
               ValueChanged="@ValueChanged"
-              Disabled="@(_options.Count == 0)" />
+              Disabled="@(_options.Count == 0)"
+              @attributes="@AdditionalAttributes" />
 
 @code
 {
     public const string DefaultText = "Default";
 
     private List<EnvironmentOption> _options = [];
+
+    /// <summary>
+    /// Attributes for the select, e.g. an <c>aria-label</c> where there's no label.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;

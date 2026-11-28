@@ -23,6 +23,9 @@ public sealed class ApiException : Exception
     public static ApiException BadRequest(string message = "Bad request", params string[] errors) =>
         new(HttpStatusCode.BadRequest, message, errors);
 
+    public static ApiException Conflict(string message = "Conflict", params string[] errors) =>
+        new(HttpStatusCode.Conflict, message, errors);
+
     public static ApiException Error(string message = "Unknown error", params string[] errors) =>
         new(HttpStatusCode.InternalServerError, message, errors);
 

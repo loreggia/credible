@@ -42,12 +42,13 @@ public static class CreateSecret
                 cancellationToken
             ) ?? throw ApiException.NotFound($"Folder {request.FolderUid} not found.");
 
-            var secret = new SecretEntity
+            var secret = new SecretEntity { Folder = folder, Name = request.Name };
+            SecretValues.SetDefault(secret, request.Value);
+            if (request.Overrides != null)
             {
-                Folder = folder,
-                Name = request.Name,
-                Value = request.Value,
-            };
+                await SecretValues.SetOverridesAsync(_dbContext, secret, request.Overrides, cancellationToken);
+            }
+
             await _dbContext.Secrets.AddAsync(secret, cancellationToken);
 
             await request.HandleSecretFileUpload(_dbContext, secret, cancellationToken);
@@ -64,6 +65,7 @@ public static class CreateSecret
         {
             RuleFor(x => x.FolderUid).NotEqual(Guid.Empty);
             RuleFor(x => x.Name).NotEmpty();
+            SecretValues.AddRules(this, x => x.Overrides);
         }
     }
 }

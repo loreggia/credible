@@ -19,6 +19,11 @@ public class EnvironmentEntity : Entity
     [MaxLength(EnvironmentNames.MaxLength)]
     public string NormalizedName { get; set; } = null!;
 
+    /// <summary>
+    /// The secret values overridden for this environment.
+    /// </summary>
+    public List<SecretValueEntity> SecretValues { get; set; } = [];
+
     public int SortOrder { get; set; }
 
     public static string Normalize(string name) => name.ToUpperInvariant();

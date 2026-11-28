@@ -52,7 +52,8 @@ public sealed class GetSecretFileCommand : Command
             var fileName = parseResult.GetValue(FileOption);
             var outPath = parseResult.GetValue(OutOption);
 
-            var secretValue = await _apiClient.GetSecretValueAsync(secretPath, ct);
+            // files don't depend on the environment (yet), so the secret is looked up without one
+            var secretValue = await _apiClient.GetSecretValueAsync(secretPath, null, ct);
             var secret = await _apiClient.GetSecretAsync(secretValue.Uid, ct);
 
             var file = SecretFileTarget.SelectFile(secret.Files, fileName, out var error);
