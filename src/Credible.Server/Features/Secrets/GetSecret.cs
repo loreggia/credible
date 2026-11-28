@@ -35,26 +35,22 @@ public static class GetSecret
                 {
                     s.Uid,
                     s.Name,
-                    Value = s.Values.Where(v => v.EnvironmentId == null).Select(v => v.Value).FirstOrDefault(),
-                    Overrides = s
-                        .Values.Where(v => v.Environment != null)
-                        .OrderBy(v => v.Environment!.SortOrder)
+                    s.Kind,
+                    FolderUid = s.Folder.Uid,
+                    // the files' content isn't loaded, only its size
+                    Values = s
+                        .Values.OrderBy(v => v.Environment == null ? -1 : v.Environment.SortOrder)
                         .ThenBy(v => v.Environment!.NormalizedName)
                         .Select(v => new
                         {
-                            v.Environment!.Uid,
-                            v.Environment.Name,
+                            EnvironmentUid = v.Environment == null ? (Guid?)null : v.Environment.Uid,
+                            EnvironmentName = v.Environment!.Name,
                             v.Value,
+                            v.FileName,
+                            v.ContentType,
+                            Size = v.Content == null ? 0 : v.Content.Length,
                         })
                         .ToList(),
-                    FolderUid = s.Folder.Uid,
-                    Files = s.Files.Select(f => new
-                    {
-                        f.Uid,
-                        f.Name,
-                        f.ContentType,
-                        f.Created,
-                    }),
                 })
                 .SingleOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound("The secret does not exist.");
@@ -65,13 +61,28 @@ public static class GetSecret
                 cancellationToken
             );
 
+            SecretFileInfo? FileOf(string? fileName, string? contentType, long size) =>
+                fileName == null ? null : new SecretFileInfo(fileName, contentType ?? "application/octet-stream", size);
+
+            var defaultValue = secret.Values.FirstOrDefault(v => v.EnvironmentUid == null);
             return new GetSecretResponse(
                 secret.Uid,
                 secret.FolderUid,
                 secret.Name,
-                secret.Value,
-                secret.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.Created)).ToList(),
-                secret.Overrides.Select(o => new SecretEnvironmentValue(o.Uid, o.Name, o.Value)).ToList()
+                secret.Kind,
+                defaultValue?.Value,
+                defaultValue == null
+                    ? null
+                    : FileOf(defaultValue.FileName, defaultValue.ContentType, defaultValue.Size),
+                secret
+                    .Values.Where(v => v.EnvironmentUid != null)
+                    .Select(v => new SecretEnvironmentValue(
+                        v.EnvironmentUid!.Value,
+                        v.EnvironmentName,
+                        v.Value,
+                        FileOf(v.FileName, v.ContentType, v.Size)
+                    ))
+                    .ToList()
             );
         }
     }

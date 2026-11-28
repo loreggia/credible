@@ -1,6 +1,7 @@
 using System.Text;
 using Credible.CLI.Api;
 using Credible.CLI.Configuration;
+using Credible.Shared.Models.Secrets;
 
 namespace Credible.CLI.Commands.Secret;
 
@@ -103,6 +104,11 @@ public sealed class GetSecretCommand : Command
             _logger.LogDebug("Getting secret {name} as {format}.", secret, format);
 
             var result = await _apiClient.GetSecretValueAsync(secret, _options.Value.Name, ct);
+            if (result.Kind == SecretKind.File)
+            {
+                _logger.LogError("{name} is a file secret, use 'secret get-file' to download it.", secret);
+                return Globals.ExitCodes.InvalidArgument;
+            }
             var value = result.Value ?? string.Empty;
 
             // stdout is for the secret only (logs go to stderr), always UTF-8 and without a BOM, so it can be piped

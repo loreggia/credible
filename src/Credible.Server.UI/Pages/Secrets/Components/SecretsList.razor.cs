@@ -4,11 +4,13 @@ using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+using Microsoft.JSInterop;
 
 namespace Credible.Server.UI.Pages.Secrets.Components;
 
-public partial class SecretsList
+public partial class SecretsList : IAsyncDisposable
 {
+    private IJSObjectReference? _fileDownloadModule;
     private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
     private Guid? _environmentUid;
     private FluentDataGrid<Secret>? _grid;
@@ -26,6 +28,9 @@ public partial class SecretsList
     public HttpClient HttpClient { get; set; } = null!;
 
     [Inject]
+    public IJSRuntime JsRuntime { get; set; } = null!;
+
+    [Inject]
     public INotificationService Notifications { get; set; } = null!;
 
     protected override async Task OnParametersSetAsync()
@@ -40,9 +45,51 @@ public partial class SecretsList
         await base.OnParametersSetAsync();
     }
 
+    public async ValueTask DisposeAsync()
+    {
+        if (_fileDownloadModule != null)
+        {
+            await _fileDownloadModule.DisposeAsync();
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("Create Secret", null);
+        await ShowEditDialogAsync("Create Secret", null, SecretKind.Value);
+    }
+
+    /// <summary>
+    /// Downloads the file of a file secret in the list's environment, with a one-time token.
+    /// </summary>
+    private async Task DownloadAsync(Secret secret)
+    {
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            // the module is only needed by lists with file secrets, so it's imported on the first download
+            _fileDownloadModule ??= await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/FileDownload.js");
+
+            var environment = await GetEnvironmentNameAsync();
+            var ott = await HttpClient.GetOneTimeTokenAsync();
+            var baseAddress = HttpClient.BaseAddress?.ToString().TrimEnd('/');
+            await _fileDownloadModule.InvokeVoidAsync(
+                "triggerFileDownload",
+                SecretFileUrls.Get(baseAddress, secret.Uid!.Value, environment, ott),
+                secret.ListFile?.FileName ?? secret.Name
+            );
+        }
+        catch (Exception ex)
+        {
+            await Notifications.HandleExceptionAsync(ex);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     private async Task EnvironmentChangedAsync(Guid? environmentUid)
@@ -86,7 +133,25 @@ public partial class SecretsList
 
     private async Task EditAsync(Secret secret)
     {
-        await ShowEditDialogAsync("Edit Secret", secret.Uid);
+        await ShowEditDialogAsync(
+            secret.Kind == SecretKind.File ? "Edit File" : "Edit Secret",
+            secret.Uid,
+            secret.Kind
+        );
+    }
+
+    private async Task<string?> GetEnvironmentNameAsync()
+    {
+        if (_environmentUid is not { } uid)
+        {
+            return null;
+        }
+
+        var environments = await HttpClient.GetFromJsonAsync(
+            "Environments",
+            GeneratedJsonContext.Default.ListResponseEnvironmentListItem
+        );
+        return environments?.Items.FirstOrDefault(e => e.Uid == uid)?.Name;
     }
 
     private async ValueTask<GridItemsProviderResult<Secret>> GetDataAsync(GridItemsProviderRequest<Secret> gridRequest)
@@ -119,6 +184,8 @@ public partial class SecretsList
                         Uid = i.Uid,
                         Name = i.Name,
                         ValueSource = i.ValueSource,
+                        Kind = i.Kind,
+                        ListFile = i.File,
                     })
                     .ToGridResult(response.TotalCount);
             }
@@ -140,6 +207,11 @@ public partial class SecretsList
         }
     }
 
+    private async Task UploadAsync()
+    {
+        await ShowEditDialogAsync("Upload File", null, SecretKind.File);
+    }
+
     private async Task SearchValueChangedAsync(string? value)
     {
         _searchValue = value;
@@ -147,7 +219,7 @@ public partial class SecretsList
         await RefreshAsync();
     }
 
-    private async Task ShowEditDialogAsync(string title, Guid? secretUid)
+    private async Task ShowEditDialogAsync(string title, Guid? secretUid, SecretKind kind)
     {
         if (FolderUid == null)
         {
@@ -162,6 +234,7 @@ public partial class SecretsList
             options.Size = DialogSize.Medium;
             options.Parameters.Add(nameof(EditSecretDialog.SecretUid), secretUid);
             options.Parameters.Add(nameof(EditSecretDialog.FolderUid), folderUid);
+            options.Parameters.Add(nameof(EditSecretDialog.Kind), kind);
         });
         await RefreshAsync();
     }

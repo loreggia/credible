@@ -6,6 +6,7 @@ using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Credible.Server.Features.Secrets;
 
@@ -14,12 +15,19 @@ public static class CreateSecret
     public sealed class Handler : IRequestHandler<CreateSecretRequest, CreateSecretResponse>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IOptions<SecretsOptions> _options;
         private readonly IPermissionService _permissionService;
         private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService, RequestValidator validator)
+        public Handler(
+            ApplicationDbContext dbContext,
+            IOptions<SecretsOptions> options,
+            IPermissionService permissionService,
+            RequestValidator validator
+        )
         {
             _dbContext = dbContext;
+            _options = options;
             _permissionService = permissionService;
             _validator = validator;
         }
@@ -42,17 +50,23 @@ public static class CreateSecret
                 cancellationToken
             ) ?? throw ApiException.NotFound($"Folder {request.FolderUid} not found.");
 
-            var secret = new SecretEntity { Folder = folder, Name = request.Name };
-            SecretValues.SetDefault(secret, request.Value);
-            if (request.Overrides != null)
+            var secret = new SecretEntity
             {
-                await SecretValues.SetOverridesAsync(_dbContext, secret, request.Overrides, cancellationToken);
-            }
+                Folder = folder,
+                Name = request.Name,
+                Kind = request.Kind,
+            };
+            await SecretValues.SetAsync(
+                _dbContext,
+                secret,
+                request.Value,
+                request.Overrides,
+                request.Files as IFormFileCollection,
+                _options.Value.MaxFileSize,
+                cancellationToken
+            );
 
             await _dbContext.Secrets.AddAsync(secret, cancellationToken);
-
-            await request.HandleSecretFileUpload(_dbContext, secret, cancellationToken);
-
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return new CreateSecretResponse(secret.Uid, secret.Name);
@@ -65,6 +79,7 @@ public static class CreateSecret
         {
             RuleFor(x => x.FolderUid).NotEqual(Guid.Empty);
             RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.Kind).IsInEnum();
             SecretValues.AddRules(this, x => x.Overrides);
         }
     }

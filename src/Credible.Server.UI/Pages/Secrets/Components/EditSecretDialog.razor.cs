@@ -6,18 +6,14 @@ using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Secrets;
-using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
-using SecretFile = Credible.Server.UI.Pages.Secrets.Models.SecretFile;
 
 namespace Credible.Server.UI.Pages.Secrets.Components;
 
 public partial class EditSecretDialog : IAsyncDisposable
 {
-    private readonly List<Guid> _deletedFiles = [];
     private List<EnvironmentListItem> _environments = [];
     private Guid? _newOverrideEnvironment;
-    private readonly string _fileInputId = $"file-input-{Guid.NewGuid():N}";
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private string? _baseAddress;
     private IJSObjectReference? _fileDownloadModule;
@@ -35,6 +31,12 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     [CascadingParameter]
     public IDialogInstance Dialog { get; set; } = null!;
+
+    /// <summary>
+    /// What a new secret holds; an existing secret keeps its kind.
+    /// </summary>
+    [Parameter]
+    public SecretKind Kind { get; set; }
 
     [Parameter]
     public Guid? SecretUid { get; set; }
@@ -104,25 +106,21 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     private Task CancelAsync() => Dialog.CancelAsync();
 
-    private void DeleteFile(SecretFile file)
-    {
-        if (_secret == null)
-        {
-            return;
-        }
-
-        _secret.Files.Remove(file);
-        if (file.Uid != null)
-        {
-            _deletedFiles.Add(file.Uid.Value);
-        }
-    }
-
-    private async Task DownloadFile(SecretFile file)
+    /// <summary>
+    /// Downloads a saved file with a one-time token, so the browser downloads it directly.
+    /// </summary>
+    /// <param name="environment">The environment whose file is downloaded, or null for the default.</param>
+    /// <param name="file">The file.</param>
+    private async Task DownloadFile(string? environment, SecretFileValue file)
     {
         if (_fileDownloadModule == null)
         {
             await Notifications.ShowErrorAsync("File download is not available.");
+            return;
+        }
+
+        if (_secret?.Uid is not { } uid)
+        {
             return;
         }
 
@@ -132,8 +130,8 @@ public partial class EditSecretDialog : IAsyncDisposable
             StateHasChanged();
 
             var ott = await HttpClient.GetOneTimeTokenAsync();
-            var fileUrl = $"{_baseAddress}/Secrets/File/{file.Uid}?ott={ott}";
-            await _fileDownloadModule.InvokeVoidAsync("triggerFileDownload", fileUrl, file.Name);
+            var fileUrl = SecretFileUrls.Get(_baseAddress, uid, environment, ott);
+            await _fileDownloadModule.InvokeVoidAsync("triggerFileDownload", fileUrl, file.FileName);
         }
         catch (Exception ex)
         {
@@ -149,7 +147,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     {
         if (SecretUid == null)
         {
-            _secret = new Secret(FolderUid);
+            _secret = new Secret(FolderUid, Kind);
             return;
         }
 
@@ -164,20 +162,19 @@ public partial class EditSecretDialog : IAsyncDisposable
             );
             if (response != null)
             {
-                _secret = new Secret(
-                    response.Uid,
-                    response.FolderUid,
-                    response.Name,
-                    response.Value,
-                    response.Files.Select(x => new SecretFile(x.Uid, x.Name, x.ContentType, x.UploadDate))
-                );
-                _secret.Overrides.AddRange(
-                    (response.Overrides ?? []).Select(o => new SecretOverride(
-                        o.EnvironmentUid,
-                        o.EnvironmentName,
-                        o.Value
-                    ))
-                );
+                _secret = new Secret(response.FolderUid, response.Kind)
+                {
+                    Uid = response.Uid,
+                    Name = response.Name,
+                    Value = response.Value,
+                };
+                _secret.File.Saved = response.File;
+                foreach (var o in response.Overrides)
+                {
+                    var secretOverride = new SecretOverride(o.EnvironmentUid, o.EnvironmentName, o.Value);
+                    secretOverride.File.Saved = o.File;
+                    _secret.Overrides.Add(secretOverride);
+                }
             }
             else
             {
@@ -231,34 +228,31 @@ public partial class EditSecretDialog : IAsyncDisposable
             HttpResponseMessage response;
             using var content = new MultipartFormDataContent();
 
-            foreach (var file in _secret.Files.Where(f => f.FileUpload != null))
+            var isFile = _secret.Kind == SecretKind.File;
+            if (isFile)
             {
-                var fileContent = new StreamContent(file.FileUpload!.OpenReadStream(1024 * 1024 * 5))
+                // the new files, each in a part named after its environment (or the default)
+                AddUpload(content, SecretFileParts.Default, _secret.File);
+                foreach (var o in _secret.Overrides)
                 {
-                    Headers = { ContentType = new MediaTypeHeaderValue(file.ContentType) },
-                };
-                content.Add(fileContent, nameof(CreateSecretRequest.Files), file.Name);
+                    AddUpload(content, SecretFileParts.ForEnvironment(o.EnvironmentUid), o.File);
+                }
             }
 
             var overrides = _secret
-                .Overrides.Select(o => new SecretValueOverride(o.EnvironmentUid, o.Value ?? ""))
+                .Overrides.Select(o => new SecretValueOverride(o.EnvironmentUid, isFile ? null : o.Value ?? ""))
                 .ToList();
+            var value = isFile ? null : _secret.Value;
 
             if (_secret.Uid == null)
             {
-                var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, _secret.Value, overrides);
+                var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, value, overrides, _secret.Kind);
                 content.Add(JsonContent.Create(request, GeneratedJsonContext.Default.CreateSecretRequest), "request");
                 response = await HttpClient.PostAsync("Secrets", content);
             }
             else
             {
-                var request = new UpdateSecretRequest(
-                    _secret.Uid.Value,
-                    _secret.Name!,
-                    _secret.Value,
-                    _deletedFiles,
-                    overrides
-                );
+                var request = new UpdateSecretRequest(_secret.Uid.Value, _secret.Name!, value, overrides);
                 content.Add(JsonContent.Create(request, GeneratedJsonContext.Default.UpdateSecretRequest), "request");
                 response = await HttpClient.PutAsync($"Secrets/{_secret.Uid}", content);
             }
@@ -282,14 +276,17 @@ public partial class EditSecretDialog : IAsyncDisposable
         }
     }
 
-    private void UploadFiles(InputFileChangeEventArgs e)
+    private static void AddUpload(MultipartFormDataContent content, string part, SecretFileValue file)
     {
-        if (_secret == null)
+        if (file.Upload is not { } upload)
         {
             return;
         }
 
-        var files = e.GetMultipleFiles().Select(f => new SecretFile(f));
-        _secret.Files.AddRange(files);
+        var fileContent = new ByteArrayContent(upload.Content)
+        {
+            Headers = { ContentType = new MediaTypeHeaderValue(upload.ContentType) },
+        };
+        content.Add(fileContent, part, upload.Name);
     }
 }

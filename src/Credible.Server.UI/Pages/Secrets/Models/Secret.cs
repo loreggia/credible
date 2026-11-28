@@ -1,37 +1,43 @@
 using System.ComponentModel.DataAnnotations;
 using Credible.Shared.Models.Secrets;
-using Microsoft.AspNetCore.Components.Forms;
 
 namespace Credible.Server.UI.Pages.Secrets.Models;
 
 public class Secret
 {
-    public Secret(Guid folderUid)
+    public Secret(Guid folderUid, SecretKind kind = SecretKind.Value)
     {
         FolderUid = folderUid;
+        Kind = kind;
     }
 
-    public Secret(Guid? uid, Guid folderUid, string name, string? value, IEnumerable<SecretFile> files)
-    {
-        Uid = uid;
-        FolderUid = folderUid;
-        Name = name;
-        Value = value;
+    /// <summary>
+    /// The default file of a file secret.
+    /// </summary>
+    public SecretFileValue File { get; } = new();
 
-        Files.AddRange(files);
-    }
+    /// <summary>
+    /// A file secret's file in the list's environment.
+    /// </summary>
+    public SecretFileInfo? ListFile { get; set; }
 
-    public List<SecretFile> Files { get; } = [];
+    public Guid FolderUid { get; }
+
+    public SecretKind Kind { get; set; }
+
+    [Required]
+    public string? Name { get; set; }
 
     /// <summary>
     /// The values overridden per environment.
     /// </summary>
     public List<SecretOverride> Overrides { get; } = [];
-    public Guid FolderUid { get; }
 
-    [Required]
-    public string? Name { get; set; }
     public Guid? Uid { get; set; }
+
+    /// <summary>
+    /// The default value of a value secret.
+    /// </summary>
     public string? Value { get; set; }
 
     /// <summary>
@@ -56,29 +62,43 @@ public class SecretOverride
 
     public string EnvironmentName { get; }
 
+    /// <summary>
+    /// The file for the environment, for a file secret.
+    /// </summary>
+    public SecretFileValue File { get; } = new();
+
+    /// <summary>
+    /// The value for the environment, for a value secret.
+    /// </summary>
     public string? Value { get; set; }
 }
 
-public class SecretFile
+/// <summary>
+/// A file of a file secret: the saved one, and a new one that replaces it when the secret is saved.
+/// </summary>
+public class SecretFileValue
 {
-    public SecretFile(IBrowserFile fileUpload)
-    {
-        FileUpload = fileUpload;
-        Name = fileUpload.Name;
-        ContentType = fileUpload.ContentType;
-    }
+    /// <summary>
+    /// The file that's saved, or null for none.
+    /// </summary>
+    public SecretFileInfo? Saved { get; set; }
 
-    public SecretFile(Guid uid, string name, string contentType, DateTimeOffset uploadDate)
-    {
-        Uid = uid;
-        Name = name;
-        ContentType = contentType;
-        UploadDate = uploadDate;
-    }
+    /// <summary>
+    /// The file that's uploaded when the secret is saved, or null to keep <see cref="Saved"/>.
+    /// </summary>
+    public SecretFileUpload? Upload { get; set; }
 
-    public string ContentType { get; }
-    public IBrowserFile? FileUpload { get; }
-    public string Name { get; }
-    public Guid? Uid { get; }
-    public DateTimeOffset? UploadDate { get; }
+    public bool IsEmpty => Saved == null && Upload == null;
+
+    public string? FileName => Upload?.Name ?? Saved?.FileName;
+
+    public long? Size => Upload?.Content.Length ?? Saved?.Size;
 }
+
+/// <summary>
+/// A chosen file, read into memory when it's chosen.
+/// </summary>
+/// <param name="Name">The file's name.</param>
+/// <param name="ContentType">The file's media type.</param>
+/// <param name="Content">The file's content.</param>
+public sealed record SecretFileUpload(string Name, string ContentType, byte[] Content);

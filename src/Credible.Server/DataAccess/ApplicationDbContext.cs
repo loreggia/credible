@@ -22,8 +22,6 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     public DbSet<RolePermissionEntity> RolePermissions { get; set; } = null!;
 
-    public DbSet<SecretFileEntity> SecretFiles { get; set; } = null!;
-
     public DbSet<SecretEntity> Secrets { get; set; } = null!;
 
     public DbSet<SecretValueEntity> SecretValues { get; set; } = null!;
@@ -98,13 +96,6 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             // one value per secret and environment; providers that treat nulls as distinct allow several defaults
             // here, which the handlers prevent
             t.HasIndex(v => new { v.SecretId, v.EnvironmentId }).IsUnique();
-        });
-
-        builder.Entity<SecretFileEntity>(t =>
-        {
-            t.ToTable("SecretFile");
-
-            t.HasOne(f => f.Secret).WithMany(s => s.Files).OnDelete(DeleteBehavior.Cascade).IsRequired();
         });
 
         builder.Entity<TokenCertificateEntity>(t =>

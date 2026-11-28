@@ -69,11 +69,13 @@ public class SecretEnvironmentValuesTest : FeatureTest
         );
 
         var production = await GetValue.HandleAsync(new GetSecretValueRequest("Apps/Db", "production"));
-        var staging = await GetValue.HandleAsync(new GetSecretValueRequest("Apps/Db", "staging"));
 
         await Assert.That(production.Value).IsEqualTo("prod");
-        await Assert.That(staging.Value).IsNull();
-        await Assert.That(staging.Source).IsEqualTo(SecretValueSource.None);
+        var exception = await Assert.ThrowsAsync<ApiException>(() =>
+            GetValue.HandleAsync(new GetSecretValueRequest("Apps/Db", "staging"))
+        );
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert.That(exception.Message).IsEqualTo("The secret Apps/Db has no value for staging.");
     }
 
     [Test]
@@ -120,7 +122,7 @@ public class SecretEnvironmentValuesTest : FeatureTest
 
         await Assert.That(detail.Value).IsEqualTo("default");
         await Assert
-            .That(detail.Overrides!.Select(o => $"{o.EnvironmentName}={o.Value}"))
+            .That(detail.Overrides.Select(o => $"{o.EnvironmentName}={o.Value}"))
             .IsEquivalentTo(["staging=stage", "production=prod"], CollectionOrdering.Matching);
     }
 
@@ -132,12 +134,12 @@ public class SecretEnvironmentValuesTest : FeatureTest
         );
 
         await UpdateSecret.HandleAsync(
-            new UpdateSecretRequest(created.Uid, "Db", "default", null, [new SecretValueOverride(_staging, "stage")])
+            new UpdateSecretRequest(created.Uid, "Db", "default", [new SecretValueOverride(_staging, "stage")])
         );
 
         await Assert.That(await OverridesAsync(created.Uid)).IsEquivalentTo(["staging=stage"]);
 
-        await UpdateSecret.HandleAsync(new UpdateSecretRequest(created.Uid, "Db", "new default", null));
+        await UpdateSecret.HandleAsync(new UpdateSecretRequest(created.Uid, "Db", "new default"));
 
         await Assert.That(await OverridesAsync(created.Uid)).IsEquivalentTo(["staging=stage"]);
         var value = await GetValue.HandleAsync(new GetSecretValueRequest("Apps/Db"));
@@ -149,7 +151,7 @@ public class SecretEnvironmentValuesTest : FeatureTest
     {
         var created = await CreateSecret.HandleAsync(new CreateSecretRequest(_folderUid, "Db", "default"));
 
-        await UpdateSecret.HandleAsync(new UpdateSecretRequest(created.Uid, "Db", null, null));
+        await UpdateSecret.HandleAsync(new UpdateSecretRequest(created.Uid, "Db", null));
 
         await Assert.That(await DbContext.SecretValues.AnyAsync()).IsFalse();
     }
@@ -167,11 +169,15 @@ public class SecretEnvironmentValuesTest : FeatureTest
                 )
             )
         );
-        await Assert.ThrowsAsync<ValidationException>(() =>
-            CreateSecret.HandleAsync(
-                new CreateSecretRequest(_folderUid, "Db", null, [new SecretValueOverride(_production, null)])
+        // a value secret's override needs a value
+        await Assert
+            .ThrowsAsync<ApiException>(() =>
+                CreateSecret.HandleAsync(
+                    new CreateSecretRequest(_folderUid, "Db", null, [new SecretValueOverride(_production, null)])
+                )
             )
-        );
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.BadRequest);
         await Assert
             .ThrowsAsync<ApiException>(() =>
                 CreateSecret.HandleAsync(

@@ -96,9 +96,13 @@ public sealed class CliTestHost : IDisposable
 
     public sealed class FakeApiClient : IApiClient
     {
-        public Dictionary<string, GetSecretResponse> Secrets { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, FakeSecret> Secrets { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-        public Dictionary<Guid, byte[]> Files { get; } = new();
+        /// <summary>
+        /// Files overridden per environment, by secret path and environment name.
+        /// </summary>
+        public Dictionary<(string Path, string Environment), (string Name, byte[] Content)> FileOverrides { get; } =
+            new();
 
         public Dictionary<string, ExecuteTransformResponse> Transforms { get; } = new();
 
@@ -135,26 +139,42 @@ public sealed class CliTestHost : IDisposable
 
         public Uri? BaseAddress => new("https://credible.test");
 
-        public GetSecretResponse AddSecret(string path, string? value, params (string Name, byte[] Content)[] files)
+        public FakeSecret AddSecret(string path, string? value)
         {
-            var secretFiles = files
-                .Select(f =>
-                {
-                    var uid = Guid.NewGuid();
-                    Files[uid] = f.Content;
-                    return new SecretFile(uid, f.Name, "application/octet-stream", DateTimeOffset.Now);
-                })
-                .ToList();
-
-            var secret = new GetSecretResponse(Guid.NewGuid(), Guid.NewGuid(), path.Split('/')[^1], value, secretFiles);
+            var secret = new FakeSecret(Guid.NewGuid(), path.Split('/')[^1], value, null, null);
             Secrets[path] = secret;
             return secret;
         }
 
-        public async Task DownloadSecretFileAsync(Guid fileUid, Stream destination, CancellationToken ct = default)
+        public FakeSecret AddFileSecret(string path, string fileName, byte[] content)
+        {
+            var secret = new FakeSecret(Guid.NewGuid(), path.Split('/')[^1], null, fileName, content);
+            Secrets[path] = secret;
+            return secret;
+        }
+
+        /// <summary>
+        /// The environment of each file that was downloaded.
+        /// </summary>
+        public List<string?> DownloadEnvironments { get; } = [];
+
+        public async Task DownloadSecretFileAsync(
+            Guid secretUid,
+            string? environment,
+            Stream destination,
+            CancellationToken ct = default
+        )
         {
             ThrowIfError();
-            var content = Files.GetValueOrDefault(fileUid) ?? throw NotFound("The file does not exist.");
+            DownloadEnvironments.Add(environment);
+            var (path, secret) = Secrets.FirstOrDefault(s => s.Value.Uid == secretUid);
+            var content = (path, secret) switch
+            {
+                (null, _) => throw NotFound("The secret does not exist."),
+                _ when environment != null && FileOverrides.TryGetValue((path, environment), out var file) =>
+                    file.Content,
+                _ => secret.Content ?? throw NotFound("The secret has no file."),
+            };
 
             if (FailDownloadAfterBytes is { } bytes)
             {
@@ -206,14 +226,6 @@ public sealed class CliTestHost : IDisposable
             );
         }
 
-        public Task<GetSecretResponse> GetSecretAsync(Guid uid, CancellationToken ct = default)
-        {
-            ThrowIfError();
-            return Task.FromResult(
-                Secrets.Values.FirstOrDefault(s => s.Uid == uid) ?? throw NotFound("The secret does not exist.")
-            );
-        }
-
         /// <summary>
         /// Values overridden per environment, by secret path and environment name.
         /// </summary>
@@ -233,6 +245,24 @@ public sealed class CliTestHost : IDisposable
             ThrowIfError();
             ValueEnvironments.Add(environment);
             var secret = Secrets.GetValueOrDefault(path) ?? throw NotFound($"The secret {path} does not exist.");
+            if (secret.FileName is not null)
+            {
+                var (name, content, source) =
+                    environment != null && FileOverrides.TryGetValue((path, environment), out var file)
+                        ? (file.Name, file.Content, SecretValueSource.Override)
+                        : (secret.FileName, secret.Content!, SecretValueSource.Default);
+                return Task.FromResult(
+                    new GetSecretValueResponse(
+                        secret.Uid,
+                        secret.Name,
+                        null,
+                        source,
+                        SecretKind.File,
+                        new SecretFileInfo(name, "application/octet-stream", content.Length)
+                    )
+                );
+            }
+
             return Task.FromResult(
                 environment != null && Overrides.TryGetValue((path, environment), out var overridden)
                     ? new GetSecretValueResponse(secret.Uid, secret.Name, overridden, SecretValueSource.Override)
@@ -256,6 +286,11 @@ public sealed class CliTestHost : IDisposable
             }
         }
     }
+
+    /// <summary>
+    /// A secret of the fake API: a value secret, or a file secret when it has a file name.
+    /// </summary>
+    public sealed record FakeSecret(Guid Uid, string Name, string? Value, string? FileName, byte[]? Content);
 
     public sealed class LogCollector : ILoggerProvider
     {

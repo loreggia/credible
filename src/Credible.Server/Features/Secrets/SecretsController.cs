@@ -12,12 +12,17 @@ public class SecretsController : ApiController
     [HttpPost]
     public async Task<CreateSecretResponse> CreateAsync(
         [FromMultipartJson] CreateSecretRequest request,
-        [FromForm] IFormFileCollection files,
         [FromServices] CreateSecret.Handler handler,
         CancellationToken cancellationToken
     )
     {
-        return await handler.HandleAsync(request with { Files = files }, cancellationToken);
+        return await handler.HandleAsync(
+            request with
+            {
+                Files = await GetFilesAsync(cancellationToken),
+            },
+            cancellationToken
+        );
     }
 
     [HttpDelete("{uid:guid}")]
@@ -31,7 +36,7 @@ public class SecretsController : ApiController
     }
 
     /// <summary>
-    /// Downloads a secret file, authenticated either with the bearer token like the rest of the API (e.g. the CLI), or
+    /// Downloads the file of a file secret for an environment, authenticated either with the bearer token like the rest of the API (e.g. the CLI), or
     /// with a one-time token in the query string, so the admin UI can download files with a plain browser link instead
     /// of loading them into memory via JS first.
     /// </summary>
@@ -41,11 +46,12 @@ public class SecretsController : ApiController
     [HttpGet("File/{uid:guid}")]
     public async Task<FileResult> GetFileAsync(
         [FromRoute] Guid uid,
+        [FromQuery] string? environment,
         [FromServices] GetSecretFile.Handler handler,
         CancellationToken cancellationToken
     )
     {
-        var request = new GetSecretFileRequest(uid);
+        var request = new GetSecretFileRequest(uid, environment);
         var response = await handler.HandleAsync(request, cancellationToken);
         return File(response.Stream, response.ContentType, response.Name);
     }
@@ -87,7 +93,6 @@ public class SecretsController : ApiController
     public async Task UpdateAsync(
         [FromRoute] Guid uid,
         [FromMultipartJson] UpdateSecretRequest request,
-        [FromForm] IFormFileCollection files,
         [FromServices] UpdateSecret.Handler handler,
         CancellationToken cancellationToken
     )
@@ -97,6 +102,14 @@ public class SecretsController : ApiController
             throw ApiException.BadRequest();
         }
 
-        await handler.HandleAsync(request with { Files = files }, cancellationToken);
+        await handler.HandleAsync(request with { Files = await GetFilesAsync(cancellationToken) }, cancellationToken);
     }
+
+    /// <summary>
+    /// All the uploaded files. A file secret's files are in parts named after the default or an environment (see
+    /// <see cref="SecretFileParts"/>), which binding an <see cref="IFormFileCollection"/> parameter would leave out: it
+    /// only binds the files of the parts named like the parameter.
+    /// </summary>
+    private async Task<IFormFileCollection> GetFilesAsync(CancellationToken cancellationToken) =>
+        Request.HasFormContentType ? (await Request.ReadFormAsync(cancellationToken)).Files : new FormFileCollection();
 }

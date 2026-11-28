@@ -1,3 +1,4 @@
+using System.Text;
 using Credible.Server.Features.Secrets;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -11,50 +12,62 @@ public class UpdateSecretTest : FeatureTest<UpdateSecret.Handler>
         [new(PermissionArea.Folders, PermissionLevel.Write)];
 
     [Test]
-    public async Task Update_NameValueAndFiles()
+    public async Task Update_NameAndValue()
     {
         var folder = await ServiceProvider.CreateFolderAsync("Folder");
-        var secret = await ServiceProvider.CreateSecretAsync(folder.Uid, "Secret", withFile: true);
-        // like a new request: the files created above aren't tracked anymore
+        var uid = await ServiceProvider.CreateSecretAsync(folder.Uid, "Secret");
         DbContext.ChangeTracker.Clear();
 
-        await Handler.HandleAsync(
-            new UpdateSecretRequest(secret.Uid, "Renamed", "New value", secret.FileUids)
-            {
-                Files = Utils.CreateTestFileCollection(),
-            }
-        );
+        await Handler.HandleAsync(new UpdateSecretRequest(uid, "Renamed", "New value"));
 
-        var entity = await DbContext
-            .Secrets.Include(s => s.Values)
-            .AsNoTracking()
-            .SingleAsync(s => s.Uid == secret.Uid);
+        var entity = await DbContext.Secrets.Include(s => s.Values).AsNoTracking().SingleAsync(s => s.Uid == uid);
         await Assert.That(entity.Name).IsEqualTo("Renamed");
         await Assert.That(entity.Values.Single(v => v.EnvironmentId == null).Value).IsEqualTo("New value");
-
-        var fileUids = await DbContext
-            .SecretFiles.Where(f => f.Secret.Uid == secret.Uid)
-            .Select(f => f.Uid)
-            .ToListAsync();
-        await Assert.That(fileUids).Count().IsEqualTo(1);
-        await Assert.That(fileUids.Single()).IsNotEqualTo(secret.FileUids.Single());
     }
 
     [Test]
-    public async Task Update_DoesNotDeleteFilesOfOtherSecrets()
+    public async Task UpdateFileSecret_WithoutUpload_KeepsTheFile()
     {
-        // the user can write to its own folder but not read the other one
-        var otherFolder = await ServiceProvider.CreateFolderAsync("Other");
-        var otherSecret = await ServiceProvider.CreateSecretAsync(otherFolder.Uid, "Other", withFile: true);
-
-        UseNormalUser(Guid.NewGuid());
-        await GrantAreaAsync(PermissionArea.Folders, PermissionLevel.Write);
         var folder = await ServiceProvider.CreateFolderAsync("Folder");
-        var secret = await ServiceProvider.CreateSecretAsync(folder.Uid, "Secret");
+        var uid = await ServiceProvider.CreateSecretAsync(folder.Uid, "Cert", withFile: true);
+        DbContext.ChangeTracker.Clear();
 
-        await Handler.HandleAsync(new UpdateSecretRequest(secret.Uid, "Secret", "Value", otherSecret.FileUids));
+        await Handler.HandleAsync(new UpdateSecretRequest(uid, "Renamed", null));
 
-        await Assert.That(await DbContext.SecretFiles.AnyAsync(f => f.Uid == otherSecret.FileUids[0])).IsTrue();
+        var value = await DbContext.SecretValues.AsNoTracking().SingleAsync(v => v.Secret.Uid == uid);
+        await Assert.That(value.FileName).IsEqualTo("test.txt");
+        await Assert.That(Encoding.UTF8.GetString(value.Content!)).IsEqualTo("Test");
+    }
+
+    [Test]
+    public async Task UpdateFileSecret_WithUpload_ReplacesTheFile()
+    {
+        var folder = await ServiceProvider.CreateFolderAsync("Folder");
+        var uid = await ServiceProvider.CreateSecretAsync(folder.Uid, "Cert", withFile: true);
+        DbContext.ChangeTracker.Clear();
+
+        await Handler.HandleAsync(
+            new UpdateSecretRequest(uid, "Cert", null)
+            {
+                Files = Utils.CreateFiles((SecretFileParts.Default, "new.txt", "New")),
+            }
+        );
+
+        var value = await DbContext.SecretValues.AsNoTracking().SingleAsync(v => v.Secret.Uid == uid);
+        await Assert.That(value.FileName).IsEqualTo("new.txt");
+        await Assert.That(Encoding.UTF8.GetString(value.Content!)).IsEqualTo("New");
+    }
+
+    [Test]
+    public async Task UpdateFileSecret_WithAValue_IsBadRequest()
+    {
+        var folder = await ServiceProvider.CreateFolderAsync("Folder");
+        var uid = await ServiceProvider.CreateSecretAsync(folder.Uid, "Cert", withFile: true);
+
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateSecretRequest(uid, "Cert", "text")))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.BadRequest);
     }
 
     [Test]
@@ -65,7 +78,7 @@ public class UpdateSecretTest : FeatureTest<UpdateSecret.Handler>
 
         UseNormalUser(Guid.NewGuid());
         var exception = await Assert.ThrowsAsync<ApiException>(() =>
-            Handler.HandleAsync(new UpdateSecretRequest(secret.Uid, "Secret", "Changed", null))
+            Handler.HandleAsync(new UpdateSecretRequest(secret, "Secret", "Changed"))
         );
 
         await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
@@ -75,7 +88,7 @@ public class UpdateSecretTest : FeatureTest<UpdateSecret.Handler>
     public async Task Update_Missing_IsNotFound()
     {
         var exception = await Assert.ThrowsAsync<ApiException>(() =>
-            Handler.HandleAsync(new UpdateSecretRequest(Guid.NewGuid(), "Secret", "Value", null))
+            Handler.HandleAsync(new UpdateSecretRequest(Guid.NewGuid(), "Secret", "Value"))
         );
 
         await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
@@ -85,10 +98,10 @@ public class UpdateSecretTest : FeatureTest<UpdateSecret.Handler>
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() =>
-            Handler.HandleAsync(new UpdateSecretRequest(Guid.Empty, "Secret", "Value", null))
+            Handler.HandleAsync(new UpdateSecretRequest(Guid.Empty, "Secret", "Value"))
         );
         await Assert.ThrowsAsync<ValidationException>(() =>
-            Handler.HandleAsync(new UpdateSecretRequest(Guid.NewGuid(), "", "Value", null))
+            Handler.HandleAsync(new UpdateSecretRequest(Guid.NewGuid(), "", "Value"))
         );
     }
 }

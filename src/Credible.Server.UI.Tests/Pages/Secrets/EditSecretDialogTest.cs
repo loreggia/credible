@@ -13,7 +13,7 @@ public class EditSecretDialogTest : UiTest
 {
     private const string Module = "./js/FileDownload.js";
 
-    private static readonly Guid FileUid = Guid.NewGuid();
+    private static readonly Guid FileSecretUid = Guid.NewGuid();
     private static readonly Guid Production = Guid.NewGuid();
     private static readonly Guid Staging = Guid.NewGuid();
     private static readonly Guid FolderUid = Guid.NewGuid();
@@ -31,9 +31,29 @@ public class EditSecretDialogTest : UiTest
                         SecretUid,
                         FolderUid,
                         "name",
+                        SecretKind.Value,
                         "value",
-                        [new SecretFile(FileUid, "file.txt", "text/plain", DateTimeOffset.Now)],
+                        null,
                         [new SecretEnvironmentValue(Production, "production", "prod value")]
+                    ),
+                    GeneratedJsonContext.Default.GetSecretResponse
+                ),
+                ("GET", var path) when path == $"/api/v1/Secrets/{FileSecretUid}" => JsonContent.Create(
+                    new GetSecretResponse(
+                        FileSecretUid,
+                        FolderUid,
+                        "cert",
+                        SecretKind.File,
+                        null,
+                        new SecretFileInfo("file.txt", "text/plain", 4300),
+                        [
+                            new SecretEnvironmentValue(
+                                Production,
+                                "production",
+                                null,
+                                new SecretFileInfo("prod.txt", "text/plain", 12)
+                            ),
+                        ]
                     ),
                     GeneratedJsonContext.Default.GetSecretResponse
                 ),
@@ -47,7 +67,8 @@ public class EditSecretDialogTest : UiTest
                     ),
                     GeneratedJsonContext.Default.ListResponseEnvironmentListItem
                 ),
-                ("PUT", var path) when path == $"/api/v1/Secrets/{SecretUid}" => Save(request),
+                ("PUT", _) => Save(request),
+                ("POST", "/api/v1/Secrets") => Save(request),
                 ("POST", "/connect/ott") => JsonContent.Create("one-time-token", GeneratedJsonContext.Default.String),
                 _ => null,
             }
@@ -60,7 +81,7 @@ public class EditSecretDialogTest : UiTest
     {
         Context.JSInterop.SetupModule(Module);
 
-        var component = await RenderDialogAsync();
+        var component = await RenderDialogAsync(FileSecretUid);
         component.Render();
 
         await Assert.That(ImportCount(Module)).IsEqualTo(1);
@@ -73,16 +94,61 @@ public class EditSecretDialogTest : UiTest
         var download = module.SetupVoid("triggerFileDownload", _ => true);
         download.SetVoidResult();
 
-        var component = await RenderDialogAsync();
+        var component = await RenderDialogAsync(FileSecretUid);
         await FindByLabel(component, "Download").ClickAsync(new());
 
         var invocation = download.Invocations.Single();
         await Assert.That(invocation.Arguments.Count).IsEqualTo(2);
         await Assert
             .That(invocation.Arguments[0])
-            .IsEqualTo($"https://server/api/v1/Secrets/File/{FileUid}?ott=one-time-token");
+            .IsEqualTo($"https://server/api/v1/Secrets/File/{FileSecretUid}?ott=one-time-token");
         await Assert.That(invocation.Arguments[1]).IsEqualTo("file.txt");
         await Assert.That(ToastMessages).IsEmpty();
+    }
+
+    [Test]
+    public async Task DownloadOverride_DownloadsTheEnvironmentsFile()
+    {
+        var module = Context.JSInterop.SetupModule(Module);
+        var download = module.SetupVoid("triggerFileDownload", _ => true);
+        download.SetVoidResult();
+
+        var component = await RenderDialogAsync(FileSecretUid);
+        await FindByLabel(component, "Download for production").ClickAsync(new());
+
+        var invocation = download.Invocations.Single();
+        await Assert
+            .That(invocation.Arguments[0])
+            .IsEqualTo($"https://server/api/v1/Secrets/File/{FileSecretUid}?environment=production&ott=one-time-token");
+        await Assert.That(invocation.Arguments[1]).IsEqualTo("prod.txt");
+    }
+
+    [Test]
+    public async Task FileSecret_ShowsItsFilesInsteadOfValues()
+    {
+        Context.JSInterop.SetupModule(Module);
+
+        var component = await RenderDialogAsync(FileSecretUid);
+
+        await Assert.That(component.Find("[data-default-file] [data-file-name]").TextContent).IsEqualTo("file.txt");
+        await Assert.That(component.Markup).Contains("4.2 KB");
+        await Assert
+            .That(component.Find("[data-override='production'] [data-file-name]").TextContent)
+            .IsEqualTo("prod.txt");
+        await Assert.That(component.FindAll("[aria-label='Show value']")).IsEmpty();
+    }
+
+    [Test]
+    public async Task FileSecret_SavedWithoutNewFiles_SendsNoFilesAndKeepsTheOverride()
+    {
+        Context.JSInterop.SetupModule(Module);
+
+        var component = await RenderDialogAsync(FileSecretUid);
+        await component.Find("form").SubmitAsync();
+
+        await component.WaitForStateAsync(() => _savedRequest != null);
+        await Assert.That(_savedRequest).Contains(Production.ToString()).And.DoesNotContain("filename=");
+        await Assert.That(_savedRequest).Contains("\"value\":null");
     }
 
     [Test]
@@ -90,7 +156,7 @@ public class EditSecretDialogTest : UiTest
     {
         FailImport(Module, "not found");
 
-        var component = await RenderDialogAsync();
+        var component = await RenderDialogAsync(FileSecretUid);
         await FindByLabel(component, "Download").ClickAsync(new());
 
         var messages = ToastMessages.ToList();
@@ -105,7 +171,7 @@ public class EditSecretDialogTest : UiTest
         var module = Context.JSInterop.SetupModule(Module);
         module.SetupVoid("triggerFileDownload", _ => true).SetException(new JSException("blocked"));
 
-        var component = await RenderDialogAsync();
+        var component = await RenderDialogAsync(FileSecretUid);
         var button = FindByLabel(component, "Download");
         await button.ClickAsync(new());
 
@@ -168,13 +234,45 @@ public class EditSecretDialogTest : UiTest
         await Assert.That(_savedRequest).Contains(Production.ToString()).And.Contains("prod value");
     }
 
+    [Test]
+    public async Task NewFileSecret_UploadsTheChosenFile()
+    {
+        Context.JSInterop.SetupModule(Module);
+
+        var provider = Providers;
+        _ = provider.InvokeAsync(() =>
+            Context
+                .Services.GetRequiredService<IDialogService>()
+                .ShowDrawerAsync<EditSecretDialog>(options =>
+                {
+                    options.Header.Title = "Upload File";
+                    options.Parameters.Add(nameof(EditSecretDialog.FolderUid), FolderUid);
+                    options.Parameters.Add(nameof(EditSecretDialog.Kind), SecretKind.File);
+                })
+        );
+        await provider.WaitForElementAsync("[data-default-file]");
+
+        await provider.Find("input[aria-label='Name'], fluent-text-input").ChangeAsync(new() { Value = "Cert" });
+        var input = provider.FindComponents<Microsoft.AspNetCore.Components.Forms.InputFile>().First();
+        input.UploadFiles(InputFileContent.CreateFromText("file content", "cert.pem"));
+        await provider.WaitForStateAsync(() =>
+            provider.Find("[data-default-file] [data-file-name]").TextContent == "cert.pem"
+        );
+
+        await provider.Find("form").SubmitAsync();
+
+        await provider.WaitForStateAsync(() => _savedRequest != null);
+        await Assert.That(_savedRequest).Contains("name=default").And.Contains("filename=cert.pem");
+        await Assert.That(_savedRequest).Contains("file content");
+    }
+
     private HttpContent Save(HttpRequestMessage request)
     {
         _savedRequest = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
         return new StringContent("");
     }
 
-    private async Task<IRenderedComponent<FluentProviders>> RenderDialogAsync()
+    private async Task<IRenderedComponent<FluentProviders>> RenderDialogAsync(Guid? secretUid = null)
     {
         // as in the app: shown by the dialog service, rendered by the provider; the task completes when it's closed
         var provider = Providers;
@@ -185,10 +283,10 @@ public class EditSecretDialogTest : UiTest
                 {
                     options.Header.Title = "Edit";
                     options.Parameters.Add(nameof(EditSecretDialog.FolderUid), FolderUid);
-                    options.Parameters.Add(nameof(EditSecretDialog.SecretUid), SecretUid);
+                    options.Parameters.Add(nameof(EditSecretDialog.SecretUid), secretUid ?? SecretUid);
                 })
         );
-        await provider.WaitForElementAsync("[data-file]");
+        await provider.WaitForElementAsync("[data-override]");
         return provider;
     }
 

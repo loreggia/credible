@@ -1,5 +1,6 @@
 using Credible.CLI.Api;
 using Credible.CLI.Configuration;
+using Credible.Shared.Models.Secrets;
 
 namespace Credible.CLI.Commands.Secret;
 
@@ -90,6 +91,11 @@ public sealed class SetEnvVarCommand : Command
             );
 
             var result = await _apiClient.GetSecretValueAsync(secret, _options.Value.Name, ct);
+            if (result.Kind == SecretKind.File)
+            {
+                _logger.LogError("{name} is a file secret, use 'secret get-file' to download it.", secret);
+                return Globals.ExitCodes.InvalidArgument;
+            }
             _environment.SetEnvironmentVariable(variable, result.Value, target);
             _logger.LogInformation("Done.");
 

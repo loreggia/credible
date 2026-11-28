@@ -2,6 +2,7 @@ using Credible.Server.Authentication;
 using Credible.Server.Authentication.TokenCertificates;
 using Credible.Server.DataAccess;
 using Credible.Server.Extensions;
+using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.OpenApi;
 using Credible.Server.Services;
@@ -30,6 +31,11 @@ try
     services.AddControllersWithViews(x => x.ModelBinderProviders.Insert(0, new MultipartJsonModelBinderProvider()));
     services.AddRazorPages();
 
+    services
+        .AddOptions<SecretsOptions>()
+        .BindConfiguration(SecretsOptions.Section)
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
     services
         .AddOptions<HttpOptions>()
         .BindConfiguration(HttpOptions.Section)

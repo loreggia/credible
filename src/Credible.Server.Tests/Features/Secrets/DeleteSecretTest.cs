@@ -20,9 +20,7 @@ public class DeleteSecretTest : FeatureTest<DeleteSecret.Handler>
         var createSecretHandler = ServiceProvider.GetRequiredService<CreateSecret.Handler>();
         var secret = await createSecretHandler.HandleAsync(new CreateSecretRequest(folder.Uid, "Secret", "Value"));
         var updateSecretHandler = ServiceProvider.GetRequiredService<UpdateSecret.Handler>();
-        await updateSecretHandler.HandleAsync(
-            new UpdateSecretRequest(secret.Uid, secret.Name, "Value", null) { Files = Utils.CreateTestFileCollection() }
-        );
+        await updateSecretHandler.HandleAsync(new UpdateSecretRequest(secret.Uid, secret.Name, "Value"));
 
         var request = new DeleteSecretRequest(secret.Uid);
         await Handler.HandleAsync(request);

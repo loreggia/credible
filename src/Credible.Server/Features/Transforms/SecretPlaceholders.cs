@@ -39,6 +39,11 @@ public sealed partial class SecretPlaceholders
                     new GetSecretValueRequest(path, _environment),
                     cancellationToken
                 );
+                if (secret.Kind == SecretKind.File)
+                {
+                    throw ApiException.BadRequest("It's a file secret, which can't be inserted into text.");
+                }
+
                 _values[path] = secret.Value ?? string.Empty;
             }
             catch (ApiException ex)

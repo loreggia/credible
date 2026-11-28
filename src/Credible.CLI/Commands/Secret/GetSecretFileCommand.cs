@@ -1,12 +1,17 @@
 using Credible.CLI.Api;
+using Credible.CLI.Configuration;
+using Credible.Shared.Models.Secrets;
 
 namespace Credible.CLI.Commands.Secret;
 
 public sealed class GetSecretFileCommand : Command
 {
+    /// <summary>
+    /// A file secret has one file now; the option is accepted and ignored for one release.
+    /// </summary>
     public static readonly Option<string> FileOption = new("--file", "-f")
     {
-        Description = "The name of the file to download (can be omitted when the secret has only one file)",
+        Description = "Deprecated and ignored: a file secret has one file",
     };
 
     public static readonly Option<string> OutOption = new("--out", "-o")
@@ -17,7 +22,7 @@ public sealed class GetSecretFileCommand : Command
     };
 
     public GetSecretFileCommand(IServiceProvider serviceProvider)
-        : base(Globals.Commands.GetSecretFile, "Downloads a file attached to a secret")
+        : base(Globals.Commands.GetSecretFile, "Downloads the file of a file secret")
     {
         Add(SetEnvVarCommand.SecretOption);
         Add(FileOption);
@@ -31,16 +36,19 @@ public sealed class GetSecretFileCommand : Command
         private readonly IApiClient _apiClient;
         private readonly ICliEnvironment _environment;
         private readonly ILogger<GetSecretFileAction> _logger;
+        private readonly IOptions<EnvironmentOptions> _options;
 
         public GetSecretFileAction(
             IApiClient apiClient,
             ICliEnvironment environment,
+            IOptions<EnvironmentOptions> options,
             ILogger<GetSecretFileAction> logger
         )
             : base(logger)
         {
             _apiClient = apiClient;
             _environment = environment;
+            _options = options;
             _logger = logger;
         }
 
@@ -49,31 +57,30 @@ public sealed class GetSecretFileCommand : Command
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
             var secretPath = parseResult.GetRequiredValue(SetEnvVarCommand.SecretOption);
-            var fileName = parseResult.GetValue(FileOption);
             var outPath = parseResult.GetValue(OutOption);
+            var environment = _options.Value.Name;
 
-            // files don't depend on the environment (yet), so the secret is looked up without one
-            var secretValue = await _apiClient.GetSecretValueAsync(secretPath, null, ct);
-            var secret = await _apiClient.GetSecretAsync(secretValue.Uid, ct);
-
-            var file = SecretFileTarget.SelectFile(secret.Files, fileName, out var error);
-            if (file is null)
+            if (parseResult.GetValue(FileOption) is not null)
             {
-                _logger.LogError("{error}", error);
-                return fileName is null && secret.Files.Count > 1
-                    ? Globals.ExitCodes.InvalidArgument
-                    : Globals.ExitCodes.FileNotFound;
+                _logger.LogWarning("--file is deprecated and ignored: a file secret has one file.");
+            }
+
+            var secret = await _apiClient.GetSecretValueAsync(secretPath, environment, ct);
+            if (secret.Kind != SecretKind.File || secret.File is not { } file)
+            {
+                _logger.LogError("{name} is not a file secret, use 'secret get' to read its value.", secretPath);
+                return Globals.ExitCodes.InvalidArgument;
             }
 
             if (outPath == SecretFileTarget.StandardOutput)
             {
-                _logger.LogDebug("Writing file {file} of secret {name} to stdout.", file.Name, secretPath);
+                _logger.LogDebug("Writing file {file} of secret {name} to stdout.", file.FileName, secretPath);
                 await using var stdout = _environment.OpenStandardOutput();
-                await _apiClient.DownloadSecretFileAsync(file.Uid, stdout, ct);
+                await _apiClient.DownloadSecretFileAsync(secret.Uid, environment, stdout, ct);
                 return Globals.ExitCodes.Success;
             }
 
-            var targetPath = SecretFileTarget.GetOutputPath(file.Name, outPath, _environment.CurrentDirectory);
+            var targetPath = SecretFileTarget.GetOutputPath(file.FileName, outPath, _environment.CurrentDirectory);
             Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
 
             // download next to the target first, so a failed download doesn't leave a broken or truncated file
@@ -82,7 +89,7 @@ public sealed class GetSecretFileCommand : Command
             {
                 await using (var stream = new FileStream(partialPath, FileMode.CreateNew, FileAccess.Write))
                 {
-                    await _apiClient.DownloadSecretFileAsync(file.Uid, stream, ct);
+                    await _apiClient.DownloadSecretFileAsync(secret.Uid, environment, stream, ct);
                 }
                 File.Move(partialPath, targetPath, overwrite: true);
             }
@@ -94,7 +101,12 @@ public sealed class GetSecretFileCommand : Command
                 }
             }
 
-            _logger.LogInformation("Saved file {file} of secret {name} to {path}.", file.Name, secretPath, targetPath);
+            _logger.LogInformation(
+                "Saved file {file} of secret {name} to {path}.",
+                file.FileName,
+                secretPath,
+                targetPath
+            );
             return Globals.ExitCodes.Success;
         }
     }

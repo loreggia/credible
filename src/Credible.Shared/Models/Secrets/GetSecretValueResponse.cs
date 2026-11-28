@@ -5,11 +5,15 @@ namespace Credible.Shared.Models.Secrets;
 /// </summary>
 /// <param name="Uid">The secret's uid.</param>
 /// <param name="Name">The secret's name.</param>
-/// <param name="Value">The value, or null if the secret has none for the environment.</param>
+/// <param name="Value">The value of a value secret; null for a file secret.</param>
 /// <param name="Source">Whether the value is the default or overridden for the environment.</param>
+/// <param name="Kind">Whether the secret holds a value or a file.</param>
+/// <param name="File">The file of a file secret, which is downloaded from <c>Secrets/File/{uid}</c>.</param>
 public record GetSecretValueResponse(
     Guid Uid,
     string Name,
     string? Value,
-    SecretValueSource Source = SecretValueSource.Default
+    SecretValueSource Source = SecretValueSource.Default,
+    SecretKind Kind = SecretKind.Value,
+    SecretFileInfo? File = null
 );

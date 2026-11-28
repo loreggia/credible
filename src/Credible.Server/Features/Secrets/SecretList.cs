@@ -67,7 +67,22 @@ public static class SecretList
                     environmentId != null && s.Values.Any(v => v.EnvironmentId == environmentId)
                             ? SecretValueSource.Override
                         : s.Values.Any(v => v.EnvironmentId == null) ? SecretValueSource.Default
-                        : SecretValueSource.None
+                        : SecretValueSource.None,
+                    s.Kind,
+                    // the file the environment resolves to: its override's, else the default's
+                    s.Kind == SecretKind.File
+                        ? s
+                            .Values.Where(v =>
+                                v.Content != null && (v.EnvironmentId == environmentId || v.EnvironmentId == null)
+                            )
+                            .OrderBy(v => v.EnvironmentId == null ? 1 : 0)
+                            .Select(v => new SecretFileInfo(
+                                v.FileName ?? "file",
+                                v.ContentType ?? "application/octet-stream",
+                                v.Content!.Length
+                            ))
+                            .FirstOrDefault()
+                        : null
                 ))
                 .ToArrayAsync(cancellationToken);
 

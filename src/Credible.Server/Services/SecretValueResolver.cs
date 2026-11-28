@@ -38,20 +38,73 @@ public sealed class SecretValueResolver : ISecretValueResolver
         CancellationToken cancellationToken = default
     )
     {
-        var values = await _dbContext
-            .SecretValues.Where(v =>
-                v.SecretId == secretId && (v.EnvironmentId == null || v.EnvironmentId == environmentId)
-            )
-            .Select(v => new { v.EnvironmentId, v.Value })
+        var values = await Candidates(secretId, environmentId)
+            .Select(v => new
+            {
+                v.EnvironmentId,
+                v.Value,
+                v.FileName,
+                v.ContentType,
+                Size = v.Content == null ? (long?)null : v.Content.Length,
+            })
             .ToListAsync(cancellationToken);
 
-        if (environmentId != null && values.FirstOrDefault(v => v.EnvironmentId == environmentId) is { } overridden)
+        var value = Pick(values, v => v.EnvironmentId, environmentId);
+        if (value == null)
         {
-            return new ResolvedSecretValue(overridden.Value, SecretValueSource.Override);
+            return new ResolvedSecretValue(null, SecretValueSource.None);
         }
 
-        return values.FirstOrDefault(v => v.EnvironmentId == null) is { } defaultValue
-            ? new ResolvedSecretValue(defaultValue.Value, SecretValueSource.Default)
-            : new ResolvedSecretValue(null, SecretValueSource.None);
+        var file =
+            value.FileName != null
+                ? new SecretFileInfo(value.FileName, value.ContentType ?? "application/octet-stream", value.Size ?? 0)
+                : null;
+        return new ResolvedSecretValue(value.Value, Source(value.EnvironmentId), file);
     }
+
+    public async Task<ResolvedSecretFile?> ResolveFileAsync(
+        long secretId,
+        long? environmentId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var values = await Candidates(secretId, environmentId)
+            .Where(v => v.Content != null)
+            .Select(v => new
+            {
+                v.EnvironmentId,
+                v.FileName,
+                v.ContentType,
+                v.Content,
+            })
+            .ToListAsync(cancellationToken);
+
+        var file = Pick(values, v => v.EnvironmentId, environmentId);
+        return file == null
+            ? null
+            : new ResolvedSecretFile(
+                file.FileName ?? "file",
+                file.ContentType ?? "application/octet-stream",
+                file.Content!
+            );
+    }
+
+    /// <summary>
+    /// The override for the environment (if one is asked for) and the default value.
+    /// </summary>
+    private IQueryable<SecretValueEntity> Candidates(long secretId, long? environmentId) =>
+        _dbContext.SecretValues.Where(v =>
+            v.SecretId == secretId && (v.EnvironmentId == null || v.EnvironmentId == environmentId)
+        );
+
+    /// <summary>
+    /// The override for the environment if there is one, else the default.
+    /// </summary>
+    private static T? Pick<T>(List<T> values, Func<T, long?> environmentOf, long? environmentId)
+        where T : class =>
+        (environmentId != null ? values.FirstOrDefault(v => environmentOf(v) == environmentId) : null)
+        ?? values.FirstOrDefault(v => environmentOf(v) == null);
+
+    private static SecretValueSource Source(long? environmentId) =>
+        environmentId == null ? SecretValueSource.Default : SecretValueSource.Override;
 }
