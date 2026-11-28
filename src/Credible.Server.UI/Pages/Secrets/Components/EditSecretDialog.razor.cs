@@ -23,7 +23,6 @@ public partial class EditSecretDialog : IAsyncDisposable
     private IJSObjectReference? _fileDownloadModule;
     private bool _isLoading;
     private Secret? _secret;
-    private bool _valueInputDots = true;
 
     [Parameter, Required]
     public Guid FolderUid { get; set; }
@@ -104,11 +103,6 @@ public partial class EditSecretDialog : IAsyncDisposable
     }
 
     private Task CancelAsync() => Dialog.CancelAsync();
-
-    private void ChangeValueInputType()
-    {
-        _valueInputDots = !_valueInputDots;
-    }
 
     private void DeleteFile(SecretFile file)
     {

@@ -1,10 +1,8 @@
 using System.Net;
-using System.Net.Http.Json;
 using Credible.Server.UI.Pages.Secrets.Components;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Secrets;
-using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -122,11 +120,25 @@ public class EditSecretDialogTest : UiTest
         Context.JSInterop.SetupModule(Module);
 
         var component = await RenderDialogAsync();
-        component.WaitForElement("[data-override='production']");
+        await component.WaitForElementAsync("[data-override='production']");
 
         await Assert.That(component.Markup).Contains("Add Override");
         await Assert.That(component.FindAll("[data-override]")).Count().IsEqualTo(1);
         await Assert.That(ToastMessages).IsEmpty();
+    }
+
+    [Test]
+    public async Task Override_CanBeShownOnItsOwn()
+    {
+        Context.JSInterop.SetupModule(Module);
+
+        var component = await RenderDialogAsync();
+        await component.WaitForElementAsync("[data-override='production']");
+        await FindByLabel(component, "Show production value").ClickAsync(new());
+
+        await Assert.That(component.FindAll("[aria-label='Hide production value']")).Count().IsEqualTo(1);
+        // the default value stays hidden
+        await Assert.That(component.FindAll("[aria-label='Show value']")).Count().IsEqualTo(1);
     }
 
     [Test]
@@ -135,11 +147,11 @@ public class EditSecretDialogTest : UiTest
         Context.JSInterop.SetupModule(Module);
 
         var component = await RenderDialogAsync();
-        component.WaitForElement("[data-override='production']");
+        await component.WaitForElementAsync("[data-override='production']");
         await FindByLabel(component, "Remove production override").ClickAsync(new());
         await component.Find("form").SubmitAsync();
 
-        component.WaitForState(() => _savedRequest != null);
+        await component.WaitForStateAsync(() => _savedRequest != null);
         await Assert.That(_savedRequest).Contains("\"overrides\":[]");
     }
 
@@ -149,10 +161,10 @@ public class EditSecretDialogTest : UiTest
         Context.JSInterop.SetupModule(Module);
 
         var component = await RenderDialogAsync();
-        component.WaitForElement("[data-override='production']");
+        await component.WaitForElementAsync("[data-override='production']");
         await component.Find("form").SubmitAsync();
 
-        component.WaitForState(() => _savedRequest != null);
+        await component.WaitForStateAsync(() => _savedRequest != null);
         await Assert.That(_savedRequest).Contains(Production.ToString()).And.Contains("prod value");
     }
 
@@ -176,7 +188,7 @@ public class EditSecretDialogTest : UiTest
                     options.Parameters.Add(nameof(EditSecretDialog.SecretUid), SecretUid);
                 })
         );
-        provider.WaitForElement("[data-file]");
+        await provider.WaitForElementAsync("[data-file]");
         return provider;
     }
 

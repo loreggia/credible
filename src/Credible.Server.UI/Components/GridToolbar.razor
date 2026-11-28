@@ -1,5 +1,5 @@
 @* The toolbar above a data grid: actions at the start, a search box at the end. *@
-<FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
+<FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" Margin="@Margin.Bottom2">
     @ChildContent
     <FluentSpacer />
     @if (SearchValueChanged.HasDelegate)

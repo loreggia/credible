@@ -1,9 +1,8 @@
-@using Credible.Shared.Models.Environments
-
 @* Picks an environment, or the default value (no environment). *@
 <FluentSelect TOption="EnvironmentOption"
               TValue="Guid?"
               Label="@Label"
+              AriaLabel="@(AriaLabel ?? Label)"
               Width="@Width"
               Items="@_options"
               OptionText="@(o => o!.Name)"
@@ -27,6 +26,12 @@
 
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
+
+    /// <summary>
+    /// The accessible name where there's no <see cref="Label"/>.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
 
     [Parameter]
     public string? Label { get; set; } = "Environment";
