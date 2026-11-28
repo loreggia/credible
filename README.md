@@ -59,6 +59,7 @@ invalid, the server prints `Invalid configuration: ...` and exits with code 1.
 | `Credible:Http:EnableHttpsRedirection`                     | `true`                               | Redirect HTTP requests to HTTPS                                                             |
 | `Credible:Http:EnableHsts`                                 | `true`                               | Send HSTS headers (not in the Development environment)                                      |
 | `Credible:Secrets:MaxFileSize`                             | `5242880`                            | The largest file a file secret can hold, per environment, in bytes                          |
+| `Credible:Secrets:MaxVersions`                             | `20`                                 | Versions kept of each secret's default value and of each override (0 keeps all)             |
 
 For example, with PostgreSQL:
 
@@ -173,6 +174,13 @@ Every format except `raw` needs `--variable`.
 directory (keeping the file's name) or `-` for stdout; by default the file is saved with its name in the current
 directory. `--file` is no longer needed and is ignored. `secret get` on a file secret, and `secret get-file` on a
 value secret, fail with exit code 2.
+
+Every value that's set is kept as a version, counted per secret and environment (the default value and each
+override separately). `secret versions --secret <path>` lists the versions for `--environment`, newest first, one per
+line: number, date, author and `current`, separated by tabs. `secret get` and `secret get-file` take `--version <n>`
+to read an older version; reading one is recorded in the audit log. In the admin UI, a saved value's history shows its
+versions, and restoring one saves it again as the newest version. The server keeps `Credible:Secrets:MaxVersions`
+versions of each value and removes older ones every hour.
 
 `secret set-env-var --secret <path> --variable <name> [--user | --system]` sets an environment variable of the
 current user or the system (Windows only). Without `--user` or `--system` it's only set for the CLI process itself,

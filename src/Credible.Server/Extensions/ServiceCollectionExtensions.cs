@@ -119,6 +119,15 @@ public static class ServiceCollectionExtensions
                         .StartNow();
                 });
 
+            options
+                .AddJob<SecretVersionCleanupJob>(j => j.WithIdentity(SecretVersionCleanupJob.Key))
+                .AddTrigger(t =>
+                {
+                    t.ForJob(SecretVersionCleanupJob.Key)
+                        .WithSimpleSchedule(s => s.WithInterval(SecretVersionCleanupJob.Interval).RepeatForever())
+                        .StartNow();
+                });
+
             // the first refresh runs on startup (Program), before the server handles requests
             options
                 .AddJob<TokenCertificateRefreshJob>(j => j.WithIdentity(TokenCertificateRefreshJob.Key))

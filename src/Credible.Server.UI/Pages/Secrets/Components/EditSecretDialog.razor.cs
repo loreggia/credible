@@ -18,6 +18,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     private string? _baseAddress;
     private IJSObjectReference? _fileDownloadModule;
     private ErrorResponse? _error;
+    private HistoryView? _history;
     private bool _isLoading;
     private Secret? _secret;
 
@@ -108,6 +109,57 @@ public partial class EditSecretDialog : IAsyncDisposable
 
     private Task CancelAsync() => Dialog.CancelAsync();
 
+    /// <summary>
+    /// Shows the form again. Changes that weren't saved are kept, unless a version was restored.
+    /// </summary>
+    private void CloseHistory()
+    {
+        _error = null;
+        _history = null;
+    }
+
+    private void OpenHistory(string? environment, string subject)
+    {
+        _error = null;
+        _history = new HistoryView(environment, subject);
+    }
+
+    /// <summary>
+    /// Downloads a version of a file with a one-time token.
+    /// </summary>
+    private async Task DownloadVersionAsync(SecretVersionListItem version)
+    {
+        if (_fileDownloadModule == null)
+        {
+            _error = new ErrorResponse("File download is not available.");
+            return;
+        }
+
+        if (_secret?.Uid is not { } uid)
+        {
+            return;
+        }
+
+        try
+        {
+            var ott = await HttpClient.GetOneTimeTokenAsync();
+            var fileUrl = SecretFileUrls.Get(_baseAddress, uid, _history?.Environment, ott, version.Version);
+            await _fileDownloadModule.InvokeVoidAsync("triggerFileDownload", fileUrl, version.File?.FileName ?? "file");
+        }
+        catch (Exception ex)
+        {
+            _error = ex.ToErrorResponse();
+        }
+    }
+
+    /// <summary>
+    /// A restored version is saved, so the form shows the saved values again.
+    /// </summary>
+    private async Task RestoredAsync(int version)
+    {
+        await LoadDataAsync();
+    }
+
     private void ShowError(ErrorResponse error) => _error = error;
 
     /// <summary>
@@ -171,11 +223,15 @@ public partial class EditSecretDialog : IAsyncDisposable
                     Uid = response.Uid,
                     Name = response.Name,
                     Value = response.Value,
+                    Version = response.Version,
                 };
                 _secret.File.Saved = response.File;
                 foreach (var o in response.Overrides)
                 {
-                    var secretOverride = new SecretOverride(o.EnvironmentUid, o.EnvironmentName, o.Value);
+                    var secretOverride = new SecretOverride(o.EnvironmentUid, o.EnvironmentName, o.Value)
+                    {
+                        Version = o.Version,
+                    };
                     secretOverride.File.Saved = o.File;
                     _secret.Overrides.Add(secretOverride);
                 }
@@ -296,4 +352,11 @@ public partial class EditSecretDialog : IAsyncDisposable
         };
         content.Add(fileContent, part, upload.Name);
     }
+
+    /// <summary>
+    /// The history the drawer shows instead of the form.
+    /// </summary>
+    /// <param name="Environment">The environment whose override's versions are shown, or null for the default's.</param>
+    /// <param name="Subject">What the versions are of.</param>
+    private sealed record HistoryView(string? Environment, string Subject);
 }

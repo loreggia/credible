@@ -8,5 +8,6 @@ namespace Credible.Server.Infrastructure;
     AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme,
     Policy = ServerGlobals.Policies.ApiScope
 )]
-[Route("api/v{version:apiVersion}/[controller]")]
+// the API version's token is {apiVersion}, so endpoints can have a {version} of their own
+[Route("api/v{apiVersion:apiVersion}/[controller]")]
 public class ApiController : ControllerBase { }

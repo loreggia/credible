@@ -19,6 +19,14 @@ public sealed class GetSecretCommand : Command
         DefaultValueFactory = _ => SecretOutput.Raw,
     };
 
+    /// <summary>
+    /// Reads a version of the value instead of the current one; see <c>secret versions</c>.
+    /// </summary>
+    public static readonly Option<int?> VersionOption = new("--version")
+    {
+        Description = "A version of the value to read instead of the current one (see 'secret versions')",
+    };
+
     public static readonly Option<string> VariableOption = new("--variable", "-var")
     {
         Description = "The name of the variable to set (required for every format except raw)",
@@ -35,6 +43,7 @@ public sealed class GetSecretCommand : Command
         Add(SetEnvVarCommand.SecretOption);
         Add(FormatOption);
         Add(VariableOption);
+        Add(VersionOption);
 
         Validators.Add(result =>
         {
@@ -103,7 +112,8 @@ public sealed class GetSecretCommand : Command
 
             _logger.LogDebug("Getting secret {name} as {format}.", secret, format);
 
-            var result = await _apiClient.GetSecretValueAsync(secret, _options.Value.Name, ct);
+            var version = parseResult.GetValue(VersionOption);
+            var result = await _apiClient.GetSecretValueAsync(secret, _options.Value.Name, version, ct);
             if (result.Kind == SecretKind.File)
             {
                 _logger.LogError("{name} is a file secret, use 'secret get-file' to download it.", secret);

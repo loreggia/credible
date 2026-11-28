@@ -9,9 +9,21 @@ public static class SecretFileUrls
     /// <param name="secretUid">The secret.</param>
     /// <param name="environment">The environment's name, or null for the default file.</param>
     /// <param name="oneTimeToken">The one-time token.</param>
-    public static string Get(string? baseAddress, Guid secretUid, string? environment, string? oneTimeToken)
+    /// <param name="version">A version of the file instead of the current one, or null.</param>
+    public static string Get(
+        string? baseAddress,
+        Guid secretUid,
+        string? environment,
+        string? oneTimeToken,
+        int? version = null
+    )
     {
         var query = $"ott={Uri.EscapeDataString(oneTimeToken ?? "")}";
+        if (version != null)
+        {
+            query = $"version={version}&{query}";
+        }
+
         if (!string.IsNullOrEmpty(environment))
         {
             query = $"environment={Uri.EscapeDataString(environment)}&{query}";

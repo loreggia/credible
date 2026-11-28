@@ -27,13 +27,14 @@ public class ApiClient : IApiClient
     public async Task DownloadSecretFileAsync(
         Guid secretUid,
         string? environment,
+        int? version,
         Stream destination,
         CancellationToken ct = default
     )
     {
         // authenticated with the bearer token like every other API call; the one-time token alternative is for browsers
         using var response = await _httpClient.GetAsync(
-            $"/api/v1/Secrets/File/{secretUid}" + EnvironmentQuery(environment),
+            $"/api/v1/Secrets/File/{secretUid}" + Query(environment, version),
             HttpCompletionOption.ResponseHeadersRead,
             ct
         );
@@ -91,20 +92,47 @@ public class ApiClient : IApiClient
             )
         ).Items;
 
-    private static string EnvironmentQuery(string? environment) =>
-        environment is { Length: > 0 } ? $"?environment={Uri.EscapeDataString(environment)}" : "";
+    private static string Query(string? environment, int? version = null)
+    {
+        var parts = new List<string>();
+        if (environment is { Length: > 0 })
+        {
+            parts.Add($"environment={Uri.EscapeDataString(environment)}");
+        }
+
+        if (version != null)
+        {
+            parts.Add($"version={version}");
+        }
+
+        return parts.Count == 0 ? "" : "?" + string.Join('&', parts);
+    }
 
     public Task<GetSecretValueResponse> GetSecretValueAsync(
         string path,
         string? environment,
+        int? version = null,
         CancellationToken ct = default
     ) =>
         GetAsync(
             $"/api/v1/Secrets/{string.Join('/', path.Split('/').Select(Uri.EscapeDataString))}"
-                + EnvironmentQuery(environment),
+                + Query(environment, version),
             GeneratedJsonContext.Default.GetSecretValueResponse,
             ct
         );
+
+    public async Task<IReadOnlyList<SecretVersionListItem>> GetSecretVersionsAsync(
+        Guid secretUid,
+        string? environment,
+        CancellationToken ct = default
+    ) =>
+        (
+            await GetAsync(
+                $"/api/v1/Secrets/{secretUid}/Versions" + Query(environment),
+                GeneratedJsonContext.Default.ListResponseSecretVersionListItem,
+                ct
+            )
+        ).Items;
 
     public Task<bool> TestConnectionAsync(CancellationToken ct = default) =>
         GetAsync("/api/v1/Connection/Api", GeneratedJsonContext.Default.Boolean, ct);

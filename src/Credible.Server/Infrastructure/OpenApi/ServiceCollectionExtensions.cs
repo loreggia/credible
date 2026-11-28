@@ -26,7 +26,7 @@ public static class ServiceCollectionExtensions
                 c.ReportApiVersions = true;
                 c.AssumeDefaultVersionWhenUnspecified = true;
                 c.DefaultApiVersion = ApiVersions[0];
-                // All routes use the api/v{version:apiVersion}/... segment, so only read the version from the URL.
+                // All routes use the api/v{apiVersion:apiVersion}/... segment, so only read the version from the URL.
                 c.ApiVersionReader = new UrlSegmentApiVersionReader();
             })
             .AddApiExplorer(options =>

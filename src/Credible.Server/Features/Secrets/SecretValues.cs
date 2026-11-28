@@ -11,7 +11,8 @@ namespace Credible.Server.Features.Secrets;
 /// <summary>
 /// Sets the default value and the per-environment overrides of a secret, for creating and updating it. A value
 /// secret's values are text; a file secret's values are files uploaded as multipart parts (see
-/// <see cref="SecretFileParts"/>), and a file that isn't uploaded again is kept.
+/// <see cref="SecretFileParts"/>), and a file that isn't uploaded again is kept. Every value that's set is kept as a
+/// new version (see <see cref="SecretValueVersionEntity"/>).
 /// </summary>
 internal static class SecretValues
 {
@@ -59,6 +60,7 @@ internal static class SecretValues
     {
         var wanted = overrides?.ToList();
         var environments = await LoadEnvironmentsAsync(dbContext, wanted, cancellationToken);
+        var changed = new List<SecretValueEntity>();
 
         if (secret.Kind == SecretKind.Value)
         {
@@ -72,16 +74,17 @@ internal static class SecretValues
                 throw ApiException.BadRequest("An override needs a value; remove it instead.");
             }
 
-            SetText(secret, null, value);
+            SetText(secret, null, value, changed);
             if (wanted != null)
             {
                 RemoveOthers(secret, wanted, environments);
                 foreach (var o in wanted)
                 {
-                    SetText(secret, environments[o.EnvironmentUid], o.Value);
+                    SetText(secret, environments[o.EnvironmentUid], o.Value, changed);
                 }
             }
 
+            await AddVersionsAsync(dbContext, secret, changed, cancellationToken);
             return;
         }
 
@@ -101,7 +104,7 @@ internal static class SecretValues
 
         if (uploads.TryGetValue(SecretFileParts.Default, out var defaultFile))
         {
-            SetFile(secret, null, defaultFile);
+            SetFile(secret, null, defaultFile, changed);
         }
 
         if (wanted != null)
@@ -112,7 +115,7 @@ internal static class SecretValues
                 var environment = environments[o.EnvironmentUid];
                 if (uploads.TryGetValue(SecretFileParts.ForEnvironment(o.EnvironmentUid), out var file))
                 {
-                    SetFile(secret, environment, file);
+                    SetFile(secret, environment, file, changed);
                 }
                 else if (secret.Values.All(v => v.EnvironmentId != environment.Id))
                 {
@@ -124,6 +127,77 @@ internal static class SecretValues
         if (secret.Values.Count == 0)
         {
             throw ApiException.BadRequest("A file secret needs a file.");
+        }
+
+        await AddVersionsAsync(dbContext, secret, changed, cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes a version the current value again, as a new version. A version of an override that was removed adds the
+    /// override again.
+    /// </summary>
+    /// <param name="dbContext">The database context.</param>
+    /// <param name="secret">The secret, with its values loaded.</param>
+    /// <param name="version">The version to restore.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    public static async Task RestoreAsync(
+        ApplicationDbContext dbContext,
+        SecretEntity secret,
+        SecretValueVersionEntity version,
+        CancellationToken cancellationToken
+    )
+    {
+        var value = secret.Values.FirstOrDefault(v => v.EnvironmentId == version.EnvironmentId)
+            ?? Add(secret, version.Environment, version.EnvironmentId);
+        value.Value = version.Value;
+        value.Content = version.Content;
+        value.FileName = version.FileName;
+        value.ContentType = version.ContentType;
+
+        await AddVersionsAsync(dbContext, secret, [value], cancellationToken);
+    }
+
+    /// <summary>
+    /// Adds a version for each value that was set, numbered after the newest version of its secret and environment
+    /// (also of an override that was removed and added again).
+    /// </summary>
+    private static async Task AddVersionsAsync(
+        ApplicationDbContext dbContext,
+        SecretEntity secret,
+        List<SecretValueEntity> changed,
+        CancellationToken cancellationToken
+    )
+    {
+        if (changed.Count == 0)
+        {
+            return;
+        }
+
+        // environments have positive ids, so 0 stands for the default value
+        var newest =
+            secret.Id == 0
+                ? new Dictionary<long, int>()
+                : await dbContext
+                    .SecretValueVersions.Where(v => v.SecretId == secret.Id)
+                    .GroupBy(v => v.EnvironmentId ?? 0)
+                    .Select(g => new { g.Key, Version = g.Max(v => v.Version) })
+                    .ToDictionaryAsync(x => x.Key, x => x.Version, cancellationToken);
+
+        foreach (var value in changed)
+        {
+            value.Version = Math.Max(newest.GetValueOrDefault(value.EnvironmentId ?? 0), value.Version) + 1;
+            secret.Versions.Add(
+                new SecretValueVersionEntity
+                {
+                    Environment = value.Environment,
+                    EnvironmentId = value.EnvironmentId,
+                    Version = value.Version,
+                    Value = value.Value,
+                    Content = value.Content,
+                    FileName = value.FileName,
+                    ContentType = value.ContentType,
+                }
+            );
         }
     }
 
@@ -200,19 +274,30 @@ internal static class SecretValues
         secret.Values.RemoveAll(v => v.EnvironmentId is { } id && !wantedIds.Contains(id));
     }
 
-    private static void SetFile(SecretEntity secret, EnvironmentEntity? environment, Upload file)
+    private static void SetFile(
+        SecretEntity secret,
+        EnvironmentEntity? environment,
+        Upload file,
+        List<SecretValueEntity> changed
+    )
     {
-        var entity = Find(secret, environment) ?? Add(secret, environment);
+        var entity = Find(secret, environment) ?? Add(secret, environment, environment?.Id);
         entity.Content = file.Content;
         entity.FileName = file.FileName;
         entity.ContentType = file.ContentType;
         entity.Value = null;
+        changed.Add(entity);
     }
 
     /// <summary>
-    /// Adds, changes or removes (for null) a text value.
+    /// Adds, changes or removes (for null) a text value. An unchanged value isn't a new version.
     /// </summary>
-    private static void SetText(SecretEntity secret, EnvironmentEntity? environment, string? value)
+    private static void SetText(
+        SecretEntity secret,
+        EnvironmentEntity? environment,
+        string? value,
+        List<SecretValueEntity> changed
+    )
     {
         var existing = Find(secret, environment);
         if (value == null)
@@ -224,20 +309,23 @@ internal static class SecretValues
         }
         else if (existing == null)
         {
-            Add(secret, environment).Value = value;
+            var added = Add(secret, environment, environment?.Id);
+            added.Value = value;
+            changed.Add(added);
         }
         else if (existing.Value != value)
         {
             existing.Value = value;
+            changed.Add(existing);
         }
     }
 
     private static SecretValueEntity? Find(SecretEntity secret, EnvironmentEntity? environment) =>
         secret.Values.FirstOrDefault(v => v.EnvironmentId == environment?.Id);
 
-    private static SecretValueEntity Add(SecretEntity secret, EnvironmentEntity? environment)
+    private static SecretValueEntity Add(SecretEntity secret, EnvironmentEntity? environment, long? environmentId)
     {
-        var entity = new SecretValueEntity { Environment = environment, EnvironmentId = environment?.Id };
+        var entity = new SecretValueEntity { Environment = environment, EnvironmentId = environmentId };
         secret.Values.Add(entity);
         return entity;
     }

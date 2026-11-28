@@ -67,7 +67,23 @@ public class FileSecretMigrationTest : IAsyncDisposable
     [Test]
     public async Task SecretWithOnlyOneFile_BecomesAFileSecret()
     {
-        var secret = await _dbContext.Secrets.Include(s => s.Values).SingleAsync(s => s.Name == "OnlyFile");
+        // only the columns of this migration: later ones add more to the model
+        var secret = await _dbContext
+            .Secrets.Where(s => s.Name == "OnlyFile")
+            .Select(s => new
+            {
+                s.Kind,
+                Values = s
+                    .Values.Select(v => new
+                    {
+                        v.EnvironmentId,
+                        v.FileName,
+                        v.ContentType,
+                        v.Content,
+                    })
+                    .ToList(),
+            })
+            .SingleAsync();
 
         await Assert.That(secret.Kind).IsEqualTo(SecretKind.File);
         var value = secret.Values.Single();

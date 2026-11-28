@@ -24,6 +24,8 @@ public class EnvironmentEntity : Entity
     /// </summary>
     public List<SecretValueEntity> SecretValues { get; set; } = [];
 
+    public List<SecretValueVersionEntity> SecretValueVersions { get; set; } = [];
+
     public int SortOrder { get; set; }
 
     public static string Normalize(string name) => name.ToUpperInvariant();

@@ -1,5 +1,6 @@
 using System.Text;
 using Credible.Shared.Models.Environments;
+using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 using TUnit.Assertions.Enums;
 
@@ -31,6 +32,59 @@ public class CommandTests
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
         await Assert.That(_host.Stdout).IsEqualTo("p@ss\nword");
+    }
+
+    [Test]
+    public async Task Get_Version_ReadsThatVersion()
+    {
+        _host.Api.AddSecret("Folder/Secret", "current");
+        _host.Api.OldValues[("Folder/Secret", 2)] = "old";
+
+        var exitCode = await _host.RunAsync("secret", "get", "--secret", "Folder/Secret", "--version", "2");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("old");
+    }
+
+    [Test]
+    public async Task Get_MissingVersion_IsSecretNotFound()
+    {
+        _host.Api.AddSecret("Folder/Secret", "current");
+
+        var exitCode = await _host.RunAsync("secret", "get", "--secret", "Folder/Secret", "--version", "9");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.SecretNotFound);
+    }
+
+    [Test]
+    public async Task Versions_WritesOneLinePerVersion_ForTheEnvironment()
+    {
+        var secret = _host.Api.AddSecret("Folder/Secret", "current");
+        _host.Api.Versions[secret.Uid] =
+        [
+            new SecretVersionListItem(
+                2,
+                new DateTimeOffset(2026, 11, 28, 12, 0, 0, TimeSpan.Zero),
+                "ci@localhost",
+                true
+            ),
+            new SecretVersionListItem(
+                1,
+                new DateTimeOffset(2026, 11, 27, 9, 30, 0, TimeSpan.Zero),
+                "admin@localhost",
+                false
+            ),
+        ];
+
+        var exitCode = await _host.RunAsync("secret", "versions", "--secret", "Folder/Secret", "-e", "staging");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert
+            .That(_host.Stdout)
+            .IsEqualTo(
+                "2\t2026-11-28T12:00:00+00:00\tci@localhost\tcurrent\n1\t2026-11-27T09:30:00+00:00\tadmin@localhost\n"
+            );
+        await Assert.That(_host.Api.VersionEnvironments.Single()).IsEqualTo("staging");
     }
 
     [Test]

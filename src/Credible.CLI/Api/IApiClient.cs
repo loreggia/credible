@@ -19,11 +19,13 @@ public interface IApiClient
     /// </summary>
     /// <param name="secretUid">The file secret.</param>
     /// <param name="environment">The environment whose file is downloaded, or null for the default file.</param>
+    /// <param name="version">A version of the file instead of the current one, or null.</param>
     /// <param name="destination">Where the file's content is written.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     Task DownloadSecretFileAsync(
         Guid secretUid,
         string? environment,
+        int? version,
         Stream destination,
         CancellationToken cancellationToken = default
     );
@@ -43,9 +45,23 @@ public interface IApiClient
     /// </summary>
     /// <param name="path">The secret's path.</param>
     /// <param name="environment">The environment whose value is read, or null for the default value.</param>
+    /// <param name="version">A version of the value instead of the current one, or null.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     Task<GetSecretValueResponse> GetSecretValueAsync(
         string path,
+        string? environment,
+        int? version = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Lists the versions of a secret's value, newest first, without the values.
+    /// </summary>
+    /// <param name="secretUid">The secret.</param>
+    /// <param name="environment">The environment whose versions are listed, or null for the default value's.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task<IReadOnlyList<SecretVersionListItem>> GetSecretVersionsAsync(
+        Guid secretUid,
         string? environment,
         CancellationToken cancellationToken = default
     );

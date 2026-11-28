@@ -14,19 +14,22 @@ public static class GetSecretValue
         private readonly ApplicationDbContext _dbContext;
         private readonly IFolderService _folderService;
         private readonly IPermissionService _permissionService;
+        private readonly GetSecretVersion.Handler _getVersion;
         private readonly ISecretValueResolver _resolver;
 
         public Handler(
             ApplicationDbContext dbContext,
             IFolderService folderService,
             IPermissionService permissionService,
-            ISecretValueResolver resolver
+            ISecretValueResolver resolver,
+            GetSecretVersion.Handler getVersion
         )
         {
             _dbContext = dbContext;
             _folderService = folderService;
             _permissionService = permissionService;
             _resolver = resolver;
+            _getVersion = getVersion;
         }
 
         public async Task<GetSecretValueResponse> HandleAsync(
@@ -55,6 +58,14 @@ public static class GetSecretValue
                 cancellationToken
             ) ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
 
+            if (request.Version is { } version)
+            {
+                return await _getVersion.HandleAsync(
+                    new GetSecretVersionRequest(secret.Uid, version, request.Environment),
+                    cancellationToken
+                );
+            }
+
             var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
 
             var resolved = await _resolver.ResolveAsync(secret.Id, environment?.Id, cancellationToken);
@@ -75,7 +86,10 @@ public static class GetSecretValue
                 resolved.Source,
                 secret.Kind,
                 resolved.File
-            );
+            )
+            {
+                Version = resolved.Version,
+            };
         }
     }
 }

@@ -107,6 +107,12 @@ public static class FolderItemList
                             ))
                             .FirstOrDefault()
                         : null,
+                    // the override's version if the environment has one, else the default's
+                    Version = s
+                        .Values.Where(v => v.EnvironmentId == environmentId || v.EnvironmentId == null)
+                        .OrderBy(v => v.EnvironmentId == null ? 1 : 0)
+                        .Select(v => (int?)v.Version)
+                        .FirstOrDefault(),
                 })
                 .ToDictionaryAsync(s => s.Id, cancellationToken);
 
@@ -117,7 +123,8 @@ public static class FolderItemList
                             i.Name,
                             i.Kind == SecretKind.File ? FolderItemType.File : FolderItemType.Value,
                             details[id].Source,
-                            details[id].File
+                            details[id].File,
+                            details[id].Version
                         )
                         : new FolderItem(i.Uid, i.Name, FolderItemType.Transform)
                 )

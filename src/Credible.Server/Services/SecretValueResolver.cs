@@ -45,6 +45,7 @@ public sealed class SecretValueResolver : ISecretValueResolver
                 v.Value,
                 v.FileName,
                 v.ContentType,
+                v.Version,
                 Size = v.Content == null ? (long?)null : v.Content.Length,
             })
             .ToListAsync(cancellationToken);
@@ -59,7 +60,7 @@ public sealed class SecretValueResolver : ISecretValueResolver
             value.FileName != null
                 ? new SecretFileInfo(value.FileName, value.ContentType ?? "application/octet-stream", value.Size ?? 0)
                 : null;
-        return new ResolvedSecretValue(value.Value, Source(value.EnvironmentId), file);
+        return new ResolvedSecretValue(value.Value, Source(value.EnvironmentId), file, value.Version);
     }
 
     public async Task<ResolvedSecretFile?> ResolveFileAsync(
