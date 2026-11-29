@@ -37,6 +37,7 @@ public static class CreateSecret
             CancellationToken cancellationToken = default
         )
         {
+            request = request with { Name = request.Name.Trim() };
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             await _permissionService.RequireFolderPermissionAsync(
@@ -49,6 +50,8 @@ public static class CreateSecret
                 f => f.Uid == request.FolderUid,
                 cancellationToken
             ) ?? throw ApiException.NotFound($"Folder {request.FolderUid} not found.");
+
+            await SecretNames.EnsureNameIsFreeAsync(_dbContext, folder.Id, request.Name, null, cancellationToken);
 
             var secret = new SecretEntity
             {
@@ -79,7 +82,7 @@ public static class CreateSecret
         public RequestValidator()
         {
             RuleFor(x => x.FolderUid).NotEqual(Guid.Empty);
-            RuleFor(x => x.Name).NotEmpty();
+            SecretNames.AddRules(this, x => x.Name);
             RuleFor(x => x.Kind).IsInEnum();
             SecretValues.AddRules(this, x => x.Overrides);
         }

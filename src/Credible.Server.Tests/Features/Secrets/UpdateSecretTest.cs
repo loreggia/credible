@@ -104,4 +104,23 @@ public class UpdateSecretTest : FeatureTest<UpdateSecret.Handler>
             Handler.HandleAsync(new UpdateSecretRequest(Guid.NewGuid(), "", "Value"))
         );
     }
+
+    [Test]
+    public async Task Rename_ToAnotherSecretsName_IsRefused()
+    {
+        var folder = await ServiceProvider.CreateFolderAsync("Folder");
+        await ServiceProvider.CreateSecretAsync(folder.Uid, "Db");
+        var uid = await ServiceProvider.CreateSecretAsync(folder.Uid, "Other");
+        DbContext.ChangeTracker.Clear();
+
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateSecretRequest(uid, "DB", "value")))
+            .And.HasProperty(x => x.StatusCode)
+            .IsEqualTo(HttpStatusCode.BadRequest);
+
+        // changing the case of its own name is fine
+        await Handler.HandleAsync(new UpdateSecretRequest(uid, "OTHER", "value"));
+        var entity = await DbContext.Secrets.AsNoTracking().SingleAsync(s => s.Uid == uid);
+        await Assert.That(entity.Name).IsEqualTo("OTHER");
+    }
 }
