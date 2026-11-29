@@ -37,6 +37,19 @@ public interface IPermissionService
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>
+    /// Gets what the current principal may do in a folder, for the folder itself and for each environment's values.
+    /// </summary>
+    /// <param name="folderUid">The folder.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task<FolderAccess> GetFolderAccessAsync(Guid folderUid, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the level the current principal has on a folder itself: its items, settings and default values. A
+    /// permission that's limited to environments counts with at most Read here (see <see cref="FolderAccess"/>).
+    /// </summary>
+    /// <param name="folderUid">The folder.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     Task<PermissionLevel> GetFolderPermissionAsync(Guid folderUid, CancellationToken cancellationToken = default);
 
     Task RefreshCacheAsync();

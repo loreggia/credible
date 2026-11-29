@@ -46,7 +46,14 @@ public static class PermissionList
             );
             var paged = filtered.OrderBy(x => x.ObjectName).Paged(request);
             var items = paged
-                .Select(p => new PermissionListItem(p.Uid, p.Type, p.ObjectUid, p.ObjectName, p.Level))
+                .Select(p => new PermissionListItem(
+                    p.Uid,
+                    p.Type,
+                    p.ObjectUid,
+                    p.ObjectName,
+                    p.Level,
+                    p.EnvironmentUids.ToList()
+                ))
                 .ToList();
 
             return new ListResponse<PermissionListItem>(totalCount, items);

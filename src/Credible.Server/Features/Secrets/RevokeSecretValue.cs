@@ -198,13 +198,11 @@ internal static class SecretRevocations
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw ApiException.NotFound("The secret does not exist.");
 
-        await permissionService.RequireFolderPermissionAsync(
-            secret.FolderUid,
-            PermissionLevel.Write,
-            cancellationToken
-        );
+        var access = await permissionService.GetFolderAccessAsync(secret.FolderUid, cancellationToken);
+        access.Require(PermissionLevel.Read);
 
         var environmentEntity = await resolver.FindEnvironmentAsync(environment, cancellationToken);
+        access.Require(PermissionLevel.Write, environmentEntity?.Uid, environmentEntity?.Name);
         var environmentId = environmentEntity?.Id;
         var value = await dbContext.SecretValues.FirstOrDefaultAsync(
             v => v.SecretId == secret.Id && v.EnvironmentId == environmentId,

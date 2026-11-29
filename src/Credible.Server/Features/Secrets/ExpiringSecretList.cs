@@ -48,26 +48,30 @@ public static class ExpiringSecretList
                     SecretUid = v.Secret.Uid,
                     v.Secret.Name,
                     FolderUid = v.Secret.Folder.Uid,
+                    EnvironmentUid = v.Environment == null ? (Guid?)null : v.Environment.Uid,
                     Environment = v.Environment == null ? null : v.Environment.Name,
                 })
                 .ToListAsync(cancellationToken);
 
             var limit = _expiries.WarningLimit;
-            var folders = new Dictionary<Guid, Folder?>();
+            var folders = new Dictionary<Guid, (Folder? Folder, FolderAccess Access)>();
             var items = new List<ExpiringSecretListItem>();
             foreach (var value in values.Where(v => v.ExpiresAt <= limit).OrderBy(v => v.ExpiresAt))
             {
-                if (!folders.TryGetValue(value.FolderUid, out var folder))
+                if (!folders.TryGetValue(value.FolderUid, out var entry))
                 {
-                    var level = await _permissionService.GetFolderPermissionAsync(value.FolderUid, cancellationToken);
-                    folder =
-                        level >= PermissionLevel.Read
+                    var access = await _permissionService.GetFolderAccessAsync(value.FolderUid, cancellationToken);
+                    var tree =
+                        access.Level >= PermissionLevel.Read
                             ? await _folderService.GetFolderTreeAsync(value.FolderUid, cancellationToken)
                             : null;
-                    folders[value.FolderUid] = folder;
+                    entry = (tree, access);
+                    folders[value.FolderUid] = entry;
                 }
 
-                if (folder != null)
+                // an override is only listed if the environment's values can be read
+                var folder = entry.Folder;
+                if (folder != null && entry.Access.CanRead(value.EnvironmentUid))
                 {
                     items.Add(
                         new ExpiringSecretListItem(

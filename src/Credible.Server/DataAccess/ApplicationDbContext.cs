@@ -27,6 +27,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     public DbSet<PermissionEntity> Permissions { get; set; } = null!;
 
+    public DbSet<PermissionEnvironmentEntity> PermissionEnvironments { get; set; } = null!;
+
     public DbSet<RolePermissionEntity> RolePermissions { get; set; } = null!;
 
     public DbSet<SecretEntity> Secrets { get; set; } = null!;
@@ -85,6 +87,17 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             t.ToTable("Permission");
 
             t.HasOne(p => p.Folder).WithMany(f => f.Permissions).OnDelete(DeleteBehavior.Cascade).IsRequired();
+        });
+
+        builder.Entity<PermissionEnvironmentEntity>(t =>
+        {
+            t.ToTable("PermissionEnvironment");
+
+            t.HasKey(e => new { e.PermissionId, e.EnvironmentId });
+            t.HasOne(e => e.Permission).WithMany(p => p.Environments).OnDelete(DeleteBehavior.Cascade).IsRequired();
+            // not cascaded: a permission that loses its last environment would count for all of them, so deleting an
+            // environment removes these rows (and such permissions) itself
+            t.HasOne(e => e.Environment).WithMany().OnDelete(DeleteBehavior.Restrict).IsRequired();
         });
 
         builder.Entity<SecretEntity>(t =>

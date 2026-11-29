@@ -1,4 +1,5 @@
-﻿@using Credible.Shared.Models.Permissions
+﻿@using Credible.Shared.Models.Environments
+@using Credible.Shared.Models.Permissions
 
 <FluentAccordion Block="true" Margin="@Margin.Top2">
     <FluentAccordionItem Header="@Label" Expanded="@_isExpanded" ExpandedChanged="@OnIsExpandedChanged">
@@ -47,17 +48,34 @@
             {
                 @foreach (var permission in _filteredPermissions)
                 {
-                    <FluentStack @key="permission.ObjectUid" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" Padding="@Padding.Vertical1" data-permission="@permission.Name">
-                        <FluentIcon Value="@GetPermissionIcon(permission.Type)" />
-                        <FluentText Truncate="true" Nowrap="true" title="@permission.Name">@permission.Name</FluentText>
-                        <FluentSpacer />
-                        <PermissionLevelSelection @bind-Level="@permission.Level" Name="@permission.ObjectUid.ToString()" />
-                        <FluentButton Appearance="ButtonAppearance.Transparent"
-                                      IconOnly="true"
-                                      IconStart="@(new Icons.Regular.Size20.Delete())"
-                                      Title="Remove"
-                                      aria-label="@($"Remove {permission.Name}")"
-                                      OnClick="@(() => OnDeletePermissionAsync(permission))" />
+                    <FluentStack @key="permission.ObjectUid" Orientation="Orientation.Vertical" VerticalGap="4px" Padding="@Padding.Vertical1" data-permission="@permission.Name">
+                        <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px">
+                            <FluentIcon Value="@GetPermissionIcon(permission.Type)" />
+                            <FluentText Truncate="true" Nowrap="true" title="@permission.Name">@permission.Name</FluentText>
+                            <FluentSpacer />
+                            <PermissionLevelSelection @bind-Level="@permission.Level" Name="@permission.ObjectUid.ToString()" />
+                            <FluentButton Appearance="ButtonAppearance.Transparent"
+                                          IconOnly="true"
+                                          IconStart="@(new Icons.Regular.Size20.Delete())"
+                                          Title="Remove"
+                                          aria-label="@($"Remove {permission.Name}")"
+                                          OnClick="@(() => OnDeletePermissionAsync(permission))" />
+                        </FluentStack>
+                        @if (_environments.Count > 0)
+                        {
+                            @* a permission limited to environments grants its level for those, and at most Read for the folder and its default values *@
+                            <FluentSelect TOption="EnvironmentListItem"
+                                          TValue="Guid"
+                                          Multiple="true"
+                                          Items="@_environments"
+                                          OptionText="@(e => e!.Name)"
+                                          OptionValue="@(e => e!.Uid)"
+                                          Placeholder="All environments"
+                                          AriaLabel="@($"Environments of {permission.Name}")"
+                                          Width="100%"
+                                          SelectedItems="@SelectedEnvironments(permission)"
+                                          SelectedItemsChanged="@(items => OnEnvironmentsChangedAsync(permission, items))" />
+                        }
                     </FluentStack>
                 }
             }

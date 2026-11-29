@@ -67,11 +67,8 @@ public static class GetSecret
                 .SingleOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
                 ?? throw ApiException.NotFound("The secret does not exist.");
 
-            await _permissionService.RequireFolderPermissionAsync(
-                secret.FolderUid,
-                PermissionLevel.Read,
-                cancellationToken
-            );
+            var access = await _permissionService.GetFolderAccessAsync(secret.FolderUid, cancellationToken);
+            access.Require(PermissionLevel.Read);
 
             SecretFileInfo? FileOf(string? fileName, string? contentType, long size) =>
                 fileName == null ? null : new SecretFileInfo(fileName, contentType ?? "application/octet-stream", size);
@@ -87,7 +84,8 @@ public static class GetSecret
                     ? null
                     : FileOf(defaultValue.FileName, defaultValue.ContentType, defaultValue.Size),
                 secret
-                    .Values.Where(v => v.EnvironmentUid != null)
+                    // only the overrides of environments whose values the caller can read
+                    .Values.Where(v => v.EnvironmentUid != null && access.CanRead(v.EnvironmentUid))
                     .Select(v => new SecretEnvironmentValue(
                         v.EnvironmentUid!.Value,
                         v.EnvironmentName,
