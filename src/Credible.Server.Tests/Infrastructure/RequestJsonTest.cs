@@ -182,7 +182,7 @@ public class RequestJsonTestController : ControllerBase
         request.Changes.All(c => c.Key != null!) ? NoContent() : Problem();
 
     [HttpPost("permissions")]
-    public IActionResult Permissions(UpdateFolderPermissionsRequest request) => NoContent();
+    public IActionResult Permissions(UpdateFolderPermissionsRequest request) => Ok(request.Permissions.Count());
 
     [HttpPost("environments")]
     public string Environments(CreateEnvironmentRequest request) =>
