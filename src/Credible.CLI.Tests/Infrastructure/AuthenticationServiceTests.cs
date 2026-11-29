@@ -3,7 +3,6 @@ using System.Text;
 using Credible.CLI.Api;
 using Credible.CLI.Configuration;
 using Credible.CLI.Infrastructure;
-using Duende.IdentityModel.Client;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Credible.CLI.Tests.Infrastructure;

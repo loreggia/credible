@@ -26,8 +26,11 @@ jobs:
           dotnet tool restore
           npm ci --no-audit --no-fund
 
-      - name: Check C# formatting
+      - name: Check C# formatting (csharpier)
         run: dotnet csharpier check .
+
+      - name: Check C# formatting (dotnet format)
+        run: dotnet format style --verify-no-changes
 
       - name: Check Prettier formatting
         run: npm run format:check
