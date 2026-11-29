@@ -26,8 +26,14 @@ public class MultipartJsonModelBinder : IModelBinder
         _propertyBinders = propertyBinders;
     }
 
-    public static JsonSerializerOptions DefaultSerializerOptions { get; } =
-        new() { PropertyNameCaseInsensitive = true };
+    public static JsonSerializerOptions DefaultSerializerOptions { get; } = CreateSerializerOptions();
+
+    private static JsonSerializerOptions CreateSerializerOptions()
+    {
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        RequestJson.Configure(options);
+        return options;
+    }
 
     public async Task BindModelAsync(ModelBindingContext bindingContext)
     {
@@ -41,11 +47,26 @@ public class MultipartJsonModelBinder : IModelBinder
             var valueAsString = valueProviderResult.FirstValue;
             if (valueAsString != null)
             {
-                var result = JsonSerializer.Deserialize(
-                    valueAsString,
-                    bindingContext.ModelType,
-                    DefaultSerializerOptions
-                );
+                object? result;
+                try
+                {
+                    result = JsonSerializer.Deserialize(
+                        valueAsString,
+                        bindingContext.ModelType,
+                        DefaultSerializerOptions
+                    );
+                }
+                catch (JsonException ex)
+                {
+                    // answered with a 400 by InvalidModelStateResponse, like a JSON body
+                    bindingContext.ModelState.TryAddModelError(
+                        ex.Path ?? bindingContext.ModelName,
+                        ex,
+                        bindingContext.ModelMetadata
+                    );
+                    bindingContext.Result = ModelBindingResult.Failed();
+                    return;
+                }
                 if (result != null)
                 {
                     bindingContext.Model = result;

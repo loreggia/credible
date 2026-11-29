@@ -169,17 +169,13 @@ public static class UpdateRuntimeSettings
     {
         public RequestValidator()
         {
-            // JSON binding doesn't enforce the nullable annotations, so Changes and its items can still be null
+            // a null Changes, change or key is refused when the JSON is bound (RequestJson)
             RuleFor(x => x.Changes).NotEmpty().WithMessage("At least one setting has to be changed.");
             RuleForEach(x => x.Changes)
-                .Cascade(CascadeMode.Stop)
-                .NotNull()
-                .WithMessage("A change can't be empty.")
                 .Must(c => RuntimeSettingCatalog.Find(c.Key) != null)
                 .WithMessage((_, c) => $"'{c.Key}' can't be changed at runtime.");
             RuleFor(x => x.Changes)
                 .Must(c => c.Select(x => x.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count() == c.Count)
-                .When(x => x.Changes != null && x.Changes.All(c => c != null))
                 .WithMessage("Each setting can only be changed once.");
         }
     }
