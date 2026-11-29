@@ -8,7 +8,6 @@ using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using TUnit.Assertions.Enums;
 
 namespace Credible.Server.Tests.Features.Secrets;
@@ -198,7 +197,10 @@ public class SecretVersionsTest : FeatureTest
             await UpdateAsync(uid, $"v{i}");
         }
 
-        var job = new SecretVersionCleanupJob(DbContext, Options.Create(new SecretsOptions { MaxVersions = 2 }));
+        var job = new SecretVersionCleanupJob(
+            DbContext,
+            new TestOptions<SecretsOptions>(new SecretsOptions { MaxVersions = 2 })
+        );
         var removed = await job.CleanupAsync();
 
         await Assert.That(removed).IsEqualTo(3);
@@ -213,7 +215,10 @@ public class SecretVersionsTest : FeatureTest
         var uid = await CreateAsync("v1");
         await UpdateAsync(uid, "v2");
 
-        var job = new SecretVersionCleanupJob(DbContext, Options.Create(new SecretsOptions { MaxVersions = 0 }));
+        var job = new SecretVersionCleanupJob(
+            DbContext,
+            new TestOptions<SecretsOptions>(new SecretsOptions { MaxVersions = 0 })
+        );
 
         await Assert.That(await job.CleanupAsync()).IsEqualTo(0);
         await Assert.That((await ListVersions.HandleAsync(new SecretVersionListRequest(uid))).TotalCount).IsEqualTo(2);

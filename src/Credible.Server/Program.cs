@@ -4,11 +4,13 @@ using Credible.Server.DataAccess;
 using Credible.Server.Extensions;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
+using Credible.Server.Infrastructure.Configuration;
 using Credible.Server.Infrastructure.OpenApi;
 using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Transforms.Extensions;
 using FluentValidation;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -27,6 +29,14 @@ try
     var configuration = builder.Configuration;
 
     var serverAssembly = typeof(Program).Assembly;
+
+    // the settings administrators change at runtime: after the configuration files, before the environment
+    var runtimeSettings = configuration.AddRuntimeSettings();
+    services.AddSingleton(runtimeSettings);
+    services.AddScoped<RuntimeSettingsLoader>();
+
+    // in the database, so all instances share the keys and they survive restarts, e.g. for the encrypted settings
+    services.AddDataProtection().SetApplicationName("Credible").PersistKeysToDbContext<ApplicationDbContext>();
 
     services.AddControllersWithViews(x => x.ModelBinderProviders.Insert(0, new MultipartJsonModelBinderProvider()));
     services.AddRazorPages();
@@ -73,6 +83,9 @@ try
     using var startupScope = app.Services.CreateScope();
     var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     dbContext.Database.Migrate();
+
+    // before the options are first read, so they have the database values
+    await startupScope.ServiceProvider.GetRequiredService<RuntimeSettingsLoader>().LoadAsync();
 
     // load or generate the token certificates before OpenIddict needs them
     await startupScope.ServiceProvider.GetRequiredService<TokenCertificateStore>().RefreshAsync();

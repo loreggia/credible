@@ -16,7 +16,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account;
 
 public class RegisterModel : PageModel
 {
-    private readonly IOptions<AuthenticationOptions> _authenticationOptions;
+    private readonly IOptionsSnapshot<AuthenticationOptions> _authenticationOptions;
     private readonly IIdentityEmailService _emailService;
     private readonly IUserEmailStore<UserEntity> _emailStore;
     private readonly ILogger<RegisterModel> _logger;
@@ -30,7 +30,7 @@ public class RegisterModel : PageModel
         SignInManager<UserEntity> signInManager,
         ILogger<RegisterModel> logger,
         IIdentityEmailService emailService,
-        IOptions<AuthenticationOptions> authenticationOptions
+        IOptionsSnapshot<AuthenticationOptions> authenticationOptions
     )
     {
         _authenticationOptions = authenticationOptions;

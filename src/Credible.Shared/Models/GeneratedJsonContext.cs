@@ -8,6 +8,7 @@ using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Roles;
 using Credible.Shared.Models.Search;
 using Credible.Shared.Models.Secrets;
+using Credible.Shared.Models.Settings;
 using Credible.Shared.Models.Transforms;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
@@ -82,6 +83,8 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(CreateRoleResponse))]
 [JsonSerializable(typeof(UpdateRoleRequest))]
 [JsonSerializable(typeof(SearchResponse))]
+[JsonSerializable(typeof(RuntimeSettingsResponse))]
+[JsonSerializable(typeof(UpdateRuntimeSettingsRequest))]
 // the same defaults as ASP.NET Core (camelCase, case-insensitive), so Default matches the API's JSON
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 public partial class GeneratedJsonContext : JsonSerializerContext;

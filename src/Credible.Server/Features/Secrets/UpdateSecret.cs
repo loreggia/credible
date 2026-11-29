@@ -14,13 +14,13 @@ public static class UpdateSecret
     public sealed class Handler : ICommandHandler<UpdateSecretRequest>
     {
         private readonly ApplicationDbContext _dbContext;
-        private readonly IOptions<SecretsOptions> _options;
+        private readonly IOptionsSnapshot<SecretsOptions> _options;
         private readonly IPermissionService _permissionService;
         private readonly RequestValidator _validator;
 
         public Handler(
             ApplicationDbContext dbContext,
-            IOptions<SecretsOptions> options,
+            IOptionsSnapshot<SecretsOptions> options,
             IPermissionService permissionService,
             RequestValidator validator
         )

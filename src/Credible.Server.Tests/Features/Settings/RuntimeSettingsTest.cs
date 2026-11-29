@@ -1,0 +1,287 @@
+using Credible.Server.DataAccess.Entities;
+using Credible.Server.Features.Secrets;
+using Credible.Server.Features.Settings;
+using Credible.Server.Infrastructure.Configuration;
+using Credible.Server.Infrastructure.Email;
+using Credible.Shared.Models.Settings;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
+using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
+
+namespace Credible.Server.Tests.Features.Settings;
+
+public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
+{
+    private const string AllowRegistration = "Credible:Authentication:AllowRegistration";
+    private const string ApiKey = "Credible:Email:SendGrid:ApiKey";
+    private const string BlockExpired = "Credible:Secrets:BlockExpired";
+    private const string ExpiryWarningDays = "Credible:Secrets:ExpiryWarningDays";
+    private const string FromAddress = "Credible:Email:FromAddress";
+    private const string FromName = "Credible:Email:FromName";
+    private const string MaxVersions = "Credible:Secrets:MaxVersions";
+    private const string Provider = "Credible:Email:Provider";
+
+    private readonly DatabaseConfigurationProvider _provider = new();
+
+    protected override bool UseAdminByDefault => true;
+
+    protected override bool UseAuditInterceptor => true;
+
+    private IConfigurationRoot Configuration =>
+        (IConfigurationRoot)ServiceProvider.GetRequiredService<IConfiguration>();
+
+    private GetRuntimeSettings.Handler GetHandler => ServiceProvider.GetRequiredService<GetRuntimeSettings.Handler>();
+
+    protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
+    {
+        base.ConfigureServices(services, config);
+
+        // files < database < environment, as in the server
+        var builder = new ConfigurationBuilder().AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["Credible:Authentication:Authority"] = "https://localhost",
+                ["Credible:Email:FromAddress"] = "file@example.com",
+                [MaxVersions] = "10",
+            }
+        );
+        builder.Sources.Add(new ProviderSource(_provider));
+        builder.AddInMemoryCollection(new Dictionary<string, string?> { [BlockExpired] = "true" });
+        var configuration = builder.Build();
+
+        services.AddSingleton<IConfiguration>(configuration);
+        services.AddSingleton(_provider);
+        services.AddScoped<RuntimeSettingsLoader>();
+
+        services
+            .AddOptions<AuthenticationOptions>()
+            .BindConfiguration(AuthenticationOptions.Section)
+            .ValidateDataAnnotations();
+        services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.Section).ValidateDataAnnotations();
+        services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
+        services.AddOptions<SecretsOptions>().BindConfiguration(SecretsOptions.Section).ValidateDataAnnotations();
+    }
+
+    [Test]
+    public async Task Get_ShowsEachSettingWithItsSource()
+    {
+        var response = await GetHandler.HandleAsync();
+
+        await Assert
+            .That(response.Settings.Select(s => s.Key))
+            .IsEquivalentTo(RuntimeSettingCatalog.All.Select(d => d.Key));
+
+        var allowRegistration = Find(response, AllowRegistration);
+        await Assert.That(allowRegistration.Source).IsEqualTo(RuntimeSettingSource.Default);
+        await Assert.That(allowRegistration.Value).IsEqualTo("false");
+
+        var fromAddress = Find(response, FromAddress);
+        await Assert.That(fromAddress.Source).IsEqualTo(RuntimeSettingSource.File);
+        await Assert.That(fromAddress.Value).IsEqualTo("file@example.com");
+
+        var blockExpired = Find(response, BlockExpired);
+        await Assert.That(blockExpired.Source).IsEqualTo(RuntimeSettingSource.Environment);
+        await Assert.That(blockExpired.IsLocked).IsTrue();
+
+        await Assert.That(Find(response, Provider).Choices).IsEquivalentTo(["Smtp", "SendGrid"]);
+        await Assert.That(Find(response, "Credible:Email:Timeout").Value).IsEqualTo("00:00:10");
+    }
+
+    [Test]
+    public async Task Get_And_Update_AreForAdministratorsOnly()
+    {
+        UseNormalUser();
+
+        await Assert
+            .ThrowsAsync<ApiException>(() => GetHandler.HandleAsync())
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.Forbidden);
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(Request((AllowRegistration, "true"))))
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.Forbidden);
+    }
+
+    [Test]
+    public async Task Update_SavesTheValue_AndTheOptionsSeeItRightAway()
+    {
+        var monitor = ServiceProvider.GetRequiredService<IOptionsMonitor<AuthenticationOptions>>();
+        await Assert.That(monitor.CurrentValue.AllowRegistration).IsFalse();
+
+        var response = await Handler.HandleAsync(Request((AllowRegistration, "True"), (FromAddress, "db@example.com")));
+
+        await Assert.That(monitor.CurrentValue.AllowRegistration).IsTrue();
+        await Assert.That(Configuration[FromAddress]).IsEqualTo("db@example.com");
+
+        var fromAddress = Find(response, FromAddress);
+        await Assert.That(fromAddress.Source).IsEqualTo(RuntimeSettingSource.Database);
+        await Assert.That(fromAddress.DefaultValue).IsEqualTo("file@example.com");
+
+        var row = await DbContext.Settings.AsNoTracking().SingleAsync(s => s.Key == AllowRegistration);
+        await Assert.That(row.Value).IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task Update_OfAValuePinnedByTheEnvironment_IsRefused()
+    {
+        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(Request((BlockExpired, "false"))));
+
+        await Assert.That(ex!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That(await DbContext.Settings.AnyAsync()).IsFalse();
+    }
+
+    [Test]
+    [Arguments("Credible:Database:Provider")]
+    [Arguments("ConnectionStrings:Database")]
+    [Arguments("Credible:Authentication:Authority")]
+    public async Task Update_OfASettingNotInTheCatalog_IsRefused(string key)
+    {
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(Request((key, "x"))));
+    }
+
+    public static IEnumerable<Func<UpdateRuntimeSettingsRequest>> NullRequests()
+    {
+        // JSON binding doesn't enforce the nullable annotations, so these can come from a client
+        yield return () => new UpdateRuntimeSettingsRequest(null!);
+        yield return () => new UpdateRuntimeSettingsRequest([null!]);
+        yield return () => new UpdateRuntimeSettingsRequest([new RuntimeSettingChange(null!, "x")]);
+        yield return () =>
+            new UpdateRuntimeSettingsRequest([
+                null!,
+                new RuntimeSettingChange("Credible:Authentication:AllowRegistration", "true"),
+            ]);
+    }
+
+    [Test]
+    [MethodDataSource(nameof(NullRequests))]
+    public async Task Update_WithNullChanges_IsRefused(UpdateRuntimeSettingsRequest request)
+    {
+        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(request));
+    }
+
+    [Test]
+    [Arguments(ExpiryWarningDays, "5000")]
+    [Arguments(ExpiryWarningDays, "soon")]
+    [Arguments(AllowRegistration, "maybe")]
+    [Arguments(Provider, "Pigeon")]
+    [Arguments(FromAddress, "not an address")]
+    [Arguments("Credible:Email:Timeout", "00:00:00")]
+    public async Task Update_WithAnInvalidValue_IsRefused_AndNothingIsSaved(string key, string value)
+    {
+        var ex = await Assert.ThrowsAsync<ApiException>(() =>
+            Handler.HandleAsync(Request((MaxVersions, "3"), (key, value)))
+        );
+
+        await Assert.That(ex!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That(ex.Errors).IsNotEmpty();
+        await Assert.That(await DbContext.Settings.AnyAsync()).IsFalse();
+        await Assert.That(Configuration[MaxVersions]).IsEqualTo("10");
+    }
+
+    [Test]
+    public async Task Update_ValidatesTheChangesTogether()
+    {
+        // SendGrid needs an API key
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(Request((Provider, "SendGrid"))));
+
+        await Handler.HandleAsync(Request((Provider, "SendGrid"), (ApiKey, "SG.key")));
+
+        await Assert.That(Configuration[Provider]).IsEqualTo("SendGrid");
+    }
+
+    [Test]
+    public async Task SensitiveValue_IsNotReturned_AndLeftOutOfTheAudit()
+    {
+        var response = await Handler.HandleAsync(Request((ApiKey, "SG.secret-key")));
+
+        var setting = Find(response, ApiKey);
+        await Assert.That(setting.Value).IsNull();
+        await Assert.That(setting.DefaultValue).IsNull();
+        await Assert.That(setting.HasValue).IsTrue();
+        await Assert.That(setting.Source).IsEqualTo(RuntimeSettingSource.Database);
+
+        var row = await DbContext.Settings.AsNoTracking().SingleAsync(s => s.Key == ApiKey);
+        await Assert.That(row.Value).IsNull();
+        await Assert.That(row.SensitiveValue).IsEqualTo("SG.secret-key");
+        await Assert.That(Configuration[ApiKey]).IsEqualTo("SG.secret-key");
+
+        var audit = string.Join(" ", await DbContext.Audit.Select(a => a.OldValues + a.NewValues).ToListAsync());
+        await Assert.That(audit).DoesNotContain("secret-key");
+    }
+
+    [Test]
+    public async Task Reset_RemovesTheDatabaseValue_AndFallsBackToTheFile()
+    {
+        await Handler.HandleAsync(Request((MaxVersions, "3"), (FromName, "Credible")));
+        await Assert.That(Configuration[MaxVersions]).IsEqualTo("3");
+
+        var response = await Handler.HandleAsync(Request((MaxVersions, null), (FromName, null)));
+
+        await Assert.That(Configuration[MaxVersions]).IsEqualTo("10");
+        await Assert.That(Configuration[FromName]).IsNull();
+        await Assert.That(Find(response, MaxVersions).Source).IsEqualTo(RuntimeSettingSource.File);
+        await Assert.That(Find(response, FromName).Source).IsEqualTo(RuntimeSettingSource.Default);
+        await Assert.That(await DbContext.Settings.AnyAsync()).IsFalse();
+    }
+
+    [Test]
+    public async Task Update_IsAudited()
+    {
+        await Handler.HandleAsync(Request((FromName, "Credible")));
+
+        var entry = await DbContext.Audit.SingleAsync(a => a.Table == "Setting");
+        await Assert.That(entry.NewValues).Contains("Credible");
+    }
+
+    [Test]
+    public async Task Loader_IgnoresRowsOfOtherKeys()
+    {
+        DbContext.Settings.AddRange(
+            new SettingEntity { Key = "Credible:Database:Provider", Value = "SqlServer" },
+            new SettingEntity { Key = "ConnectionStrings:Database", Value = "Data Source=elsewhere" },
+            new SettingEntity { Key = "Credible:Authentication:Authority", Value = "https://evil.example.com" },
+            new SettingEntity { Key = MaxVersions, Value = "7" }
+        );
+        await DbContext.SaveChangesAsync();
+
+        var changed = await ServiceProvider.GetRequiredService<RuntimeSettingsLoader>().LoadAsync();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(Configuration[MaxVersions]).IsEqualTo("7");
+        await Assert.That(Configuration["Credible:Database:Provider"]).IsNull();
+        await Assert.That(Configuration["ConnectionStrings:Database"]).IsNull();
+        await Assert.That(Configuration["Credible:Authentication:Authority"]).IsEqualTo("https://localhost");
+    }
+
+    [Test]
+    public async Task Loader_PicksUpChangesMadeByAnotherInstance()
+    {
+        var loader = ServiceProvider.GetRequiredService<RuntimeSettingsLoader>();
+        await Assert.That(await loader.LoadAsync()).IsFalse();
+
+        DbContext.Settings.Add(new SettingEntity { Key = AllowRegistration, Value = "true" });
+        await DbContext.SaveChangesAsync();
+
+        await Assert.That(await loader.LoadAsync()).IsTrue();
+        await Assert
+            .That(
+                ServiceProvider
+                    .GetRequiredService<IOptionsMonitor<AuthenticationOptions>>()
+                    .CurrentValue.AllowRegistration
+            )
+            .IsTrue();
+        await Assert.That(await loader.LoadAsync()).IsFalse();
+    }
+
+    private static RuntimeSetting Find(RuntimeSettingsResponse response, string key) =>
+        response.Settings.Single(s => s.Key == key);
+
+    private static UpdateRuntimeSettingsRequest Request(params (string Key, string? Value)[] changes) =>
+        new(changes.Select(c => new RuntimeSettingChange(c.Key, c.Value)).ToList());
+
+    private sealed class ProviderSource(DatabaseConfigurationProvider provider) : IConfigurationSource
+    {
+        public IConfigurationProvider Build(IConfigurationBuilder builder) => provider;
+    }
+}

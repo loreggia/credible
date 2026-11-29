@@ -16,7 +16,7 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129000301_AddSecretExpiration";
+    public override string LastMigrationId => "20261129201741_RuntimeSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -491,6 +491,52 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SecretValueVersion");
             });
 
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SettingEntity", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("Created")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Creator")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset>("Modified")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Modifier")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("SensitiveValue")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<Guid>("Uid")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Value")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Key")
+                    .IsUnique();
+
+                b.ToTable("Setting");
+            });
+
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TokenCertificateEntity", b =>
             {
                 var id = b.Property<long>("Id")
@@ -727,6 +773,25 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("UserGroup");
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("FriendlyName")
+                    .HasColumnType("text");
+
+                b.Property<string>("Xml")
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.ToTable("DataProtectionKeys");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>

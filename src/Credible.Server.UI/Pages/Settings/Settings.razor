@@ -1,0 +1,69 @@
+@page "/settings"
+
+<PageHeader Title="Settings" Subtitle="Change these settings without a restart. Values set by environment variables or the command line win and can't be changed here." />
+
+<AreaAccess Context="permissions">
+    <div style="position: relative;">
+        <FormError Error="@_error" />
+
+        @if (_settings == null)
+        {
+            <Loader IsLoading="true" />
+        }
+        else
+        {
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
+                @foreach (var group in _settings.GroupBy(s => s.Setting.Group))
+                {
+                    var title = group.Key;
+                    <FluentCard Width="100%" data-group="@title">
+                        <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">@title</FluentText>
+                        <FluentStack Orientation="Orientation.Vertical" VerticalGap="20px">
+                            @foreach (var model in group)
+                            {
+                                var setting = model.Setting;
+                                <div class="runtime-setting" data-key="@setting.Key">
+                                    @* the name with where the value comes from, above the control: Fluent's own labels sit at
+                                       different heights per control, so badges next to them wouldn't line up *@
+                                    <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" Style="min-height: 32px;" Margin="@Margin.Bottom1">
+                                        <FluentText Weight="TextWeight.Semibold">@setting.Name</FluentText>
+                                        <SourceBadge Model="@model" />
+                                        @if (!setting.IsLocked && setting.Source == RuntimeSettingSource.Database && !model.IsResetPending)
+                                        {
+                                            <IconButton Icon="@(new Icons.Regular.Size20.ArrowReset())" Text="@($"Reset {setting.Name}")" OnClick="@model.Reset" />
+                                        }
+                                    </FluentStack>
+                                    @switch (setting.Type)
+                                    {
+                                        case RuntimeSettingType.Boolean:
+                                            <FluentSwitch AriaLabel="@setting.Name" Value="@model.IsOn" Disabled="@setting.IsLocked"
+                                                          ValueChanged="@(v => model.SetDraft(v ? "true" : "false"))" />
+                                            break;
+                                        case RuntimeSettingType.Choice:
+                                            <FluentSelect TOption="string" TValue="string" AriaLabel="@setting.Name" Width="16rem" Items="@setting.Choices"
+                                                          Value="@model.Draft" ValueChanged="@(v => model.SetDraft(v))" Disabled="@setting.IsLocked" />
+                                            break;
+                                        default:
+                                            <FluentTextInput AriaLabel="@setting.Name" Width="24rem" Value="@model.Draft" Immediate="true"
+                                                             ValueChanged="@(v => model.SetDraft(v))" Disabled="@setting.IsLocked"
+                                                             TextInputType="@InputType(setting)" AutoComplete="off"
+                                                             Placeholder="@Placeholder(model)" />
+                                            break;
+                                    }
+                                    <FluentText Size="TextSize.Size200" Block="true" Margin="@Margin.Top1">
+                                        @Description(model)
+                                    </FluentText>
+                                </div>
+                            }
+                        </FluentStack>
+                    </FluentCard>
+                }
+
+                <FluentStack HorizontalGap="8px">
+                    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@SaveAsync" Disabled="@(!HasChanges || _isSaving)" Loading="@_isSaving">Save</FluentButton>
+                    <FluentButton OnClick="@Discard" Disabled="@(!HasChanges || _isSaving)">Discard changes</FluentButton>
+                </FluentStack>
+            </FluentStack>
+        }
+    </div>
+</AreaAccess>

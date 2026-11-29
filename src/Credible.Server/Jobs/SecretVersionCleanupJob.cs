@@ -14,9 +14,9 @@ namespace Credible.Server.Jobs;
 public class SecretVersionCleanupJob : IJob
 {
     private readonly ApplicationDbContext _dbContext;
-    private readonly IOptions<SecretsOptions> _options;
+    private readonly IOptionsMonitor<SecretsOptions> _options;
 
-    public SecretVersionCleanupJob(ApplicationDbContext dbContext, IOptions<SecretsOptions> options)
+    public SecretVersionCleanupJob(ApplicationDbContext dbContext, IOptionsMonitor<SecretsOptions> options)
     {
         _dbContext = dbContext;
         _options = options;
@@ -38,7 +38,7 @@ public class SecretVersionCleanupJob : IJob
     /// <returns>The number of versions that were removed.</returns>
     public async Task<int> CleanupAsync(CancellationToken cancellationToken = default)
     {
-        var max = _options.Value.MaxVersions;
+        var max = _options.CurrentValue.MaxVersions;
         if (max <= 0)
         {
             return 0;

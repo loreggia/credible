@@ -58,6 +58,7 @@ public class SideBarTest : UiTest
                 "/usergroups",
                 "/roles",
                 "/audit",
+                "/settings",
             ]);
     }
 
