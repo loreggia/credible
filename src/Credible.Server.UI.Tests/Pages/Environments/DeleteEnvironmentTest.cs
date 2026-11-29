@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Net;
-using System.Net.Http.Json;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Permissions;

@@ -3,7 +3,6 @@ using Credible.Server.Features.UserGroups;
 using Credible.Server.Features.Users;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Credible.Server.Tests.Features.Users;
 
