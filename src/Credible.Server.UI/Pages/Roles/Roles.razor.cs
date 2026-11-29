@@ -12,6 +12,7 @@ public partial class Roles
     private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
     private FluentDataGrid<RoleListItem> _grid = null!;
     private bool _isLoading;
+    private string? _appliedSearch;
     private string? _searchValue;
 
     [Inject]
@@ -22,6 +23,29 @@ public partial class Roles
 
     [Inject]
     public INotificationService Notifications { get; set; } = null!;
+
+    /// <summary>
+    /// The search to start with, e.g. from a search result.
+    /// </summary>
+    [SupplyParameterFromQuery(Name = "search")]
+    public string? InitialSearch { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // the query changes without a new page when a search result is opened from here
+        if (InitialSearch == _appliedSearch)
+        {
+            return;
+        }
+
+        _appliedSearch = InitialSearch;
+        _searchValue = InitialSearch;
+        if (_grid != null)
+        {
+            await _pagination.SetCurrentPageIndexAsync(0);
+            await _grid.RefreshDataAsync();
+        }
+    }
 
     private async Task CreateAsync()
     {

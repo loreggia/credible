@@ -21,7 +21,7 @@ public class SecretsListTest : UiTest
     public async Task ShowsWhereEachValueComesFrom()
     {
         var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
-        component.WaitForElement("[data-source='override']");
+        await component.WaitForElementAsync("[data-source='override']");
 
         await Assert.That(component.FindAll("[data-source='override']")).Count().IsEqualTo(1);
         await Assert.That(component.FindAll("[data-source='default']")).Count().IsEqualTo(2);
@@ -29,10 +29,23 @@ public class SecretsListTest : UiTest
     }
 
     [Test]
+    public async Task OpenItem_OpensItsEditor_Once()
+    {
+        var item = new FolderItem(Guid.NewGuid(), "", FolderItemType.File);
+
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()).Add(x => x.OpenItem, item));
+        // the editor loads the secret
+        await component.WaitForStateAsync(() => _handler.Paths.Contains($"/api/v1/Secrets/{item.Uid}"));
+        component.Render(p => p.Add(x => x.OpenItem, item));
+
+        await Assert.That(_handler.Paths.Count(p => p == $"/api/v1/Secrets/{item.Uid}")).IsEqualTo(1);
+    }
+
+    [Test]
     public async Task FileSecrets_ShowTheirSize_AndCanBeDownloaded()
     {
         var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
-        component.WaitForElement("[data-kind='file']");
+        await component.WaitForElementAsync("[data-kind='file']");
 
         await Assert.That(component.Find("[data-kind='file']").TextContent).IsEqualTo("File · 4.2 KB");
         await Assert.That(component.FindAll("[data-kind='value']")).Count().IsEqualTo(3);
@@ -44,7 +57,7 @@ public class SecretsListTest : UiTest
     public async Task Transforms_AreListedWithTheSecrets_WithoutAValue()
     {
         var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
-        component.WaitForElement("[data-kind='transform']");
+        await component.WaitForElementAsync("[data-kind='transform']");
 
         await Assert.That(component.FindAll("[data-kind='transform']")).Count().IsEqualTo(1);
         // the four secrets have a value badge, the transform doesn't
@@ -56,7 +69,7 @@ public class SecretsListTest : UiTest
     public async Task RevokedValues_ShowABadge_AndCanBeUnrevoked_OthersRevoked()
     {
         var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
-        component.WaitForElement("[data-revoked]");
+        await component.WaitForElementAsync("[data-revoked]");
 
         await Assert.That(component.FindAll("[data-revoked]")).Count().IsEqualTo(1);
         await Assert.That(component.FindAll("[aria-label='Undo revocation']")).Count().IsEqualTo(1);
@@ -68,7 +81,7 @@ public class SecretsListTest : UiTest
     public async Task ExpiringAndExpiredValues_ShowABadge()
     {
         var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
-        component.WaitForElement("[data-expiring]");
+        await component.WaitForElementAsync("[data-expiring]");
 
         await Assert.That(component.Find("[data-expiring]").OuterHtml).Contains("Expires in 6 days");
         await Assert.That(component.FindAll("[data-expired]")).Count().IsEqualTo(1);
@@ -78,16 +91,21 @@ public class SecretsListTest : UiTest
     public async Task ExpiringSoon_ListsOnlyTheExpiringValues()
     {
         var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
-        component.WaitForElement("[data-expiring]");
+        await component.WaitForElementAsync("[data-expiring]");
 
-        component.Find("[data-testid='expiring-only']").Change(true);
-        component.WaitForState(() => _handler.Queries.Any(q => q.Contains("ExpiringOnly=True")));
+        await component.Find("[data-testid='expiring-only']").ChangeAsync(true);
+        await component.WaitForStateAsync(() => _handler.Queries.Any(q => q.Contains("ExpiringOnly=True")));
 
         await Assert.That(_handler.Queries.First()).Contains("ExpiringOnly=False");
     }
 
     private sealed class ListHandler : HttpMessageHandler
     {
+        /// <summary>
+        /// The path of each request.
+        /// </summary>
+        public List<string> Paths { get; } = [];
+
         public List<string> Queries { get; } = [];
 
         protected override Task<HttpResponseMessage> SendAsync(
@@ -95,6 +113,7 @@ public class SecretsListTest : UiTest
             CancellationToken cancellationToken
         )
         {
+            Paths.Add(request.RequestUri!.AbsolutePath);
             if (request.RequestUri!.AbsolutePath == "/api/v1/Folders/Items")
             {
                 Queries.Add(request.RequestUri.Query);

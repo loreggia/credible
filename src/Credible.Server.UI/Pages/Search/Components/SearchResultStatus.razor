@@ -1,0 +1,19 @@
+@using Credible.Server.UI.Pages.Secrets.Models
+@* The status of a secret found by a search: revoked, expired or expiring soon. *@
+@if (Result.IsRevoked)
+{
+    <FluentBadge Color="BadgeColor.Danger" Appearance="BadgeAppearance.Tint" Content="Revoked" data-revoked="" />
+}
+@if (Result.Expiry is { } expiry && (expiry.IsExpired || expiry.IsExpiring))
+{
+    <FluentBadge Color="@(expiry.IsExpired ? BadgeColor.Danger : BadgeColor.Warning)"
+                 Appearance="@(expiry.IsExpired ? BadgeAppearance.Outline : BadgeAppearance.Tint)"
+                 Content="@SecretExpiryText.Of(expiry)"
+                 data-expiry="" />
+}
+
+@code
+{
+    [Parameter, EditorRequired]
+    public SearchResult Result { get; set; } = null!;
+}

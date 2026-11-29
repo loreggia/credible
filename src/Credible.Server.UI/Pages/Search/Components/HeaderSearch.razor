@@ -1,0 +1,78 @@
+@* The search box in the header: the results as you type, grouped by type, with ↑/↓, Enter and Esc. *@
+<div class="header-search" @onkeydown="@OnKeyDownAsync" @onfocusin="@Open" @onfocusout="@Close" data-testid="header-search">
+    <FluentTextInput Id="@InputId"
+                     Value="@_text"
+                     ValueChanged="@TextChangedAsync"
+                     Immediate="true"
+                     ImmediateDelay="300"
+                     Placeholder="Search (Ctrl+K)"
+                     AriaLabel="Search"
+                     Width="100%"
+                     autocomplete="off"
+                     role="combobox"
+                     aria-expanded="@(_open ? "true" : "false")"
+                     aria-controls="@ListId"
+                     aria-activedescendant="@(_active >= 0 ? OptionId(_active) : null)">
+        <StartTemplate>
+            <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />
+        </StartTemplate>
+    </FluentTextInput>
+
+    @if (_open && HasContent)
+    {
+        @* mousedown keeps the focus in the box, so clicking an option doesn't close the list first *@
+        <div class="header-search-popup" id="@ListId" role="listbox" aria-label="Search results" @onmousedown:preventDefault="true">
+            @if (_error != null)
+            {
+                <FluentText Color="Color.Error" Block="true" Class="header-search-message" data-testid="search-error">@_error</FluentText>
+            }
+            @{ string? group = null; }
+            @for (var i = 0; i < _options.Count; i++)
+            {
+                var index = i;
+                var option = _options[i];
+                if (option.Group != group)
+                {
+                    group = option.Group;
+                    // the text is rendered later, so it gets its own variable
+                    var title = group;
+                    if (title != null)
+                    {
+                        <FluentText Size="TextSize.Size200" Weight="TextWeight.Semibold" Block="true" Class="header-search-group" role="presentation">@title</FluentText>
+                    }
+                }
+                <div id="@OptionId(index)"
+                     class="header-search-option @(index == _active ? "active" : "")"
+                     role="option"
+                     aria-selected="@(index == _active ? "true" : "false")"
+                     data-option="@option.Label"
+                     @onclick="@(() => SelectAsync(option))"
+                     @onmouseenter="@(() => _active = index)">
+                    @if (option.Result is { } result)
+                    {
+                        <FluentIcon Value="@SearchResultTypes.Icon(result)" Color="Color.Primary" />
+                    }
+                    <div class="header-search-option-text">
+                        <FluentText Weight="@(option.Result != null ? TextWeight.Semibold : TextWeight.Regular)">@option.Label</FluentText>
+                        @if (option.Detail != null)
+                        {
+                            <FluentText Size="TextSize.Size200" Class="header-search-detail">@option.Detail</FluentText>
+                        }
+                    </div>
+                    @if (option.Result is { } status)
+                    {
+                        <SearchResultStatus Result="@status" />
+                    }
+                </div>
+            }
+            @if (_isLoading && _options.Count == 0)
+            {
+                <FluentText Block="true" Class="header-search-message">Searching…</FluentText>
+            }
+            else if (!_isLoading && _error == null && _response is { Groups.Count: 0 } && _suggestions.Count == 0)
+            {
+                <FluentText Block="true" Class="header-search-message" data-testid="no-results">Nothing found</FluentText>
+            }
+        </div>
+    }
+</div>

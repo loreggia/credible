@@ -1,5 +1,6 @@
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Search;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 
@@ -29,6 +30,14 @@ public interface IApiClient
         Stream destination,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>
+    /// Searches what the client can read, see <see cref="Credible.Shared.Models.Search.SearchQueryParser"/>.
+    /// </summary>
+    /// <param name="query">The query, e.g. <c>is:expiring env:production</c>.</param>
+    /// <param name="take">The most results per type.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task<SearchResponse> SearchAsync(string query, int take, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The environments, in their sort order.

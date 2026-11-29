@@ -21,6 +21,7 @@ public static class Globals
         public const string GetSecretFile = "get-file";
         public const string List = "list";
         public const string ListAlias = "ls";
+        public const string Search = "search";
         public const string Secret = "secret";
         public const string SecretVersions = "versions";
         public const string SecretAlias = "s";

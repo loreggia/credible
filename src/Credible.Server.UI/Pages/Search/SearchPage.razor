@@ -1,0 +1,91 @@
+@page "/search"
+
+<PageHeader Title="Search" />
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="12px" Width="100%">
+    <FluentTextInput Value="@_text"
+                     ValueChanged="@TextChangedAsync"
+                     Immediate="true"
+                     ImmediateDelay="400"
+                     Width="100%"
+                     AriaLabel="Query"
+                     Placeholder="e.g. db is:expiring env:production"
+                     autocomplete="off"
+                     data-testid="query">
+        <StartTemplate>
+            <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />
+        </StartTemplate>
+    </FluentTextInput>
+    @if (_error != null)
+    {
+        <FluentText Color="Color.Error" data-testid="query-error">@_error</FluentText>
+    }
+
+    @* each control sets one operator of the query, and shows the one the query has *@
+    <FluentStack Wrap="true" HorizontalGap="12px" VerticalGap="8px" VerticalAlignment="VerticalAlignment.Bottom">
+        <FluentSelect TOption="SearchFilterOption" TValue="string" Label="Type" Width="10rem" Items="@TypeOptions"
+                      OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
+                      Value="@Current(SearchQueryParser.Keys.Type)" ValueChanged="@(v => FilterChangedAsync(SearchQueryParser.Keys.Type, v))"
+                      data-testid="filter-type" />
+        <FluentTextInput Label="Folder" Width="12rem" Placeholder="e.g. Apps/Web"
+                         Value="@Current(SearchQueryParser.Keys.In)" ValueChanged="@(v => FilterChangedAsync(SearchQueryParser.Keys.In, v))"
+                         Immediate="true" ImmediateDelay="600" data-testid="filter-in" />
+        <FluentSelect TOption="SearchFilterOption" TValue="string" Label="Environment" Width="10rem" Items="@_environmentOptions"
+                      OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
+                      Value="@Current(SearchQueryParser.Keys.Env)" ValueChanged="@(v => FilterChangedAsync(SearchQueryParser.Keys.Env, v))"
+                      data-testid="filter-env" />
+        <FluentSelect TOption="SearchFilterOption" TValue="string" Label="Status" Width="10rem" Items="@StatusOptions"
+                      OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
+                      Value="@Current(SearchQueryParser.Keys.Is)" ValueChanged="@(v => FilterChangedAsync(SearchQueryParser.Keys.Is, v))"
+                      data-testid="filter-is" />
+        <FluentSelect TOption="SearchFilterOption" TValue="string" Label="Changed" Width="10rem" Items="@UpdatedOptions"
+                      OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
+                      Value="@Current(SearchQueryParser.Keys.Updated)" ValueChanged="@(v => FilterChangedAsync(SearchQueryParser.Keys.Updated, v))"
+                      data-testid="filter-updated" />
+    </FluentStack>
+
+    <div style="position: relative; width: 100%; min-height: 4rem;">
+        @if (_response is { } response)
+        {
+            if (response.Groups.Count == 0)
+            {
+                <FluentMessageBar Intent="MessageBarIntent.Info" data-testid="no-results">Nothing found.</FluentMessageBar>
+            }
+
+            foreach (var group in response.Groups)
+            {
+                <section data-group="@group.Type">
+                    <FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Vertical2">
+                        @SearchResultTypes.Title(group.Type) (@group.TotalCount)
+                    </FluentText>
+                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="6px">
+                        @foreach (var result in group.Items)
+                        {
+                            <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" data-result="@(result.Path ?? result.Name)">
+                                <FluentIcon Value="@SearchResultTypes.Icon(result)" Color="Color.Primary" />
+                                <FluentLink Href="@result.Route">@(result.Path ?? result.Name)</FluentLink>
+                                <SearchResultStatus Result="@result" />
+                            </FluentStack>
+                        }
+                    </FluentStack>
+                    @if (group.TotalCount > group.Items.Count)
+                    {
+                        <FluentText Size="TextSize.Size200" Block="true" Margin="@Margin.Top1">
+                            @(group.TotalCount - group.Items.Count) more; add words or operators to narrow it down.
+                        </FluentText>
+                    }
+                </section>
+            }
+        }
+        else if (_query.IsEmpty && _error == null)
+        {
+            <FluentText Block="true">
+                Search folders, secrets, transforms and, with the permissions, users, groups, clients and roles by name
+                or path. Secrets are never found by their value. Operators: <code>type:</code>, <code>in:</code>,
+                <code>env:</code>, <code>is:</code> (active, expiring, expired, revoked), <code>expires:&lt;14d</code>,
+                <code>updated:&lt;30d</code> and <code>by:</code>; a leading <code>-</code> negates one.
+            </FluentText>
+        }
+        <Loader IsLoading="@_isLoading" />
+    </div>
+</FluentStack>

@@ -20,6 +20,7 @@ public partial class SecretsList : IAsyncDisposable
     private bool _expiringOnly;
     private FluentDataGrid<FolderItem>? _grid;
     private bool _isLoading;
+    private FolderItem? _openedItem;
     private Guid? _prevFolderId;
     private string? _searchValue;
 
@@ -38,6 +39,12 @@ public partial class SecretsList : IAsyncDisposable
     [Inject]
     public INotificationService Notifications { get; set; } = null!;
 
+    /// <summary>
+    /// An item of the folder to open in its editor, e.g. a search result. Only its uid and type are used.
+    /// </summary>
+    [Parameter]
+    public FolderItem? OpenItem { get; set; }
+
     protected override async Task OnParametersSetAsync()
     {
         if (FolderUid != _prevFolderId)
@@ -45,6 +52,13 @@ public partial class SecretsList : IAsyncDisposable
             _prevFolderId = FolderUid;
             await _pagination.SetCurrentPageIndexAsync(0);
             await RefreshAsync();
+        }
+
+        if (OpenItem != null && OpenItem != _openedItem)
+        {
+            _openedItem = OpenItem;
+            // the dialog's task ends when it's closed, so the list renders meanwhile
+            _ = InvokeAsync(() => EditAsync(OpenItem));
         }
 
         await base.OnParametersSetAsync();

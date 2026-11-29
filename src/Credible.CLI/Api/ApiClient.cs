@@ -3,6 +3,7 @@ using System.Text.Json.Serialization.Metadata;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Search;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 
@@ -67,6 +68,13 @@ public class ApiClient : IApiClient
         (
             await GetAsync("/api/v1/Environments", GeneratedJsonContext.Default.ListResponseEnvironmentListItem, ct)
         ).Items;
+
+    public async Task<SearchResponse> SearchAsync(string query, int take, CancellationToken ct = default) =>
+        await GetAsync(
+            $"/api/v1/Search?q={Uri.EscapeDataString(query)}&take={take}",
+            GeneratedJsonContext.Default.SearchResponse,
+            ct
+        );
 
     public async Task<IReadOnlyList<FolderListItem>> GetFoldersAsync(CancellationToken ct = default) =>
         (await GetAsync("/api/v1/Folders", GeneratedJsonContext.Default.ListResponseFolderListItem, ct)).Items;

@@ -28,7 +28,11 @@
     {
         <FluentGridItem Xs="12">
             <FluentCard data-testid="expiring">
-                <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom2">Expiring soon</FluentText>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
+                    <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold">Expiring soon</FluentText>
+                    <FluentSpacer />
+                    <FluentLink Href="/search?q=is:expiring" data-testid="expiring-search">Search them</FluentLink>
+                </FluentStack>
                 <table>
                     <tbody>
                         @foreach (var item in expiring)
