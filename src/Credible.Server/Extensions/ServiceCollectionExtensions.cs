@@ -77,22 +77,12 @@ public static class ServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        var emailOptions = configuration.GetRequiredSection(EmailOptions.Section).Get<EmailOptions>()
-            ?? throw new OptionsValidationException(EmailOptions.Section, typeof(EmailOptions), ["Missing section."]);
+        services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
 
-        switch (emailOptions.Provider)
-        {
-            case EmailProviderType.Smtp:
-                services.AddTransient<IEmailSender, SmtpEmailSender>();
-                break;
-
-            case EmailProviderType.SendGrid:
-                services.AddTransient<IEmailSender, SendGridEmailSender>();
-                break;
-
-            default:
-                throw new ArgumentOutOfRangeException(nameof(emailOptions.Provider), "Invalid email provider.");
-        }
+        // the provider can change at runtime, so the sender is picked for each mail
+        services.AddTransient<SmtpEmailSender>();
+        services.AddTransient<SendGridEmailSender>();
+        services.AddTransient<IEmailSender, EmailSender>();
 
         services.AddScoped<IIdentityEmailService, IdentityEmailService>();
 
@@ -133,6 +123,16 @@ public static class ServiceCollectionExtensions
                     t.ForJob(SecretExpiryNotificationJob.Key)
                         .WithSimpleSchedule(s => s.WithInterval(SecretExpiryNotificationJob.Interval).RepeatForever())
                         .StartAt(DateTimeOffset.UtcNow.AddMinutes(1));
+                });
+
+            // the settings are loaded on startup (Program); this picks up changes made by other instances
+            options
+                .AddJob<RuntimeSettingsRefreshJob>(j => j.WithIdentity(RuntimeSettingsRefreshJob.Key))
+                .AddTrigger(t =>
+                {
+                    t.ForJob(RuntimeSettingsRefreshJob.Key)
+                        .WithSimpleSchedule(s => s.WithInterval(RuntimeSettingsRefreshJob.Interval).RepeatForever())
+                        .StartAt(DateTimeOffset.UtcNow + RuntimeSettingsRefreshJob.Interval);
                 });
 
             // the first refresh runs on startup (Program), before the server handles requests

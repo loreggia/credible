@@ -16,7 +16,7 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129000258_AddSecretExpiration";
+    public override string LastMigrationId => "20261129201739_RuntimeSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -493,6 +493,52 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SecretValueVersion");
             });
 
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SettingEntity", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTimeOffset>("Created")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Creator")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<DateTimeOffset>("Modified")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Modifier")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("SensitiveValue")
+                    .HasMaxLength(4000)
+                    .HasColumnType("nvarchar(4000)");
+
+                b.Property<Guid>("Uid")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Value")
+                    .HasMaxLength(4000)
+                    .HasColumnType("nvarchar(4000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Key")
+                    .IsUnique();
+
+                b.ToTable("Setting");
+            });
+
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TokenCertificateEntity", b =>
             {
                 var id = b.Property<long>("Id")
@@ -730,6 +776,25 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("UserGroup");
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("FriendlyName")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Xml")
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("Id");
+
+                b.ToTable("DataProtectionKeys");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>

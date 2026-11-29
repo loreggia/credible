@@ -12,13 +12,13 @@ public static class GetServerSettings
 {
     public sealed class Handler : IRequestHandler<ServerSettingsResponse>
     {
-        private readonly IOptions<AuthenticationOptions> _authenticationOptions;
+        private readonly IOptionsSnapshot<AuthenticationOptions> _authenticationOptions;
 
         /// <summary>
         /// Creates the handler.
         /// </summary>
         /// <param name="authenticationOptions">The authentication options.</param>
-        public Handler(IOptions<AuthenticationOptions> authenticationOptions)
+        public Handler(IOptionsSnapshot<AuthenticationOptions> authenticationOptions)
         {
             _authenticationOptions = authenticationOptions;
         }

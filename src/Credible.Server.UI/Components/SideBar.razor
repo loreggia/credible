@@ -36,6 +36,12 @@
                 }
             </FluentNavCategory>
         }
+        @if (_permissions.IsAdmin)
+        {
+            <FluentNavItem Href="/settings" IconRest="@(new Icons.Regular.Size20.Settings())" IconActive="@(new Icons.Filled.Size20.Settings())">
+                Settings
+            </FluentNavItem>
+        }
     </AuthorizeView>
 </FluentNav>
 

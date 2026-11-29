@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129000255_AddSecretExpiration";
+    public override string LastMigrationId => "20261129201736_RuntimeSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -470,6 +470,50 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SecretValueVersion");
             });
 
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SettingEntity", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("Created")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Creator")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("Modified")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Modifier")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("SensitiveValue")
+                    .HasMaxLength(4000)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("Uid")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Value")
+                    .HasMaxLength(4000)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Key")
+                    .IsUnique();
+
+                b.ToTable("Setting");
+            });
+
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TokenCertificateEntity", b =>
             {
                 b.Property<long>("Id")
@@ -696,6 +740,23 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("UserGroup");
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("FriendlyName")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Xml")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("DataProtectionKeys");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>

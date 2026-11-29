@@ -1,16 +1,23 @@
 using Credible.Server.DataAccess.Entities;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.DataAccess;
 
-public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, long>
+public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, long>, IDataProtectionKeyContext
 {
     public ApplicationDbContext(DbContextOptions options)
         : base(options) { }
 
     public DbSet<AuditEntity> Audit { get; set; } = null!;
+
+    /// <summary>
+    /// The data protection key ring, shared by all instances, e.g. for the encrypted <see cref="SettingEntity"/>
+    /// values and the Identity cookies.
+    /// </summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
     public DbSet<EnvironmentEntity> Environments { get; set; } = null!;
 
@@ -27,6 +34,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
     public DbSet<SecretValueEntity> SecretValues { get; set; } = null!;
 
     public DbSet<SecretValueVersionEntity> SecretValueVersions { get; set; } = null!;
+
+    public DbSet<SettingEntity> Settings { get; set; } = null!;
 
     public DbSet<TokenCertificateEntity> TokenCertificates { get; set; } = null!;
 
@@ -116,6 +125,13 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
                 v.EnvironmentId,
                 v.Version,
             });
+        });
+
+        builder.Entity<SettingEntity>(t =>
+        {
+            t.ToTable("Setting");
+
+            t.HasIndex(s => s.Key).IsUnique();
         });
 
         builder.Entity<TokenCertificateEntity>(t =>

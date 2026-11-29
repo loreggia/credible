@@ -23,7 +23,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
         /// </summary>
         public const string NoAccountMessage = "No account exists for this email; ask an administrator.";
 
-        private readonly IOptions<AuthenticationOptions> _authenticationOptions;
+        private readonly IOptionsSnapshot<AuthenticationOptions> _authenticationOptions;
         private readonly IEmailSender _emailSender;
         private readonly IUserEmailStore<UserEntity> _emailStore;
         private readonly ILogger<ExternalLoginModel> _logger;
@@ -37,7 +37,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             IUserStore<UserEntity> userStore,
             ILogger<ExternalLoginModel> logger,
             IEmailSender emailSender,
-            IOptions<AuthenticationOptions> authenticationOptions
+            IOptionsSnapshot<AuthenticationOptions> authenticationOptions
         )
         {
             _authenticationOptions = authenticationOptions;

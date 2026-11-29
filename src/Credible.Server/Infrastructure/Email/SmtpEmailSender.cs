@@ -11,10 +11,10 @@ public class SmtpEmailSender : IEmailSender
 {
     private readonly IConfiguration _configuration;
     private readonly ILogger<SmtpEmailSender> _logger;
-    private readonly IOptions<EmailOptions> _options;
+    private readonly IOptionsMonitor<EmailOptions> _options;
 
     public SmtpEmailSender(
-        IOptions<EmailOptions> options,
+        IOptionsMonitor<EmailOptions> options,
         IConfiguration configuration,
         ILogger<SmtpEmailSender> logger
     )
@@ -26,7 +26,7 @@ public class SmtpEmailSender : IEmailSender
 
     public async Task SendEmailAsync(string email, string subject, string htmlMessage)
     {
-        var options = _options.Value;
+        var options = _options.CurrentValue;
         var connectionStringBuilder = new DbConnectionStringBuilder
         {
             ConnectionString = _configuration.GetConnectionString("Smtp"),

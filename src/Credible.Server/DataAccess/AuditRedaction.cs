@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore.Metadata;
 using OpenIddict.EntityFrameworkCore.Models;
@@ -6,7 +7,8 @@ namespace Credible.Server.DataAccess;
 
 /// <summary>
 /// Which values are left out of the audit log: those of properties with <see cref="ExcludeFromAuditAttribute"/>, and
-/// the sensitive properties of the ASP.NET Identity and OpenIddict entities, which can't have the attribute.
+/// the sensitive properties of the ASP.NET Identity, data protection and OpenIddict entities, which can't have the
+/// attribute.
 /// </summary>
 public static class AuditRedaction
 {
@@ -18,6 +20,7 @@ public static class AuditRedaction
     // the properties of framework entities, by the (generic) type that declares them
     private static readonly HashSet<(Type Type, string Name)> FrameworkProperties =
     [
+        (typeof(DataProtectionKey), nameof(DataProtectionKey.Xml)),
         (typeof(IdentityUser<>), nameof(IdentityUser.PasswordHash)),
         (typeof(IdentityUser<>), nameof(IdentityUser.SecurityStamp)),
         (typeof(IdentityUserToken<>), nameof(IdentityUserToken<long>.Value)),

@@ -8,9 +8,9 @@ namespace Credible.Server.Infrastructure.Email;
 public class SendGridEmailSender : IEmailSender
 {
     private readonly ILogger<SendGridEmailSender> _logger;
-    private readonly IOptions<EmailOptions> _options;
+    private readonly IOptionsMonitor<EmailOptions> _options;
 
-    public SendGridEmailSender(IOptions<EmailOptions> options, ILogger<SendGridEmailSender> logger)
+    public SendGridEmailSender(IOptionsMonitor<EmailOptions> options, ILogger<SendGridEmailSender> logger)
     {
         _options = options;
         _logger = logger;
@@ -20,7 +20,7 @@ public class SendGridEmailSender : IEmailSender
     {
         _logger.LogInformation("Sending email to {to} via SendGrid. Subject: {subject}", email, subject);
 
-        var options = _options.Value;
+        var options = _options.CurrentValue;
 
         var client = new SendGridClient(options.SendGrid.ApiKey);
         var from = new EmailAddress(options.FromAddress, options.FromName);

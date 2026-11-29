@@ -17,7 +17,7 @@ public class EmailOptions
         SendGrid = new();
     }
 
-    [Required]
+    [Required, EmailAddress]
     public string FromAddress { get; set; } = null!;
 
     public string? FromName { get; set; }

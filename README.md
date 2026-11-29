@@ -45,10 +45,12 @@ invalid, the server prints `Invalid configuration: ...` and exits with code 1.
 | `Credible:Authentication:SigningCertificate:Thumbprint`    |                                      | Instead of `Path`: the thumbprint of a certificate in the personal ("My") certificate store |
 | `Credible:Authentication:SigningCertificate:StoreLocation` | `CurrentUser`                        | The store for `Thumbprint`: `CurrentUser` or `LocalMachine`                                 |
 | `Credible:Authentication:EncryptionCertificate:...`        |                                      | The same for the certificate that encrypts the issued tokens                                |
+| `Credible:Authentication:AllowRegistration`                | `false`                              | Let visitors create a local account on the registration page                                |
 | `Credible:Authentication:AzureAd:IsEnabled`                | `false`                              | Allow signing in with Microsoft Entra ID (Azure AD)                                         |
 | `Credible:Authentication:AzureAd:TenantId`                 |                                      | The directory (tenant) ID                                                                   |
 | `Credible:Authentication:AzureAd:ApplicationId`            |                                      | The application (client) ID of the app registration                                         |
 | `Credible:Authentication:AzureAd:Instance`                 | `https://login.microsoftonline.com/` | The sign-in authority                                                                       |
+| `Credible:Authentication:AzureAd:AllowRegistration`        | `true`                               | Create an account for an Azure AD login without a matching one                              |
 | `Credible:Email:Provider`                                  | `Smtp`                               | `Smtp` or `SendGrid`, for the account emails (e.g. password reset)                          |
 | `Credible:Email:FromAddress`                               | **required**                         | The sender address                                                                          |
 | `Credible:Email:FromName`                                  |                                      | The sender name                                                                             |
@@ -79,6 +81,22 @@ For Azure AD, add `<Authority>/signin-oidc` as a web redirect URI of the app reg
 Behind a reverse proxy that terminates TLS, set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` so that the server uses
 the proxy's `X-Forwarded-Proto` and `X-Forwarded-For` headers (by default they're only accepted from localhost), and
 `Credible__Http__EnableHttpsRedirection=false` if the proxy already redirects to HTTPS.
+
+### Runtime settings
+
+Administrators can change some settings without a restart on the admin UI's **Settings** page: registration, the email
+settings (except `ConnectionStrings:Smtp`) and the `Credible:Secrets` settings above, except the expiry notification
+recipients. The changes are stored in the database and take effect right away; other instances pick them up within a
+minute. They're validated like the configuration on startup, so an invalid value is refused instead of saved.
+
+A value from the database wins over `appsettings.json`, but environment variables and command-line arguments win over
+the database: a setting set that way is shown as locked. `Credible:Database:*` and `ConnectionStrings:*` are never read
+from the database. The SendGrid API key is never shown again once it's saved and is left out of the audit log, but like
+the secrets it's stored unencrypted: anyone who can read the database can read it. To keep it out of the database, set it
+with an environment variable instead.
+
+The ASP.NET Core data protection keys (for the login cookies) are kept in the database too, so all instances share them
+and they survive container updates.
 
 ### Token certificates
 
