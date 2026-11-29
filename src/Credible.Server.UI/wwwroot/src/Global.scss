@@ -58,6 +58,12 @@ h1:focus-visible {
 }
 
 // The page wrapper (rendered by FluentErrorBoundary) fills the content area, so a page can stretch to the bottom.
+// the header's search results open below it, over the page; Fluent's own header rule is loaded later, so this one
+// needs the parent to win
+.fluent-layout > .fluent-layout-item[area="header"] {
+    overflow: visible;
+}
+
 .fluent-layout-item[area="content"] > div {
     height: 100%;
 }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using Credible.CLI.Api;
 using Credible.Shared.Models.Environments;
+using Credible.Shared.Models.Search;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 using Microsoft.Extensions.Logging;
@@ -99,6 +100,47 @@ public class CommandTests
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.SecretRevoked);
         await Assert.That(_host.Stdout).IsEmpty();
+    }
+
+    [Test]
+    public async Task Search_PrintsThePaths_AndWarnsOfMore()
+    {
+        _host.Api.SearchResponse = new SearchResponse([
+            new SearchResultGroup(
+                SearchResultType.Secret,
+                3,
+                [
+                    new SearchResult(SearchResultType.Secret, "1", "Db", "Apps/Db", "/secrets"),
+                    new SearchResult(SearchResultType.Secret, "2", "Key", "Apps/Key", "/secrets"),
+                ]
+            ),
+            new SearchResultGroup(
+                SearchResultType.Transform,
+                1,
+                [new SearchResult(SearchResultType.Transform, "3", "t", "Apps/t", "/secrets")]
+            ),
+        ]);
+
+        var exitCode = await _host.RunAsync("search", "is:expiring env:production", "--take", "2");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo(string.Join('\n', "Apps/Db", "Apps/Key", "Apps/t", ""));
+        await Assert.That(_host.Api.Searches).IsEquivalentTo([("is:expiring env:production", 2)]);
+        await Assert
+            .That(_host.Logs.Entries.Any(e => e.Level == LogLevel.Warning && e.Message.StartsWith("1 more")))
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task Search_InvalidQuery_IsAnInvalidArgument_WithoutARequest()
+    {
+        var exitCode = await _host.RunAsync("search", "color:red");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
+        await Assert.That(_host.Api.Searches).IsEmpty();
+        await Assert
+            .That(_host.Logs.Entries.Any(e => e.Level == LogLevel.Error && e.Message.Contains("color:")))
+            .IsTrue();
     }
 
     [Test]

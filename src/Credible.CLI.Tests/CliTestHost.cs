@@ -6,6 +6,7 @@ using Credible.CLI.Infrastructure;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
+using Credible.Shared.Models.Search;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 using Microsoft.Extensions.Configuration;
@@ -234,6 +235,23 @@ public sealed class CliTestHost : IDisposable
                 Transforms.GetValueOrDefault(request.UidOrName)
                     ?? throw NotFound($"The transform {request.UidOrName} does not exist.")
             );
+        }
+
+        /// <summary>
+        /// What the search returns.
+        /// </summary>
+        public SearchResponse SearchResponse { get; set; } = new([]);
+
+        /// <summary>
+        /// The queries and takes of the searches.
+        /// </summary>
+        public List<(string Query, int Take)> Searches { get; } = [];
+
+        public Task<SearchResponse> SearchAsync(string query, int take, CancellationToken ct = default)
+        {
+            ThrowIfError();
+            Searches.Add((query, take));
+            return Task.FromResult(SearchResponse);
         }
 
         public Task<IReadOnlyList<EnvironmentListItem>> GetEnvironmentsAsync(CancellationToken ct = default)

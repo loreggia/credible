@@ -16,6 +16,7 @@ public partial class FolderTreeView
     private Folder? _dropTarget;
     private bool _isLoading;
     private bool _isOverRoot;
+    private Guid? _shownFolderId;
 
     [Inject]
     public IDialogService DialogService { get; set; } = null!;
@@ -42,6 +43,28 @@ public partial class FolderTreeView
         await base.OnInitializedAsync();
 
         await GetDataAsync();
+    }
+
+    protected override void OnParametersSet()
+    {
+        // a folder selected from outside, e.g. a search result, is shown too
+        if (SelectedFolderId != _shownFolderId)
+        {
+            _shownFolderId = SelectedFolderId;
+            ExpandSelected();
+        }
+    }
+
+    /// <summary>
+    /// Expands the folders above the selected one, so it's shown.
+    /// </summary>
+    private void ExpandSelected()
+    {
+        var selected = _items.FirstOrDefault(f => f.Uid == SelectedFolderId);
+        for (var parent = selected?.Parent; parent != null; parent = parent.Parent)
+        {
+            parent.IsExpanded = true;
+        }
     }
 
     /// <summary>
@@ -148,11 +171,7 @@ public partial class FolderTreeView
                 }
 
                 // the selected folder is shown, e.g. when it's opened from a link
-                var selected = _items.FirstOrDefault(f => f.Uid == SelectedFolderId);
-                for (var parent = selected?.Parent; parent != null; parent = parent.Parent)
-                {
-                    parent.IsExpanded = true;
-                }
+                ExpandSelected();
             }
         }
         catch (AccessTokenNotAvailableException ex)

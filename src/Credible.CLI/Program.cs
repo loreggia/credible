@@ -132,6 +132,7 @@ public class Program
         services.AddSingleton<ListCommands.ListFoldersAction>();
         services.AddSingleton<ListCommands.ListSecretsAction>();
         services.AddSingleton<ListCommands.ListTransformsAction>();
+        services.AddSingleton<SearchCommand.SearchAction>();
     }
 
     public static RootCommand CreateRootCommand(IServiceProvider serviceProvider)
@@ -142,6 +143,7 @@ public class Program
             new FolderCommand(serviceProvider),
             new EnvironmentCommand(serviceProvider),
             new TransformCommand(serviceProvider),
+            new SearchCommand(serviceProvider),
             new TestConnectionCommand(serviceProvider),
             new VerboseOption(serviceProvider),
             new ServerOption(serviceProvider),

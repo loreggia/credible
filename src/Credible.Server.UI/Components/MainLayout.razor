@@ -1,4 +1,5 @@
 ﻿@inherits LayoutComponentBase
+@using Credible.Server.UI.Pages.Search.Components
 
 <FluentLayout Height="100dvh">
     <FluentLayoutItem Area="@LayoutArea.Header">
@@ -8,7 +9,14 @@
                 <img src="img/logo-symbol-white.svg" alt="" />
                 Credible
             </a>
+            @* the spacers on both sides center the search box between the logo and the buttons *@
             <FluentSpacer />
+            <AuthorizeView>
+                <Authorized>
+                    <HeaderSearch />
+                    <FluentSpacer />
+                </Authorized>
+            </AuthorizeView>
             <ThemeSelector />
             <TopBar />
         </FluentStack>
