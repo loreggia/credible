@@ -4,6 +4,7 @@ using Credible.Shared.Models.Audit;
 using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
+using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
@@ -28,6 +29,7 @@ public partial class Home
 
     private bool _showAudit;
     private IReadOnlyList<AuditListItem>? _recentAudit;
+    private IReadOnlyList<ExpiringSecretListItem>? _expiring;
     private List<CountTile> _tiles = [];
 
     [Inject]
@@ -92,6 +94,7 @@ public partial class Home
 
         // the tiles and the audit list load independently, so one failing request doesn't hide the others
         var loads = _tiles.Select(LoadTileAsync).ToList();
+        loads.Add(LoadExpiringAsync());
         if (_showAudit)
         {
             loads.Add(LoadRecentAuditAsync());
@@ -124,6 +127,31 @@ public partial class Home
         finally
         {
             tile.IsLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadExpiringAsync()
+    {
+        try
+        {
+            var response = await HttpClient.GetFromJsonAsync(
+                "Secrets/Expiring",
+                GeneratedJsonContext.Default.ListResponseExpiringSecretListItem
+            );
+            _expiring = response?.Items;
+        }
+        catch (AccessTokenNotAvailableException exception)
+        {
+            exception.Redirect();
+        }
+        catch (HttpRequestException)
+        {
+            // the card isn't shown
+            _expiring = [];
+        }
+        finally
+        {
             StateHasChanged();
         }
     }

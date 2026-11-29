@@ -57,6 +57,18 @@ public class SecretsController : ApiController
         return File(response.Stream, response.ContentType, response.Name);
     }
 
+    /// <summary>
+    /// Lists the values that have expired or expire soon, in the folders the caller may read.
+    /// </summary>
+    [HttpGet("Expiring")]
+    public async Task<ListResponse<ExpiringSecretListItem>> GetExpiringAsync(
+        [FromServices] ExpiringSecretList.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await handler.HandleAsync(cancellationToken);
+    }
+
     [HttpGet("{uid:guid}")]
     public async Task<GetSecretResponse> GetSecretAsync(
         [FromRoute] Guid uid,
@@ -171,7 +183,16 @@ public class SecretsController : ApiController
     )
     {
         var request = new GetSecretValueRequest(path, environment, version);
-        return await handler.HandleAsync(request, cancellationToken);
+        var response = await handler.HandleAsync(request, cancellationToken);
+
+        // for clients that only look at the headers, e.g. curl in a pipeline
+        if (response.Expiry is { } expiry)
+        {
+            Response.Headers[ServerGlobals.Headers.ExpiresAt] = expiry.ExpiresAt.ToString("O");
+            Response.Headers[ServerGlobals.Headers.Expired] = expiry.IsExpired ? "true" : "false";
+        }
+
+        return response;
     }
 
     [HttpGet("")]

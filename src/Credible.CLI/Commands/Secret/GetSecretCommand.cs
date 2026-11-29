@@ -44,6 +44,7 @@ public sealed class GetSecretCommand : Command
         Add(FormatOption);
         Add(VariableOption);
         Add(VersionOption);
+        Add(SecretExpiryCheck.FailOnExpiredOption);
 
         Validators.Add(result =>
         {
@@ -119,6 +120,12 @@ public sealed class GetSecretCommand : Command
                 _logger.LogError("{name} is a file secret, use 'secret get-file' to download it.", secret);
                 return Globals.ExitCodes.InvalidArgument;
             }
+
+            if (!SecretExpiryCheck.Check(_logger, secret, result, parseResult))
+            {
+                return Globals.ExitCodes.SecretExpired;
+            }
+
             var value = result.Value ?? string.Empty;
 
             // stdout is for the secret only (logs go to stderr), always UTF-8 and without a BOM, so it can be piped

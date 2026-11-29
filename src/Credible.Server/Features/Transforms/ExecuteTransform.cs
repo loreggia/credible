@@ -71,7 +71,8 @@ public static class ExecuteTransform
                     _getSecretValue,
                     request.Environment,
                     folder?.GetPath(),
-                    request.SkipRevoked
+                    request.SkipRevoked,
+                    request.FailOnExpired
                 );
                 try
                 {

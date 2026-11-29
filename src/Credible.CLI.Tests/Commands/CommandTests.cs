@@ -4,6 +4,7 @@ using Credible.CLI.Api;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
+using Microsoft.Extensions.Logging;
 using TUnit.Assertions.Enums;
 
 namespace Credible.CLI.Tests.Commands;
@@ -98,6 +99,46 @@ public class CommandTests
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.SecretRevoked);
         await Assert.That(_host.Stdout).IsEmpty();
+    }
+
+    [Test]
+    public async Task Get_Expiring_WarnsOnStderr_AndWritesTheValue()
+    {
+        _host.Api.AddSecret("Folder/Secret", "value");
+        _host.Api.Expiries["Folder/Secret"] = new SecretExpiry(DateTimeOffset.UtcNow.AddDays(5.5), false, true);
+
+        var exitCode = await _host.RunAsync("secret", "get", "--secret", "Folder/Secret");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("value");
+        await Assert.That(_host.Logs.Entries).Contains((LogLevel.Warning, "Folder/Secret expires in 6 days."));
+    }
+
+    [Test]
+    public async Task Get_Expired_FailOnExpired_IsSecretExpired()
+    {
+        _host.Api.AddSecret("Folder/Secret", "value");
+        _host.Api.Expiries["Folder/Secret"] = new SecretExpiry(DateTimeOffset.UtcNow.AddDays(-1), true, false);
+
+        var warned = await _host.RunAsync("secret", "get", "--secret", "Folder/Secret");
+        var failed = await _host.RunAsync("secret", "get", "--secret", "Folder/Secret", "--fail-on-expired");
+
+        await Assert.That(warned).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(failed).IsEqualTo(Globals.ExitCodes.SecretExpired);
+        await Assert.That(_host.Logs.Errors.Single()).StartsWith("Folder/Secret expired on ");
+    }
+
+    [Test]
+    public async Task Transform_FailOnExpired_IsSent()
+    {
+        _host.Api.Transforms["t"] = new ExecuteTransformResponse(true, "output");
+        var file = _host.PathIn("in.json");
+        await File.WriteAllTextAsync(file, "input");
+
+        var exitCode = await _host.RunAsync("transform", "-t", "t", "-f", file, "--fail-on-expired");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Api.TransformRequests.Single().FailOnExpired).IsTrue();
     }
 
     [Test]

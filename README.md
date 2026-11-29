@@ -60,6 +60,9 @@ invalid, the server prints `Invalid configuration: ...` and exits with code 1.
 | `Credible:Http:EnableHsts`                                 | `true`                               | Send HSTS headers (not in the Development environment)                                      |
 | `Credible:Secrets:MaxFileSize`                             | `5242880`                            | The largest file a file secret can hold, per environment, in bytes                          |
 | `Credible:Secrets:MaxVersions`                             | `20`                                 | Versions kept of each secret's default value and of each override (0 keeps all)             |
+| `Credible:Secrets:ExpiryWarningDays`                       | `14`                                 | Days before a value expires that it shows as expiring and a mail is sent                    |
+| `Credible:Secrets:BlockExpired`                            | `false`                              | Refuse expired values like revoked ones (`410 Gone`) instead of serving them with a warning |
+| `Credible:Secrets:ExpiryNotificationRecipients`            |                                      | Where expiry mails go; if empty, to the users with Write on the secret's folder             |
 
 For example, with PostgreSQL:
 
@@ -187,6 +190,16 @@ value or of one override, so the other environments keep working. Reading a revo
 `secret get` and `secret get-file` exit with code 32. Setting a new value replaces it (as a new version), or the
 revocation can be undone. The history keeps which versions were revoked; those can't be read or restored.
 
+The default value and each override can have an expiry date, so rotations aren't missed. An expired value is still
+served: the response says when it expires (also in the `X-Credible-Expires-At` and `X-Credible-Expired` headers), and
+`secret get`, `secret get-file` and `secret set-env-var` print a warning to stderr for a value that expires within
+`Credible:Secrets:ExpiryWarningDays` or has expired, e.g. `WARN Apps/Db expires in 6 days.`. Pass `--fail-on-expired`
+to exit with code 33 instead for an expired value. With `Credible:Secrets:BlockExpired` the server refuses expired
+values like revoked ones. Once a day the server mails the folder's writers (or
+`Credible:Secrets:ExpiryNotificationRecipients`) when a value starts to expire soon and when it has expired, once
+each; changing the expiry starts over. The admin UI shows the expiry in the folder view, can list only the values
+that expire soon, and the home page lists them across the folders you can read.
+
 `secret set-env-var --secret <path> --variable <name> [--user | --system]` sets an environment variable of the
 current user or the system (Windows only). Without `--user` or `--system` it's only set for the CLI process itself,
 so in pipelines use `secret get` with the `github` or `azure` format instead.
@@ -212,7 +225,8 @@ transform steps; `${secret:<secret>}` is a secret in the transform's own folder.
 (e.g. as a JSON string), values in the file are inserted as they are. The client needs read permission on the
 folders; if a secret can't be read the transform fails and the file is left unchanged. Pass `--keep-variables` to
 leave the placeholders as they are. A revoked secret fails the transform too, unless you pass `--skip-revoked`: its
-placeholders are then left as they are and a warning names it.
+placeholders are then left as they are and a warning names it. Expired and soon-expiring secrets add a warning;
+`--fail-on-expired` fails the transform on an expired one.
 
 The result is written with the file's encoding (UTF-8 without BOM if the file has no byte order mark), line
 endings and trailing newline.
@@ -252,6 +266,7 @@ Errors are written to stderr, and the exit code tells a pipeline what went wrong
 | 30   | Secret not found (or it has no value for the environment)                    |
 | 31   | Folder not found (or not readable)                                           |
 | 32   | The secret's value is revoked                                                |
+| 33   | The secret's value has expired (with `--fail-on-expired`)                    |
 
 ### Pipeline examples
 

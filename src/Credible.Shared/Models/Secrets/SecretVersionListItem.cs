@@ -20,4 +20,9 @@ public sealed record SecretVersionListItem(
     /// The version's revocation, or null if it isn't revoked.
     /// </summary>
     public SecretRevocation? Revocation { get; init; }
+
+    /// <summary>
+    /// When the version expires, or null if it doesn't.
+    /// </summary>
+    public SecretExpiry? Expiry { get; init; }
 }

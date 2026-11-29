@@ -16,6 +16,7 @@ public static class SecretVersionList
 {
     public sealed class Handler : IRequestHandler<SecretVersionListRequest, ListResponse<SecretVersionListItem>>
     {
+        private readonly SecretExpiries _expiries;
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
         private readonly ISecretValueResolver _resolver;
@@ -25,9 +26,11 @@ public static class SecretVersionList
             ApplicationDbContext dbContext,
             IPermissionService permissionService,
             ISecretValueResolver resolver,
-            RequestValidator validator
+            RequestValidator validator,
+            SecretExpiries expiries
         )
         {
+            _expiries = expiries;
             _dbContext = dbContext;
             _permissionService = permissionService;
             _resolver = resolver;
@@ -80,6 +83,7 @@ public static class SecretVersionList
                     v.RevokedAt,
                     v.RevokedBy,
                     v.RevocationReason,
+                    v.ExpiresAt,
                     Size = v.Content == null ? 0 : v.Content.Length,
                 })
                 .ToListAsync(cancellationToken);
@@ -98,6 +102,7 @@ public static class SecretVersionList
                     )
                     {
                         Revocation = SecretRevocations.Of(v.RevokedAt, v.RevokedBy, v.RevocationReason),
+                        Expiry = _expiries.Of(v.ExpiresAt),
                     })
                     .ToList()
             );

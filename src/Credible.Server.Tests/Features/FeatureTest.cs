@@ -1,12 +1,14 @@
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Extensions;
+using Credible.Server.Features.Secrets;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Credible.Server.Tests.Features;
 
@@ -30,6 +32,8 @@ public abstract class FeatureTest : DbContextTest
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddScoped<ISecretValueResolver, SecretValueResolver>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<SecretExpiries>();
     }
 
     protected TestEmailSender EmailSender => ServiceProvider.GetRequiredService<TestEmailSender>();

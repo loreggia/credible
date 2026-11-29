@@ -16,14 +16,17 @@ public sealed partial class SecretPlaceholders
     private readonly string? _environment;
     private readonly string? _folderPath;
     private readonly bool _skipRevoked;
+    private readonly bool _failOnExpired;
     private readonly GetSecretValue.Handler _getSecretValue;
-    private readonly HashSet<string> _skipped = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _skipped = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _values = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<string> _expiryWarnings = [];
 
     /// <summary>
-    /// A warning for each revoked value whose placeholders were left as they are.
+    /// A warning for each refused (revoked, or expired and blocked) value whose placeholders were left as they are,
+    /// and for each value that has expired or expires soon.
     /// </summary>
-    public IReadOnlyList<string> Warnings => _skipped.Select(p => $"{p} is revoked, skipped.").ToList();
+    public IReadOnlyList<string> Warnings => [.. _skipped.Values, .. _expiryWarnings];
 
     /// <summary>
     /// Creates a resolver that reads every secret once.
@@ -32,18 +35,22 @@ public sealed partial class SecretPlaceholders
     /// <param name="environment">The environment whose values are used, by name; null for the default values.</param>
     /// <param name="folderPath">The path of the transform's folder, for placeholders without a folder; null if the
     /// transform has no folder yet.</param>
-    /// <param name="skipRevoked">Whether placeholders of revoked values are left as they are, with a warning, instead
-    /// of failing.</param>
+    /// <param name="skipRevoked">Whether placeholders of revoked values (and of expired ones, if they're blocked) are
+    /// left as they are, with a warning, instead of failing.</param>
+    /// <param name="failOnExpired">Whether a placeholder of an expired value fails instead of adding a
+    /// warning.</param>
     public SecretPlaceholders(
         GetSecretValue.Handler getSecretValue,
         string? environment = null,
         string? folderPath = null,
-        bool skipRevoked = false
+        bool skipRevoked = false,
+        bool failOnExpired = false
     )
     {
         _getSecretValue = getSecretValue;
         _environment = environment;
         _skipRevoked = skipRevoked;
+        _failOnExpired = failOnExpired;
         _folderPath = string.IsNullOrEmpty(folderPath) ? null : folderPath;
     }
 
@@ -57,7 +64,7 @@ public sealed partial class SecretPlaceholders
     {
         var paths = PlaceholderRegex().Matches(text).Select(GetPath).Distinct(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var path in paths.Where(p => !_values.ContainsKey(p) && !_skipped.Contains(p)))
+        foreach (var path in paths.Where(p => !_values.ContainsKey(p) && !_skipped.ContainsKey(p)))
         {
             try
             {
@@ -70,11 +77,24 @@ public sealed partial class SecretPlaceholders
                     throw ApiException.BadRequest("It's a file secret, which can't be inserted into text.");
                 }
 
+                if (secret.Expiry is { } expiry && (expiry.IsExpired || expiry.IsExpiring))
+                {
+                    var name = secret.Source == SecretValueSource.Override ? $"{path} ({_environment})" : path;
+                    var warning = $"{name} {expiry.Describe(DateTimeOffset.UtcNow)}.";
+                    if (expiry.IsExpired && _failOnExpired)
+                    {
+                        throw ApiException.BadRequest(warning);
+                    }
+
+                    _expiryWarnings.Add(warning);
+                }
+
                 _values[path] = secret.Value ?? string.Empty;
             }
             catch (ApiException ex) when (_skipRevoked && ex.StatusCode == HttpStatusCode.Gone)
             {
-                _skipped.Add(path);
+                // e.g. "Apps/Db is revoked." becomes "Apps/Db is revoked, skipped."
+                _skipped[path] = $"{ex.Message.TrimEnd('.')}, skipped.";
             }
             catch (ApiException ex)
             {

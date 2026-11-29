@@ -1,4 +1,5 @@
 @page "/"
+@using Credible.Server.UI.Pages.Secrets.Models
 
 <PageHeader Title="Home" />
 
@@ -23,6 +24,32 @@
 </FluentStack>
 
 <FluentGrid Spacing="4">
+    @if (_expiring is { Count: > 0 } expiring)
+    {
+        <FluentGridItem Xs="12">
+            <FluentCard data-testid="expiring">
+                <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom2">Expiring soon</FluentText>
+                <table>
+                    <tbody>
+                        @foreach (var item in expiring)
+                        {
+                            <tr data-expiring="@item.Path">
+                                <td><FluentLink Href="@($"/secrets?folder={item.FolderUid}")">@item.Path</FluentLink></td>
+                                <td>@(item.Environment ?? "Default")</td>
+                                <td>
+                                    <FluentBadge Color="@(item.Expiry.IsExpired ? BadgeColor.Danger : BadgeColor.Warning)"
+                                                 Appearance="BadgeAppearance.Tint"
+                                                 Content="@SecretExpiryText.Of(item.Expiry)" />
+                                </td>
+                                <td>@item.Expiry.ExpiresAt.ToLocalTime().ToString("d")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </FluentCard>
+        </FluentGridItem>
+    }
+
     @* full width when there's no recent changes panel next to it *@
     <FluentGridItem Xs="12" Md="@(_showAudit ? 6 : 12)">
         <FluentCard>

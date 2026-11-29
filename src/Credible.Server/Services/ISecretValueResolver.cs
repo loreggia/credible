@@ -54,12 +54,14 @@ public interface ISecretValueResolver
 /// <param name="File">The file of a file secret, without its content.</param>
 /// <param name="Version">The number of the value's version; 0 if there's no value.</param>
 /// <param name="Revocation">The value's revocation, or null if it isn't revoked.</param>
+/// <param name="ExpiresAt">When the value expires, or null if it doesn't.</param>
 public sealed record ResolvedSecretValue(
     string? Value,
     SecretValueSource Source,
     SecretFileInfo? File = null,
     int Version = 0,
-    SecretRevocation? Revocation = null
+    SecretRevocation? Revocation = null,
+    DateTimeOffset? ExpiresAt = null
 );
 
 /// <summary>
@@ -69,4 +71,11 @@ public sealed record ResolvedSecretValue(
 /// <param name="ContentType">The file's media type.</param>
 /// <param name="Content">The file's content.</param>
 /// <param name="IsRevoked">Whether the file is revoked.</param>
-public sealed record ResolvedSecretFile(string FileName, string ContentType, byte[] Content, bool IsRevoked = false);
+/// <param name="ExpiresAt">When the file expires, or null if it doesn't.</param>
+public sealed record ResolvedSecretFile(
+    string FileName,
+    string ContentType,
+    byte[] Content,
+    bool IsRevoked = false,
+    DateTimeOffset? ExpiresAt = null
+);

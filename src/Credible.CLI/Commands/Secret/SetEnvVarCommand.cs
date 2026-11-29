@@ -40,6 +40,7 @@ public sealed class SetEnvVarCommand : Command
         Add(SecretOption);
         Add(UserOption);
         Add(SystemOption);
+        Add(SecretExpiryCheck.FailOnExpiredOption);
 
         SetAction(serviceProvider.GetCommandAction<SetEnvVarAction>());
     }
@@ -96,6 +97,12 @@ public sealed class SetEnvVarCommand : Command
                 _logger.LogError("{name} is a file secret, use 'secret get-file' to download it.", secret);
                 return Globals.ExitCodes.InvalidArgument;
             }
+
+            if (!SecretExpiryCheck.Check(_logger, secret, result, parseResult))
+            {
+                return Globals.ExitCodes.SecretExpired;
+            }
+
             _environment.SetEnvironmentVariable(variable, result.Value, target);
             _logger.LogInformation("Done.");
 

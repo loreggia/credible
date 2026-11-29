@@ -17,6 +17,7 @@ public static class GetSecretFile
 {
     public sealed class Handler : IRequestHandler<GetSecretFileRequest, GetSecretFileResponse>
     {
+        private readonly SecretExpiries _expiries;
         private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
@@ -28,9 +29,11 @@ public static class GetSecretFile
             IPermissionService permissionService,
             ISecretValueResolver resolver,
             IClaimsPrincipalAccessor claimsPrincipalAccessor,
-            RequestValidator validator
+            RequestValidator validator,
+            SecretExpiries expiries
         )
         {
+            _expiries = expiries;
             _claimsPrincipalAccessor = claimsPrincipalAccessor;
             _dbContext = dbContext;
             _permissionService = permissionService;
@@ -85,6 +88,11 @@ public static class GetSecretFile
                     throw ApiException.Gone($"v{version.Version} of {secret.Name} is revoked.");
                 }
 
+                if (_expiries.IsBlocked(version.ExpiresAt))
+                {
+                    throw ApiException.Gone($"v{version.Version} of {secret.Name} has expired.");
+                }
+
                 await SecretVersions.AuditReadAsync(_dbContext, _claimsPrincipalAccessor, version, cancellationToken);
 
                 return new GetSecretFileResponse(
@@ -104,6 +112,11 @@ public static class GetSecretFile
             if (file.IsRevoked)
             {
                 throw ApiException.Gone($"The file of {secret.Name} is revoked.");
+            }
+
+            if (_expiries.IsBlocked(file.ExpiresAt))
+            {
+                throw ApiException.Gone($"The file of {secret.Name} has expired.");
             }
 
             return new GetSecretFileResponse(file.FileName, file.ContentType, new MemoryStream(file.Content));

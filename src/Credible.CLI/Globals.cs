@@ -48,6 +48,7 @@ public static class Globals
         public const int SecretNotFound = 30;
         public const int FolderNotFound = 31;
         public const int SecretRevoked = 32;
+        public const int SecretExpired = 33;
     }
 
     public static class GlobalOptions

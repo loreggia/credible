@@ -60,6 +60,7 @@ public static class CreateSecret
                 _dbContext,
                 secret,
                 request.Value,
+                request.ExpiresAt,
                 request.Overrides,
                 request.Files as IFormFileCollection,
                 _options.Value.MaxFileSize,

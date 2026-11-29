@@ -11,6 +11,7 @@ public static class GetSecretValue
 {
     public sealed class Handler : IRequestHandler<GetSecretValueRequest, GetSecretValueResponse>
     {
+        private readonly SecretExpiries _expiries;
         private readonly ApplicationDbContext _dbContext;
         private readonly IFolderService _folderService;
         private readonly IPermissionService _permissionService;
@@ -22,9 +23,11 @@ public static class GetSecretValue
             IFolderService folderService,
             IPermissionService permissionService,
             ISecretValueResolver resolver,
-            GetSecretVersion.Handler getVersion
+            GetSecretVersion.Handler getVersion,
+            SecretExpiries expiries
         )
         {
+            _expiries = expiries;
             _dbContext = dbContext;
             _folderService = folderService;
             _permissionService = permissionService;
@@ -87,6 +90,17 @@ public static class GetSecretValue
                 );
             }
 
+            if (_expiries.IsBlocked(resolved.ExpiresAt))
+            {
+                throw ApiException.Gone(
+                    SecretExpiries.ExpiredMessage(
+                        request.Path,
+                        resolved.Source == SecretValueSource.Override ? environment?.Name : null,
+                        resolved.ExpiresAt!.Value
+                    )
+                );
+            }
+
             // a file secret's file is downloaded separately, from Secrets/File/{uid}
             return new GetSecretValueResponse(
                 secret.Uid,
@@ -98,6 +112,7 @@ public static class GetSecretValue
             )
             {
                 Version = resolved.Version,
+                Expiry = _expiries.Of(resolved.ExpiresAt),
             };
         }
     }

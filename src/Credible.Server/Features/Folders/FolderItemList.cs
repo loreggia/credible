@@ -1,4 +1,5 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Extensions;
@@ -18,12 +19,19 @@ public static class FolderItemList
 {
     public sealed class Handler : IRequestHandler<FolderItemListRequest, ListResponse<FolderItem>>
     {
+        private readonly SecretExpiries _expiries;
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
         private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService, RequestValidator validator)
+        public Handler(
+            ApplicationDbContext dbContext,
+            IPermissionService permissionService,
+            RequestValidator validator,
+            SecretExpiries expiries
+        )
         {
+            _expiries = expiries;
             _dbContext = dbContext;
             _permissionService = permissionService;
             _validator = validator;
@@ -58,8 +66,20 @@ public static class FolderItemList
             }
 
             // the names of both kinds are paged together, then the details of the secrets on the page are loaded
-            var secrets = await _dbContext
-                .Secrets.Where(s => s.FolderId == folder.Id)
+            var secretQuery = _dbContext.Secrets.Where(s => s.FolderId == folder.Id);
+            if (request.ExpiringOnly)
+            {
+                // expiries are stored in UTC, so SQLite compares them in order too
+                var limit = _expiries.WarningLimit;
+                secretQuery = secretQuery.Where(s =>
+                    s.Values.Where(v => v.EnvironmentId == environmentId || v.EnvironmentId == null)
+                        .OrderBy(v => v.EnvironmentId == null ? 1 : 0)
+                        .Select(v => v.ExpiresAt)
+                        .FirstOrDefault() <= limit
+                );
+            }
+
+            var secrets = await secretQuery
                 .Filtered(request, filter => s => s.Name.ToLower().Contains(filter))
                 .Select(s => new
                 {
@@ -70,7 +90,7 @@ public static class FolderItemList
                 })
                 .ToListAsync(cancellationToken);
             var transforms = await _dbContext
-                .Transforms.Where(t => t.FolderId == folder.Id)
+                .Transforms.Where(t => t.FolderId == folder.Id && !request.ExpiringOnly)
                 .Filtered(request, filter => t => t.Name.ToLower().Contains(filter))
                 .Select(t => new { t.Uid, t.Name })
                 .ToListAsync(cancellationToken);
@@ -118,6 +138,11 @@ public static class FolderItemList
                         .OrderBy(v => v.EnvironmentId == null ? 1 : 0)
                         .Select(v => v.RevokedAt != null)
                         .FirstOrDefault(),
+                    ExpiresAt = s
+                        .Values.Where(v => v.EnvironmentId == environmentId || v.EnvironmentId == null)
+                        .OrderBy(v => v.EnvironmentId == null ? 1 : 0)
+                        .Select(v => v.ExpiresAt)
+                        .FirstOrDefault(),
                 })
                 .ToDictionaryAsync(s => s.Id, cancellationToken);
 
@@ -130,7 +155,8 @@ public static class FolderItemList
                             details[id].Source,
                             details[id].File,
                             details[id].Version,
-                            details[id].IsRevoked
+                            details[id].IsRevoked,
+                            _expiries.Of(details[id].ExpiresAt)
                         )
                         : new FolderItem(i.Uid, i.Name, FolderItemType.Transform)
                 )

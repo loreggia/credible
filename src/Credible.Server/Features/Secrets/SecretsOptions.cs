@@ -16,4 +16,21 @@ public class SecretsOptions
     /// </summary>
     [Range(0, int.MaxValue)]
     public int MaxVersions { get; set; } = 20;
+
+    /// <summary>
+    /// Whether expired values are refused like revoked ones (410 Gone). Off by default: expired values are still
+    /// served, with a warning.
+    /// </summary>
+    public bool BlockExpired { get; set; }
+
+    /// <summary>
+    /// How many days before a value expires it's shown as expiring and a mail is sent. 14 by default.
+    /// </summary>
+    [Range(0, 3650)]
+    public int ExpiryWarningDays { get; set; } = 14;
+
+    /// <summary>
+    /// Where the expiry mails go. If empty (the default), they go to the users with Write on the secret's folder.
+    /// </summary>
+    public string[] ExpiryNotificationRecipients { get; set; } = [];
 }

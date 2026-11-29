@@ -146,6 +146,13 @@ public partial class FolderTreeView
                         folder.Children.Add(child);
                     }
                 }
+
+                // the selected folder is shown, e.g. when it's opened from a link
+                var selected = _items.FirstOrDefault(f => f.Uid == SelectedFolderId);
+                for (var parent = selected?.Parent; parent != null; parent = parent.Parent)
+                {
+                    parent.IsExpanded = true;
+                }
             }
         }
         catch (AccessTokenNotAvailableException ex)

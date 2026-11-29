@@ -58,4 +58,9 @@ public class SecretValueVersionEntity : Entity
     /// </summary>
     [MaxLength(1000)]
     public string? RevocationReason { get; set; }
+
+    /// <summary>
+    /// When the value expires, or null if it doesn't. Changed together with the current value's.
+    /// </summary>
+    public DateTimeOffset? ExpiresAt { get; set; }
 }
