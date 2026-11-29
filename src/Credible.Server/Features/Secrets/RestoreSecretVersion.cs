@@ -47,13 +47,11 @@ public static class RestoreSecretVersion
                 .FirstOrDefaultAsync(s => s.Uid == request.SecretUid, cancellationToken)
                 ?? throw ApiException.NotFound("The secret does not exist.");
 
-            await _permissionService.RequireFolderPermissionAsync(
-                secret.Folder.Uid,
-                PermissionLevel.Write,
-                cancellationToken
-            );
+            var access = await _permissionService.GetFolderAccessAsync(secret.Folder.Uid, cancellationToken);
+            access.Require(PermissionLevel.Read);
 
             var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
+            access.Require(PermissionLevel.Read, environment?.Uid, environment?.Name);
             var version = await SecretVersions.FindAsync(
                 _dbContext,
                 secret.Id,
@@ -62,6 +60,16 @@ public static class RestoreSecretVersion
                 request.Version,
                 cancellationToken
             );
+
+            // the version is the environment's, or the default's if the environment has no override
+            if (version.EnvironmentId == null)
+            {
+                access.Require(PermissionLevel.Write);
+            }
+            else
+            {
+                access.Require(PermissionLevel.Write, environment?.Uid, environment?.Name);
+            }
 
             if (version.RevokedAt != null)
             {

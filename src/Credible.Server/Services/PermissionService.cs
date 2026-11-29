@@ -82,29 +82,25 @@ public class PermissionService : IPermissionService
         return await LoadAreaPermissionsAsync(cancellationToken);
     }
 
+    public async Task<FolderAccess> GetFolderAccessAsync(Guid folderUid, CancellationToken cancellationToken = default)
+    {
+        if (IsAdmin)
+        {
+            return new FolderAccess(null, null, isAdmin: true, IsClient);
+        }
+
+        var userUid = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid();
+        var folder = userUid == null ? null : await _folderService.GetFolderTreeAsync(folderUid, cancellationToken);
+        return new FolderAccess(folder, userUid, isAdmin: false, IsClient);
+    }
+
     public async Task<PermissionLevel> GetFolderPermissionAsync(
         Guid folderUid,
         CancellationToken cancellationToken = default
     )
     {
-        if (IsAdmin)
-        {
-            return PermissionLevel.Write;
-        }
-
-        var userUid = _claimsPrincipalAccessor.ClaimsPrincipal.GetUid();
-        if (userUid == null)
-        {
-            return PermissionLevel.None;
-        }
-
-        var folder = await _folderService.GetFolderTreeAsync(folderUid, cancellationToken);
-        if (folder == null)
-        {
-            return PermissionLevel.None;
-        }
-
-        return folder.GetPermission(userUid.Value);
+        var access = await GetFolderAccessAsync(folderUid, cancellationToken);
+        return access.Level;
     }
 
     public async Task RefreshCacheAsync()

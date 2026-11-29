@@ -41,8 +41,18 @@ public static class UpdatePermissions
                 ?? throw ApiException.NotFound();
 
             var existingPermissions = await _dbContext
-                .Permissions.Where(p => p.FolderId == folder.Id)
+                .Permissions.Include(p => p.Environments)
+                .Where(p => p.FolderId == folder.Id)
                 .ToListAsync(cancellationToken);
+
+            var environmentUids = request.Permissions.SelectMany(p => p.EnvironmentUids ?? []).Distinct().ToList();
+            var environments = await _dbContext
+                .Environments.Where(e => environmentUids.Contains(e.Uid))
+                .ToDictionaryAsync(e => e.Uid, cancellationToken);
+            if (environments.Count != environmentUids.Count)
+            {
+                throw ApiException.BadRequest("Unknown environment.");
+            }
 
             foreach (var permissionItem in request.Permissions)
             {
@@ -70,6 +80,7 @@ public static class UpdatePermissions
                 if (entity != null)
                 {
                     entity.Level = permissionItem.Level;
+                    SetEnvironments(entity, permissionItem.EnvironmentUids ?? [], environments);
                 }
             }
 
@@ -82,6 +93,31 @@ public static class UpdatePermissions
 
             await _permissionService.RefreshCacheAsync();
         }
+
+        /// <summary>
+        /// Adds and removes the environments a permission is limited to; each added or removed one is audited.
+        /// </summary>
+        private static void SetEnvironments(
+            PermissionEntity entity,
+            IReadOnlyList<Guid> wanted,
+            Dictionary<Guid, EnvironmentEntity> environments
+        )
+        {
+            var wantedIds = wanted.Select(uid => environments[uid].Id).ToHashSet();
+            entity.Environments.RemoveAll(e => !wantedIds.Contains(e.EnvironmentId));
+            foreach (var id in wantedIds.Where(id => entity.Environments.All(e => e.EnvironmentId != id)))
+            {
+                var environment = environments.Values.First(e => e.Id == id);
+                entity.Environments.Add(
+                    new PermissionEnvironmentEntity
+                    {
+                        Permission = entity,
+                        Environment = environment,
+                        EnvironmentId = id,
+                    }
+                );
+            }
+        }
     }
 
     public sealed class RequestValidator : AbstractValidator<UpdateFolderPermissionsRequest>
@@ -90,6 +126,9 @@ public static class UpdatePermissions
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
             RuleFor(x => x.Permissions).NotNull();
+            RuleForEach(x => x.Permissions)
+                .Must(p => p.EnvironmentUids == null || p.EnvironmentUids.Distinct().Count() == p.EnvironmentUids.Count)
+                .WithMessage("Each environment can only be listed once.");
         }
     }
 }

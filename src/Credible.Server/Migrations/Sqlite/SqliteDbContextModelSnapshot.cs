@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129201736_RuntimeSettings";
+    public override string LastMigrationId => "20261129210219_PermissionEnvironments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -229,6 +229,21 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserGroupEntityId");
 
                 b.ToTable("Permission");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.PermissionEnvironmentEntity", b =>
+            {
+                b.Property<long>("PermissionId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("EnvironmentId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("PermissionId", "EnvironmentId");
+
+                b.HasIndex("EnvironmentId");
+
+                b.ToTable("PermissionEnvironment");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.RoleEntity", b =>
@@ -1129,6 +1144,25 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Folder");
             });
 
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.PermissionEnvironmentEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.EnvironmentEntity", "Environment")
+                    .WithMany()
+                    .HasForeignKey("EnvironmentId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Credible.Server.DataAccess.Entities.PermissionEntity", "Permission")
+                    .WithMany("Environments")
+                    .HasForeignKey("PermissionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Environment");
+
+                b.Navigation("Permission");
+            });
+
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.RolePermissionEntity", b =>
             {
                 b.HasOne("Credible.Server.DataAccess.Entities.RoleEntity", "Role")
@@ -1330,6 +1364,11 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Secrets");
 
                 b.Navigation("Transforms");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.PermissionEntity", b =>
+            {
+                b.Navigation("Environments");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.RoleEntity", b =>

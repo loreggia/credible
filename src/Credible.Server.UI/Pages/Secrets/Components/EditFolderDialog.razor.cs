@@ -85,7 +85,8 @@ public partial class EditFolderDialog
                     p.Uid,
                     p.ObjectUid,
                     p.Type,
-                    p.Level
+                    p.Level,
+                    p.EnvironmentUids
                 ));
                 var permissionsRequest = new UpdateFolderPermissionsRequest(Folder.Uid.Value, permissions);
                 response = await HttpClient.PutAsJsonAsync(

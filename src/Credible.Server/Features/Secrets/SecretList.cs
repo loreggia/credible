@@ -31,11 +31,8 @@ public static class SecretList
         {
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            await _permissionService.RequireFolderPermissionAsync(
-                request.FolderUid,
-                PermissionLevel.Read,
-                cancellationToken
-            );
+            var access = await _permissionService.GetFolderAccessAsync(request.FolderUid, cancellationToken);
+            access.Require(PermissionLevel.Read);
 
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(
                 f => f.Uid == request.FolderUid,
@@ -51,11 +48,14 @@ public static class SecretList
             long? environmentId = null;
             if (request.EnvironmentUid is { } environmentUid)
             {
-                environmentId = await _dbContext
+                var environment = await _dbContext
                     .Environments.Where(e => e.Uid == environmentUid)
-                    .Select(e => (long?)e.Id)
+                    .Select(e => new { e.Id, e.Name })
                     .FirstOrDefaultAsync(cancellationToken)
                     ?? throw ApiException.NotFound("The environment does not exist.");
+                // refused rather than showing no value, which would look like the secret has none there
+                access.Require(PermissionLevel.Read, environmentUid, environment.Name);
+                environmentId = environment.Id;
             }
 
             var result = await query

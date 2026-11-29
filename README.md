@@ -174,6 +174,17 @@ A secret has a default value and can override it per environment, e.g. a differe
 `transform` (for its placeholders) read: the environment's override if the secret has one, else the default value.
 Without it, the default values are read. An unknown environment name fails like a missing secret.
 
+A folder permission can be limited to environments, e.g. so that the client of a staging pipeline can't read the
+`production` overrides. Pick the environments next to the permission's level in the folder's permissions; none
+selected means all environments. A limited permission grants its level for the values of its environments, and at most
+Read for everything else in the folder: its secrets and transforms, and their default values. So a client limited to
+`staging` reads the staging overrides and the default values, and reading with `--environment production` fails with
+`This client can't read values for production.` (exit code 12) instead of falling back to the default value. A user
+whose Write is limited to `staging` can change the staging overrides, but not the default values, names, or other
+environments' overrides, which they don't see. Limits work for users and groups too; levels from several permissions
+(parent folders, groups) combine as before, using the permissions that count for the environment. Deleting an
+environment deletes the permissions limited to it alone, after asking.
+
 ### Secrets
 
 Secrets are addressed by their path, `<folder>/<subfolder>/<secret>` (case-insensitive), e.g. `Apps/Web/DbPassword`.
@@ -299,7 +310,7 @@ Errors are written to stderr, and the exit code tells a pipeline what went wrong
 | 2    | Invalid arguments                                                            |
 | 10   | Could not connect to the server (unreachable, TLS error, timeout)            |
 | 11   | Authentication failed (wrong client ID or secret, or the token was rejected) |
-| 12   | Permission denied (the client has no access to the folder)                   |
+| 12   | Permission denied (no access to the folder, or not for the environment)      |
 | 13   | The server rejected or failed the request                                    |
 | 20   | File not found (the input file of `transform`)                               |
 | 21   | The transform failed                                                         |

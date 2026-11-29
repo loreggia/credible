@@ -40,17 +40,44 @@ public static class DeleteEnvironment
                 .SecretValues.Where(v => v.EnvironmentId == entity.Id)
                 .ToListAsync(cancellationToken);
 
-            if (overrides.Count > 0 && !request.Force)
+            // a permission limited to this environment alone would count for every environment without it, so it's
+            // deleted with the environment; one limited to others too only loses this one
+            var limited = await _dbContext
+                .PermissionEnvironments.Where(e => e.EnvironmentId == entity.Id)
+                .Include(e => e.Permission)
+                    .ThenInclude(p => p.Environments)
+                .ToListAsync(cancellationToken);
+            var permissions = limited.Select(e => e.Permission).Where(p => p.Environments.Count == 1).ToList();
+
+            if ((overrides.Count > 0 || permissions.Count > 0) && !request.Force)
             {
+                var parts = new List<string>();
+                if (overrides.Count > 0)
+                {
+                    parts.Add($"{overrides.Count} overridden secret value(s)");
+                }
+
+                if (permissions.Count > 0)
+                {
+                    parts.Add($"{permissions.Count} folder permission(s) limited to it");
+                }
+
                 throw ApiException.Conflict(
-                    $"The environment {entity.Name} has {overrides.Count} overridden secret value(s). Delete them too?"
+                    $"The environment {entity.Name} has {string.Join(" and ", parts)}. Delete them too?"
                 );
             }
 
             // removed through the change tracker rather than by the database's cascade, so each one is audited
             _dbContext.SecretValues.RemoveRange(overrides);
+            _dbContext.PermissionEnvironments.RemoveRange(limited);
+            _dbContext.Permissions.RemoveRange(permissions);
             _dbContext.Environments.Remove(entity);
             await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+            if (limited.Count > 0)
+            {
+                await _permissionService.RefreshCacheAsync();
+            }
         }
     }
 

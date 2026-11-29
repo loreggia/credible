@@ -47,19 +47,26 @@ public class Folder
         }
     }
 
-    public PermissionLevel GetPermission(Guid userUid)
+    /// <summary>
+    /// Gets the highest level the user has on the folder, from its own permissions and those of its parents.
+    /// </summary>
+    /// <param name="userUid">The user's (or client's) uid.</param>
+    /// <param name="environmentUid">The environment, or null for the folder itself and its default values. A
+    /// permission limited to environments counts for those with its level, and for the folder with at most Read
+    /// (see <see cref="FolderPermission.GetLevel"/>).</param>
+    public PermissionLevel GetPermission(Guid userUid, Guid? environmentUid = null)
     {
         var level = PermissionLevel.None;
 
         var permissions = _permissions.Values.Where(p => p.UserUids.Contains(userUid));
         foreach (var permission in permissions)
         {
-            level = GetHigherLevel(level, permission.Level);
+            level = GetHigherLevel(level, permission.GetLevel(environmentUid));
         }
 
         if (Parent != null)
         {
-            var parentLevel = Parent.GetPermission(userUid);
+            var parentLevel = Parent.GetPermission(userUid, environmentUid);
             level = GetHigherLevel(level, parentLevel);
         }
 

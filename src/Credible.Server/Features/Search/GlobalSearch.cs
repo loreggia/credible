@@ -1,5 +1,4 @@
 using Credible.Server.DataAccess;
-using Credible.Server.Features.Roles;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Server.Models;
@@ -312,6 +311,25 @@ public static class GlobalSearch
 
             await search.ResolveEnvironmentsAsync(_dbContext, cancellationToken);
 
+            // the env:, is: and expires: operators only look at the overrides the caller can read
+            var environmentUids = await _dbContext.Environments.ToDictionaryAsync(
+                e => e.Id,
+                e => e.Uid,
+                cancellationToken
+            );
+            var access = new Dictionary<long, FolderAccess>();
+            foreach (var folderId in secrets.Select(s => s.FolderId).Distinct())
+            {
+                access[folderId] = await _permissionService.GetFolderAccessAsync(
+                    tree.Readable[folderId].Folder.Uid,
+                    cancellationToken
+                );
+            }
+
+            bool CanRead(long folderId, long? environmentId) =>
+                environmentId == null
+                || (environmentUids.TryGetValue(environmentId.Value, out var uid) && access[folderId].CanRead(uid));
+
             var candidates = secrets
                 .Select(s =>
                 {
@@ -328,8 +346,15 @@ public static class GlobalSearch
                     {
                         ContainerId = s.FolderId,
                         Kind = s.Kind,
-                        Values = s.Values.Select(v => v.Value).ToList(),
-                        Changes = [s.Change, .. s.Values.Select(v => v.Change)],
+                        Values = s
+                            .Values.Where(v => CanRead(s.FolderId, v.EnvironmentId))
+                            .Select(v => v.Value)
+                            .ToList(),
+                        Changes =
+                        [
+                            s.Change,
+                            .. s.Values.Where(v => CanRead(s.FolderId, v.EnvironmentId)).Select(v => v.Change),
+                        ],
                     };
                 })
                 .ToList();

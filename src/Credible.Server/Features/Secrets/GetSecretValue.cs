@@ -54,7 +54,8 @@ public static class GetSecretValue
                 ) ?? throw ApiException.NotFound($"The folder {folder.Name}/{folderName} does not exist.");
             }
 
-            await _permissionService.RequireFolderPermissionAsync(folder.Uid, PermissionLevel.Read, cancellationToken);
+            var access = await _permissionService.GetFolderAccessAsync(folder.Uid, cancellationToken);
+            access.Require(PermissionLevel.Read);
 
             var secret = await _dbContext.Secrets.FirstOrDefaultAsync(
                 s => s.FolderId == folder.Id && s.Name.ToLower() == secretName.ToLower(),
@@ -70,6 +71,8 @@ public static class GetSecretValue
             }
 
             var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
+            // refused rather than falling back to the default value, so a pipeline doesn't get the wrong one
+            access.Require(PermissionLevel.Read, environment?.Uid, environment?.Name);
 
             var resolved = await _resolver.ResolveAsync(secret.Id, environment?.Id, cancellationToken);
             if (resolved.Source == SecretValueSource.None)

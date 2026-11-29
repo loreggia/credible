@@ -123,7 +123,12 @@ public class FolderService : IFolderService
     {
         _logger.LogInformation("Loading folder cache");
 
-        var query = _dbContext.Folders.Include(f => f.Permissions).OrderBy(f => f.SortOrder).AsNoTracking();
+        var query = _dbContext
+            .Folders.Include(f => f.Permissions)
+                .ThenInclude(p => p.Environments)
+                    .ThenInclude(e => e.Environment)
+            .OrderBy(f => f.SortOrder)
+            .AsNoTracking();
         var data = await query.ToListAsync();
 
         var folders = new Dictionary<long, Folder>();
@@ -157,7 +162,10 @@ public class FolderService : IFolderService
                     permissionEntity.ObjectUid,
                     name,
                     userUids
-                );
+                )
+                {
+                    EnvironmentUids = permissionEntity.Environments.Select(e => e.Environment.Uid).ToHashSet(),
+                };
 
                 folder.AddPermission(permission);
             }

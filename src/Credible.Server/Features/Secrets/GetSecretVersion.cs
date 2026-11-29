@@ -61,13 +61,11 @@ public static class GetSecretVersion
                 .FirstOrDefaultAsync(cancellationToken)
                 ?? throw ApiException.NotFound("The secret does not exist.");
 
-            await _permissionService.RequireFolderPermissionAsync(
-                secret.FolderUid,
-                PermissionLevel.Read,
-                cancellationToken
-            );
+            var access = await _permissionService.GetFolderAccessAsync(secret.FolderUid, cancellationToken);
+            access.Require(PermissionLevel.Read);
 
             var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
+            access.Require(PermissionLevel.Read, environment?.Uid, environment?.Name);
             var version = await SecretVersions.FindAsync(
                 _dbContext,
                 secret.Id,

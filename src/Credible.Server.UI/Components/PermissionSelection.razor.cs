@@ -1,6 +1,7 @@
 using Credible.Server.UI.Extensions;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Permissions;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
@@ -8,14 +9,27 @@ namespace Credible.Server.UI.Components;
 
 public class Permission
 {
-    public Permission(Guid? uid, PermissionType type, Guid objectUid, string name, PermissionLevel level)
+    public Permission(
+        Guid? uid,
+        PermissionType type,
+        Guid objectUid,
+        string name,
+        PermissionLevel level,
+        IEnumerable<Guid>? environmentUids = null
+    )
     {
         Uid = uid;
         Type = type;
         ObjectUid = objectUid;
         Name = name;
         Level = level;
+        EnvironmentUids = environmentUids?.ToList() ?? [];
     }
+
+    /// <summary>
+    /// The environments the permission is limited to; empty for every environment.
+    /// </summary>
+    public List<Guid> EnvironmentUids { get; set; }
 
     public PermissionLevel Level { get; set; }
     public string Name { get; }
@@ -26,6 +40,7 @@ public class Permission
 
 public partial class PermissionSelection
 {
+    private List<EnvironmentListItem> _environments = [];
     private readonly List<Permission> _filteredPermissions = [];
     private readonly List<Permission> _permissions = [];
 
@@ -58,7 +73,7 @@ public partial class PermissionSelection
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadPermissionsAsync();
+        await Task.WhenAll(LoadEnvironmentsAsync(), LoadPermissionsAsync());
     }
 
     private static Icon GetPermissionIcon(PermissionType type)
@@ -96,6 +111,35 @@ public partial class PermissionSelection
 
         await PermissionsChanged.InvokeAsync(_permissions);
     }
+
+    private async Task LoadEnvironmentsAsync()
+    {
+        try
+        {
+            var response = await HttpClient.GetFromJsonAsync(
+                "Environments",
+                GeneratedJsonContext.Default.ListResponseEnvironmentListItem
+            );
+            _environments = response?.Items.ToList() ?? [];
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            ex.Redirect();
+        }
+        catch (Exception ex)
+        {
+            await Notifications.HandleExceptionAsync(ex);
+        }
+    }
+
+    private async Task OnEnvironmentsChangedAsync(Permission permission, IEnumerable<EnvironmentListItem> items)
+    {
+        permission.EnvironmentUids = items.Select(e => e.Uid).ToList();
+        await PermissionsChanged.InvokeAsync(_permissions);
+    }
+
+    private IEnumerable<EnvironmentListItem> SelectedEnvironments(Permission permission) =>
+        _environments.Where(e => permission.EnvironmentUids.Contains(e.Uid));
 
     private async Task LoadObjectsAsync(OptionsSearchEventArgs<ObjectListItem> args)
     {
@@ -140,7 +184,14 @@ public partial class PermissionSelection
             {
                 _permissions.Clear();
                 _permissions.AddRange(
-                    response.Items.Select(p => new Permission(p.Uid, p.Type, p.ObjectUid, p.Name, p.Level))
+                    response.Items.Select(p => new Permission(
+                        p.Uid,
+                        p.Type,
+                        p.ObjectUid,
+                        p.Name,
+                        p.Level,
+                        p.EnvironmentUids
+                    ))
                 );
                 UpdateFilteredPermissions();
             }

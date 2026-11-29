@@ -60,11 +60,8 @@ public static class GetSecretFile
                 .FirstOrDefaultAsync(cancellationToken)
                 ?? throw ApiException.NotFound("The secret does not exist.");
 
-            await _permissionService.RequireFolderPermissionAsync(
-                secret.FolderUid,
-                PermissionLevel.Read,
-                cancellationToken
-            );
+            var access = await _permissionService.GetFolderAccessAsync(secret.FolderUid, cancellationToken);
+            access.Require(PermissionLevel.Read);
 
             if (secret.Kind != SecretKind.File)
             {
@@ -72,6 +69,7 @@ public static class GetSecretFile
             }
 
             var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
+            access.Require(PermissionLevel.Read, environment?.Uid, environment?.Name);
 
             if (request.Version is { } number)
             {
