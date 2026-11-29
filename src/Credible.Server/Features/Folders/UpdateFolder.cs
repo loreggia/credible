@@ -33,6 +33,7 @@ public static class UpdateFolder
 
         public async Task HandleAsync(UpdateFolderRequest request, CancellationToken cancellationToken = default)
         {
+            request = request with { Name = request.Name.Trim() };
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             await _permissionService.RequireFolderPermissionAsync(
@@ -55,6 +56,15 @@ public static class UpdateFolder
 
             var oldParentId = folder.ParentId;
             var newParentId = newParent?.Id;
+
+            // moving checks the name against the new siblings
+            await FolderNames.EnsureNameIsFreeAsync(
+                _dbContext,
+                newParentId,
+                request.Name,
+                folder.Id,
+                cancellationToken
+            );
 
             folder.Name = request.Name;
             folder.Parent = newParent;
@@ -85,7 +95,7 @@ public static class UpdateFolder
     {
         public RequestValidator()
         {
-            RuleFor(x => x.Name).NotEmpty();
+            FolderNames.AddRules(this, x => x.Name);
             RuleFor(x => x.ParentUid).NotEqual(Guid.Empty);
         }
     }

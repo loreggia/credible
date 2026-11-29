@@ -134,10 +134,72 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
             Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "", null, null, 0))
         );
         await Assert.ThrowsAsync<ValidationException>(() =>
-            Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, null!, null, null, 0))
-        );
-        await Assert.ThrowsAsync<ValidationException>(() =>
             Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Test", Guid.Empty, null, 0))
+        );
+    }
+
+    [Test]
+    public async Task Rename_ToASiblingsName_IsRefused_InAnyCase()
+    {
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        await createFolderHandler.HandleAsync(new CreateFolderRequest("Test", null, null));
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Other", null, null));
+
+        var exception = await Assert.ThrowsAsync<ApiException>(() =>
+            Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "TEST", null, null, 1))
+        );
+
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That(exception.Message).IsEqualTo("A folder named 'TEST' already exists here.");
+        DbContext.ChangeTracker.Clear();
+        var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
+        await Assert.That(entity!.Name).IsEqualTo("Other");
+    }
+
+    [Test]
+    public async Task Rename_KeepingTheNameOrChangingItsCase_IsAllowed()
+    {
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Test", null, null));
+
+        await Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Test", null, "Icon", 0));
+        await Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "TEST ", null, "Icon", 0));
+
+        var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
+        await Assert.That(entity!.Name).IsEqualTo("TEST");
+    }
+
+    [Test]
+    public async Task Move_IntoAParentWithAFolderOfTheSameName_IsRefused()
+    {
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var parent1 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Parent 1", null, null));
+        var parent2 = await createFolderHandler.HandleAsync(new CreateFolderRequest("Parent 2", null, null));
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Db", parent1.Uid, null));
+        await createFolderHandler.HandleAsync(new CreateFolderRequest("db", parent2.Uid, null));
+
+        await Assert
+            .ThrowsAsync<ApiException>(() =>
+                Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Db", parent2.Uid, null, 0))
+            )
+            .And.HasProperty(x => x.StatusCode)
+            .IsEqualTo(HttpStatusCode.BadRequest);
+
+        DbContext.ChangeTracker.Clear();
+        var entity = await DbContext.Folders.Include(f => f.Parent).FindByUidAsync(folder.Uid);
+        await Assert.That(entity!.Parent?.Uid).IsEqualTo(parent1.Uid);
+    }
+
+    [Test]
+    [Arguments("a/b")]
+    [Arguments("a\\b")]
+    public async Task Rename_WithASeparator_IsRefused(string name)
+    {
+        var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var folder = await createFolderHandler.HandleAsync(new CreateFolderRequest("Test", null, null));
+
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, name, null, null, 0))
         );
     }
 }

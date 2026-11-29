@@ -4,6 +4,7 @@ using Credible.Server.Features.Folders;
 using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
+using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Tests.Features.Folders;
 
@@ -146,5 +147,63 @@ public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
             .ThrowsAsync<ApiException>(() => Handler.HandleAsync(request))
             .And.HasProperty(x => x.StatusCode)
             .IsEqualTo(HttpStatusCode.Forbidden);
+    }
+
+    [Test]
+    [Arguments("Test")]
+    [Arguments("test")]
+    [Arguments(" TEST ")]
+    public async Task CreateFolder_NameTakenAtTheRoot_IsRefused(string name)
+    {
+        await Handler.HandleAsync(new CreateFolderRequest("Test", null, null));
+
+        var exception = await Assert.ThrowsAsync<ApiException>(() =>
+            Handler.HandleAsync(new CreateFolderRequest(name, null, null))
+        );
+
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That(exception.Message).IsEqualTo($"A folder named '{name.Trim()}' already exists here.");
+        await Assert.That(await DbContext.Folders.CountAsync()).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task CreateFolder_NameTakenUnderTheParent_IsRefused_ButNotUnderAnother()
+    {
+        var parent1 = await Handler.HandleAsync(new CreateFolderRequest("Parent 1", null, null));
+        var parent2 = await Handler.HandleAsync(new CreateFolderRequest("Parent 2", null, null));
+        await Handler.HandleAsync(new CreateFolderRequest("Db", parent1.Uid, null));
+
+        await Assert
+            .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new CreateFolderRequest("DB", parent1.Uid, null)))
+            .And.HasProperty(x => x.StatusCode)
+            .IsEqualTo(HttpStatusCode.BadRequest);
+
+        await Handler.HandleAsync(new CreateFolderRequest("Db", parent2.Uid, null));
+        // a root folder may have the name of a subfolder
+        await Handler.HandleAsync(new CreateFolderRequest("Db", null, null));
+        await Assert.That(await DbContext.Folders.CountAsync(f => f.Name == "Db")).IsEqualTo(3);
+    }
+
+    [Test]
+    public async Task CreateFolder_TrimsTheName()
+    {
+        var response = await Handler.HandleAsync(new CreateFolderRequest("  Apps ", null, null));
+
+        await Assert.That(response.Name).IsEqualTo("Apps");
+        var entity = await DbContext.Folders.FindByUidAsync(response.Uid);
+        await Assert.That(entity!.Name).IsEqualTo("Apps");
+    }
+
+    [Test]
+    [Arguments("Apps/Db")]
+    [Arguments("Apps\\Db")]
+    [Arguments("/")]
+    [Arguments("   ")]
+    public async Task CreateFolder_InvalidName_IsRefused(string name)
+    {
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new CreateFolderRequest(name, null, null))
+        );
+        await Assert.That(await DbContext.Folders.CountAsync()).IsEqualTo(0);
     }
 }

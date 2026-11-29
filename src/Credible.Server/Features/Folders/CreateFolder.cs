@@ -41,6 +41,7 @@ public static class CreateFolder
             CancellationToken cancellationToken = default
         )
         {
+            request = request with { Name = request.Name.Trim() };
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             FolderEntity? parent = null;
@@ -73,6 +74,8 @@ public static class CreateFolder
                     cancellationToken
                 );
             }
+
+            await FolderNames.EnsureNameIsFreeAsync(_dbContext, parent?.Id, request.Name, null, cancellationToken);
 
             var sortOrder =
                 parent != null
@@ -118,7 +121,7 @@ public static class CreateFolder
     {
         public RequestValidator()
         {
-            RuleFor(x => x.Name).NotEmpty();
+            FolderNames.AddRules(this, x => x.Name);
             RuleFor(x => x.ParentUid).NotEqual(Guid.Empty);
         }
     }

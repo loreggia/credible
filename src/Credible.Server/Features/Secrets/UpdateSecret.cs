@@ -34,6 +34,7 @@ public static class UpdateSecret
 
         public async Task HandleAsync(UpdateSecretRequest request, CancellationToken cancellationToken = default)
         {
+            request = request with { Name = request.Name.Trim() };
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
             var query = await _dbContext
@@ -51,6 +52,13 @@ public static class UpdateSecret
             if (secret.Name != request.Name)
             {
                 access.Require(PermissionLevel.Write);
+                await SecretNames.EnsureNameIsFreeAsync(
+                    _dbContext,
+                    secret.FolderId,
+                    request.Name,
+                    secret.Id,
+                    cancellationToken
+                );
             }
 
             secret.Name = request.Name;
@@ -157,7 +165,7 @@ public static class UpdateSecret
         public RequestValidator()
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
-            RuleFor(x => x.Name).NotEmpty();
+            SecretNames.AddRules(this, x => x.Name);
             SecretValues.AddRules(this, x => x.Overrides);
         }
     }
