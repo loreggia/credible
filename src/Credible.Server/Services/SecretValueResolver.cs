@@ -50,6 +50,7 @@ public sealed class SecretValueResolver : ISecretValueResolver
                 v.RevokedAt,
                 v.RevokedBy,
                 v.RevocationReason,
+                v.ExpiresAt,
                 Size = v.Content == null ? (long?)null : v.Content.Length,
             })
             .ToListAsync(cancellationToken);
@@ -69,7 +70,8 @@ public sealed class SecretValueResolver : ISecretValueResolver
             Source(value.EnvironmentId),
             file,
             value.Version,
-            SecretRevocations.Of(value.RevokedAt, value.RevokedBy, value.RevocationReason)
+            SecretRevocations.Of(value.RevokedAt, value.RevokedBy, value.RevocationReason),
+            value.ExpiresAt
         );
     }
 
@@ -88,6 +90,7 @@ public sealed class SecretValueResolver : ISecretValueResolver
                 v.ContentType,
                 v.Content,
                 v.RevokedAt,
+                v.ExpiresAt,
             })
             .ToListAsync(cancellationToken);
 
@@ -98,7 +101,8 @@ public sealed class SecretValueResolver : ISecretValueResolver
                 file.FileName ?? "file",
                 file.ContentType ?? "application/octet-stream",
                 file.Content!,
-                file.RevokedAt != null
+                file.RevokedAt != null,
+                file.ExpiresAt
             );
     }
 

@@ -227,6 +227,7 @@ public partial class EditSecretDialog : IAsyncDisposable
                     Revocation = response.Revocation,
                 };
                 _secret.File.Saved = response.File;
+                _secret.Expiry.Load(response.Expiry);
                 foreach (var o in response.Overrides)
                 {
                     var secretOverride = new SecretOverride(o.EnvironmentUid, o.EnvironmentName, o.Value)
@@ -235,6 +236,7 @@ public partial class EditSecretDialog : IAsyncDisposable
                         Revocation = o.Revocation,
                     };
                     secretOverride.File.Saved = o.File;
+                    secretOverride.Expiry.Load(o.Expiry);
                     _secret.Overrides.Add(secretOverride);
                 }
             }
@@ -304,19 +306,29 @@ public partial class EditSecretDialog : IAsyncDisposable
             }
 
             var overrides = _secret
-                .Overrides.Select(o => new SecretValueOverride(o.EnvironmentUid, isFile ? null : o.Value ?? ""))
+                .Overrides.Select(o => new SecretValueOverride(
+                    o.EnvironmentUid,
+                    isFile ? null : o.Value ?? "",
+                    o.Expiry.ToExpiresAt()
+                ))
                 .ToList();
             var value = isFile ? null : _secret.Value;
 
             if (_secret.Uid == null)
             {
-                var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, value, overrides, _secret.Kind);
+                var request = new CreateSecretRequest(_secret.FolderUid, _secret.Name!, value, overrides, _secret.Kind)
+                {
+                    ExpiresAt = _secret.Expiry.ToExpiresAt(),
+                };
                 content.Add(JsonContent.Create(request, GeneratedJsonContext.Default.CreateSecretRequest), "request");
                 response = await HttpClient.PostAsync("Secrets", content);
             }
             else
             {
-                var request = new UpdateSecretRequest(_secret.Uid.Value, _secret.Name!, value, overrides);
+                var request = new UpdateSecretRequest(_secret.Uid.Value, _secret.Name!, value, overrides)
+                {
+                    ExpiresAt = _secret.Expiry.ToExpiresAt(),
+                };
                 content.Add(JsonContent.Create(request, GeneratedJsonContext.Default.UpdateSecretRequest), "request");
                 response = await HttpClient.PutAsync($"Secrets/{_secret.Uid}", content);
             }

@@ -12,12 +12,19 @@ public static class GetSecret
 {
     public sealed class Handler : IRequestHandler<GetSecretRequest, GetSecretResponse>
     {
+        private readonly SecretExpiries _expiries;
         private readonly ApplicationDbContext _dbContext;
         private readonly IPermissionService _permissionService;
         private readonly RequestValidator _validator;
 
-        public Handler(ApplicationDbContext dbContext, IPermissionService permissionService, RequestValidator validator)
+        public Handler(
+            ApplicationDbContext dbContext,
+            IPermissionService permissionService,
+            RequestValidator validator,
+            SecretExpiries expiries
+        )
         {
+            _expiries = expiries;
             _dbContext = dbContext;
             _permissionService = permissionService;
             _validator = validator;
@@ -52,6 +59,7 @@ public static class GetSecret
                             v.RevokedAt,
                             v.RevokedBy,
                             v.RevocationReason,
+                            v.ExpiresAt,
                             Size = v.Content == null ? 0 : v.Content.Length,
                         })
                         .ToList(),
@@ -89,6 +97,7 @@ public static class GetSecret
                     {
                         Version = v.Version,
                         Revocation = SecretRevocations.Of(v.RevokedAt, v.RevokedBy, v.RevocationReason),
+                        Expiry = _expiries.Of(v.ExpiresAt),
                     })
                     .ToList()
             )
@@ -102,6 +111,7 @@ public static class GetSecret
                             defaultValue.RevokedBy,
                             defaultValue.RevocationReason
                         ),
+                Expiry = _expiries.Of(defaultValue?.ExpiresAt),
             };
         }
     }

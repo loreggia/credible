@@ -11,7 +11,7 @@ public class GeneratedJsonContextTest
     {
         var uid = Guid.NewGuid();
         var json =
-            $$"""{"uid":"{{uid}}","name":"Secret","value":"Value","source":2,"kind":0,"file":null,"version":3}""";
+            $$"""{"uid":"{{uid}}","name":"Secret","value":"Value","source":2,"kind":0,"file":null,"version":3,"expiry":null}""";
 
         var response = JsonSerializer.Deserialize(json, GeneratedJsonContext.Default.GetSecretValueResponse);
 

@@ -1,4 +1,5 @@
 using Credible.CLI.Api;
+using Credible.CLI.Commands.Secret;
 using Credible.CLI.Configuration;
 using Credible.Shared.Models.Transforms;
 
@@ -44,6 +45,7 @@ public class TransformCommand : Command
         Add(OutFileOption);
         Add(KeepVariablesOption);
         Add(SkipRevokedOption);
+        Add(SecretExpiryCheck.FailOnExpiredOption);
 
         Add(ListCommands.Transforms(serviceProvider));
 
@@ -99,7 +101,8 @@ public class TransformCommand : Command
                 input,
                 keepVariables,
                 _options.Value.Name,
-                skipRevoked
+                skipRevoked,
+                parseResult.GetValue(SecretExpiryCheck.FailOnExpiredOption)
             );
             var response = await _apiClient.ExecuteTransformAsync(request, cancellationToken);
 

@@ -22,4 +22,9 @@ public record GetSecretValueResponse(
     /// The number of the value's version.
     /// </summary>
     public int Version { get; init; }
+
+    /// <summary>
+    /// When the value expires, or null if it doesn't.
+    /// </summary>
+    public SecretExpiry? Expiry { get; init; }
 }

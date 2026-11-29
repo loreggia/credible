@@ -19,6 +19,9 @@ public class EditSecretDialogTest : UiTest
     private static readonly Guid FolderUid = Guid.NewGuid();
     private static readonly Guid SecretUid = Guid.NewGuid();
 
+    // when the value secret's default value expired, at a time that isn't the start of a day
+    private static readonly DateTimeOffset ExpiredAt = new(2026, 1, 15, 8, 30, 0, TimeSpan.Zero);
+
     private string? _savedRequest;
 
     // the server's answer to saving the secret
@@ -39,7 +42,10 @@ public class EditSecretDialogTest : UiTest
                             "value",
                             null,
                             [new SecretEnvironmentValue(Production, "production", "prod value")]
-                        ),
+                        )
+                        {
+                            Expiry = new SecretExpiry(ExpiredAt, true, false),
+                        },
                         GeneratedJsonContext.Default.GetSecretResponse
                     ),
                     ("GET", var path) when path == $"/api/v1/Secrets/{FileSecretUid}" => JsonContent.Create(
@@ -263,6 +269,33 @@ public class EditSecretDialogTest : UiTest
 
         await component.WaitForStateAsync(() => _savedRequest != null);
         await Assert.That(_savedRequest).Contains("\"overrides\":[]");
+    }
+
+    [Test]
+    public async Task ExpiredValue_ShowsANote_AndKeepsItsExpiryWhenSaved()
+    {
+        Context.JSInterop.SetupModule(Module);
+
+        var component = await RenderDialogAsync();
+        await component.WaitForElementAsync("[data-expired-note]");
+        await component.Find("form").SubmitAsync();
+
+        await component.WaitForStateAsync(() => _savedRequest != null);
+        await Assert.That(_savedRequest).Contains("\"expiresAt\":\"2026-01-15T08:30:00+00:00\"");
+    }
+
+    [Test]
+    public async Task ClearedExpiry_IsSavedAsNone()
+    {
+        Context.JSInterop.SetupModule(Module);
+
+        var component = await RenderDialogAsync();
+        await component.WaitForElementAsync("[data-expired-note]");
+        await FindByLabel(component, "Clear the expiry of the default value").ClickAsync(new());
+        await component.Find("form").SubmitAsync();
+
+        await component.WaitForStateAsync(() => _savedRequest != null);
+        await Assert.That(_savedRequest).DoesNotContain("2026-01-15");
     }
 
     [Test]

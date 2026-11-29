@@ -17,5 +17,10 @@ public sealed record CreateSecretRequest(
     SecretKind Kind = SecretKind.Value
 ) : IFileUploadRequest
 {
+    /// <summary>
+    /// When the default value expires, or null if it doesn't.
+    /// </summary>
+    public DateTimeOffset? ExpiresAt { get; init; }
+
     public object? Files { get; set; }
 }

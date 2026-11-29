@@ -51,6 +51,11 @@ public class Secret
     public SecretRevocation? Revocation { get; set; }
 
     /// <summary>
+    /// When the default value expires.
+    /// </summary>
+    public SecretExpiryDate Expiry { get; } = new();
+
+    /// <summary>
     /// Where the value comes from in the list's environment.
     /// </summary>
     public SecretValueSource ValueSource { get; set; }
@@ -91,6 +96,57 @@ public class SecretOverride
     /// The saved override's revocation, or null if it isn't revoked.
     /// </summary>
     public SecretRevocation? Revocation { get; set; }
+
+    /// <summary>
+    /// When the value for the environment expires.
+    /// </summary>
+    public SecretExpiryDate Expiry { get; } = new();
+}
+
+/// <summary>
+/// The day a value expires on, picked as a date: the value expires at the start of that day, in the browser's time
+/// zone.
+/// </summary>
+public class SecretExpiryDate
+{
+    /// <summary>
+    /// The saved expiry, or null if the value doesn't expire or isn't saved.
+    /// </summary>
+    public SecretExpiry? Saved { get; private set; }
+
+    /// <summary>
+    /// The day the value expires on, or null if it doesn't expire.
+    /// </summary>
+    public DateOnly? Date { get; set; }
+
+    /// <summary>
+    /// Sets the saved expiry and its date.
+    /// </summary>
+    /// <param name="saved">The saved expiry, or null.</param>
+    public void Load(SecretExpiry? saved)
+    {
+        Saved = saved;
+        Date = saved == null ? null : DateOnly.FromDateTime(saved.ExpiresAt.LocalDateTime);
+    }
+
+    /// <summary>
+    /// When the value expires, for saving: the saved time if the date wasn't changed (it may have been set to the
+    /// minute through the API), else the start of the date.
+    /// </summary>
+    public DateTimeOffset? ToExpiresAt()
+    {
+        if (Date is not { } date)
+        {
+            return null;
+        }
+
+        if (Saved != null && DateOnly.FromDateTime(Saved.ExpiresAt.LocalDateTime) == date)
+        {
+            return Saved.ExpiresAt;
+        }
+
+        return new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local));
+    }
 }
 
 /// <summary>

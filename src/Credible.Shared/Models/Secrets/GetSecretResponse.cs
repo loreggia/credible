@@ -29,6 +29,11 @@ public sealed record GetSecretResponse(
     /// The default value's revocation, or null if it isn't revoked.
     /// </summary>
     public SecretRevocation? Revocation { get; init; }
+
+    /// <summary>
+    /// When the default value expires, or null if it doesn't.
+    /// </summary>
+    public SecretExpiry? Expiry { get; init; }
 }
 
 /// <summary>
@@ -54,4 +59,9 @@ public sealed record SecretEnvironmentValue(
     /// The value's revocation, or null if it isn't revoked.
     /// </summary>
     public SecretRevocation? Revocation { get; init; }
+
+    /// <summary>
+    /// When the value expires, or null if it doesn't.
+    /// </summary>
+    public SecretExpiry? Expiry { get; init; }
 }

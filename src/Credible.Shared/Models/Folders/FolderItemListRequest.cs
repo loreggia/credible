@@ -11,4 +11,9 @@ public sealed record FolderItemListRequest(Guid FolderUid) : ListRequest<FolderI
     /// default values.
     /// </summary>
     public Guid? EnvironmentUid { get; init; }
+
+    /// <summary>
+    /// Lists only the secrets whose value for the environment has expired or expires soon.
+    /// </summary>
+    public bool ExpiringOnly { get; init; }
 }

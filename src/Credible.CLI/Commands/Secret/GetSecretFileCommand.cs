@@ -28,6 +28,7 @@ public sealed class GetSecretFileCommand : Command
         Add(FileOption);
         Add(OutOption);
         Add(GetSecretCommand.VersionOption);
+        Add(SecretExpiryCheck.FailOnExpiredOption);
 
         SetAction(serviceProvider.GetCommandAction<GetSecretFileAction>());
     }
@@ -72,6 +73,11 @@ public sealed class GetSecretFileCommand : Command
             {
                 _logger.LogError("{name} is not a file secret, use 'secret get' to read its value.", secretPath);
                 return Globals.ExitCodes.InvalidArgument;
+            }
+
+            if (!SecretExpiryCheck.Check(_logger, secretPath, secret, parseResult))
+            {
+                return Globals.ExitCodes.SecretExpired;
             }
 
             if (outPath == SecretFileTarget.StandardOutput)

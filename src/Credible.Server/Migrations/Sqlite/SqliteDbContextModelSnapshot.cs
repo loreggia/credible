@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128210423_AddSecretRevocation";
+    public override string LastMigrationId => "20261129000255_AddSecretExpiration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -351,6 +351,12 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("EnvironmentId")
                     .HasColumnType("INTEGER");
 
+                b.Property<long?>("ExpiresAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("ExpiryNotice")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("FileName")
                     .HasMaxLength(255)
                     .HasColumnType("TEXT");
@@ -416,6 +422,9 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.Property<long?>("EnvironmentId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long?>("ExpiresAt")
                     .HasColumnType("INTEGER");
 
                 b.Property<string>("FileName")

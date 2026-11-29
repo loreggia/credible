@@ -19,10 +19,13 @@ namespace Credible.Shared.Models.Transforms;
 /// If set, placeholders of revoked secret values are left as they are, with a warning, instead of failing the
 /// transform.
 /// </param>
+/// <param name="FailOnExpired">If set, a placeholder of an expired secret value fails the transform instead of
+/// adding a warning.</param>
 public record ExecuteTransformRequest(
     string UidOrName,
     string Input,
     bool KeepVariables = false,
     string? Environment = null,
-    bool SkipRevoked = false
+    bool SkipRevoked = false,
+    bool FailOnExpired = false
 );

@@ -17,6 +17,7 @@ public partial class SecretsList : IAsyncDisposable
     private IJSObjectReference? _fileDownloadModule;
     private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
     private Guid? _environmentUid;
+    private bool _expiringOnly;
     private FluentDataGrid<FolderItem>? _grid;
     private bool _isLoading;
     private Guid? _prevFolderId;
@@ -99,6 +100,13 @@ public partial class SecretsList : IAsyncDisposable
     private async Task EnvironmentChangedAsync(Guid? environmentUid)
     {
         _environmentUid = environmentUid;
+        await RefreshAsync();
+    }
+
+    private async Task ExpiringOnlyChangedAsync(bool expiringOnly)
+    {
+        _expiringOnly = expiringOnly;
+        await _pagination.SetCurrentPageIndexAsync(0);
         await RefreshAsync();
     }
 
@@ -236,6 +244,7 @@ public partial class SecretsList : IAsyncDisposable
                 PageSize = gridRequest.GetPageSize(),
                 Filter = _searchValue,
                 EnvironmentUid = _environmentUid,
+                ExpiringOnly = _expiringOnly,
             };
             var response = await HttpClient.GetFromJsonAsync<ListResponse<FolderItem>>(
                 "Folders/Items",

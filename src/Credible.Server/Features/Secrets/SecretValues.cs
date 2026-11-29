@@ -42,7 +42,8 @@ internal static class SecretValues
     /// <param name="dbContext">The database context.</param>
     /// <param name="secret">The secret, with its values loaded.</param>
     /// <param name="value">The default value of a value secret.</param>
-    /// <param name="overrides">The overrides; null keeps them as they are.</param>
+    /// <param name="expiresAt">When the default value expires, or null if it doesn't.</param>
+    /// <param name="overrides">The overrides, with their expiry; null keeps them as they are.</param>
     /// <param name="files">The uploaded files of a file secret.</param>
     /// <param name="maxFileSize">The largest file allowed, in bytes.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -52,6 +53,7 @@ internal static class SecretValues
         ApplicationDbContext dbContext,
         SecretEntity secret,
         string? value,
+        DateTimeOffset? expiresAt,
         IEnumerable<SecretValueOverride>? overrides,
         IFormFileCollection? files,
         long maxFileSize,
@@ -61,6 +63,13 @@ internal static class SecretValues
         var wanted = overrides?.ToList();
         var environments = await LoadEnvironmentsAsync(dbContext, wanted, cancellationToken);
         var changed = new List<SecretValueEntity>();
+
+        // environments have positive ids, so 0 stands for the default value
+        var expiries = new Dictionary<long, DateTimeOffset?> { [0] = ToStored(expiresAt) };
+        foreach (var o in wanted ?? [])
+        {
+            expiries[environments[o.EnvironmentUid].Id] = ToStored(o.ExpiresAt);
+        }
 
         if (secret.Kind == SecretKind.Value)
         {
@@ -84,6 +93,7 @@ internal static class SecretValues
                 }
             }
 
+            await SetExpiriesAsync(dbContext, secret, expiries, changed, cancellationToken);
             await AddVersionsAsync(dbContext, secret, changed, cancellationToken);
             return;
         }
@@ -129,6 +139,7 @@ internal static class SecretValues
             throw ApiException.BadRequest("A file secret needs a file.");
         }
 
+        await SetExpiriesAsync(dbContext, secret, expiries, changed, cancellationToken);
         await AddVersionsAsync(dbContext, secret, changed, cancellationToken);
     }
 
@@ -153,8 +164,53 @@ internal static class SecretValues
         value.Content = version.Content;
         value.FileName = version.FileName;
         value.ContentType = version.ContentType;
+        value.ExpiresAt = version.ExpiresAt;
+        value.ExpiryNotice = SecretExpiryNotice.None;
 
         await AddVersionsAsync(dbContext, secret, [value], cancellationToken);
+    }
+
+    /// <summary>
+    /// Sets when the values expire. A value whose content didn't change keeps its version, whose expiry is changed
+    /// with it; a changed value's new version gets the expiry.
+    /// </summary>
+    /// <param name="dbContext">The database context.</param>
+    /// <param name="secret">The secret, with its values loaded.</param>
+    /// <param name="expiries">The expiry per environment id, 0 for the default value; values that aren't listed keep
+    /// theirs.</param>
+    /// <param name="changed">The values whose content changed.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    private static async Task SetExpiriesAsync(
+        ApplicationDbContext dbContext,
+        SecretEntity secret,
+        Dictionary<long, DateTimeOffset?> expiries,
+        List<SecretValueEntity> changed,
+        CancellationToken cancellationToken
+    )
+    {
+        foreach (var value in secret.Values)
+        {
+            if (!expiries.TryGetValue(value.EnvironmentId ?? 0, out var expiresAt) || value.ExpiresAt == expiresAt)
+            {
+                continue;
+            }
+
+            value.ExpiresAt = expiresAt;
+            value.ExpiryNotice = SecretExpiryNotice.None;
+
+            if (!changed.Contains(value) && value.Id != 0)
+            {
+                var current = await dbContext.SecretValueVersions.FirstOrDefaultAsync(
+                    v =>
+                        v.SecretId == secret.Id && v.EnvironmentId == value.EnvironmentId && v.Version == value.Version,
+                    cancellationToken
+                );
+                if (current != null)
+                {
+                    current.ExpiresAt = expiresAt;
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -198,6 +254,7 @@ internal static class SecretValues
                     Content = value.Content,
                     FileName = value.FileName,
                     ContentType = value.ContentType,
+                    ExpiresAt = value.ExpiresAt,
                 }
             );
         }
@@ -321,6 +378,15 @@ internal static class SecretValues
             changed.Add(existing);
         }
     }
+
+    /// <summary>
+    /// An expiry as it's stored: in UTC, to the second (SQLite keeps no finer precision), so an unchanged expiry
+    /// that's sent again isn't a change.
+    /// </summary>
+    private static DateTimeOffset? ToStored(DateTimeOffset? expiresAt) =>
+        expiresAt is { } at
+            ? new DateTimeOffset(at.UtcTicks - at.UtcTicks % TimeSpan.TicksPerSecond, TimeSpan.Zero)
+            : null;
 
     private static SecretValueEntity? Find(SecretEntity secret, EnvironmentEntity? environment) =>
         secret.Values.FirstOrDefault(v => v.EnvironmentId == environment?.Id);

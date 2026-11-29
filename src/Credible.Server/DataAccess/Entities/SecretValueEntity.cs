@@ -53,4 +53,17 @@ public class SecretValueEntity : Entity
     /// </summary>
     [MaxLength(1000)]
     public string? RevocationReason { get; set; }
+
+    /// <summary>
+    /// When the value expires, or null if it doesn't. An expired value is still served unless
+    /// <see cref="Features.Secrets.SecretsOptions.BlockExpired"/> is set.
+    /// </summary>
+    public DateTimeOffset? ExpiresAt { get; set; }
+
+    /// <summary>
+    /// The last expiry mail that was sent for the value, so each is sent once; reset when <see cref="ExpiresAt"/>
+    /// changes.
+    /// </summary>
+    [ExcludeFromAudit]
+    public SecretExpiryNotice ExpiryNotice { get; set; }
 }

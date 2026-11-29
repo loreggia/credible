@@ -139,6 +139,11 @@ public sealed class CliTestHost : IDisposable
 
         public Uri? BaseAddress => new("https://credible.test");
 
+        /// <summary>
+        /// The expiry of a secret's default value, by its path.
+        /// </summary>
+        public Dictionary<string, SecretExpiry> Expiries { get; } = new();
+
         public FakeSecret AddSecret(string path, string? value)
         {
             var secret = new FakeSecret(Guid.NewGuid(), path.Split('/')[^1], value, null, null);
@@ -326,6 +331,9 @@ public sealed class CliTestHost : IDisposable
                 environment != null && Overrides.TryGetValue((path, environment), out var overridden)
                     ? new GetSecretValueResponse(secret.Uid, secret.Name, overridden, SecretValueSource.Override)
                     : new GetSecretValueResponse(secret.Uid, secret.Name, secret.Value)
+                    {
+                        Expiry = Expiries.GetValueOrDefault(path),
+                    }
             );
         }
 

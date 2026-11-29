@@ -16,7 +16,7 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128210425_AddSecretRevocation";
+    public override string LastMigrationId => "20261129000258_AddSecretExpiration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -371,6 +371,12 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("EnvironmentId")
                     .HasColumnType("bigint");
 
+                b.Property<DateTimeOffset?>("ExpiresAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<int>("ExpiryNotice")
+                    .HasColumnType("int");
+
                 b.Property<string>("FileName")
                     .HasMaxLength(255)
                     .HasColumnType("nvarchar(255)");
@@ -440,6 +446,9 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long?>("EnvironmentId")
                     .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset?>("ExpiresAt")
+                    .HasColumnType("datetimeoffset");
 
                 b.Property<string>("FileName")
                     .HasMaxLength(255)

@@ -12,8 +12,6 @@ using Credible.Server.Services;
 using Credible.Shared;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -128,6 +126,15 @@ public static class ServiceCollectionExtensions
                         .StartNow();
                 });
 
+            options
+                .AddJob<SecretExpiryNotificationJob>(j => j.WithIdentity(SecretExpiryNotificationJob.Key))
+                .AddTrigger(t =>
+                {
+                    t.ForJob(SecretExpiryNotificationJob.Key)
+                        .WithSimpleSchedule(s => s.WithInterval(SecretExpiryNotificationJob.Interval).RepeatForever())
+                        .StartAt(DateTimeOffset.UtcNow.AddMinutes(1));
+                });
+
             // the first refresh runs on startup (Program), before the server handles requests
             options
                 .AddJob<TokenCertificateRefreshJob>(j => j.WithIdentity(TokenCertificateRefreshJob.Key))
@@ -138,6 +145,9 @@ public static class ServiceCollectionExtensions
                         .StartAt(DateTimeOffset.UtcNow + TokenCertificateRefreshJob.Interval);
                 });
         });
+
+        // runs the scheduler, so the jobs above (and OpenIddict's pruning) run at all
+        services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
 
         // authentication options, also used by OpenIddict
         services

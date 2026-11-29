@@ -10,11 +10,11 @@ namespace Credible.Server.UI.Tests.Pages.Secrets;
 
 public class SecretsListTest : UiTest
 {
+    private readonly ListHandler _handler = new();
+
     public SecretsListTest()
     {
-        Context.Services.AddSingleton(
-            new HttpClient(new ListHandler()) { BaseAddress = new Uri("https://server/api/v1/") }
-        );
+        Context.Services.AddSingleton(new HttpClient(_handler) { BaseAddress = new Uri("https://server/api/v1/") });
     }
 
     [Test]
@@ -64,13 +64,43 @@ public class SecretsListTest : UiTest
         await Assert.That(component.FindAll("[aria-label='Revoke']")).Count().IsEqualTo(2);
     }
 
+    [Test]
+    public async Task ExpiringAndExpiredValues_ShowABadge()
+    {
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+        component.WaitForElement("[data-expiring]");
+
+        await Assert.That(component.Find("[data-expiring]").OuterHtml).Contains("Expires in 6 days");
+        await Assert.That(component.FindAll("[data-expired]")).Count().IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ExpiringSoon_ListsOnlyTheExpiringValues()
+    {
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+        component.WaitForElement("[data-expiring]");
+
+        component.Find("[data-testid='expiring-only']").Change(true);
+        component.WaitForState(() => _handler.Queries.Any(q => q.Contains("ExpiringOnly=True")));
+
+        await Assert.That(_handler.Queries.First()).Contains("ExpiringOnly=False");
+    }
+
     private sealed class ListHandler : HttpMessageHandler
     {
+        public List<string> Queries { get; } = [];
+
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
-        ) =>
-            Task.FromResult(
+        )
+        {
+            if (request.RequestUri!.AbsolutePath == "/api/v1/Folders/Items")
+            {
+                Queries.Add(request.RequestUri.Query);
+            }
+
+            return Task.FromResult(
                 request.RequestUri!.AbsolutePath switch
                 {
                     "/api/v1/Folders/Items" => new HttpResponseMessage(HttpStatusCode.OK)
@@ -83,7 +113,8 @@ public class SecretsListTest : UiTest
                                         Guid.NewGuid(),
                                         "A",
                                         FolderItemType.Value,
-                                        SecretValueSource.Override
+                                        SecretValueSource.Override,
+                                        Expiry: new SecretExpiry(DateTimeOffset.UtcNow.AddDays(5.5), false, true)
                                     ),
                                     new FolderItem(
                                         Guid.NewGuid(),
@@ -98,7 +129,8 @@ public class SecretsListTest : UiTest
                                         "D",
                                         FolderItemType.File,
                                         SecretValueSource.Default,
-                                        new SecretFileInfo("cert.pfx", "application/x-pkcs12", 4300)
+                                        new SecretFileInfo("cert.pfx", "application/x-pkcs12", 4300),
+                                        Expiry: new SecretExpiry(DateTimeOffset.UtcNow.AddDays(-1), true, false)
                                     ),
                                     new FolderItem(Guid.NewGuid(), "E", FolderItemType.Transform),
                                 ]
@@ -116,5 +148,6 @@ public class SecretsListTest : UiTest
                     _ => new HttpResponseMessage(HttpStatusCode.NotFound),
                 }
             );
+        }
     }
 }
