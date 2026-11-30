@@ -1,6 +1,7 @@
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.ProviderContexts;
+using Credible.Server.Encryption;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,17 @@ public abstract class DbContextTest : IAsyncInitializer, IAsyncDisposable
     /// Whether changes are written to the audit log, as in the server.
     /// </summary>
     protected virtual bool UseAuditInterceptor => false;
+
+    /// <summary>
+    /// The key-encryption key (<see cref="EncryptionOptions.Key"/>) that encrypts the sensitive values, or null to
+    /// store them unencrypted, as without the setting.
+    /// </summary>
+    protected virtual string? EncryptionKey => null;
+
+    /// <summary>
+    /// A key for <see cref="EncryptionKey"/>.
+    /// </summary>
+    protected const string TestEncryptionKey = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
 
     public virtual async ValueTask DisposeAsync()
     {
@@ -54,6 +66,8 @@ public abstract class DbContextTest : IAsyncInitializer, IAsyncDisposable
 
         var dbContext = _scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await dbContext.Database.EnsureCreatedAsync();
+
+        await _scope.ServiceProvider.GetRequiredService<DataKeyRing>().InitializeAsync();
     }
 
     protected virtual void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
@@ -80,5 +94,7 @@ public abstract class DbContextTest : IAsyncInitializer, IAsyncDisposable
         services.AddSingleton<EntityInterceptor>();
         services.AddScoped<IClaimsPrincipalAccessor, TestClaimsPrincipalAccessor>();
         services.AddSingleton<IHttpContextAccessor, TestHttpContextAccessor>();
+        services.AddCredibleEncryption();
+        services.Configure<EncryptionOptions>(o => o.Key = EncryptionKey);
     }
 }

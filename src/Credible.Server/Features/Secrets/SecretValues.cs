@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Secrets;
 using FluentValidation;
@@ -12,7 +13,8 @@ namespace Credible.Server.Features.Secrets;
 /// Sets the default value and the per-environment overrides of a secret, for creating and updating it. A value
 /// secret's values are text; a file secret's values are files uploaded as multipart parts (see
 /// <see cref="SecretFileParts"/>), and a file that isn't uploaded again is kept. Every value that's set is kept as a
-/// new version (see <see cref="SecretValueVersionEntity"/>).
+/// new version (see <see cref="SecretValueVersionEntity"/>). The values are encrypted with
+/// <see cref="ISecretProtector"/>; a version holds the same encrypted value as the value it was taken from.
 /// </summary>
 internal static class SecretValues
 {
@@ -40,6 +42,7 @@ internal static class SecretValues
     /// Sets the values of a secret from a create or update request.
     /// </summary>
     /// <param name="dbContext">The database context.</param>
+    /// <param name="protector">Encrypts the values.</param>
     /// <param name="secret">The secret, with its values loaded.</param>
     /// <param name="value">The default value of a value secret.</param>
     /// <param name="expiresAt">When the default value expires, or null if it doesn't.</param>
@@ -51,6 +54,7 @@ internal static class SecretValues
     /// exist, or a file is missing or too large.</exception>
     public static async Task SetAsync(
         ApplicationDbContext dbContext,
+        ISecretProtector protector,
         SecretEntity secret,
         string? value,
         DateTimeOffset? expiresAt,
@@ -83,13 +87,20 @@ internal static class SecretValues
                 throw ApiException.BadRequest("An override needs a value; remove it instead.");
             }
 
-            SetText(secret, null, value, changed);
+            await SetTextAsync(protector, secret, null, value, changed, cancellationToken);
             if (wanted != null)
             {
                 RemoveOthers(secret, wanted, environments);
                 foreach (var o in wanted)
                 {
-                    SetText(secret, environments[o.EnvironmentUid], o.Value, changed);
+                    await SetTextAsync(
+                        protector,
+                        secret,
+                        environments[o.EnvironmentUid],
+                        o.Value,
+                        changed,
+                        cancellationToken
+                    );
                 }
             }
 
@@ -114,7 +125,7 @@ internal static class SecretValues
 
         if (uploads.TryGetValue(SecretFileParts.Default, out var defaultFile))
         {
-            SetFile(secret, null, defaultFile, changed);
+            SetFile(protector, secret, null, defaultFile, changed);
         }
 
         if (wanted != null)
@@ -125,7 +136,7 @@ internal static class SecretValues
                 var environment = environments[o.EnvironmentUid];
                 if (uploads.TryGetValue(SecretFileParts.ForEnvironment(o.EnvironmentUid), out var file))
                 {
-                    SetFile(secret, environment, file, changed);
+                    SetFile(protector, secret, environment, file, changed);
                 }
                 else if (secret.Values.All(v => v.EnvironmentId != environment.Id))
                 {
@@ -162,6 +173,8 @@ internal static class SecretValues
             ?? Add(secret, version.Environment, version.EnvironmentId);
         value.Value = version.Value;
         value.Content = version.Content;
+        value.KeyId = version.KeyId;
+        value.Size = version.Size;
         value.FileName = version.FileName;
         value.ContentType = version.ContentType;
         value.ExpiresAt = version.ExpiresAt;
@@ -252,6 +265,8 @@ internal static class SecretValues
                     Version = value.Version,
                     Value = value.Value,
                     Content = value.Content,
+                    KeyId = value.KeyId,
+                    Size = value.Size,
                     FileName = value.FileName,
                     ContentType = value.ContentType,
                     ExpiresAt = value.ExpiresAt,
@@ -334,6 +349,7 @@ internal static class SecretValues
     }
 
     private static void SetFile(
+        ISecretProtector protector,
         SecretEntity secret,
         EnvironmentEntity? environment,
         Upload file,
@@ -341,7 +357,11 @@ internal static class SecretValues
     )
     {
         var entity = Find(secret, environment) ?? Add(secret, environment, environment?.Id);
-        entity.Content = file.Content;
+        (entity.KeyId, entity.Content) = protector.Protect(
+            file.Content,
+            ProtectionPurposes.SecretFile(secret.Uid, environment?.Uid)
+        );
+        entity.Size = file.Content.LongLength;
         entity.FileName = file.FileName;
         entity.ContentType = file.ContentType;
         entity.Value = null;
@@ -351,11 +371,13 @@ internal static class SecretValues
     /// <summary>
     /// Adds, changes or removes (for null) a text value. An unchanged value isn't a new version.
     /// </summary>
-    private static void SetText(
+    private static async Task SetTextAsync(
+        ISecretProtector protector,
         SecretEntity secret,
         EnvironmentEntity? environment,
         string? value,
-        List<SecretValueEntity> changed
+        List<SecretValueEntity> changed,
+        CancellationToken cancellationToken
     )
     {
         var existing = Find(secret, environment);
@@ -365,18 +387,29 @@ internal static class SecretValues
             {
                 secret.Values.Remove(existing);
             }
+
+            return;
         }
-        else if (existing == null)
+
+        if (
+            existing != null
+            && await protector.UnprotectTextAsync(
+                existing.KeyId,
+                existing.Value,
+                ProtectionPurposes.SecretValue(secret.Uid, environment?.Uid),
+                cancellationToken
+            ) == value
+        )
         {
-            var added = Add(secret, environment, environment?.Id);
-            added.Value = value;
-            changed.Add(added);
+            return;
         }
-        else if (existing.Value != value)
-        {
-            existing.Value = value;
-            changed.Add(existing);
-        }
+
+        var entity = existing ?? Add(secret, environment, environment?.Id);
+        (entity.KeyId, entity.Value) = protector.ProtectText(
+            value,
+            ProtectionPurposes.SecretValue(secret.Uid, environment?.Uid)
+        );
+        changed.Add(entity);
     }
 
     /// <summary>

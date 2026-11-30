@@ -24,7 +24,7 @@ public enum TokenCertificateUsage
 public class TokenCertificateEntity
 {
     /// <summary>
-    /// The certificate with its private key, as a PFX (PKCS #12) file without a password.
+    /// The certificate with its private key, as a PFX (PKCS #12) file without a password; encrypted if <see cref="KeyId"/> is set.
     /// </summary>
     [Required]
     public byte[] Data { get; set; } = null!;
@@ -36,6 +36,11 @@ public class TokenCertificateEntity
 
     [Key]
     public long Id { get; set; }
+
+    /// <summary>
+    /// The data key that encrypts <see cref="Data"/>, or null if it isn't encrypted.
+    /// </summary>
+    public long? KeyId { get; set; }
 
     /// <summary>
     /// When the certificate expires.

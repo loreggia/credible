@@ -79,7 +79,7 @@ public static class SecretList
                             .Select(v => new SecretFileInfo(
                                 v.FileName ?? "file",
                                 v.ContentType ?? "application/octet-stream",
-                                v.Content!.Length
+                                v.Size ?? 0
                             ))
                             .FirstOrDefault()
                         : null

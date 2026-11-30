@@ -14,10 +14,14 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
     public DbSet<AuditEntity> Audit { get; set; } = null!;
 
     /// <summary>
-    /// The data protection key ring, shared by all instances, e.g. for the encrypted <see cref="SettingEntity"/>
-    /// values and the Identity cookies.
+    /// The data protection key ring, shared by all instances, e.g. for the Identity cookies.
     /// </summary>
     public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
+
+    /// <summary>
+    /// The data keys that encrypt the sensitive values, wrapped by the key-encryption key.
+    /// </summary>
+    public DbSet<DataKeyEntity> DataKeys { get; set; } = null!;
 
     public DbSet<EnvironmentEntity> Environments { get; set; } = null!;
 
@@ -61,6 +65,11 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
         {
             t.ToTable("Audit");
             t.HasKey(x => x.Id);
+        });
+
+        builder.Entity<DataKeyEntity>(t =>
+        {
+            t.ToTable("DataKey");
         });
 
         builder.Entity<EnvironmentEntity>(t =>
@@ -110,6 +119,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
         builder.Entity<SecretValueEntity>(t =>
         {
             t.ToTable("SecretValue");
+            // a data key can't be removed while values are encrypted with it
+            t.HasOne<DataKeyEntity>().WithMany().HasForeignKey(x => x.KeyId).OnDelete(DeleteBehavior.Restrict);
 
             t.HasOne(v => v.Secret).WithMany(s => s.Values).OnDelete(DeleteBehavior.Cascade).IsRequired();
             t.HasOne(v => v.Environment)
@@ -125,6 +136,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
         builder.Entity<SecretValueVersionEntity>(t =>
         {
             t.ToTable("SecretValueVersion");
+            // a data key can't be removed while values are encrypted with it
+            t.HasOne<DataKeyEntity>().WithMany().HasForeignKey(x => x.KeyId).OnDelete(DeleteBehavior.Restrict);
 
             t.HasOne(v => v.Secret).WithMany(s => s.Versions).OnDelete(DeleteBehavior.Cascade).IsRequired();
             t.HasOne(v => v.Environment)
@@ -143,6 +156,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
         builder.Entity<SettingEntity>(t =>
         {
             t.ToTable("Setting");
+            // a data key can't be removed while values are encrypted with it
+            t.HasOne<DataKeyEntity>().WithMany().HasForeignKey(x => x.KeyId).OnDelete(DeleteBehavior.Restrict);
 
             t.HasIndex(s => s.Key).IsUnique();
         });
@@ -150,6 +165,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
         builder.Entity<TokenCertificateEntity>(t =>
         {
             t.ToTable("TokenCertificate");
+            // a data key can't be removed while values are encrypted with it
+            t.HasOne<DataKeyEntity>().WithMany().HasForeignKey(x => x.KeyId).OnDelete(DeleteBehavior.Restrict);
 
             t.HasIndex(c => new { c.Usage, c.Generation }).IsUnique();
         });

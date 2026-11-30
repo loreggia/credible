@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Encryption;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Shared.Models.Secrets;
@@ -10,10 +11,12 @@ namespace Credible.Server.Services;
 public sealed class SecretValueResolver : ISecretValueResolver
 {
     private readonly ApplicationDbContext _dbContext;
+    private readonly ISecretProtector _protector;
 
-    public SecretValueResolver(ApplicationDbContext dbContext)
+    public SecretValueResolver(ApplicationDbContext dbContext, ISecretProtector protector)
     {
         _dbContext = dbContext;
+        _protector = protector;
     }
 
     public async Task<EnvironmentEntity?> FindEnvironmentAsync(
@@ -43,6 +46,9 @@ public sealed class SecretValueResolver : ISecretValueResolver
             .Select(v => new
             {
                 v.EnvironmentId,
+                SecretUid = v.Secret.Uid,
+                EnvironmentUid = v.Environment == null ? (Guid?)null : v.Environment.Uid,
+                v.KeyId,
                 v.Value,
                 v.FileName,
                 v.ContentType,
@@ -51,7 +57,7 @@ public sealed class SecretValueResolver : ISecretValueResolver
                 v.RevokedBy,
                 v.RevocationReason,
                 v.ExpiresAt,
-                Size = v.Content == null ? (long?)null : v.Content.Length,
+                v.Size,
             })
             .ToListAsync(cancellationToken);
 
@@ -66,7 +72,12 @@ public sealed class SecretValueResolver : ISecretValueResolver
                 ? new SecretFileInfo(value.FileName, value.ContentType ?? "application/octet-stream", value.Size ?? 0)
                 : null;
         return new ResolvedSecretValue(
-            value.Value,
+            await _protector.UnprotectTextAsync(
+                value.KeyId,
+                value.Value,
+                ProtectionPurposes.SecretValue(value.SecretUid, value.EnvironmentUid),
+                cancellationToken
+            ),
             Source(value.EnvironmentId),
             file,
             value.Version,
@@ -86,8 +97,11 @@ public sealed class SecretValueResolver : ISecretValueResolver
             .Select(v => new
             {
                 v.EnvironmentId,
+                SecretUid = v.Secret.Uid,
+                EnvironmentUid = v.Environment == null ? (Guid?)null : v.Environment.Uid,
                 v.FileName,
                 v.ContentType,
+                v.KeyId,
                 v.Content,
                 v.RevokedAt,
                 v.ExpiresAt,
@@ -100,7 +114,12 @@ public sealed class SecretValueResolver : ISecretValueResolver
             : new ResolvedSecretFile(
                 file.FileName ?? "file",
                 file.ContentType ?? "application/octet-stream",
-                file.Content!,
+                await _protector.UnprotectAsync(
+                    file.KeyId,
+                    file.Content!,
+                    ProtectionPurposes.SecretFile(file.SecretUid, file.EnvironmentUid),
+                    cancellationToken
+                ),
                 file.RevokedAt != null,
                 file.ExpiresAt
             );

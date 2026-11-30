@@ -17,11 +17,16 @@ public class SettingEntity : Entity
     public string Key { get; set; } = null!;
 
     /// <summary>
+    /// The data key that encrypts <see cref="SensitiveValue"/>, or null if it isn't encrypted.
+    /// </summary>
+    public long? KeyId { get; set; }
+
+    /// <summary>
     /// The value of a sensitive setting; null for the others. It's a column of its own so it's left out of the audit
-    /// log. Like the secrets, it isn't encrypted: anyone who can read the database can read it.
+    /// log. Encrypted (and base64 encoded) if <see cref="KeyId"/> is set, so it's longer than
+    /// <see cref="MaxValueLength"/> then.
     /// </summary>
     [ExcludeFromAudit]
-    [MaxLength(MaxValueLength)]
     public string? SensitiveValue { get; set; }
 
     /// <summary>

@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Encryption;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -11,6 +12,7 @@ namespace Credible.Server.Authentication.TokenCertificates;
 /// Generates the token certificates that aren't configured, stores them in the database and rotates them: some time
 /// before the active certificate expires, the next one is generated. It becomes valid a day later, so that all
 /// instances have loaded it before it's used, and the old one stays until it expires, for the tokens issued with it.
+/// The certificates' private keys are encrypted with <see cref="ISecretProtector"/>.
 /// </summary>
 public sealed partial class TokenCertificateStore
 {
@@ -36,6 +38,7 @@ public sealed partial class TokenCertificateStore
 
     private readonly TokenCertificateChanges _changes;
     private readonly ILogger<TokenCertificateStore> _logger;
+    private readonly ISecretProtector _protector;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly SemaphoreSlim _semaphore = new(1, 1);
     private readonly TimeProvider _timeProvider;
@@ -49,18 +52,21 @@ public sealed partial class TokenCertificateStore
     /// <param name="scopeFactory">For the database context.</param>
     /// <param name="options">The configured certificates; only the others are generated.</param>
     /// <param name="changes">Signals OpenIddict when the certificates change.</param>
+    /// <param name="protector">Encrypts the generated certificates.</param>
     /// <param name="timeProvider">The current time.</param>
     /// <param name="logger">The logger.</param>
     public TokenCertificateStore(
         IServiceScopeFactory scopeFactory,
         IOptions<AuthenticationOptions> options,
         TokenCertificateChanges changes,
+        ISecretProtector protector,
         TimeProvider timeProvider,
         ILogger<TokenCertificateStore> logger
     )
     {
         _scopeFactory = scopeFactory;
         _changes = changes;
+        _protector = protector;
         _timeProvider = timeProvider;
         _logger = logger;
 
@@ -107,7 +113,13 @@ public sealed partial class TokenCertificateStore
             foreach (var usage in _usages)
             {
                 var entities = await UpdateAsync(usage, now, cancellationToken);
-                certificates[usage] = entities.Select(Load).ToList();
+                var loaded = new List<X509Certificate2>();
+                foreach (var entity in entities)
+                {
+                    loaded.Add(await LoadAsync(entity, cancellationToken));
+                }
+
+                certificates[usage] = loaded;
             }
 
             // the certificates and which of them are valid now (OpenIddict sorts them by that when it builds its options)
@@ -142,8 +154,16 @@ public sealed partial class TokenCertificateStore
         }
     }
 
-    private static X509Certificate2 Load(TokenCertificateEntity entity) =>
-        X509CertificateLoader.LoadPkcs12(entity.Data, null, CertificateLoader.KeyStorageFlags);
+    private async Task<X509Certificate2> LoadAsync(TokenCertificateEntity entity, CancellationToken cancellationToken)
+    {
+        var data = await _protector.UnprotectAsync(
+            entity.KeyId,
+            entity.Data,
+            ProtectionPurposes.TokenCertificate,
+            cancellationToken
+        );
+        return X509CertificateLoader.LoadPkcs12(data, null, CertificateLoader.KeyStorageFlags);
+    }
 
     private async Task<List<TokenCertificateEntity>> UpdateAsync(
         TokenCertificateUsage usage,
@@ -206,7 +226,7 @@ public sealed partial class TokenCertificateStore
         return current;
     }
 
-    private static TokenCertificateEntity Generate(TokenCertificateUsage usage, DateTimeOffset notBefore)
+    private TokenCertificateEntity Generate(TokenCertificateUsage usage, DateTimeOffset notBefore)
     {
         using var rsa = RSA.Create(2048);
         var request = new CertificateRequest(
@@ -226,10 +246,15 @@ public sealed partial class TokenCertificateStore
 
         using var certificate = request.CreateSelfSigned(notBefore, notBefore + Lifetime);
 
+        var (keyId, data) = _protector.Protect(
+            certificate.Export(X509ContentType.Pkcs12),
+            ProtectionPurposes.TokenCertificate
+        );
         return new TokenCertificateEntity
         {
             Usage = usage,
-            Data = certificate.Export(X509ContentType.Pkcs12),
+            KeyId = keyId,
+            Data = data,
             // the certificate's own dates, which have no fractions of seconds
             NotBefore = new DateTimeOffset(certificate.NotBefore.ToUniversalTime(), TimeSpan.Zero),
             NotAfter = new DateTimeOffset(certificate.NotAfter.ToUniversalTime(), TimeSpan.Zero),

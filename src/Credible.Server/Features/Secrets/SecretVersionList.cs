@@ -82,7 +82,7 @@ public static class SecretVersionList
                     v.RevokedBy,
                     v.RevocationReason,
                     v.ExpiresAt,
-                    Size = v.Content == null ? 0 : v.Content.Length,
+                    Size = v.Size ?? 0,
                 })
                 .ToListAsync(cancellationToken);
 

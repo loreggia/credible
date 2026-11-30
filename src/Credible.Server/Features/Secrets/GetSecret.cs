@@ -1,4 +1,5 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
@@ -14,11 +15,13 @@ public static class GetSecret
     {
         private readonly SecretExpiries _expiries;
         private readonly ApplicationDbContext _dbContext;
+        private readonly ISecretProtector _protector;
         private readonly IPermissionService _permissionService;
         private readonly RequestValidator _validator;
 
         public Handler(
             ApplicationDbContext dbContext,
+            ISecretProtector protector,
             IPermissionService permissionService,
             RequestValidator validator,
             SecretExpiries expiries
@@ -26,6 +29,7 @@ public static class GetSecret
         {
             _expiries = expiries;
             _dbContext = dbContext;
+            _protector = protector;
             _permissionService = permissionService;
             _validator = validator;
         }
@@ -52,6 +56,7 @@ public static class GetSecret
                         {
                             EnvironmentUid = v.Environment == null ? (Guid?)null : v.Environment.Uid,
                             EnvironmentName = v.Environment!.Name,
+                            v.KeyId,
                             v.Value,
                             v.FileName,
                             v.ContentType,
@@ -60,7 +65,7 @@ public static class GetSecret
                             v.RevokedBy,
                             v.RevocationReason,
                             v.ExpiresAt,
-                            Size = v.Content == null ? 0 : v.Content.Length,
+                            Size = v.Size ?? 0,
                         })
                         .ToList(),
                 })
@@ -73,13 +78,25 @@ public static class GetSecret
             SecretFileInfo? FileOf(string? fileName, string? contentType, long size) =>
                 fileName == null ? null : new SecretFileInfo(fileName, contentType ?? "application/octet-stream", size);
 
+            // the decrypted texts of the values the caller can read (the default and the readable overrides), by value
+            var texts = new Dictionary<object, string?>(ReferenceEqualityComparer.Instance);
+            foreach (var v in secret.Values.Where(v => v.EnvironmentUid == null || access.CanRead(v.EnvironmentUid)))
+            {
+                texts[v] = await _protector.UnprotectTextAsync(
+                    v.KeyId,
+                    v.Value,
+                    ProtectionPurposes.SecretValue(secret.Uid, v.EnvironmentUid),
+                    cancellationToken
+                );
+            }
+
             var defaultValue = secret.Values.FirstOrDefault(v => v.EnvironmentUid == null);
             return new GetSecretResponse(
                 secret.Uid,
                 secret.FolderUid,
                 secret.Name,
                 secret.Kind,
-                defaultValue?.Value,
+                defaultValue == null ? null : texts[defaultValue],
                 defaultValue == null
                     ? null
                     : FileOf(defaultValue.FileName, defaultValue.ContentType, defaultValue.Size),
@@ -89,7 +106,7 @@ public static class GetSecret
                     .Select(v => new SecretEnvironmentValue(
                         v.EnvironmentUid!.Value,
                         v.EnvironmentName,
-                        v.Value,
+                        texts[v],
                         FileOf(v.FileName, v.ContentType, v.Size)
                     )
                     {

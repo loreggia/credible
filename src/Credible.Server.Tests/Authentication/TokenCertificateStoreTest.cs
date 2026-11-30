@@ -184,3 +184,35 @@ public class TokenCertificateStoreTest : DbContextTest
             .GetRequiredService<IOptionsMonitor<OpenIddictValidationOptions>>()
             .CurrentValue.Configuration!.SigningKeys.ToList();
 }
+
+/// <summary>
+/// The tests of <see cref="TokenCertificateStoreTest"/> with the certificates' private keys encrypted.
+/// </summary>
+[InheritsTests]
+public class EncryptedTokenCertificateStoreTest : TokenCertificateStoreTest
+{
+    protected override string? EncryptionKey => TestEncryptionKey;
+
+    [Test]
+    public async Task GeneratedCertificates_AreStoredEncrypted()
+    {
+        var store = ServiceProvider.GetRequiredService<TokenCertificateStore>();
+        await store.RefreshAsync();
+
+        var thumbprint = store.GetCertificates(TokenCertificateUsage.Signing).Single().Thumbprint;
+        var stored = await DbContext
+            .TokenCertificates.AsNoTracking()
+            .SingleAsync(c => c.Usage == TokenCertificateUsage.Signing);
+        await Assert.That(stored.KeyId).IsNotNull();
+        await Assert
+            .That(() => X509CertificateLoader.LoadPkcs12(stored.Data, null))
+            .Throws<System.Security.Cryptography.CryptographicException>();
+
+        // another instance loads the same certificate
+        var other = ActivatorUtilities.CreateInstance<TokenCertificateStore>(ServiceProvider);
+        await other.RefreshAsync();
+        await Assert
+            .That(other.GetCertificates(TokenCertificateUsage.Signing).Single().Thumbprint)
+            .IsEqualTo(thumbprint);
+    }
+}

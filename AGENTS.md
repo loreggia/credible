@@ -50,7 +50,7 @@ Each feature lives in `Credible.Server/Features/<Area>/`. One static class per o
 
 ### Data access
 
-`ApplicationDbContext` is abstract over three provider subclasses in `DataAccess/ProviderContexts` (Sqlite, SqlServer, PostgreSql), chosen by `Credible:Database:Provider`. Each provider has its own migrations folder under `Migrations/`, so schema changes must be added for all three (use `scripts/New-Migration.ps1`). `EntityInterceptor` stamps `Creator`/`Modifier` on `IEntity` from the current principal; `AuditInterceptor` writes audit entries.
+`ApplicationDbContext` is abstract over three provider subclasses in `DataAccess/ProviderContexts` (Sqlite, SqlServer, PostgreSql), chosen by `Credible:Database:Provider`. Each provider has its own migrations folder under `Migrations/`, so schema changes must be added for all three (use `scripts/New-Migration.ps1`). `EntityInterceptor` stamps `Creator`/`Modifier` on `IEntity` from the current principal; `AuditInterceptor` writes audit entries. Sensitive columns (secret `Value`/`Content` and their versions, `Setting.SensitiveValue`, `TokenCertificate.Data`) are encrypted at rest when a KEK is configured (`Encryption/`, `Credible:Encryption`): write them through `ISecretProtector.Protect`/`ProtectText` and read them through `UnprotectAsync`/`UnprotectTextAsync`, storing and passing on the row's `KeyId` (null = plaintext); a file's size is the `Size` column, not the encrypted `Content.Length`. Rows stored before a KEK was configured are encrypted on startup (`ExistingDataEncryptor`).
 
 ### Auth
 

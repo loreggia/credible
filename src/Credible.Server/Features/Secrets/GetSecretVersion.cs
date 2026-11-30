@@ -1,5 +1,6 @@
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
+using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
@@ -20,12 +21,14 @@ public static class GetSecretVersion
         private readonly SecretExpiries _expiries;
         private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
         private readonly ApplicationDbContext _dbContext;
+        private readonly ISecretProtector _protector;
         private readonly IPermissionService _permissionService;
         private readonly ISecretValueResolver _resolver;
         private readonly RequestValidator _validator;
 
         public Handler(
             ApplicationDbContext dbContext,
+            ISecretProtector protector,
             IPermissionService permissionService,
             ISecretValueResolver resolver,
             IClaimsPrincipalAccessor claimsPrincipalAccessor,
@@ -35,6 +38,7 @@ public static class GetSecretVersion
         {
             _expiries = expiries;
             _dbContext = dbContext;
+            _protector = protector;
             _permissionService = permissionService;
             _resolver = resolver;
             _claimsPrincipalAccessor = claimsPrincipalAccessor;
@@ -90,7 +94,12 @@ public static class GetSecretVersion
             return new GetSecretValueResponse(
                 secret.Uid,
                 secret.Name,
-                version.Value,
+                await _protector.UnprotectTextAsync(
+                    version.KeyId,
+                    version.Value,
+                    ProtectionPurposes.SecretValue(secret.Uid, version.Environment?.Uid),
+                    cancellationToken
+                ),
                 version.EnvironmentId == null ? SecretValueSource.Default : SecretValueSource.Override,
                 secret.Kind,
                 version.FileName == null
@@ -98,7 +107,7 @@ public static class GetSecretVersion
                     : new SecretFileInfo(
                         version.FileName,
                         version.ContentType ?? "application/octet-stream",
-                        version.Content?.Length ?? 0
+                        version.Size ?? 0
                     )
             )
             {

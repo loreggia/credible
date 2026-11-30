@@ -6,7 +6,7 @@ namespace Credible.Server.DataAccess.Entities;
 /// values hold a file (<see cref="Content"/>, <see cref="FileName"/> and <see cref="ContentType"/>). It's the current
 /// value; every value that was set is also kept as a <see cref="SecretValueVersionEntity"/>.
 /// </summary>
-public class SecretValueEntity : Entity
+public class SecretValueEntity : Entity, ISecretValueData
 {
     [ExcludeFromAudit]
     public byte[]? Content { get; set; }
@@ -30,6 +30,12 @@ public class SecretValueEntity : Entity
 
     [ExcludeFromAudit]
     public string? Value { get; set; }
+
+    /// <inheritdoc />
+    public long? KeyId { get; set; }
+
+    /// <inheritdoc />
+    public long? Size { get; set; }
 
     /// <summary>
     /// The number of the value's version, see <see cref="SecretValueVersionEntity"/>.

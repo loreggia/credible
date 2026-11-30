@@ -1,6 +1,7 @@
 using Credible.Server.Authentication;
 using Credible.Server.Authentication.TokenCertificates;
 using Credible.Server.DataAccess;
+using Credible.Server.Encryption;
 using Credible.Server.Extensions;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
@@ -35,8 +36,11 @@ try
     services.AddSingleton(runtimeSettings);
     services.AddScoped<RuntimeSettingsLoader>();
 
-    // in the database, so all instances share the keys and they survive restarts, e.g. for the encrypted settings
+    // in the database, so all instances share the keys and they survive restarts; encrypted with the KEK
     services.AddDataProtection().SetApplicationName("Credible").PersistKeysToDbContext<ApplicationDbContext>();
+
+    // the sensitive data in the database is encrypted with a key kept outside of it
+    services.AddCredibleEncryption();
 
     services.AddControllersWithViews().AddCredibleApiJson();
     services.AddRazorPages();
@@ -83,6 +87,12 @@ try
     using var startupScope = app.Services.CreateScope();
     var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     dbContext.Database.Migrate();
+
+    // before any encrypted data is read; refuses to start if the configured keys can't decrypt it
+    await startupScope.ServiceProvider.GetRequiredService<DataKeyRing>().InitializeAsync();
+
+    // encrypts what was stored before a KEK was configured
+    await startupScope.ServiceProvider.GetRequiredService<ExistingDataEncryptor>().EncryptAsync();
 
     // before the options are first read, so they have the database values
     await startupScope.ServiceProvider.GetRequiredService<RuntimeSettingsLoader>().LoadAsync();

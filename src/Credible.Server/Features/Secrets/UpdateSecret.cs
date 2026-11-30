@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
@@ -15,18 +16,21 @@ public static class UpdateSecret
     public sealed class Handler : ICommandHandler<UpdateSecretRequest>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly ISecretProtector _protector;
         private readonly IOptionsSnapshot<SecretsOptions> _options;
         private readonly IPermissionService _permissionService;
         private readonly RequestValidator _validator;
 
         public Handler(
             ApplicationDbContext dbContext,
+            ISecretProtector protector,
             IOptionsSnapshot<SecretsOptions> options,
             IPermissionService permissionService,
             RequestValidator validator
         )
         {
             _dbContext = dbContext;
+            _protector = protector;
             _options = options;
             _permissionService = permissionService;
             _validator = validator;
@@ -67,10 +71,11 @@ public static class UpdateSecret
 
             await SecretValues.SetAsync(
                 _dbContext,
+                _protector,
                 secret,
                 request.Value,
                 request.ExpiresAt,
-                KeepHidden(secret, request.Overrides, access, environments),
+                await KeepHiddenAsync(secret, request.Overrides, access, environments, cancellationToken),
                 request.Files as IFormFileCollection,
                 _options.Value.MaxFileSize,
                 cancellationToken
@@ -85,11 +90,12 @@ public static class UpdateSecret
         /// Adds the overrides of the environments the caller can't read to the wanted ones, unchanged: the caller
         /// doesn't see them (see <see cref="GetSecret"/>), so they're kept rather than removed.
         /// </summary>
-        private static List<SecretValueOverride>? KeepHidden(
+        private async Task<List<SecretValueOverride>?> KeepHiddenAsync(
             SecretEntity secret,
             IEnumerable<SecretValueOverride>? overrides,
             FolderAccess access,
-            Dictionary<long, (Guid Uid, string Name)> environments
+            Dictionary<long, (Guid Uid, string Name)> environments,
+            CancellationToken cancellationToken
         )
         {
             if (overrides == null)
@@ -104,7 +110,13 @@ public static class UpdateSecret
                 if (!access.CanRead(uid) && wanted.All(o => o.EnvironmentUid != uid))
                 {
                     // a file secret's file isn't uploaded again, so it's kept
-                    wanted.Add(new SecretValueOverride(uid, value.Value, value.ExpiresAt));
+                    var text = await _protector.UnprotectTextAsync(
+                        value.KeyId,
+                        value.Value,
+                        ProtectionPurposes.SecretValue(secret.Uid, uid),
+                        cancellationToken
+                    );
+                    wanted.Add(new SecretValueOverride(uid, text, value.ExpiresAt));
                 }
             }
 

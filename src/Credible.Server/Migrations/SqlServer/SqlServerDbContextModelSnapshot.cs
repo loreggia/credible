@@ -16,7 +16,7 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129230944_UniqueFolderNames";
+    public override string LastMigrationId => "20261130201605_EncryptionAtRest";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -64,6 +64,31 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Audit");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.DataKeyEntity", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTimeOffset>("Created")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("KekId")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<byte[]>("WrappedKey")
+                    .IsRequired()
+                    .HasColumnType("varbinary(max)");
+
+                b.HasKey("Id");
+
+                b.ToTable("DataKey");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.EnvironmentEntity", b =>
@@ -396,6 +421,9 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(255)
                     .HasColumnType("nvarchar(255)");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTimeOffset>("Modified")
                     .HasColumnType("datetimeoffset");
 
@@ -417,6 +445,9 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("SecretId")
                     .HasColumnType("bigint");
 
+                b.Property<long?>("Size")
+                    .HasColumnType("bigint");
+
                 b.Property<Guid>("Uid")
                     .HasColumnType("uniqueidentifier");
 
@@ -429,6 +460,8 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("EnvironmentId");
+
+                b.HasIndex("KeyId");
 
                 b.HasIndex("SecretId", "EnvironmentId")
                     .IsUnique()
@@ -469,6 +502,9 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(255)
                     .HasColumnType("nvarchar(255)");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTimeOffset>("Modified")
                     .HasColumnType("datetimeoffset");
 
@@ -490,6 +526,9 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("SecretId")
                     .HasColumnType("bigint");
 
+                b.Property<long?>("Size")
+                    .HasColumnType("bigint");
+
                 b.Property<Guid>("Uid")
                     .HasColumnType("uniqueidentifier");
 
@@ -502,6 +541,8 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("EnvironmentId");
+
+                b.HasIndex("KeyId");
 
                 b.HasIndex("SecretId", "EnvironmentId", "Version");
 
@@ -528,6 +569,9 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTimeOffset>("Modified")
                     .HasColumnType("datetimeoffset");
 
@@ -536,8 +580,7 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("SensitiveValue")
-                    .HasMaxLength(4000)
-                    .HasColumnType("nvarchar(4000)");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<Guid>("Uid")
                     .HasColumnType("uniqueidentifier");
@@ -550,6 +593,8 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("Key")
                     .IsUnique();
+
+                b.HasIndex("KeyId");
 
                 b.ToTable("Setting");
             });
@@ -569,6 +614,9 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Generation")
                     .HasColumnType("int");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTimeOffset>("NotAfter")
                     .HasColumnType("datetimeoffset");
 
@@ -579,6 +627,8 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 b.HasKey("Id");
+
+                b.HasIndex("KeyId");
 
                 b.HasIndex("Usage", "Generation")
                     .IsUnique();
@@ -1237,6 +1287,11 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("EnvironmentId")
                     .OnDelete(DeleteBehavior.Cascade);
 
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
                     .WithMany("Values")
                     .HasForeignKey("SecretId")
@@ -1255,6 +1310,11 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("EnvironmentId")
                     .OnDelete(DeleteBehavior.Cascade);
 
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
                     .WithMany("Versions")
                     .HasForeignKey("SecretId")
@@ -1264,6 +1324,22 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Environment");
 
                 b.Navigation("Secret");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SettingEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.TokenCertificateEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>
