@@ -5,12 +5,11 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerfileContext>..\..</DockerfileContext>
     <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
-    <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <!--
       AV0029/AV0030 ask for Asp.Versioning.OpenApi, which has no release for ASP.NET Core 11 / Microsoft.OpenApi 3 yet.
       AddCredibleOpenApi (Infrastructure/OpenApi) stands in for it by registering one OpenAPI document per API version.
     -->
-    <NoWarn>$(NoWarn);1591;AV0029;AV0030</NoWarn>
+    <NoWarn>$(NoWarn);AV0029;AV0030</NoWarn>
     <ContainerRepository>loreggia/credible</ContainerRepository>
     <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0</ContainerBaseImage>
     <ContainerFamily>alpine</ContainerFamily>
