@@ -11,7 +11,7 @@ namespace Credible.Server.DataAccess.Entities;
 /// Not audited: the change of the secret value that writes a version is.
 /// </remarks>
 [ExcludeFromAudit]
-public class SecretValueVersionEntity : Entity
+public class SecretValueVersionEntity : Entity, ISecretValueData
 {
     [ExcludeFromAudit]
     public byte[]? Content { get; set; }
@@ -35,6 +35,12 @@ public class SecretValueVersionEntity : Entity
 
     [ExcludeFromAudit]
     public string? Value { get; set; }
+
+    /// <inheritdoc />
+    public long? KeyId { get; set; }
+
+    /// <inheritdoc />
+    public long? Size { get; set; }
 
     /// <summary>
     /// The version's number, starting at 1 for each secret and environment.

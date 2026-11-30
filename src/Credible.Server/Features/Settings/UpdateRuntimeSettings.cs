@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Configuration;
 using Credible.Server.Services;
@@ -20,6 +21,7 @@ public static class UpdateRuntimeSettings
     {
         private readonly IConfiguration _configuration;
         private readonly ApplicationDbContext _dbContext;
+        private readonly ISecretProtector _protector;
         private readonly RuntimeSettingsLoader _loader;
         private readonly IPermissionService _permissionService;
         private readonly DatabaseConfigurationProvider _provider;
@@ -33,6 +35,7 @@ public static class UpdateRuntimeSettings
         /// <param name="provider">The provider of the database values.</param>
         /// <param name="loader">Reloads the provider after saving.</param>
         /// <param name="dbContext">The database.</param>
+        /// <param name="protector">Encrypts the sensitive values.</param>
         /// <param name="permissionService">The permissions of the current user.</param>
         /// <param name="services">The services with the options validators.</param>
         /// <param name="validator">The request validator.</param>
@@ -41,6 +44,7 @@ public static class UpdateRuntimeSettings
             DatabaseConfigurationProvider provider,
             RuntimeSettingsLoader loader,
             ApplicationDbContext dbContext,
+            ISecretProtector protector,
             IPermissionService permissionService,
             IServiceProvider services,
             RequestValidator validator
@@ -50,6 +54,7 @@ public static class UpdateRuntimeSettings
             _provider = provider;
             _loader = loader;
             _dbContext = dbContext;
+            _protector = protector;
             _permissionService = permissionService;
             _services = services;
             _validator = validator;
@@ -157,8 +162,20 @@ public static class UpdateRuntimeSettings
                     _dbContext.Settings.Add(row);
                 }
 
-                row.SensitiveValue = definition.IsSensitive ? value : null;
-                row.Value = definition.IsSensitive ? null : value;
+                if (definition.IsSensitive)
+                {
+                    (row.KeyId, row.SensitiveValue) = _protector.ProtectText(
+                        value,
+                        ProtectionPurposes.Setting(row.Key)
+                    );
+                    row.Value = null;
+                }
+                else
+                {
+                    row.KeyId = null;
+                    row.SensitiveValue = null;
+                    row.Value = value;
+                }
             }
 
             await _dbContext.SaveChangesAsync(cancellationToken);

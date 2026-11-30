@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129230942_UniqueFolderNames";
+    public override string LastMigrationId => "20261130201602_EncryptionAtRest";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -59,6 +59,29 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Audit");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.DataKeyEntity", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("Created")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("KekId")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<byte[]>("WrappedKey")
+                    .IsRequired()
+                    .HasColumnType("BLOB");
+
+                b.HasKey("Id");
+
+                b.ToTable("DataKey");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.EnvironmentEntity", b =>
@@ -376,6 +399,9 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(255)
                     .HasColumnType("TEXT");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<long>("Modified")
                     .HasColumnType("INTEGER");
 
@@ -397,6 +423,9 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("SecretId")
                     .HasColumnType("INTEGER");
 
+                b.Property<long?>("Size")
+                    .HasColumnType("INTEGER");
+
                 b.Property<Guid>("Uid")
                     .HasColumnType("TEXT");
 
@@ -409,6 +438,8 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("EnvironmentId");
+
+                b.HasIndex("KeyId");
 
                 b.HasIndex("SecretId", "EnvironmentId")
                     .IsUnique();
@@ -446,6 +477,9 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(255)
                     .HasColumnType("TEXT");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<long>("Modified")
                     .HasColumnType("INTEGER");
 
@@ -467,6 +501,9 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("SecretId")
                     .HasColumnType("INTEGER");
 
+                b.Property<long?>("Size")
+                    .HasColumnType("INTEGER");
+
                 b.Property<Guid>("Uid")
                     .HasColumnType("TEXT");
 
@@ -479,6 +516,8 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("EnvironmentId");
+
+                b.HasIndex("KeyId");
 
                 b.HasIndex("SecretId", "EnvironmentId", "Version");
 
@@ -503,6 +542,9 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("TEXT");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<long>("Modified")
                     .HasColumnType("INTEGER");
 
@@ -511,7 +553,6 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.Property<string>("SensitiveValue")
-                    .HasMaxLength(4000)
                     .HasColumnType("TEXT");
 
                 b.Property<Guid>("Uid")
@@ -525,6 +566,8 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("Key")
                     .IsUnique();
+
+                b.HasIndex("KeyId");
 
                 b.ToTable("Setting");
             });
@@ -542,6 +585,9 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Generation")
                     .HasColumnType("INTEGER");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<long>("NotAfter")
                     .HasColumnType("INTEGER");
 
@@ -552,6 +598,8 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
+
+                b.HasIndex("KeyId");
 
                 b.HasIndex("Usage", "Generation")
                     .IsUnique();
@@ -1192,6 +1240,11 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("EnvironmentId")
                     .OnDelete(DeleteBehavior.Cascade);
 
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
                     .WithMany("Values")
                     .HasForeignKey("SecretId")
@@ -1210,6 +1263,11 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("EnvironmentId")
                     .OnDelete(DeleteBehavior.Cascade);
 
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
                     .WithMany("Versions")
                     .HasForeignKey("SecretId")
@@ -1219,6 +1277,22 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Environment");
 
                 b.Navigation("Secret");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SettingEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.TokenCertificateEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>

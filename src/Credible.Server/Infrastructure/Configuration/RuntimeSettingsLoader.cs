@@ -1,4 +1,5 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Encryption;
 using Credible.Server.Features.Settings;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,12 +12,18 @@ namespace Credible.Server.Infrastructure.Configuration;
 public sealed class RuntimeSettingsLoader
 {
     private readonly ApplicationDbContext _dbContext;
+    private readonly ISecretProtector _protector;
     private readonly DatabaseConfigurationProvider _provider;
 
-    public RuntimeSettingsLoader(ApplicationDbContext dbContext, DatabaseConfigurationProvider provider)
+    public RuntimeSettingsLoader(
+        ApplicationDbContext dbContext,
+        DatabaseConfigurationProvider provider,
+        ISecretProtector protector
+    )
     {
         _dbContext = dbContext;
         _provider = provider;
+        _protector = protector;
     }
 
     /// <summary>
@@ -33,7 +40,14 @@ public sealed class RuntimeSettingsLoader
         {
             if (RuntimeSettingCatalog.Find(row.Key) is { } definition)
             {
-                values[definition.Key] = definition.IsSensitive ? row.SensitiveValue : row.Value;
+                values[definition.Key] = definition.IsSensitive
+                    ? await _protector.UnprotectTextAsync(
+                        row.KeyId,
+                        row.SensitiveValue,
+                        ProtectionPurposes.Setting(row.Key),
+                        cancellationToken
+                    )
+                    : row.Value;
             }
         }
 

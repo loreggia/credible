@@ -1,4 +1,5 @@
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Encryption;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Features.Settings;
 using Credible.Server.Infrastructure.Configuration;
@@ -183,7 +184,16 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
 
         var row = await DbContext.Settings.AsNoTracking().SingleAsync(s => s.Key == ApiKey);
         await Assert.That(row.Value).IsNull();
-        await Assert.That(row.SensitiveValue).IsEqualTo("SG.secret-key");
+        var protector = ServiceProvider.GetRequiredService<ISecretProtector>();
+        var stored = await protector.UnprotectTextAsync(
+            row.KeyId,
+            row.SensitiveValue,
+            ProtectionPurposes.Setting(ApiKey)
+        );
+        await Assert.That(stored).IsEqualTo("SG.secret-key");
+        // stored encrypted if a key is configured
+        await Assert.That(row.KeyId != null).IsEqualTo(EncryptionKey != null);
+        await Assert.That(row.SensitiveValue!.Contains("secret-key")).IsEqualTo(EncryptionKey == null);
         await Assert.That(Configuration[ApiKey]).IsEqualTo("SG.secret-key");
 
         var audit = string.Join(" ", await DbContext.Audit.Select(a => a.OldValues + a.NewValues).ToListAsync());
@@ -264,4 +274,13 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
     {
         public IConfigurationProvider Build(IConfigurationBuilder builder) => provider;
     }
+}
+
+/// <summary>
+/// The tests of <see cref="RuntimeSettingsTest"/> with the sensitive values encrypted.
+/// </summary>
+[InheritsTests]
+public class EncryptedRuntimeSettingsTest : RuntimeSettingsTest
+{
+    protected override string? EncryptionKey => TestEncryptionKey;
 }

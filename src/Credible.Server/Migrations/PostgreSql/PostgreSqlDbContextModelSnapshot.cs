@@ -16,7 +16,7 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129230947_UniqueFolderNames";
+    public override string LastMigrationId => "20261130201608_EncryptionAtRest";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -64,6 +64,31 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Audit");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.DataKeyEntity", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTimeOffset>("Created")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("KekId")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<byte[]>("WrappedKey")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.HasKey("Id");
+
+                b.ToTable("DataKey");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.EnvironmentEntity", b =>
@@ -395,6 +420,9 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTimeOffset>("Modified")
                     .HasColumnType("timestamp with time zone");
 
@@ -416,6 +444,9 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("SecretId")
                     .HasColumnType("bigint");
 
+                b.Property<long?>("Size")
+                    .HasColumnType("bigint");
+
                 b.Property<Guid>("Uid")
                     .HasColumnType("uuid");
 
@@ -428,6 +459,8 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("EnvironmentId");
+
+                b.HasIndex("KeyId");
 
                 b.HasIndex("SecretId", "EnvironmentId")
                     .IsUnique();
@@ -467,6 +500,9 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTimeOffset>("Modified")
                     .HasColumnType("timestamp with time zone");
 
@@ -488,6 +524,9 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("SecretId")
                     .HasColumnType("bigint");
 
+                b.Property<long?>("Size")
+                    .HasColumnType("bigint");
+
                 b.Property<Guid>("Uid")
                     .HasColumnType("uuid");
 
@@ -500,6 +539,8 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("EnvironmentId");
+
+                b.HasIndex("KeyId");
 
                 b.HasIndex("SecretId", "EnvironmentId", "Version");
 
@@ -526,6 +567,9 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("character varying(200)");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTimeOffset>("Modified")
                     .HasColumnType("timestamp with time zone");
 
@@ -534,8 +578,7 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text");
 
                 b.Property<string>("SensitiveValue")
-                    .HasMaxLength(4000)
-                    .HasColumnType("character varying(4000)");
+                    .HasColumnType("text");
 
                 b.Property<Guid>("Uid")
                     .HasColumnType("uuid");
@@ -548,6 +591,8 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("Key")
                     .IsUnique();
+
+                b.HasIndex("KeyId");
 
                 b.ToTable("Setting");
             });
@@ -567,6 +612,9 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Generation")
                     .HasColumnType("integer");
 
+                b.Property<long?>("KeyId")
+                    .HasColumnType("bigint");
+
                 b.Property<DateTimeOffset>("NotAfter")
                     .HasColumnType("timestamp with time zone");
 
@@ -577,6 +625,8 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.HasKey("Id");
+
+                b.HasIndex("KeyId");
 
                 b.HasIndex("Usage", "Generation")
                     .IsUnique();
@@ -1231,6 +1281,11 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("EnvironmentId")
                     .OnDelete(DeleteBehavior.Cascade);
 
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
                     .WithMany("Values")
                     .HasForeignKey("SecretId")
@@ -1249,6 +1304,11 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("EnvironmentId")
                     .OnDelete(DeleteBehavior.Cascade);
 
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("Credible.Server.DataAccess.Entities.SecretEntity", "Secret")
                     .WithMany("Versions")
                     .HasForeignKey("SecretId")
@@ -1258,6 +1318,22 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Environment");
 
                 b.Navigation("Secret");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.SettingEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.TokenCertificateEntity", b =>
+            {
+                b.HasOne("Credible.Server.DataAccess.Entities.DataKeyEntity", null)
+                    .WithMany()
+                    .HasForeignKey("KeyId")
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.TransformEntity", b =>

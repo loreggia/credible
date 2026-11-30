@@ -1,5 +1,6 @@
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
+using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
@@ -20,12 +21,14 @@ public static class GetSecretFile
         private readonly SecretExpiries _expiries;
         private readonly IClaimsPrincipalAccessor _claimsPrincipalAccessor;
         private readonly ApplicationDbContext _dbContext;
+        private readonly ISecretProtector _protector;
         private readonly IPermissionService _permissionService;
         private readonly ISecretValueResolver _resolver;
         private readonly RequestValidator _validator;
 
         public Handler(
             ApplicationDbContext dbContext,
+            ISecretProtector protector,
             IPermissionService permissionService,
             ISecretValueResolver resolver,
             IClaimsPrincipalAccessor claimsPrincipalAccessor,
@@ -36,6 +39,7 @@ public static class GetSecretFile
             _expiries = expiries;
             _claimsPrincipalAccessor = claimsPrincipalAccessor;
             _dbContext = dbContext;
+            _protector = protector;
             _permissionService = permissionService;
             _resolver = resolver;
             _validator = validator;
@@ -96,7 +100,14 @@ public static class GetSecretFile
                 return new GetSecretFileResponse(
                     version.FileName ?? "file",
                     version.ContentType ?? "application/octet-stream",
-                    new MemoryStream(version.Content ?? [])
+                    new MemoryStream(
+                        await _protector.UnprotectNullableAsync(
+                            version.KeyId,
+                            version.Content,
+                            ProtectionPurposes.SecretFile(request.Uid, version.Environment?.Uid),
+                            cancellationToken
+                        ) ?? []
+                    )
                 );
             }
 

@@ -1,4 +1,5 @@
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Encryption;
 using Credible.Server.Features.Environments;
 using Credible.Server.Features.Folders;
 using Credible.Server.Features.Secrets;
@@ -226,6 +227,24 @@ public class EnvironmentPermissionsTest : FeatureTest
 
         await Assert.That(detail.Value).IsEqualTo("default");
         await Assert.That(detail.Overrides.Select(o => o.EnvironmentName)).IsEquivalentTo(["staging"]);
+    }
+
+    [Test]
+    public async Task Detail_AnUnreadableHiddenOverride_IsNotRead()
+    {
+        // an override that can't be decrypted (if encrypted) in an environment the caller can't read
+        await DbContext
+            .SecretValues.Where(v => v.Environment != null && v.Environment.Uid == _production)
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Value, "AAAA"));
+        var userUid = Guid.NewGuid();
+        await SetPermissionsAsync(User(userUid, PermissionLevel.Read, _staging));
+
+        UseNormalUser(userUid);
+        var detail = await ServiceProvider
+            .GetRequiredService<GetSecret.Handler>()
+            .HandleAsync(new GetSecretRequest(_secretUid));
+
+        await Assert.That(detail.Overrides.Single().Value).IsEqualTo("stage");
     }
 
     [Test]
@@ -457,9 +476,39 @@ public class EnvironmentPermissionsTest : FeatureTest
     private async Task<List<string>> ValuesAsync()
     {
         DbContext.ChangeTracker.Clear();
-        return await DbContext
+        var rows = await DbContext
             .SecretValues.Where(v => v.Secret.Uid == _secretUid)
-            .Select(v => v.Environment == null ? v.Value! : v.Environment.Name + "=" + v.Value)
+            .Select(v => new
+            {
+                Environment = v.Environment == null ? null : v.Environment.Name,
+                EnvironmentUid = v.Environment == null ? (Guid?)null : v.Environment.Uid,
+                v.KeyId,
+                v.Value,
+            })
             .ToListAsync();
+
+        var protector = ServiceProvider.GetRequiredService<ISecretProtector>();
+        var values = new List<string>();
+        foreach (var row in rows)
+        {
+            var text = await protector.UnprotectTextAsync(
+                row.KeyId,
+                row.Value,
+                ProtectionPurposes.SecretValue(_secretUid, row.EnvironmentUid)
+            );
+            values.Add(row.Environment == null ? text! : $"{row.Environment}={text}");
+        }
+
+        return values;
     }
+}
+
+/// <summary>
+/// The tests of <see cref="EnvironmentPermissionsTest"/> with the values encrypted: the overrides the caller can't see
+/// are kept as they are, not encrypted again.
+/// </summary>
+[InheritsTests]
+public class EncryptedEnvironmentPermissionsTest : EnvironmentPermissionsTest
+{
+    protected override string? EncryptionKey => TestEncryptionKey;
 }

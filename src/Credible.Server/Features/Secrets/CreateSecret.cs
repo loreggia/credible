@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
@@ -15,18 +16,21 @@ public static class CreateSecret
     public sealed class Handler : IRequestHandler<CreateSecretRequest, CreateSecretResponse>
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly ISecretProtector _protector;
         private readonly IOptionsSnapshot<SecretsOptions> _options;
         private readonly IPermissionService _permissionService;
         private readonly RequestValidator _validator;
 
         public Handler(
             ApplicationDbContext dbContext,
+            ISecretProtector protector,
             IOptionsSnapshot<SecretsOptions> options,
             IPermissionService permissionService,
             RequestValidator validator
         )
         {
             _dbContext = dbContext;
+            _protector = protector;
             _options = options;
             _permissionService = permissionService;
             _validator = validator;
@@ -61,6 +65,7 @@ public static class CreateSecret
             };
             await SecretValues.SetAsync(
                 _dbContext,
+                _protector,
                 secret,
                 request.Value,
                 request.ExpiresAt,

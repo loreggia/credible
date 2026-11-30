@@ -45,6 +45,10 @@ invalid, the server prints `Invalid configuration: ...` and exits with code 1.
 | `Credible:Authentication:SigningCertificate:Thumbprint`    |                                      | Instead of `Path`: the thumbprint of a certificate in the personal ("My") certificate store |
 | `Credible:Authentication:SigningCertificate:StoreLocation` | `CurrentUser`                        | The store for `Thumbprint`: `CurrentUser` or `LocalMachine`                                 |
 | `Credible:Authentication:EncryptionCertificate:...`        |                                      | The same for the certificate that encrypts the issued tokens                                |
+| `Credible:Encryption:Key`                                  |                                      | A key that encrypts the sensitive data in the database, see [Encryption](#encryption)       |
+| `Credible:Encryption:Certificate:...`                      |                                      | Instead of `Key`: a certificate with an RSA key, set like `SigningCertificate`              |
+| `Credible:Encryption:PreviousKey`                          |                                      | The key used before, while rotating the KEK, see [Encryption](#encryption)                  |
+| `Credible:Encryption:PreviousCertificate:...`              |                                      | Instead of `PreviousKey`: the certificate used before                                       |
 | `Credible:Authentication:AllowRegistration`                | `false`                              | Let visitors create a local account on the registration page                                |
 | `Credible:Authentication:AzureAd:IsEnabled`                | `false`                              | Allow signing in with Microsoft Entra ID (Azure AD)                                         |
 | `Credible:Authentication:AzureAd:TenantId`                 |                                      | The directory (tenant) ID                                                                   |
@@ -91,12 +95,48 @@ minute. They're validated like the configuration on startup, so an invalid value
 
 A value from the database wins over `appsettings.json`, but environment variables and command-line arguments win over
 the database: a setting set that way is shown as locked. `Credible:Database:*` and `ConnectionStrings:*` are never read
-from the database. The SendGrid API key is never shown again once it's saved and is left out of the audit log, but like
-the secrets it's stored unencrypted: anyone who can read the database can read it. To keep it out of the database, set it
-with an environment variable instead.
+from the database. The SendGrid API key is never shown again once it's saved and is left out of the audit log; like
+the secrets it's encrypted if [encryption](#encryption) is configured. To keep it out of the database, set it with an
+environment variable instead.
 
 The ASP.NET Core data protection keys (for the login cookies) are kept in the database too, so all instances share them
 and they survive container updates.
+
+### Encryption
+
+Configure a key-encryption key (KEK) so that the sensitive data in the database is encrypted: the secret values and
+files (with their versions), the SendGrid API key, the private keys of the generated
+[token certificates](#token-certificates) and the data protection keys. Without one it's stored unencrypted, readable
+by anyone with access to the database or a backup of it, and the server logs a warning on startup.
+
+The KEK is kept outside the database: either a random 256-bit key or a certificate with an RSA key (a PFX file or a
+certificate in the certificate store, configured like the [token certificates](#token-certificates)):
+
+```sh
+# a key, e.g. from a secret store
+Credible__Encryption__Key=$(openssl rand -base64 32)
+
+# or a certificate
+Credible__Encryption__Certificate__Path=/certs/encryption-key.pfx
+Credible__Encryption__Certificate__Password=...
+```
+
+The values are encrypted with AES-256-GCM by data keys that are stored in the database, wrapped by the KEK.
+
+You can start without a KEK, e.g. to try Credible out, and configure one later: on the next start the data stored so
+far is encrypted. The unencrypted data protection keys are replaced, so everyone has to sign in again and the links in
+password reset and confirmation mails sent before stop working. The data stored before stays readable in the backups
+taken until then, and possibly in the database files (e.g. SQLite keeps deleted pages until `VACUUM`): if those may
+have leaked, change the secrets themselves.
+
+- **Keep the KEK safe and backed up.** Without it the encrypted data can't be read: once the database holds encrypted
+  data, the server refuses to start without the KEK (or with a different one).
+- **Rotating the KEK:** configure the new key or certificate as the current one and the old one as `PreviousKey` or
+  `PreviousCertificate` (either kind, e.g. to switch from a key to a certificate), then restart. On startup everything
+  the old KEK wraps is wrapped with the new one; the values themselves don't change. The server then logs that the
+  previous KEK isn't used anymore: once all instances run with the new configuration, remove it. Rotate again only
+  after that.
+- Encryption can't be turned off again once data is encrypted.
 
 ### Token certificates
 
@@ -105,9 +145,10 @@ generates them and stores them in the database, so they survive restarts and con
 instances. A generated certificate is valid for a year; 30 days before it expires the server generates the next one,
 which is used from the following day on, and keeps the old one until it expires, so issued tokens stay valid.
 
-The private keys of the generated certificates are stored unencrypted in the database: anyone who can read the
-database can issue valid tokens. If that's not acceptable, configure your own certificates instead, as PFX files or
-by thumbprint (see the settings above). Each certificate needs an RSA key; create them e.g. with OpenSSL:
+The private keys of the generated certificates are stored in the database, encrypted only if
+[encryption](#encryption) is configured: otherwise anyone who can read the database can issue valid tokens. You can
+also configure your own certificates instead, as PFX files or by thumbprint (see the settings above). Each certificate
+needs an RSA key; create them e.g. with OpenSSL:
 
 ```sh
 openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 3650 -subj "/CN=Credible Signing" \
