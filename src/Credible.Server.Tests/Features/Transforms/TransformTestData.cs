@@ -11,7 +11,7 @@ namespace Credible.Server.Tests.Features.Transforms;
 internal static class TransformTestData
 {
     /// <summary>
-    /// The root folder <see cref="CreateTransformAsync"/> creates its transforms in.
+    /// The root folder <see cref="CreateTransformAsync(IServiceProvider, string, CreateTransformRequest.TransformStep[])"/> creates its transforms in.
     /// </summary>
     public const string FolderName = "Transforms";
 
