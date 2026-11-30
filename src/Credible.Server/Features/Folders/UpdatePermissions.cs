@@ -125,7 +125,6 @@ public static class UpdatePermissions
         public RequestValidator()
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
-            RuleFor(x => x.Permissions).NotNull();
             RuleForEach(x => x.Permissions)
                 .Must(p => p.EnvironmentUids == null || p.EnvironmentUids.Distinct().Count() == p.EnvironmentUids.Count)
                 .WithMessage("Each environment can only be listed once.");

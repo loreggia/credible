@@ -38,7 +38,7 @@ try
     // in the database, so all instances share the keys and they survive restarts, e.g. for the encrypted settings
     services.AddDataProtection().SetApplicationName("Credible").PersistKeysToDbContext<ApplicationDbContext>();
 
-    services.AddControllersWithViews(x => x.ModelBinderProviders.Insert(0, new MultipartJsonModelBinderProvider()));
+    services.AddControllersWithViews().AddCredibleApiJson();
     services.AddRazorPages();
 
     services

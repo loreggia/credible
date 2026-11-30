@@ -71,13 +71,7 @@ public class UpdatePermissionsTest : FeatureTest<UpdatePermissions.Handler>
     public async Task Validation()
     {
         await Assert.ThrowsAsync<ValidationException>(() =>
-            Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.Empty, null!))
-        );
-        await Assert.ThrowsAsync<ValidationException>(() =>
             Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.Empty, new List<PermissionUpdateItem>()))
-        );
-        await Assert.ThrowsAsync<ValidationException>(() =>
-            Handler.HandleAsync(new UpdateFolderPermissionsRequest(Guid.NewGuid(), null!))
         );
     }
 }

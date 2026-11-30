@@ -140,26 +140,6 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
         await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(Request((key, "x"))));
     }
 
-    public static IEnumerable<Func<UpdateRuntimeSettingsRequest>> NullRequests()
-    {
-        // JSON binding doesn't enforce the nullable annotations, so these can come from a client
-        yield return () => new UpdateRuntimeSettingsRequest(null!);
-        yield return () => new UpdateRuntimeSettingsRequest([null!]);
-        yield return () => new UpdateRuntimeSettingsRequest([new RuntimeSettingChange(null!, "x")]);
-        yield return () =>
-            new UpdateRuntimeSettingsRequest([
-                null!,
-                new RuntimeSettingChange("Credible:Authentication:AllowRegistration", "true"),
-            ]);
-    }
-
-    [Test]
-    [MethodDataSource(nameof(NullRequests))]
-    public async Task Update_WithNullChanges_IsRefused(UpdateRuntimeSettingsRequest request)
-    {
-        await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(request));
-    }
-
     [Test]
     [Arguments(ExpiryWarningDays, "5000")]
     [Arguments(ExpiryWarningDays, "soon")]
