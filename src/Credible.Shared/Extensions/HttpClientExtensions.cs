@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using Credible.Shared.Models;
 
 namespace Credible.Shared.Extensions;
 
@@ -19,19 +18,6 @@ public static class HttpClientExtensions
         var query = ToQueryString(parameters);
         var url = $"{path}?{query}";
         return await HttpClientJsonExtensions.GetFromJsonAsync<T>(client, url, cancellationToken);
-    }
-
-    public static async Task<string?> GetOneTimeTokenAsync(
-        this HttpClient client,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var baseAddressRoot = client.BaseAddress?.GetLeftPart(UriPartial.Authority);
-        using var response = await client.PostAsync($"{baseAddressRoot}/connect/ott", null, cancellationToken);
-        return await response.Content.ReadFromJsonAsync(
-            GeneratedJsonContext.Default.String,
-            cancellationToken: cancellationToken
-        );
     }
 
     [RequiresUnreferencedCode("Uses reflection to get the object's property values")]

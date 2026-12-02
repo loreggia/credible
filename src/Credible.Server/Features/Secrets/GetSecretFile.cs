@@ -100,14 +100,12 @@ public static class GetSecretFile
                 return new GetSecretFileResponse(
                     version.FileName ?? "file",
                     version.ContentType ?? "application/octet-stream",
-                    new MemoryStream(
-                        await _protector.UnprotectNullableAsync(
-                            version.KeyId,
-                            version.Content,
-                            ProtectionPurposes.SecretFile(request.Uid, version.Environment?.Uid),
-                            cancellationToken
-                        ) ?? []
-                    )
+                    await _protector.UnprotectNullableAsync(
+                        version.KeyId,
+                        version.Content,
+                        ProtectionPurposes.SecretFile(request.Uid, version.Environment?.Uid),
+                        cancellationToken
+                    ) ?? []
                 );
             }
 
@@ -128,7 +126,7 @@ public static class GetSecretFile
                 throw ApiException.Gone($"The file of {secret.Name} has expired.");
             }
 
-            return new GetSecretFileResponse(file.FileName, file.ContentType, new MemoryStream(file.Content));
+            return new GetSecretFileResponse(file.FileName, file.ContentType, file.Content);
         }
     }
 

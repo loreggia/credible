@@ -10,12 +10,15 @@ using Credible.Shared.Models.Search;
 using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Settings;
 using Credible.Shared.Models.Transforms;
+using Credible.Shared.Models.Transport;
 using Credible.Shared.Models.UserGroups;
 using Credible.Shared.Models.Users;
 
 namespace Credible.Shared.Models;
 
 [JsonSerializable(typeof(ErrorResponse))]
+[JsonSerializable(typeof(CreateTransportSessionRequest))]
+[JsonSerializable(typeof(CreateTransportSessionResponse))]
 [JsonSerializable(typeof(ListResponse<AuditListItem>))]
 [JsonSerializable(typeof(AuditListRequest))]
 [JsonSerializable(typeof(ResetClientSecretResponse))]

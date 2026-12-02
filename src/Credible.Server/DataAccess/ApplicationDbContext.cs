@@ -27,8 +27,6 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
 
     public DbSet<FolderEntity> Folders { get; set; } = null!;
 
-    public DbSet<OneTimeTokenEntity> OneTimeTokens { get; set; } = null!;
-
     public DbSet<PermissionEntity> Permissions { get; set; } = null!;
 
     public DbSet<PermissionEnvironmentEntity> PermissionEnvironments { get; set; } = null!;
@@ -84,11 +82,6 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             t.ToTable("Folder");
 
             t.HasOne(f => f.Parent).WithMany(f => f.Children).OnDelete(DeleteBehavior.ClientCascade).IsRequired(false);
-        });
-
-        builder.Entity<OneTimeTokenEntity>(t =>
-        {
-            t.ToTable("OneTimeToken");
         });
 
         builder.Entity<PermissionEntity>(t =>

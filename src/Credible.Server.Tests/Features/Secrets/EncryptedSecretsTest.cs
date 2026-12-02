@@ -158,7 +158,6 @@ public class EncryptedSecretsTest : FeatureTest
     private async Task<string> DownloadAsync(Guid uid, int? version)
     {
         var file = await Get<GetSecretFile.Handler>().HandleAsync(new GetSecretFileRequest(uid, null, version));
-        using var reader = new StreamReader(file.Stream);
-        return await reader.ReadToEndAsync();
+        return Encoding.UTF8.GetString(file.Content);
     }
 }

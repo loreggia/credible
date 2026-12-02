@@ -15,7 +15,7 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261130201602_EncryptionAtRest";
+    public override string LastMigrationId => "20261201111025_RemoveOneTimeTokens";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -174,32 +174,6 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ParentId");
 
                 b.ToTable("Folder");
-            });
-
-        modelBuilder.Entity("Credible.Server.DataAccess.Entities.OneTimeTokenEntity", b =>
-            {
-                b.Property<Guid>("Uid")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("TEXT");
-
-                b.Property<long>("ExpiresAt")
-                    .HasColumnType("INTEGER");
-
-                b.Property<int>("IdentityType")
-                    .HasColumnType("INTEGER");
-
-                b.Property<Guid>("IdentityUid")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("Scopes")
-                    .HasColumnType("TEXT");
-
-                b.Property<Guid>("Token")
-                    .HasColumnType("TEXT");
-
-                b.HasKey("Uid");
-
-                b.ToTable("OneTimeToken");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.PermissionEntity", b =>

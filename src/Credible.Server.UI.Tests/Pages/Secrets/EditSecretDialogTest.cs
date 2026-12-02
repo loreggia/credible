@@ -24,6 +24,9 @@ public class EditSecretDialogTest : UiTest
 
     private string? _savedRequest;
 
+    // the files the dialog downloaded, as path and query
+    private readonly List<string> _downloads = [];
+
     // the server's answer to saving the secret
     private readonly SaveAnswer _save = new();
 
@@ -79,10 +82,7 @@ public class EditSecretDialogTest : UiTest
                     ),
                     ("PUT", _) => Save(request),
                     ("POST", "/api/v1/Secrets") => Save(request),
-                    ("POST", "/connect/ott") => JsonContent.Create(
-                        "one-time-token",
-                        GeneratedJsonContext.Default.String
-                    ),
+                    ("GET", var path) when path == $"/api/v1/Secrets/File/{FileSecretUid}" => Download(request),
                     _ => null,
                 },
             request =>
@@ -107,21 +107,21 @@ public class EditSecretDialogTest : UiTest
     }
 
     [Test]
-    public async Task Download_TriggersTheDownloadWithAOneTimeToken()
+    public async Task Download_FetchesTheFileAndSavesIt()
     {
         var module = Context.JSInterop.SetupModule(Module);
-        var download = module.SetupVoid("triggerFileDownload", _ => true);
-        download.SetVoidResult();
+        var save = module.SetupVoid("saveFile", _ => true);
+        save.SetVoidResult();
 
         var component = await RenderDialogAsync(FileSecretUid);
         await FindByLabel(component, "Download").ClickAsync(new());
 
-        var invocation = download.Invocations.Single();
-        await Assert.That(invocation.Arguments.Count).IsEqualTo(2);
-        await Assert
-            .That(invocation.Arguments[0])
-            .IsEqualTo($"https://server/api/v1/Secrets/File/{FileSecretUid}?ott=one-time-token");
-        await Assert.That(invocation.Arguments[1]).IsEqualTo("file.txt");
+        // through the API's client, whose transport handler opens the sealed file
+        await Assert.That(_downloads).IsEquivalentTo([$"/api/v1/Secrets/File/{FileSecretUid}"]);
+        var invocation = save.Invocations.Single();
+        await Assert.That(invocation.Arguments[0]).IsEqualTo("file.txt");
+        await Assert.That(invocation.Arguments[1]).IsEqualTo("text/plain");
+        await Assert.That((byte[])invocation.Arguments[2]!).IsEquivalentTo("content"u8.ToArray());
         await Assert.That(ToastMessages).IsEmpty();
     }
 
@@ -129,17 +129,14 @@ public class EditSecretDialogTest : UiTest
     public async Task DownloadOverride_DownloadsTheEnvironmentsFile()
     {
         var module = Context.JSInterop.SetupModule(Module);
-        var download = module.SetupVoid("triggerFileDownload", _ => true);
-        download.SetVoidResult();
+        var save = module.SetupVoid("saveFile", _ => true);
+        save.SetVoidResult();
 
         var component = await RenderDialogAsync(FileSecretUid);
         await FindByLabel(component, "Download for production").ClickAsync(new());
 
-        var invocation = download.Invocations.Single();
-        await Assert
-            .That(invocation.Arguments[0])
-            .IsEqualTo($"https://server/api/v1/Secrets/File/{FileSecretUid}?environment=production&ott=one-time-token");
-        await Assert.That(invocation.Arguments[1]).IsEqualTo("prod.txt");
+        await Assert.That(_downloads).IsEquivalentTo([$"/api/v1/Secrets/File/{FileSecretUid}?environment=production"]);
+        await Assert.That(save.Invocations.Single().Arguments[0]).IsEqualTo("prod.txt");
     }
 
     [Test]
@@ -188,7 +185,7 @@ public class EditSecretDialogTest : UiTest
     public async Task DownloadFails_ShowsAnError()
     {
         var module = Context.JSInterop.SetupModule(Module);
-        module.SetupVoid("triggerFileDownload", _ => true).SetException(new JSException("blocked"));
+        module.SetupVoid("saveFile", _ => true).SetException(new JSException("blocked"));
 
         var component = await RenderDialogAsync(FileSecretUid);
         var button = FindByLabel(component, "Download");
@@ -367,6 +364,12 @@ public class EditSecretDialogTest : UiTest
         );
         await provider.WaitForElementAsync("[data-override]");
         return provider;
+    }
+
+    private ByteArrayContent Download(HttpRequestMessage request)
+    {
+        _downloads.Add(request.RequestUri!.PathAndQuery);
+        return new ByteArrayContent("content"u8.ToArray()) { Headers = { ContentType = new("text/plain") } };
     }
 
     private sealed class SaveAnswer

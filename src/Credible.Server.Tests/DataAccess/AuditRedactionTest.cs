@@ -129,7 +129,6 @@ public class AuditRedactionTest : FeatureTest
         await AssertRedacted(typeof(SecretValueEntity), nameof(SecretValueEntity.Content), true);
         await AssertRedacted(typeof(SecretValueEntity), nameof(SecretValueEntity.FileName), false);
         await AssertRedacted(typeof(SecretEntity), nameof(SecretEntity.Name), false);
-        await AssertRedacted(typeof(OneTimeTokenEntity), nameof(OneTimeTokenEntity.Token), true);
         await AssertRedacted(typeof(UserEntity), nameof(UserEntity.PasswordHash), true);
         await AssertRedacted(typeof(UserEntity), nameof(UserEntity.Email), false);
         await AssertRedacted(typeof(IdentityUserToken<long>), nameof(IdentityUserToken<long>.Value), true);

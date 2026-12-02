@@ -1,9 +1,8 @@
-using Credible.Server.Authentication;
 using Credible.Server.Infrastructure;
+using Credible.Server.Infrastructure.Transport;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Secrets;
-using Microsoft.AspNetCore.Authorization;
-using OpenIddict.Validation.AspNetCore;
+using Credible.Shared.Transport;
 
 namespace Credible.Server.Features.Secrets;
 
@@ -36,13 +35,10 @@ public class SecretsController : ApiController
     }
 
     /// <summary>
-    /// Downloads the file of a file secret for an environment, authenticated either with the bearer token like the rest of the API (e.g. the CLI), or
-    /// with a one-time token in the query string, so the admin UI can download files with a plain browser link instead
-    /// of loading them into memory via JS first.
+    /// Downloads the file of a file secret for an environment. With a transport session the file is sealed
+    /// (<see cref="TransportProtocol.SealedContentType"/>, with its content type packed inside).
     /// </summary>
-    [Authorize(
-        AuthenticationSchemes = $"{OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme},{OneTimeTokenAuthenticationHandler.DefaultScheme}"
-    )]
+    [SensitiveData]
     [HttpGet("File/{uid:guid}")]
     public async Task<FileResult> GetFileAsync(
         [FromRoute] Guid uid,
@@ -54,7 +50,13 @@ public class SecretsController : ApiController
     {
         var request = new GetSecretFileRequest(uid, environment, version);
         var response = await handler.HandleAsync(request, cancellationToken);
-        return File(response.Stream, response.ContentType, response.Name);
+        return TransportSessions.CurrentKey is not { } key
+            ? File(response.Content, response.ContentType, response.Name)
+            : File(
+                SealedFiles.Seal(key, response.ContentType, response.Content),
+                TransportProtocol.SealedContentType,
+                response.Name
+            );
     }
 
     /// <summary>
@@ -224,8 +226,17 @@ public class SecretsController : ApiController
     /// <summary>
     /// All the uploaded files. A file secret's files are in parts named after the default or an environment (see
     /// <see cref="SecretFileParts"/>), which binding an <see cref="IFormFileCollection"/> parameter would leave out: it
-    /// only binds the files of the parts named like the parameter.
+    /// only binds the files of the parts named like the parameter. Sealed files
+    /// (<see cref="TransportProtocol.SealedContentType"/>) are opened with the transport session.
     /// </summary>
-    private async Task<IFormFileCollection> GetFilesAsync(CancellationToken cancellationToken) =>
-        Request.HasFormContentType ? (await Request.ReadFormAsync(cancellationToken)).Files : new FormFileCollection();
+    private async Task<IFormFileCollection> GetFilesAsync(CancellationToken cancellationToken)
+    {
+        if (!Request.HasFormContentType)
+        {
+            return new FormFileCollection();
+        }
+
+        var files = (await Request.ReadFormAsync(cancellationToken)).Files;
+        return await SealedFiles.OpenAsync(files, TransportSessions.CurrentKey, cancellationToken);
+    }
 }

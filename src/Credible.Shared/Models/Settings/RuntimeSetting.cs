@@ -1,3 +1,5 @@
+using Credible.Shared.Transport;
+
 namespace Credible.Shared.Models.Settings;
 
 /// <summary>
@@ -131,4 +133,4 @@ public sealed record UpdateRuntimeSettingsRequest(IReadOnlyList<RuntimeSettingCh
 /// <param name="Key">The setting's <see cref="RuntimeSetting.Key"/>.</param>
 /// <param name="Value">The new value, as in the configuration; null resets the setting to its
 /// <see cref="RuntimeSetting.DefaultValue"/>.</param>
-public sealed record RuntimeSettingChange(string Key, string? Value);
+public sealed record RuntimeSettingChange(string Key, [property: Sensitive] string? Value);

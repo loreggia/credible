@@ -1,3 +1,5 @@
+using Credible.Shared.Transport;
+
 namespace Credible.Shared.Models.Users;
 
 /// <summary>
@@ -6,4 +8,4 @@ namespace Credible.Shared.Models.Users;
 /// <param name="Uid">The user's ID.</param>
 /// <param name="SetPasswordMailSent">Whether the mail with the link to set a new password was sent.</param>
 /// <param name="Password">The generated password, if one was requested.</param>
-public record ResetUserPasswordResponse(Guid Uid, bool SetPasswordMailSent, string? Password);
+public record ResetUserPasswordResponse(Guid Uid, bool SetPasswordMailSent, [property: Sensitive] string? Password);

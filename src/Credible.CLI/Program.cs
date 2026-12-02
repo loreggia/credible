@@ -4,6 +4,7 @@ using Credible.CLI.Api;
 using Credible.CLI.Commands;
 using Credible.CLI.Commands.Secret;
 using Credible.CLI.Configuration;
+using Credible.Shared.Transport;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Spectre.Console;
@@ -12,6 +13,11 @@ namespace Credible.CLI;
 
 public class Program
 {
+    /// <summary>
+    /// The HTTP client of the transport handshake: the server's URL, without authentication.
+    /// </summary>
+    private const string TransportClientName = "Transport";
+
     public static async Task<int> Main(string[] args)
     {
         int result;
@@ -115,10 +121,17 @@ public class Program
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<AuthenticatedMessageHandler>();
         services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>().UseServerUrl();
+        // the sensitive values (e.g. secrets) are sealed between the server and the CLI, see TransportProtocol
+        services.AddHttpClient(TransportClientName).UseServerUrl();
+        services.AddSingleton<ITransportSessionProvider>(sp => new HandshakeTransportSessionProvider(() =>
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient(TransportClientName)
+        ));
+        services.AddTransient<TransportHandler>();
         services
             .AddHttpClient<IApiClient, ApiClient>()
             .UseServerUrl()
-            .AddHttpMessageHandler<AuthenticatedMessageHandler>();
+            .AddHttpMessageHandler<AuthenticatedMessageHandler>()
+            .AddHttpMessageHandler<TransportHandler>();
 
         services.AddSingleton<ICliEnvironment, CliEnvironment>();
 
