@@ -1,3 +1,5 @@
+using Credible.Shared.Transport;
+
 namespace Credible.Shared.Models.Secrets;
 
 /// <summary>
@@ -12,7 +14,7 @@ namespace Credible.Shared.Models.Secrets;
 public sealed record UpdateSecretRequest(
     Guid Uid,
     string Name,
-    string? Value,
+    [property: Sensitive] string? Value,
     IEnumerable<SecretValueOverride>? Overrides = null
 ) : IFileUploadRequest
 {

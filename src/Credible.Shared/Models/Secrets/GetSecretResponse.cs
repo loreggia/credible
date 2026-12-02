@@ -1,3 +1,5 @@
+using Credible.Shared.Transport;
+
 namespace Credible.Shared.Models.Secrets;
 
 /// <summary>
@@ -15,7 +17,7 @@ public sealed record GetSecretResponse(
     Guid FolderUid,
     string Name,
     SecretKind Kind,
-    string? Value,
+    [property: Sensitive] string? Value,
     SecretFileInfo? File,
     IReadOnlyList<SecretEnvironmentValue> Overrides
 )
@@ -46,7 +48,7 @@ public sealed record GetSecretResponse(
 public sealed record SecretEnvironmentValue(
     Guid EnvironmentUid,
     string EnvironmentName,
-    string? Value,
+    [property: Sensitive] string? Value,
     SecretFileInfo? File = null
 )
 {

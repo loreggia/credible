@@ -15,4 +15,7 @@
     <PackageReference Include="TUnit.Assertions" />
     <PackageReference Include="TUnit.Core" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
+  </ItemGroup>
 </Project>

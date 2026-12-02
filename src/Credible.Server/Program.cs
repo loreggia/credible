@@ -7,6 +7,7 @@ using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Configuration;
 using Credible.Server.Infrastructure.OpenApi;
+using Credible.Server.Infrastructure.Transport;
 using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Transforms.Extensions;
@@ -43,6 +44,9 @@ try
     services.AddCredibleEncryption();
 
     services.AddControllersWithViews().AddCredibleApiJson();
+
+    // sensitive values sealed between the clients and the server, so proxies can't read them
+    services.AddCredibleTransportEncryption();
     services.AddRazorPages();
 
     services
@@ -79,7 +83,6 @@ try
     services.AddScoped<IPermissionService, PermissionService>();
     services.AddScoped<ISecretValueResolver, SecretValueResolver>();
     services.AddSingleton<SecretExpiries>();
-    services.AddScoped<IOneTimeTokenService, OneTimeTokenService>();
 
     // configure app
     var app = builder.Build();
@@ -117,6 +120,7 @@ try
     }
 
     app.UseMiddleware<UnhandledExceptionMiddleware>();
+    app.UseMiddleware<TransportSessionMiddleware>();
 
     if (httpOptions.Value.EnableHttpsRedirection)
     {
@@ -145,13 +149,17 @@ try
         }
     );
 
-    app.MapOpenApi();
-    app.MapScalarApiReference("/docs/", options =>
+    // the API docs send the sensitive values in plain text, so only in development
+    if (app.Environment.IsDevelopment())
     {
-        options
-            .AddPreferredSecuritySchemes("oidc")
-            .AddDefaultScopes("oidc", SharedGlobals.Scopes.Admin, SharedGlobals.Scopes.Api);
-    });
+        app.MapOpenApi();
+        app.MapScalarApiReference("/docs/", options =>
+        {
+            options
+                .AddPreferredSecuritySchemes("oidc")
+                .AddDefaultScopes("oidc", SharedGlobals.Scopes.Admin, SharedGlobals.Scopes.Api);
+        });
+    }
 
     app.Run();
 

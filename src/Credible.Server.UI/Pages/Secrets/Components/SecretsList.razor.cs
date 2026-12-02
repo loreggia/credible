@@ -80,7 +80,7 @@ public partial class SecretsList : IAsyncDisposable
     }
 
     /// <summary>
-    /// Downloads the file of a file secret in the list's environment, with a one-time token.
+    /// Downloads the file of a file secret in the list's environment.
     /// </summary>
     private async Task DownloadAsync(FolderItem secret)
     {
@@ -90,14 +90,15 @@ public partial class SecretsList : IAsyncDisposable
             StateHasChanged();
 
             // the module is only needed by lists with file secrets, so it's imported on the first download
-            _fileDownloadModule ??= await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/FileDownload.js");
+            _fileDownloadModule ??= await JsRuntime.InvokeAsync<IJSObjectReference>("import", SecretFiles.ModulePath);
 
             var environment = await GetEnvironmentNameAsync();
-            var ott = await HttpClient.GetOneTimeTokenAsync();
-            var baseAddress = HttpClient.BaseAddress?.ToString().TrimEnd('/');
-            await _fileDownloadModule.InvokeVoidAsync(
-                "triggerFileDownload",
-                SecretFileUrls.Get(baseAddress, secret.Uid, environment, ott),
+            await SecretFiles.DownloadAsync(
+                HttpClient,
+                _fileDownloadModule,
+                secret.Uid,
+                environment,
+                null,
                 secret.File?.FileName ?? secret.Name
             );
         }

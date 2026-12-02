@@ -3,13 +3,16 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using Credible.Server.Infrastructure.Transport;
+using Credible.Shared.Transport;
 
 namespace Credible.Server.Infrastructure;
 
 /// <summary>
-/// The JSON settings for request bodies: a <c>null</c> where the request DTO's nullable annotations don't allow one,
-/// as a property value or as an item of a list, fails the deserialization, so it's refused with a 400 before a
-/// handler sees it.
+/// The JSON settings of the API: a <c>null</c> where the request DTO's nullable annotations don't allow one, as a
+/// property value or as an item of a list, fails the deserialization, so it's refused with a 400 before a handler sees
+/// it. The sensitive values (<see cref="SensitiveAttribute"/>) are sealed with a transport session
+/// (<see cref="SensitiveValueConverter"/>).
 /// </summary>
 public static class RequestJson
 {
@@ -38,6 +41,14 @@ public static class RequestJson
         var nullabilityContext = new NullabilityInfoContext();
         foreach (var property in typeInfo.Properties)
         {
+            if (
+                property.PropertyType == typeof(string)
+                && property.AttributeProvider?.IsDefined(typeof(SensitiveAttribute), inherit: true) == true
+            )
+            {
+                property.CustomConverter = SensitiveValueConverter.Instance;
+            }
+
             // only the requests are checked: a response with a null in a non-nullable property is still written
             if (!property.PropertyType.IsValueType)
             {

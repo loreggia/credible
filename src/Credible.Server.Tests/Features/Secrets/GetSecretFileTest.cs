@@ -1,3 +1,4 @@
+using System.Text;
 using Credible.Server.Features.Environments;
 using Credible.Server.Features.Secrets;
 using Credible.Shared.Models.Environments;
@@ -21,7 +22,7 @@ public class GetSecretFileTest : FeatureTest<GetSecretFile.Handler>
 
         await Assert.That(response.Name).IsEqualTo("test.txt");
         await Assert.That(response.ContentType).IsEqualTo("text/plain");
-        await Assert.That(await new StreamReader(response.Stream).ReadToEndAsync()).IsEqualTo("Test");
+        await Assert.That(Encoding.UTF8.GetString(response.Content)).IsEqualTo("Test");
     }
 
     [Test]
@@ -53,7 +54,7 @@ public class GetSecretFileTest : FeatureTest<GetSecretFile.Handler>
         var staging = await Handler.HandleAsync(new GetSecretFileRequest(created.Uid, "staging"));
 
         await Assert.That(prod.Name).IsEqualTo("prod.pem");
-        await Assert.That(await new StreamReader(prod.Stream).ReadToEndAsync()).IsEqualTo("prod");
+        await Assert.That(Encoding.UTF8.GetString(prod.Content)).IsEqualTo("prod");
         await Assert.That(staging.Name).IsEqualTo("default.pem");
     }
 

@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Headers;
 using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Models;
-using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Secrets;
@@ -15,7 +14,6 @@ public partial class EditSecretDialog : IAsyncDisposable
     private List<EnvironmentListItem> _environments = [];
     private Guid? _newOverrideEnvironment;
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
-    private string? _baseAddress;
     private IJSObjectReference? _fileDownloadModule;
     private ErrorResponse? _error;
     private HistoryView? _history;
@@ -71,7 +69,7 @@ public partial class EditSecretDialog : IAsyncDisposable
 
         try
         {
-            _fileDownloadModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/FileDownload.js");
+            _fileDownloadModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", SecretFiles.ModulePath);
         }
         catch (JSException ex)
         {
@@ -83,7 +81,6 @@ public partial class EditSecretDialog : IAsyncDisposable
     protected override async Task OnInitializedAsync()
     {
         await Task.WhenAll(LoadDataAsync(), LoadEnvironmentsAsync());
-        _baseAddress = HttpClient.BaseAddress?.ToString().TrimEnd('/');
     }
 
     private void AddOverride()
@@ -142,9 +139,14 @@ public partial class EditSecretDialog : IAsyncDisposable
 
         try
         {
-            var ott = await HttpClient.GetOneTimeTokenAsync();
-            var fileUrl = SecretFileUrls.Get(_baseAddress, uid, _history?.Environment, ott, version.Version);
-            await _fileDownloadModule.InvokeVoidAsync("triggerFileDownload", fileUrl, version.File?.FileName ?? "file");
+            await SecretFiles.DownloadAsync(
+                HttpClient,
+                _fileDownloadModule,
+                uid,
+                _history?.Environment,
+                version.Version,
+                version.File?.FileName ?? "file"
+            );
         }
         catch (Exception ex)
         {
@@ -163,7 +165,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     private void ShowError(ErrorResponse error) => _error = error;
 
     /// <summary>
-    /// Downloads a saved file with a one-time token, so the browser downloads it directly.
+    /// Downloads a saved file.
     /// </summary>
     /// <param name="environment">The environment whose file is downloaded, or null for the default.</param>
     /// <param name="file">The file.</param>
@@ -185,9 +187,14 @@ public partial class EditSecretDialog : IAsyncDisposable
             _isLoading = true;
             StateHasChanged();
 
-            var ott = await HttpClient.GetOneTimeTokenAsync();
-            var fileUrl = SecretFileUrls.Get(_baseAddress, uid, environment, ott);
-            await _fileDownloadModule.InvokeVoidAsync("triggerFileDownload", fileUrl, file.FileName);
+            await SecretFiles.DownloadAsync(
+                HttpClient,
+                _fileDownloadModule,
+                uid,
+                environment,
+                null,
+                file.FileName ?? "file"
+            );
         }
         catch (Exception ex)
         {

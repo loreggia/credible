@@ -1,3 +1,4 @@
+using Credible.Shared.Transport;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -12,10 +13,20 @@ var services = builder.Services;
 var baseAddress = builder.HostEnvironment.BaseAddress.TrimEnd('/');
 
 var apiBaseAddress = new Uri($"{baseAddress}/api/v1/");
+
+// the sensitive values (e.g. secrets) are sealed between the server and the UI, see TransportProtocol
+services.AddSingleton<TransportSessionService>();
+services.AddSingleton<ITransportSessionProvider>(sp => sp.GetRequiredService<TransportSessionService>());
+services.AddTransient<UiTransportHandler>();
+services.AddHttpClient(TransportSessionService.ClientName, client => client.BaseAddress = apiBaseAddress);
+
 services
     .AddHttpClient("Default", options => options.BaseAddress = apiBaseAddress)
-    .AddHttpMessageHandler<BaseAddressAuthorizationMessageHandler>();
-services.AddHttpClient("Unauthenticated", client => client.BaseAddress = apiBaseAddress);
+    .AddHttpMessageHandler<BaseAddressAuthorizationMessageHandler>()
+    .AddHttpMessageHandler<UiTransportHandler>();
+services
+    .AddHttpClient("Unauthenticated", client => client.BaseAddress = apiBaseAddress)
+    .AddHttpMessageHandler<UiTransportHandler>();
 
 builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Default"));
 

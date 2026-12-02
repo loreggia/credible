@@ -18,5 +18,10 @@ public static class ExceptionExtensions
     /// <param name="ex">The exception.</param>
     /// <returns>The error, or null when the request was only aborted.</returns>
     public static ErrorResponse? ToErrorResponse(this Exception ex) =>
-        ex.IsCancellation() ? null : new ErrorResponse($"An error occurred: {ex.Message}");
+        ex switch
+        {
+            _ when ex.IsCancellation() => null,
+            ErrorResponseException errorResponse => errorResponse.Error,
+            _ => new ErrorResponse($"An error occurred: {ex.Message}"),
+        };
 }

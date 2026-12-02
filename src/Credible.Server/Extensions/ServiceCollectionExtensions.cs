@@ -99,15 +99,6 @@ public static class ServiceCollectionExtensions
             options.UseInMemoryStore();
 
             options
-                .AddJob<OneTimeTokenCleanupJob>(j => j.WithIdentity(OneTimeTokenCleanupJob.Key))
-                .AddTrigger(t =>
-                {
-                    t.ForJob(OneTimeTokenCleanupJob.Key)
-                        .WithSimpleSchedule(s => s.WithInterval(TimeSpan.FromMinutes(5)).RepeatForever())
-                        .StartNow();
-                });
-
-            options
                 .AddJob<SecretVersionCleanupJob>(j => j.WithIdentity(SecretVersionCleanupJob.Key))
                 .AddTrigger(t =>
                 {
@@ -227,12 +218,7 @@ public static class ServiceCollectionExtensions
 
         // add authentication
         // OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
-        var authBuilder = services
-            .AddAuthentication()
-            .AddScheme<OneTimeTokenAuthenticationOptions, OneTimeTokenAuthenticationHandler>(
-                OneTimeTokenAuthenticationHandler.DefaultScheme,
-                null
-            );
+        var authBuilder = services.AddAuthentication();
 
         if (authOptions.AzureAd.IsEnabled)
         {

@@ -3,8 +3,6 @@ using Credible.Server.Areas.Identity.ViewModels;
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
-using Credible.Server.Services;
-using Credible.Shared;
 using Credible.Shared.Extensions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -21,7 +19,6 @@ public class AuthorizationController : Controller
     private readonly IOpenIddictApplicationManager _applicationManager;
     private readonly ClientApplicationPrincipalFactory _applicationPrincipalFactory;
     private readonly IOpenIddictAuthorizationManager _authorizationManager;
-    private readonly IOneTimeTokenService _oneTimeTokenService;
     private readonly IOpenIddictScopeManager _scopeManager;
     private readonly SignInManager<UserEntity> _signInManager;
     private readonly UserManager<UserEntity> _userManager;
@@ -32,7 +29,6 @@ public class AuthorizationController : Controller
         IOpenIddictScopeManager scopeManager,
         SignInManager<UserEntity> signInManager,
         UserManager<UserEntity> userManager,
-        IOneTimeTokenService oneTimeTokenService,
         ClientApplicationPrincipalFactory applicationPrincipalFactory
     )
     {
@@ -41,7 +37,6 @@ public class AuthorizationController : Controller
         _scopeManager = scopeManager;
         _signInManager = signInManager;
         _userManager = userManager;
-        _oneTimeTokenService = oneTimeTokenService;
         _applicationPrincipalFactory = applicationPrincipalFactory;
     }
 
@@ -302,17 +297,6 @@ public class AuthorizationController : Controller
                     }
                 );
         }
-    }
-
-    [Authorize]
-    [HttpPost("~/connect/ott")]
-    public async Task<IActionResult> CreateOneTimeToken()
-    {
-        var token = await _oneTimeTokenService.CreateTokenAsync(
-            DateTimeOffset.Now.AddHours(1),
-            SharedGlobals.Scopes.Api
-        );
-        return Ok(token);
     }
 
     [Authorize, FormValueRequired("submit.Deny")]

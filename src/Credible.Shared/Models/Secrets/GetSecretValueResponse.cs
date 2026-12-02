@@ -1,3 +1,5 @@
+using Credible.Shared.Transport;
+
 namespace Credible.Shared.Models.Secrets;
 
 /// <summary>
@@ -12,7 +14,7 @@ namespace Credible.Shared.Models.Secrets;
 public record GetSecretValueResponse(
     Guid Uid,
     string Name,
-    string? Value,
+    [property: Sensitive] string? Value,
     SecretValueSource Source = SecretValueSource.Default,
     SecretKind Kind = SecretKind.Value,
     SecretFileInfo? File = null
