@@ -1,0 +1,46 @@
+@*
+    Chooses how a new client key is created: the server generates a key pair and shows the private key once, or the
+    admin pastes a public key (PEM or JWK) created where the client runs, so the private key never passes through
+    Credible.
+*@
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="12px" Width="100%">
+    <FluentRadioGroup TValue="string"
+                      Label="Key"
+                      Orientation="Orientation.Vertical"
+                      Items="@(new[] { GenerateValue, PasteValue })"
+                      RadioLabel="@(value => value == GenerateValue ? GenerateLabel : PasteLabel)"
+                      Value="@(Key.Generate ? GenerateValue : PasteValue)"
+                      ValueChanged="@OnValueChanged" />
+    @if (!Key.Generate)
+    {
+        <FluentTextArea Label="Public key"
+                        @bind-Value="@Key.PublicKey"
+                        Immediate="true"
+                        Required="true"
+                        Width="100%"
+                        Height="140px"
+                        Spellcheck="false"
+                        ControlStyle="font-family: var(--fontFamilyMonospace);"
+                        Placeholder="-----BEGIN PUBLIC KEY----- … or a JSON Web Key"
+                        Message="ECDSA P-256 or RSA (2048 bits or more), as PEM or JWK. Paste the public key only." />
+    }
+</FluentStack>
+
+@code
+{
+    public const string GenerateLabel = "Generate a key pair";
+    public const string PasteLabel = "Use my public key";
+    public const string GenerateValue = "generate";
+    public const string PasteValue = "paste";
+
+    /// <summary>
+    /// The key to create; changed in place.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public NewClientKey Key { get; set; } = null!;
+
+    private void OnValueChanged(string? value)
+    {
+        Key.Generate = value != PasteValue;
+    }
+}

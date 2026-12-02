@@ -22,8 +22,8 @@ public class GlobalOptionTests
             "https://other.test",
             "--client-id",
             "cli-id",
-            "--client-secret",
-            "cli-secret"
+            "--client-key",
+            "cli-key.pem"
         );
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
@@ -31,7 +31,7 @@ public class GlobalOptionTests
         var auth = host.Services!.GetRequiredService<IOptions<AuthenticationOptions>>().Value;
         await Assert.That(server.Url).IsEqualTo("https://other.test/");
         await Assert.That(auth.ClientId).IsEqualTo("cli-id");
-        await Assert.That(auth.ClientSecret).IsEqualTo("cli-secret");
+        await Assert.That(auth.ClientKey).IsEqualTo("cli-key.pem");
     }
 
     [Test]

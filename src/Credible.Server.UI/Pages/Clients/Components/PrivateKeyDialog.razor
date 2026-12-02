@@ -1,11 +1,15 @@
-﻿<FluentDialogBody>
+@*
+    Shows a generated private key once, after a client was created or a key was added or regenerated.
+*@
+<FluentDialogBody>
     <ChildContent>
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
             <CopyToClipboard Label="Client ID" Text="@ClientId" FullWidth="true" />
             <FluentMessageBar Intent="MessageBarIntent.Warning" Layout="MessageBarLayout.MultiLine">
-                Make sure to store the secret somewhere safe now, as it can't be viewed after closing this dialog.
+                Store the private key somewhere safe now, e.g. as a pipeline secret: it can't be viewed after closing
+                this dialog. The CLI takes it with <code>--client-key</code> or <code>Credible__Authentication__ClientKey</code>.
             </FluentMessageBar>
-            <CopyToClipboard Label="Client Secret" Text="@Secret" FullWidth="true" Monospace="true" />
+            <CopyToClipboard Label="Private key" Text="@PrivateKey" FullWidth="true" Monospace="true" Multiline="true" />
         </FluentStack>
     </ChildContent>
     <ActionTemplate>
@@ -21,7 +25,7 @@
     public string? ClientId { get; set; }
 
     [Parameter]
-    public string? Secret { get; set; }
+    public string? PrivateKey { get; set; }
 
     private Task CloseAsync() => Dialog.CloseAsync();
 }

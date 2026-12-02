@@ -66,7 +66,12 @@ public partial class Clients
             if (response != null)
             {
                 return response
-                    .Items.Select(i => new Client { Name = i.Name, Id = i.Id })
+                    .Items.Select(i => new Client
+                    {
+                        Name = i.Name,
+                        Id = i.Id,
+                        Keys = i.Keys,
+                    })
                     .ToGridResult(response.TotalCount);
             }
         }
@@ -82,9 +87,9 @@ public partial class Clients
     {
         var client = new Client();
         var result = await ShowEditDialogAsync(client, "Create Client");
-        if (result != null)
+        if (result?.PrivateKey != null)
         {
-            await ShowSecretDialogAsync(client.Name, result.Id, result.Secret);
+            await ShowPrivateKeyDialogAsync(result.Name, result.Id, result.PrivateKey);
         }
     }
 
@@ -109,7 +114,17 @@ public partial class Clients
         await ShowEditDialogAsync(client, "Edit Client");
     }
 
-    private async Task OnResetSecret(Client client)
+    private async Task OnManageKeys(Client client)
+    {
+        await DialogService.ShowDialogAsync<ClientKeysDialog>(options =>
+        {
+            options.Header.Title = $"Keys of {client.Name}";
+            options.Parameters.Add(nameof(ClientKeysDialog.Client), client);
+        });
+        await _grid.RefreshDataAsync();
+    }
+
+    private async Task OnRegenerateKey(Client client)
     {
         if (client.Id == null)
         {
@@ -117,9 +132,10 @@ public partial class Clients
         }
 
         var confirmed = await DialogService.ConfirmAsync(
-            "Reset Secret",
-            "Are you sure you want to reset the secret? Applications using the old secret will no longer be able to authenticate.",
-            "Reset"
+            "Regenerate Key",
+            "Are you sure you want to regenerate the key? All of the client's keys are replaced by a new one, and "
+                + "applications using the current keys will no longer be able to authenticate.",
+            "Regenerate"
         );
 
         if (!confirmed)
@@ -127,13 +143,16 @@ public partial class Clients
             return;
         }
 
-        using var response = await HttpClient.PutAsync($"Clients/{client.Id}/ResetSecret", null);
+        using var response = await HttpClient.PutAsync($"Clients/{client.Id}/RegenerateKey", null);
         if (response.IsSuccessStatusCode)
         {
-            var result = await response.Content.ReadFromJsonAsync(
-                GeneratedJsonContext.Default.ResetClientSecretResponse
+            var result = await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Default.ClientKeyResponse);
+            await _grid.RefreshDataAsync();
+            await ShowPrivateKeyDialogAsync(
+                client.Name,
+                client.Id,
+                result?.PrivateKey ?? "Failed to fetch the private key."
             );
-            await ShowSecretDialogAsync(client.Name, client.Id, result?.Secret ?? "Failed to fetch secret.");
         }
         else
         {
@@ -159,13 +178,24 @@ public partial class Clients
         return result.Cancelled ? null : result.Value as CreateClientResponse;
     }
 
-    private async Task ShowSecretDialogAsync(string? name, string? clientId, string secret)
+    private async Task ShowPrivateKeyDialogAsync(string? name, string? clientId, string privateKey)
     {
-        await DialogService.ShowDialogAsync<SecretDialog>(options =>
+        await DialogService.ShowDialogAsync<PrivateKeyDialog>(options =>
         {
-            options.Header.Title = $"Secret of {name}";
-            options.Parameters.Add(nameof(SecretDialog.ClientId), clientId);
-            options.Parameters.Add(nameof(SecretDialog.Secret), secret);
+            options.Header.Title = $"Private key of {name}";
+            options.Parameters.Add(nameof(PrivateKeyDialog.ClientId), clientId);
+            options.Parameters.Add(nameof(PrivateKeyDialog.PrivateKey), privateKey);
         });
+    }
+
+    private static string KeysText(Client client)
+    {
+        var algorithms = string.Join(", ", client.Keys.Select(k => k.Algorithm).Distinct());
+        return client.Keys.Count switch
+        {
+            0 => "No key",
+            1 => $"1 key ({algorithms})",
+            var count => $"{count} keys ({algorithms})",
+        };
     }
 }

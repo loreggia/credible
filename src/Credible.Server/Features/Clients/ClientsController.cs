@@ -38,14 +38,41 @@ public class ClientsController : ApiController
         return await handler.HandleAsync(request, cancellationToken);
     }
 
-    [HttpPut("{id}/ResetSecret")]
-    public async Task<ResetClientSecretResponse> ResetSecretAsync(
+    [HttpPost("{id}/Keys")]
+    public async Task<ClientKeyResponse> AddKeyAsync(
         [FromRoute] string id,
-        ResetClientSecret.Handler handler,
+        [FromBody] AddClientKeyRequest request,
+        [FromServices] AddClientKey.Handler handler,
         CancellationToken cancellationToken
     )
     {
-        return await handler.HandleAsync(new ResetClientSecretRequest(id), cancellationToken);
+        if (id != request.Id)
+        {
+            throw ApiException.BadRequest();
+        }
+
+        return await handler.HandleAsync(request, cancellationToken);
+    }
+
+    [HttpDelete("{id}/Keys/{keyId}")]
+    public async Task RemoveKeyAsync(
+        [FromRoute] string id,
+        [FromRoute] string keyId,
+        [FromServices] RemoveClientKey.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        await handler.HandleAsync(new RemoveClientKeyRequest(id, keyId), cancellationToken);
+    }
+
+    [HttpPut("{id}/RegenerateKey")]
+    public async Task<ClientKeyResponse> RegenerateKeyAsync(
+        [FromRoute] string id,
+        [FromServices] RegenerateClientKey.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await handler.HandleAsync(new RegenerateClientKeyRequest(id), cancellationToken);
     }
 
     [HttpPut("{id}")]
