@@ -63,7 +63,8 @@ public static class ClientList
 
             await foreach (var app in list)
             {
-                items.Add(new ClientListItem(app.ClientId!, app.DisplayName!));
+                var keys = await ClientKeys.GetKeysAsync(_applicationManager, app, cancellationToken);
+                items.Add(new ClientListItem(app.ClientId!, app.DisplayName!, keys));
             }
 
             return new ListResponse<ClientListItem>(count, items);

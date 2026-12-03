@@ -36,17 +36,12 @@ public static class UpdateClient
 
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var application = await _applicationManager.FindByClientIdAsync(request.Id, cancellationToken);
-
-            if (application == null)
-            {
-                throw ApiException.NotFound();
-            }
+            var application = await ClientKeys.FindClientAsync(_applicationManager, request.Id, cancellationToken);
 
             var descriptor = new OpenIddictApplicationDescriptor();
             await _applicationManager.PopulateAsync(descriptor, application, cancellationToken);
             descriptor.DisplayName = request.Name;
-            await _applicationManager.UpdateAsync(application, descriptor, cancellationToken);
+            await ClientKeys.UpdateAsync(_applicationManager, application, descriptor, cancellationToken);
         }
     }
 

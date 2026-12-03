@@ -369,7 +369,7 @@ public class AuthorizationController : Controller
         if (request.IsClientCredentialsGrantType())
         {
             // Note: the client credentials are automatically validated by OpenIddict:
-            // if client_id or client_secret are invalid, this action won't be invoked.
+            // if the client_id or the client assertion is invalid, this action won't be invoked.
             var clientId = request.ClientId!;
 
             var principal = await _applicationPrincipalFactory.CreatePrincipalAsync(clientId, request.GetScopes());

@@ -3,7 +3,11 @@ using System.Text;
 using Credible.CLI.Api;
 using Credible.CLI.Configuration;
 using Credible.CLI.Infrastructure;
+using Credible.Shared.Authentication;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Credible.CLI.Tests.Infrastructure;
 
@@ -12,13 +16,14 @@ public class AuthenticationServiceTests
     private const string Authority = "https://credible.test";
 
     [Test]
-    [Arguments("", "secret")]
-    [Arguments("id", "")]
-    [Arguments("", "")]
-    public async Task MissingCredentials_FailWithoutContactingTheServer(string clientId, string clientSecret)
+    [Arguments("", true)]
+    [Arguments("id", false)]
+    [Arguments("", false)]
+    public async Task MissingCredentials_FailWithoutContactingTheServer(string clientId, bool withKey)
     {
+        using var key = ClientKey.Generate();
         var server = new StubOpenIdServer();
-        var service = CreateService(server, clientId, clientSecret);
+        var service = CreateService(server, clientId, withKey ? key.ExportPrivateKeyPem() : "");
 
         var exception = await Assert.ThrowsAsync<CliException>(service.GetAccessTokenAsync);
 
@@ -27,28 +32,129 @@ public class AuthenticationServiceTests
     }
 
     [Test]
-    public async Task ValidCredentials_ReturnAccessToken()
+    public async Task ValidCredentials_SendAnAssertion_AndReturnTheAccessToken()
     {
+        using var key = ClientKey.Generate();
         var server = new StubOpenIdServer();
-        var service = CreateService(server, "client", "s3cret");
+        var service = CreateService(server, "client", key.ExportPrivateKeyPem());
 
         var token = await service.GetAccessTokenAsync();
 
         await Assert.That(token).IsEqualTo("access-token");
-        var tokenRequest = server.TokenRequestBody!;
-        await Assert.That(tokenRequest).Contains("grant_type=client_credentials");
-        await Assert.That(tokenRequest).Contains("scope=api");
-        // client_secret_basic: the credentials go in the Authorization header
-        await Assert
-            .That(server.TokenRequestAuthorization)
-            .IsEqualTo("Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes("client:s3cret")));
+        var form = server.TokenRequestForm!;
+        await Assert.That(form["grant_type"]).IsEqualTo("client_credentials");
+        await Assert.That(form["scope"]).IsEqualTo("api");
+        await Assert.That(form["client_id"]).IsEqualTo("client");
+        await Assert.That(form["client_assertion_type"]).IsEqualTo(ClientAssertion.AssertionType);
+        await Assert.That(form.ContainsKey("client_secret")).IsFalse();
+        await Assert.That(server.TokenRequestAuthorization).IsNull();
+
+        // signed with the client's key, for the issuer from the discovery document
+        using var publicKey = ClientKey.ImportPem(key.ExportPublicKeyPem());
+        var result = await new JsonWebTokenHandler().ValidateTokenAsync(
+            form["client_assertion"],
+            new TokenValidationParameters
+            {
+                ValidIssuer = "client",
+                ValidAudience = Authority + "/",
+                ValidTypes = [ClientAssertion.TokenType],
+                IssuerSigningKey = publicKey.SecurityKey,
+            }
+        );
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task KeyFile_IsRead()
+    {
+        using var key = ClientKey.Generate();
+        var path = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllTextAsync(path, key.ExportPrivateKeyPem());
+            var server = new StubOpenIdServer();
+
+            var token = await CreateService(server, "client", path).GetAccessTokenAsync();
+
+            await Assert.That(token).IsEqualTo("access-token");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Test]
+    public async Task RsaKey_SignsWithRs256()
+    {
+        using var rsa = System.Security.Cryptography.RSA.Create(2048);
+        var server = new StubOpenIdServer();
+
+        await CreateService(server, "client", rsa.ExportPkcs8PrivateKeyPem()).GetAccessTokenAsync();
+
+        var assertion = new JsonWebToken(server.TokenRequestForm!["client_assertion"]);
+        await Assert.That(assertion.Alg).IsEqualTo("RS256");
+    }
+
+    [Test]
+    [Arguments("no-such-file.pem")]
+    [Arguments("-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----")]
+    public async Task InvalidKey_IsInvalidArgument(string clientKey)
+    {
+        var server = new StubOpenIdServer();
+
+        var exception = await Assert.ThrowsAsync<CliException>(
+            CreateService(server, "client", clientKey).GetAccessTokenAsync
+        );
+
+        await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
+        await Assert.That(server.Requests).IsEmpty();
+    }
+
+    [Test]
+    public async Task KeyThatIsNeitherPemNorAFile_IsNotLogged()
+    {
+        // e.g. a base64-encoded PEM: the private key itself, so it must not end up in the pipeline's log
+        using var key = ClientKey.Generate();
+        var value = Convert.ToBase64String(Encoding.ASCII.GetBytes(key.ExportPrivateKeyPem()));
+        var logs = new CliTestHost.LogCollector();
+        using var loggerFactory = LoggerFactory.Create(builder => builder.AddProvider(logs));
+        var server = new StubOpenIdServer();
+        var service = new AuthenticationService(
+            Microsoft.Extensions.Options.Options.Create(
+                new AuthenticationOptions { ClientId = "client", ClientKey = value }
+            ),
+            new AuthenticationApiClient(new HttpClient(server) { BaseAddress = new Uri(Authority) }),
+            loggerFactory.CreateLogger<AuthenticationService>(),
+            TimeProvider.System
+        );
+
+        var exception = await Assert.ThrowsAsync<CliException>(service.GetAccessTokenAsync);
+
+        await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
+        await Assert.That(logs.Errors).IsNotEmpty();
+        await Assert.That(string.Join("\n", logs.Errors)).DoesNotContain(value[..20]);
+    }
+
+    [Test]
+    public async Task PublicKey_IsInvalidArgument()
+    {
+        using var key = ClientKey.Generate();
+        var server = new StubOpenIdServer();
+
+        var exception = await Assert.ThrowsAsync<CliException>(
+            CreateService(server, "client", key.ExportPublicKeyPem()).GetAccessTokenAsync
+        );
+
+        await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
     }
 
     [Test]
     public async Task DiscoveryFails_IsConnectionFailed()
     {
+        using var key = ClientKey.Generate();
         var server = new StubOpenIdServer { DiscoveryStatus = HttpStatusCode.ServiceUnavailable };
-        var service = CreateService(server, "client", "secret");
+        var service = CreateService(server, "client", key.ExportPrivateKeyPem());
 
         var exception = await Assert.ThrowsAsync<CliException>(service.GetAccessTokenAsync);
 
@@ -58,13 +164,14 @@ public class AuthenticationServiceTests
     [Test]
     public async Task InvalidCredentials_AreAuthenticationFailed()
     {
+        using var key = ClientKey.Generate();
         var server = new StubOpenIdServer
         {
             TokenStatus = HttpStatusCode.BadRequest,
             TokenResponse =
                 """{"error":"invalid_client","error_description":"The specified client credentials are invalid."}""",
         };
-        var service = CreateService(server, "client", "wrong");
+        var service = CreateService(server, "client", key.ExportPrivateKeyPem());
 
         var exception = await Assert.ThrowsAsync<CliException>(service.GetAccessTokenAsync);
 
@@ -74,24 +181,26 @@ public class AuthenticationServiceTests
     [Test]
     public async Task EmptyToken_IsAuthenticationFailed()
     {
+        using var key = ClientKey.Generate();
         var server = new StubOpenIdServer { TokenResponse = """{"access_token":"","token_type":"Bearer"}""" };
-        var service = CreateService(server, "client", "secret");
+        var service = CreateService(server, "client", key.ExportPrivateKeyPem());
 
         var exception = await Assert.ThrowsAsync<CliException>(service.GetAccessTokenAsync);
 
         await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.AuthenticationFailed);
     }
 
-    private static AuthenticationService CreateService(StubOpenIdServer server, string clientId, string clientSecret)
+    private static AuthenticationService CreateService(StubOpenIdServer server, string clientId, string clientKey)
     {
         var httpClient = new HttpClient(server) { BaseAddress = new Uri(Authority) };
         var options = Microsoft.Extensions.Options.Options.Create(
-            new AuthenticationOptions { ClientId = clientId, ClientSecret = clientSecret }
+            new AuthenticationOptions { ClientId = clientId, ClientKey = clientKey }
         );
         return new AuthenticationService(
             options,
             new AuthenticationApiClient(httpClient),
-            NullLogger<AuthenticationService>.Instance
+            NullLogger<AuthenticationService>.Instance,
+            TimeProvider.System
         );
     }
 
@@ -109,7 +218,7 @@ public class AuthenticationServiceTests
         public string TokenResponse { get; init; } =
             """{"access_token":"access-token","token_type":"Bearer","expires_in":3600}""";
 
-        public string? TokenRequestBody { get; private set; }
+        public Dictionary<string, string>? TokenRequestForm { get; private set; }
 
         public string? TokenRequestAuthorization { get; private set; }
 
@@ -137,7 +246,13 @@ public class AuthenticationServiceTests
                 case "/.well-known/jwks":
                     return Json(HttpStatusCode.OK, """{"keys":[]}""");
                 case "/connect/token":
-                    TokenRequestBody = await request.Content!.ReadAsStringAsync(cancellationToken);
+                    var body = await request.Content!.ReadAsStringAsync(cancellationToken);
+                    TokenRequestForm = body.Split('&')
+                        .Select(p => p.Split('=', 2))
+                        .ToDictionary(
+                            p => Uri.UnescapeDataString(p[0]),
+                            p => Uri.UnescapeDataString(p[1].Replace('+', ' '))
+                        );
                     TokenRequestAuthorization = request.Headers.Authorization?.ToString();
                     return Json(TokenStatus, TokenResponse);
                 default:

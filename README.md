@@ -143,8 +143,8 @@ have leaked, change the secrets themselves.
 
 Behind a reverse proxy that terminates TLS, anything that logs or inspects request and response bodies (debug logging,
 a WAF, an APM agent) would see the secrets. So the sensitive values travel encrypted between the CLI or the admin UI and
-the server itself: secret values and files (also their versions), transform output, generated client secrets and
-passwords, and the SendGrid API key. Everything else stays readable JSON.
+the server itself: secret values and files (also their versions), transform output, generated client private keys
+and passwords, and the SendGrid API key. Everything else stays readable JSON.
 
 The client starts a session with an ephemeral key exchange (ECDH P-256) and gets a session ticket that only the server
 can read (protected by ASP.NET Core data protection, like the login cookies); it sends the ticket with every API call.
@@ -159,10 +159,10 @@ The sensitive values are then sealed with AES-256-GCM, in JSON as `{"$sealed": "
   (`/connect/*`); TLS still protects them up to the proxy.
 
 > [!WARNING]
-> The credentials aren't covered either: the CLI's client secret in the token request (`/connect/token`), the access and
-> refresh tokens, and the password of the admin UI's login. Someone who can read them in the proxy's logs can sign in
-> and start their own session, so keep `/connect/*` and `/Identity/*` bodies and the `Authorization` header out of
-> the proxy's logs.
+> The credentials aren't covered either: the access and refresh tokens, and the password of the admin UI's login.
+> Someone who can read them in the proxy's logs can sign in and start their own session, so keep `/connect/*` and
+> `/Identity/*` bodies and the `Authorization` header out of the proxy's logs. The CLI doesn't send a secret: its client
+> assertion is only valid for a few minutes and only once (see [Client keys](#client-keys)).
 
 ### Token certificates
 
@@ -224,12 +224,37 @@ options, e.g. `./Credible.CLI secret get --help`.
 The CLI authenticates as a client created in the admin UI. Pass the server and the client's credentials as options,
 or as environment variables (e.g. pipeline secrets), or in an `appsettings.json` next to the executable:
 
-| Option            | Environment variable                              |
-| ----------------- | ------------------------------------------------- |
-| `--server`        | `Credible__Server__Url`                           |
-| `--client-id`     | `Credible__Authentication__ClientId`              |
-| `--client-secret` | `Credible__Authentication__ClientSecret`          |
-| `--environment`   | `Credible__Environment` or `CREDIBLE_ENVIRONMENT` |
+| Option          | Environment variable                              |
+| --------------- | ------------------------------------------------- |
+| `--server`      | `Credible__Server__Url`                           |
+| `--client-id`   | `Credible__Authentication__ClientId`              |
+| `--client-key`  | `Credible__Authentication__ClientKey`             |
+| `--environment` | `Credible__Environment` or `CREDIBLE_ENVIRONMENT` |
+
+### Client keys
+
+Clients authenticate with a key pair instead of a secret (`private_key_jwt`, RFC 7523): for each token request the CLI
+signs a short-lived client assertion (2 minutes, single use) with the client's private key, and the server only knows
+the public key. The server refuses an assertion that was already used, or that is valid for longer than 10 minutes, so a
+logged assertion is useless once it's used or expired. Client secrets aren't supported.
+
+- **Creating a client** in the admin UI generates a key pair by default and shows the private key once; store it, e.g.
+  as a pipeline secret. To keep the private key out of Credible altogether, create the key pair where the client runs
+  and paste its public key (PEM or JWK) instead:
+
+  ```sh
+  openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt -out client-key.pem
+  openssl pkey -in client-key.pem -pubout
+  ```
+
+- Keys are ECDSA P-256 (ES256) or RSA with at least 2048 bits (RS256), unencrypted PEM (PKCS#8, SEC 1 or PKCS#1).
+- `--client-key` / `Credible__Authentication__ClientKey` takes the PEM text or the path of a PEM file.
+- **Rotating without downtime:** add a new key under "Manage keys", move the client to it, then remove the old key.
+  **Regenerate key** replaces all keys with a new one at once, like a password reset: the old keys stop working right
+  away.
+- **Write on Clients means access to every client's secrets:** whoever can add a key to a client can authenticate as
+  it, and the client's own keys keep working, so nothing breaks to give it away. Adding a key is recorded in the audit
+  log; give Write on Clients only to the people who may act as any pipeline.
 
 ### Environments
 
@@ -396,7 +421,7 @@ GitHub Actions, with the client's credentials in repository secrets:
   env:
     Credible__Server__Url: https://credible.example.com
     Credible__Authentication__ClientId: ${{ secrets.CREDIBLE_CLIENT_ID }}
-    Credible__Authentication__ClientSecret: ${{ secrets.CREDIBLE_CLIENT_SECRET }}
+    Credible__Authentication__ClientKey: ${{ secrets.CREDIBLE_CLIENT_KEY }} # the private key's PEM
   run: |
     curl -sSfL -o credible.zip https://github.com/loreggia/credible/releases/latest/download/credible-cli-linux-x64-aot.zip
     unzip -q credible.zip
@@ -407,10 +432,14 @@ GitHub Actions, with the client's credentials in repository secrets:
   run: ./deploy.sh # DB_PASSWORD is set, and masked in the log
 ```
 
-Azure DevOps, with the client's credentials in secret pipeline variables (secret variables have to be mapped to the
-environment explicitly):
+Azure DevOps, with the client ID in a pipeline variable and the private key as a secure file (`client-key.pem`), whose
+path is passed:
 
 ```yaml
+- task: DownloadSecureFile@1
+  name: clientKey
+  inputs:
+    secureFile: client-key.pem
 - script: |
     curl -sSfL -o credible.zip https://github.com/loreggia/credible/releases/latest/download/credible-cli-linux-x64-aot.zip
     unzip -q credible.zip
@@ -419,7 +448,7 @@ environment explicitly):
   env:
     Credible__Server__Url: https://credible.example.com
     Credible__Authentication__ClientId: $(CredibleClientId)
-    Credible__Authentication__ClientSecret: $(CredibleClientSecret)
+    Credible__Authentication__ClientKey: $(clientKey.secureFilePath)
 - script: ./deploy.sh
   env:
     DB_PASSWORD: $(DbPassword)

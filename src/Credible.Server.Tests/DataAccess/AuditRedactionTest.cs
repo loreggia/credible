@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Tests.Features;
@@ -147,6 +148,24 @@ public class AuditRedactionTest : FeatureTest
             nameof(OpenIddictEntityFrameworkCoreToken.ReferenceId),
             true
         );
+    }
+
+    [Test]
+    public async Task UsedClientAssertions_AreNotAudited_OtherTokensAre()
+    {
+        DbContext.Add(
+            new OpenIddictEntityFrameworkCoreToken
+            {
+                Type = ClientKeyAuthentication.UsedAssertionTokenType,
+                ReferenceId = "client_assertion:client:1",
+            }
+        );
+        DbContext.Add(new OpenIddictEntityFrameworkCoreToken { Type = "refresh_token", ReferenceId = "r" });
+        await DbContext.SaveChangesAsync();
+
+        var entries = await DbContext.Audit.Where(a => a.Table == "OpenIddictTokens").ToListAsync();
+        await Assert.That(entries).Count().IsEqualTo(1);
+        await Assert.That(entries[0].NewValues).Contains("refresh_token");
     }
 
     private static JsonObject Values(string? json) => JsonNode.Parse(json!)!.AsObject();

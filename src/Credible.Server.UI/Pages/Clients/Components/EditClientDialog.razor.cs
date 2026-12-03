@@ -8,6 +8,7 @@ namespace Credible.Server.UI.Pages.Clients.Components;
 public partial class EditClientDialog
 {
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
+    private readonly NewClientKey _key = new();
     private ErrorResponse? _error;
     private bool _isLoading;
 
@@ -38,7 +39,7 @@ public partial class EditClientDialog
 
             if (Client.Id == null)
             {
-                var request = new CreateClientRequest(Client.Name!);
+                var request = new CreateClientRequest(Client.Name!, _key.RequestValue);
                 response = await HttpClient.PostAsJsonAsync(
                     "Clients",
                     request,

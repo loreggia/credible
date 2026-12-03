@@ -7,6 +7,7 @@ using Credible.CLI.Configuration;
 using Credible.Shared.Transport;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Spectre.Console;
 
 namespace Credible.CLI;
@@ -118,6 +119,7 @@ public class Program
                 }
             );
 
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<AuthenticatedMessageHandler>();
         services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>().UseServerUrl();
@@ -162,7 +164,7 @@ public class Program
             new ServerOption(serviceProvider),
             new EnvironmentOption(serviceProvider),
             new ClientIdOption(serviceProvider),
-            new ClientSecretOption(serviceProvider),
+            new ClientKeyOption(serviceProvider),
         };
 
         rootCommand.SetAction(_ =>

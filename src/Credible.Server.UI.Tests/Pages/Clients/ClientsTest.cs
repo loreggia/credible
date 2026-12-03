@@ -1,0 +1,87 @@
+using Credible.Server.UI.Pages.Clients.Components;
+using Microsoft.Extensions.DependencyInjection;
+using ClientsPage = Credible.Server.UI.Pages.Clients.Clients;
+
+namespace Credible.Server.UI.Tests.Pages.Clients;
+
+public class ClientsTest : UiTest
+{
+    private readonly ClientsApi _api = new();
+
+    public ClientsTest()
+    {
+        Context.Services.AddSingleton(new HttpClient(_api) { BaseAddress = new Uri("https://server/api/v1/") });
+    }
+
+    [Test]
+    public async Task List_ShowsTheKeys()
+    {
+        var component = Render<ClientsPage>();
+        await component.WaitForStateAsync(() => component.Markup.Contains("Build agent"));
+
+        await Assert.That(component.Markup).Contains("2 keys (ES256)");
+        await Assert.That(component.FindAll("[aria-label='Manage Keys']")).Count().IsEqualTo(1);
+        await Assert.That(component.FindAll("[aria-label='Regenerate Key']")).Count().IsEqualTo(1);
+        await Assert.That(component.Markup).DoesNotContain("Secret");
+    }
+
+    [Test]
+    public async Task Create_GeneratesAKey_AndShowsThePrivateKeyOnce()
+    {
+        var component = Render<ClientsPage>();
+        await component.WaitForStateAsync(() => component.Markup.Contains("Build agent"));
+
+        await OpenCreateDialogAsync(component);
+        await Providers.Find("form fluent-text-input").ChangeAsync("Deployer");
+        await Providers.Find("form").SubmitAsync();
+
+        await Providers.WaitForStateAsync(() => Providers.Markup.Contains("Private key of Deployer"));
+        await Assert.That(_api.Created!.Name).IsEqualTo("Deployer");
+        await Assert.That(_api.Created.PublicKey).IsNull();
+        await Assert.That(Providers.Markup).Contains("generated").And.Contains("client-2");
+    }
+
+    [Test]
+    public async Task Create_WithAPublicKey_SendsIt_AndShowsNoPrivateKey()
+    {
+        var component = Render<ClientsPage>();
+        await component.WaitForStateAsync(() => component.Markup.Contains("Build agent"));
+
+        await OpenCreateDialogAsync(component);
+        await Providers.Find("form fluent-text-input").ChangeAsync("Deployer");
+        await ClientKeyInputTest.ChoosePasteAsync(Providers);
+        await Providers.Find("form fluent-textarea").ChangeAsync("-----BEGIN PUBLIC KEY-----");
+        await Providers.Find("form").SubmitAsync();
+
+        await Providers.WaitForStateAsync(() => _api.Created != null && Providers.FindAll("form").Count == 0);
+        await Assert.That(_api.Created!.PublicKey).IsEqualTo("-----BEGIN PUBLIC KEY-----");
+        await Assert.That(Providers.Markup).DoesNotContain("Private key of");
+    }
+
+    [Test]
+    public async Task RegenerateKey_AsksFirst_ThenShowsTheNewPrivateKey()
+    {
+        var component = Render<ClientsPage>();
+        await component.WaitForStateAsync(() => component.Markup.Contains("Build agent"));
+
+        // not awaited: the click's handler waits for the confirmation
+        _ = FindByLabel(component, "Regenerate Key").ClickAsync(new());
+        await Providers.WaitForStateAsync(() => FindButton("Regenerate") != null);
+        await Assert.That(_api.Requests).DoesNotContain("PUT Clients/client-1/RegenerateKey");
+        _ = FindButton("Regenerate")!.ClickAsync(new());
+
+        await Providers.WaitForStateAsync(() => Providers.Markup.Contains("Private key of Build agent"));
+        await Assert.That(_api.Requests).Contains("PUT Clients/client-1/RegenerateKey");
+        await Assert.That(Providers.Markup).Contains("generated");
+    }
+
+    private async Task OpenCreateDialogAsync(IRenderedComponent<ClientsPage> component)
+    {
+        _ = component.FindAll("fluent-button").Single(b => b.TextContent.Trim() == "Create Client").ClickAsync(new());
+        await Providers.WaitForElementAsync("form");
+        await Assert.That(Providers.FindComponents<ClientKeyInput>()).Count().IsEqualTo(1);
+    }
+
+    private AngleSharp.Dom.IElement? FindButton(string text) =>
+        Providers.FindAll("fluent-button, button").LastOrDefault(b => b.TextContent.Trim() == text);
+}

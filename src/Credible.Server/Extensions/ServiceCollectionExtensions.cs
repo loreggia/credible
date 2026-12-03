@@ -178,6 +178,9 @@ public static class ServiceCollectionExtensions
                     .RequireProofKeyForCodeExchange()
                     .AllowRefreshTokenFlow();
 
+                // clients authenticate with a key pair (private_key_jwt), not a secret
+                options.UseClientKeyAuthentication();
+
                 AddCertificates(options, authOptions);
 
                 options.RegisterScopes(

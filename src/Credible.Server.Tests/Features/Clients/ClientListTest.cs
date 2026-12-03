@@ -31,19 +31,19 @@ public class ClientListTest : FeatureTest<ClientList.Handler>
 
         await Assert.That(response.TotalCount).IsEqualTo(3);
 
-        var expected = new[]
-        {
-            new ClientListItem(client1.Id, client1.Name),
-            new ClientListItem(client2.Id, client2.Name),
-        };
-        await Assert.That(response.Items).IsEquivalentTo(expected, CollectionOrdering.Matching);
+        var expected = new[] { (client1.Id, client1.Name), (client2.Id, client2.Name) };
+        await Assert
+            .That(response.Items.Select(i => (i.Id, i.Name)))
+            .IsEquivalentTo(expected, CollectionOrdering.Matching);
 
         request = new ClientListRequest { PageSize = 2, PageIndex = 1 };
         response = await Handler.HandleAsync(request);
 
         await Assert.That(response.TotalCount).IsEqualTo(4);
-        expected = [new ClientListItem(client2.Id, client2.Name), new ClientListItem(client3.Id, client3.Name)];
-        await Assert.That(response.Items).IsEquivalentTo(expected, CollectionOrdering.Matching);
+        expected = [(client2.Id, client2.Name), (client3.Id, client3.Name)];
+        await Assert
+            .That(response.Items.Select(i => (i.Id, i.Name)))
+            .IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -60,12 +60,26 @@ public class ClientListTest : FeatureTest<ClientList.Handler>
         var response = await Handler.HandleAsync(new ClientListRequest { PageSize = 2, PageIndex = 0 });
 
         await Assert.That(response.TotalCount).IsEqualTo(2);
-        var expected = new[]
-        {
-            new ClientListItem(client1.Id, client1.Name),
-            new ClientListItem(client2.Id, client2.Name),
-        };
-        await Assert.That(response.Items).IsEquivalentTo(expected, CollectionOrdering.Matching);
+        var expected = new[] { (client1.Id, client1.Name), (client2.Id, client2.Name) };
+        await Assert
+            .That(response.Items.Select(i => (i.Id, i.Name)))
+            .IsEquivalentTo(expected, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task GetList_ListsTheKeys()
+    {
+        var createClientHandler = ServiceProvider.GetRequiredService<CreateClient.Handler>();
+        var client = await createClientHandler.HandleAsync(new CreateClientRequest("Test"));
+        var added = await ServiceProvider
+            .GetRequiredService<AddClientKey.Handler>()
+            .HandleAsync(new AddClientKeyRequest(client.Id));
+
+        var response = await Handler.HandleAsync(new ClientListRequest());
+
+        var item = response.Items.Single();
+        await Assert.That(item.Keys.Select(k => k.Id)).IsEquivalentTo([client.Key.Id, added.Key.Id]);
+        await Assert.That(item.Keys.All(k => k.Algorithm == "ES256" && k.AddedAt != null)).IsTrue();
     }
 
     [Test]

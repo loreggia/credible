@@ -47,7 +47,7 @@ public partial class Home
     private string CliExample => $"""
         export Credible__Server__Url={NavigationManager.BaseUri.TrimEnd('/')}
         export Credible__Authentication__ClientId=<client id>
-        export Credible__Authentication__ClientSecret=<client secret>
+        export Credible__Authentication__ClientKey="$(cat client-key.pem)"
         ./Credible.CLI test-connection
         ./Credible.CLI secret list
         ./Credible.CLI secret get --secret <folder>/<secret>

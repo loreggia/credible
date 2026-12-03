@@ -42,7 +42,7 @@ public sealed class CliTestHost : IDisposable
         {
             ["Credible:Server:Url"] = "https://credible.test",
             ["Credible:Authentication:ClientId"] = "client",
-            ["Credible:Authentication:ClientSecret"] = "secret",
+            ["Credible:Authentication:ClientKey"] = "key.pem",
         };
 
     public IServiceProvider? Services { get; private set; }

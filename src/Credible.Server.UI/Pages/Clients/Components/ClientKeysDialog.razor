@@ -1,0 +1,47 @@
+@using Credible.Shared.Models
+@using Credible.Shared.Models.Clients
+
+@*
+    The keys a client authenticates with. Rotating without downtime: add the new key, move the client to it, then remove
+    the old key. A client's last key can't be removed.
+*@
+<FluentDialogBody>
+    <ChildContent>
+        <FormError Error="@_error" />
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px" Width="100%">
+            <FluentDataGrid TGridItem="ClientKeyInfo" Items="@_keys.AsQueryable()" ItemKey="@(k => k.Id)" GridTemplateColumns="minmax(0, 1fr) auto auto auto">
+                <ChildContent>
+                    <TemplateColumn Title="Key ID">
+                        <CopyToClipboard Text="@context.Id" Monospace="true" Inline="true" />
+                    </TemplateColumn>
+                    <PropertyColumn Title="Algorithm" Property="@(k => k.Algorithm)" Sortable="false" />
+                    <TemplateColumn Title="Added">
+                        <FluentText>@(context.AddedAt?.ToLocalTime().ToString("g") ?? "-")</FluentText>
+                    </TemplateColumn>
+                    <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                        @if (_keys.Count > 1)
+                        {
+                            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="@($"Remove key {context.Id}")" OnClick="@(() => RemoveAsync(context))" />
+                        }
+                    </TemplateColumn>
+                </ChildContent>
+            </FluentDataGrid>
+
+            <FluentText As="TextTag.H3" Size="TextSize.Size400" Weight="TextWeight.Semibold">Add a key</FluentText>
+            <ClientKeyInput Key="@_newKey" />
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@AddAsync" Disabled="@(_isLoading || _newKey.IsMissing)">Add Key</FluentButton>
+
+            @if (_privateKey != null)
+            {
+                <FluentMessageBar Intent="MessageBarIntent.Warning" Layout="MessageBarLayout.MultiLine">
+                    Store the private key somewhere safe now: it can't be viewed after closing this dialog.
+                </FluentMessageBar>
+                <CopyToClipboard Label="Private key" Text="@_privateKey" FullWidth="true" Monospace="true" Multiline="true" />
+            }
+        </FluentStack>
+        <Loader IsLoading="@_isLoading" />
+    </ChildContent>
+    <ActionTemplate>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Dialog.CloseAsync())">Close</FluentButton>
+    </ActionTemplate>
+</FluentDialogBody>

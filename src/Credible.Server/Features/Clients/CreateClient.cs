@@ -17,15 +17,19 @@ public static class CreateClient
         private readonly IOpenIddictApplicationManager _applicationManager;
         private readonly RequestValidator _validator;
 
+        private readonly TimeProvider _timeProvider;
+
         public Handler(
             IPermissionService permissionService,
             IOpenIddictApplicationManager applicationManager,
-            RequestValidator validator
+            RequestValidator validator,
+            TimeProvider timeProvider
         )
         {
             _permissionService = permissionService;
             _applicationManager = applicationManager;
             _validator = validator;
+            _timeProvider = timeProvider;
         }
 
         public async Task<CreateClientResponse> HandleAsync(
@@ -41,10 +45,12 @@ public static class CreateClient
 
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
+            using var key = ClientKeys.CreateKey(request.PublicKey);
+
+            // a confidential client without a secret: it authenticates with a client assertion signed by its key
             var desc = new OpenIddictApplicationDescriptor
             {
                 ClientId = Guid.NewGuid().ToString("D"),
-                ClientSecret = RandomStringGenerator.GetString(32),
                 DisplayName = request.Name,
                 ClientType = ClientTypes.Confidential,
                 Permissions =
@@ -54,9 +60,16 @@ public static class CreateClient
                     OpenIddictConstants.Permissions.Prefixes.Scope + SharedGlobals.Scopes.Api,
                 },
             };
+            var keyInfo = ClientKeys.AddKey(desc, key, _timeProvider.GetUtcNow());
+
             var appObject = await _applicationManager.CreateAsync(desc, cancellationToken);
             var name = await _applicationManager.GetDisplayNameAsync(appObject, cancellationToken);
-            return new CreateClientResponse(name!, desc.ClientId, desc.ClientSecret);
+            return new CreateClientResponse(
+                name!,
+                desc.ClientId,
+                keyInfo,
+                key.HasPrivateKey ? key.ExportPrivateKeyPem() : null
+            );
         }
     }
 
@@ -65,6 +78,7 @@ public static class CreateClient
         public RequestValidator()
         {
             RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.PublicKey).ValidPublicKey();
         }
     }
 }

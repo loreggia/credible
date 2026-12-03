@@ -11,17 +11,21 @@
         }
     </GridToolbar>
 
-    <FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="1fr auto auto">
+    <FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="1fr auto auto auto">
         <ChildContent>
             <PropertyColumn Title="Name" Property="@(c => c.Name)" Sortable="false" />
             <TemplateColumn Title="Client ID">
                 <CopyToClipboard Text="@context.Id" Monospace="true" Inline="true" />
             </TemplateColumn>
+            <TemplateColumn Title="Keys">
+                <FluentText title="@string.Join(", ", context.Keys.Select(k => k.Id))">@KeysText(context)</FluentText>
+            </TemplateColumn>
             <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                 @if (permissions.CanWrite(PermissionArea.Clients))
                 {
                     <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => OnEdit(context))" />
-                    <IconButton Icon="@(new Icons.Regular.Size20.KeyReset())" Text="Reset Secret" OnClick="@(() => OnResetSecret(context))" />
+                    <IconButton Icon="@(new Icons.Regular.Size20.KeyMultiple())" Text="Manage Keys" OnClick="@(() => OnManageKeys(context))" />
+                    <IconButton Icon="@(new Icons.Regular.Size20.KeyReset())" Text="Regenerate Key" OnClick="@(() => OnRegenerateKey(context))" />
                     <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Delete" OnClick="@(() => OnDelete(context))" />
                 }
             </TemplateColumn>

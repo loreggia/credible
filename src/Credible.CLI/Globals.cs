@@ -56,8 +56,8 @@ public static class Globals
     {
         public const string ClientId = "--client-id";
         public const string ClientIdAlias = "-ci";
-        public const string ClientSecret = "--client-secret";
-        public const string ClientSecretAlias = "-cs";
+        public const string ClientKey = "--client-key";
+        public const string ClientKeyAlias = "-ck";
         public const string Environment = "--environment";
         public const string EnvironmentAlias = "-e";
         public const string Server = "--server";
