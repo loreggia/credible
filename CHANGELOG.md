@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to Credible are listed in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Changes that are merged but not yet part of a version are listed under Unreleased. To release a version, rename
+Unreleased to the version and the date (`## [1.2.0] - 2026-12-10`), add an empty Unreleased section above it, and push
+the tag `v1.2.0` of that commit: the release workflow publishes the version's section as the notes of its GitHub
+release.
+
+## [Unreleased]
+
+The first versioned release.
+
+### Added
+
+- Environments (e.g. `development`, `staging`, `production`) with per-environment secret values, and folder
+  permissions that can be limited to environments.
+- File secrets, and `secret get-file` in the CLI to download them.
+- Versions of secret values, revoking values, and expiry dates with notification mails.
+- Transforms stored in folders that inject secrets into JSON, XML, key-value and text files, keeping the file's encoding
+  and line endings.
+- Search across everything the user can see.
+- Role-based area permissions, configurable registration, and settings that admins can change at runtime.
+- `secret get` and `list` commands in the CLI with output formats for pipelines, and consistent exit codes.
+- Generated, stored and rotated token certificates, or configured ones.
+- Encryption of sensitive data at rest with a key outside the database.
+- Encryption of sensitive values between the clients and the server.
+- Mails rendered from a shared HTML and plain text layout.
+- CLI builds for Linux arm64 and macOS arm64.
+- Version numbers from the git tags (MinVer); Docker images tagged with the version (`1.2.3`, `1.2`, `1`, `latest`),
+  and `edge` for the latest build of `main`.
+
+### Changed
+
+- Clients authenticate with a key pair instead of a client secret.
+- The admin UI uses Fluent UI Blazor instead of MudBlazor, with the Credible brand and a light and dark theme.
+- Folder and secret names are unique within their folder and can't contain path separators.
+- Request errors show in dialogs instead of toasts.
+- `Credible:Email:FromAddress` is optional.
+- Updated to .NET 11.
+
+### Removed
+
+- The CLI's `--keep-variables` option.
+- The `prerelease` GitHub release: builds of `main` are artifacts of their workflow run.
+
+### Security
+
+- Secret values are left out of the audit log.
+- The password of a new admin user isn't logged.
+- The CLI has no committed client credentials, and its `appsettings.json` is optional.
+
+[Unreleased]: https://github.com/loreggia/credible/commits/main

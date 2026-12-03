@@ -72,4 +72,8 @@
     <PackageVersion Include="TUnit.Assertions" Version="1.87.12" />
     <PackageVersion Include="TUnit.Core" Version="1.87.12" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Sets the versions of every project from the git tags (vX.Y.Z), see Directory.Build.props -->
+    <GlobalPackageReference Include="MinVer" Version="8.0.0" />
+  </ItemGroup>
 </Project>

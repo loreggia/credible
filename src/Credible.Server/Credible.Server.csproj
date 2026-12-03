@@ -10,42 +10,16 @@
       AddCredibleOpenApi (Infrastructure/OpenApi) stands in for it by registering one OpenAPI document per API version.
     -->
     <NoWarn>$(NoWarn);AV0029;AV0030</NoWarn>
+    <!--
+      The released image is built with `dotnet publish -t:PublishContainer` (see .github/workflows/release.yml); like the
+      Dockerfile's, it listens on 8080 (ASPNETCORE_HTTP_PORTS of the base image) as the non-root user app.
+    -->
     <ContainerRepository>loreggia/credible</ContainerRepository>
     <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0</ContainerBaseImage>
-    <ContainerFamily>alpine</ContainerFamily>
-    <ContainerImageTag Condition="'$(ContainerImageTag)' == ''">latest</ContainerImageTag>
     <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     <ContainerRuntimeIdentifier>linux-x64</ContainerRuntimeIdentifier>
-    <EnableSdkContainerDebugging>True</EnableSdkContainerDebugging>
     <NpmCompileInputs>wwwroot/src/**/*.ts;wwwroot/src/**/*.scss</NpmCompileInputs>
   </PropertyGroup>
-
-  <ItemGroup>
-    <ContainerPort Include="80" Type="tcp" />
-    <ContainerPort Include="443" Type="tcp" />
-    <ContainerEnvironmentVariable
-      Include="ASPNETCORE_ENVIRONMENT"
-      Value="Development"
-      Condition="'$(Configuration)' == 'Debug'"
-    />
-    <ContainerEnvironmentVariable
-      Include="ASPNETCORE_ENVIRONMENT"
-      Value="Production"
-      Condition="'$(Configuration)' != 'Debug'"
-    />
-    <ContainerEnvironmentVariable Include="ASPNETCORE_FORWARDEDHEADERS_ENABLED" Value="True" />
-    <ContainerEnvironmentVariable Include="ASPNETCORE_HTTPS_PORT" Value="443" />
-    <ContainerEnvironmentVariable
-      Include="ASPNETCORE_URLS"
-      Value="https://+:443;http://+:80"
-      Condition="'$(Configuration)' != 'Debug'"
-    />
-    <ContainerEnvironmentVariable
-      Include="ASPNETCORE_URLS"
-      Value="https://+:5000;http://+:5001"
-      Condition="'$(Configuration)' == 'Debug'"
-    />
-  </ItemGroup>
 
   <ItemGroup>
     <None Remove="data/**" />
@@ -87,7 +61,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Credible.Server.UI\Credible.Server.UI.csproj" />
+    <!-- The publish profiles are the server's (NETSDK1198 in the UI otherwise) -->
+    <ProjectReference
+      Include="..\Credible.Server.UI\Credible.Server.UI.csproj"
+      GlobalPropertiesToRemove="PublishProfile"
+    />
     <ProjectReference Include="..\Credible.ServiceDefaults\Credible.ServiceDefaults.csproj" />
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
     <ProjectReference Include="..\Credible.Transforms\Credible.Transforms.csproj" />

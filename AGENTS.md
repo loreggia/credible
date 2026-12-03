@@ -30,7 +30,7 @@ npm run format                    # TS/SCSS/JSON/MD/YAML (Prettier, root package
 ./scripts/New-Migration.ps1 -Name <MigrationName>
 ```
 
-CI (`.github/workflows/ci.yml`) runs restore → build → test on ubuntu.
+CI (`.github/workflows/ci.yml`) checks the formatting and runs restore → build → test on ubuntu, for pull requests and as the first job of the release workflow (`.github/workflows/release.yml`), which runs on pushes to `main` and on version tags `vX.Y.Z`. After CI it publishes the server and CLI zips (the profiles in `Properties/PublishProfiles`) and the Docker image `loreggia/credible`, built by the .NET SDK (`-t:PublishContainer`, container settings in `Credible.Server.csproj`; the Dockerfile is for local builds). A push to `main` is a prerelease: image tags `X.Y.Z-preview.0.N` and `edge`, zips as artifacts of the run. A tag is a release: image tags `X.Y.Z`, `X.Y`, `X` and `latest`, and a GitHub release with the zips and the version's section of `CHANGELOG.md` (`scripts/Get-ReleaseNotes.ps1`). Versions come from the git tags through MinVer (`Directory.Build.props`), which sets the package and assembly versions of every project.
 
 ## Architecture
 
@@ -72,3 +72,4 @@ UI tests (`Credible.Server.UI.Tests`) are bUnit component tests, mirroring the U
 
 - File-scoped namespaces, nullable enabled, implicit usings (`Directory.Build.props`); constants such as scopes, roles and policy names live in `SharedGlobals` / `ServerGlobals`.
 - Migrations are treated as generated code — don't hand-edit them.
+- Add user-facing changes (features, behaviour, configuration, fixes, security) to the Unreleased section of `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com) sections: Added, Changed, Deprecated, Removed, Fixed, Security) in the same PR.

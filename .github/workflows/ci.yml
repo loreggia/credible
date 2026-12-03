@@ -1,9 +1,12 @@
 name: "ci"
 
+# Runs for pull requests; pushes to main and version tags run it as the first job of the release workflow.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
 
 env:
   # Don't install the local git hooks (Husky.Net) on CI
@@ -40,6 +43,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # MinVer reads the version from the tags in the history
+          fetch-depth: 0
+          filter: tree:0
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6

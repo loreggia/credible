@@ -10,4 +10,14 @@
     <NoWarn>$(NoWarn);1591</NoWarn>
     <DefaultItemExcludes>$(DefaultItemExcludes);logs/**</DefaultItemExcludes>
   </PropertyGroup>
+
+  <!--
+    MinVer derives the version from the latest git tag: vX.Y.Z on the tagged commit, and on later commits the next
+    patch version as a prerelease, e.g. 1.2.1-preview.0.5 for the 5th commit after v1.2.0.
+    Without git (e.g. in the Docker build) pass the version with -p:MinVerVersionOverride=X.Y.Z.
+  -->
+  <PropertyGroup>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerDefaultPreReleaseIdentifiers>preview.0</MinVerDefaultPreReleaseIdentifiers>
+  </PropertyGroup>
 </Project>

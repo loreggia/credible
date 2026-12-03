@@ -16,6 +16,8 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 ARG BUILD_CONFIGURATION=Release
+# The version of the assemblies (MinVer can't read it from the git tags here, as .git isn't copied)
+ARG VERSION
 WORKDIR /src
 COPY ["global.json", "."]
 COPY ["Directory.Build.props", "."]
@@ -30,11 +32,12 @@ COPY ["src/Credible.Transforms/Credible.Transforms.csproj", "src/Credible.Transf
 RUN dotnet restore "./src/Credible.Server/Credible.Server.csproj"
 COPY . .
 WORKDIR "/src/src/Credible.Server"
-RUN dotnet build "./Credible.Server.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet build "./Credible.Server.csproj" -c $BUILD_CONFIGURATION -o /app/build -p:MinVerVersionOverride=$VERSION
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./Credible.Server.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+ARG VERSION
+RUN dotnet publish "./Credible.Server.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false -p:MinVerVersionOverride=$VERSION
 
 FROM base AS final
 WORKDIR /app

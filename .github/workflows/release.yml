@@ -1,0 +1,190 @@
+name: "release"
+
+# After CI passes, publishes every push to main as a prerelease (Docker image X.Y.Z-preview.0.N and edge, binaries as
+# artifacts of the run) and every version tag vX.Y.Z as a release (Docker image X.Y.Z, X.Y, X and latest, and a GitHub
+# release with the binaries and the version's section of CHANGELOG.md). The version comes from MinVer
+# (Directory.Build.props). A tag with a prerelease suffix (v1.2.0-rc.1) only gets its own Docker tag and a GitHub prerelease.
+on:
+  push:
+    branches: [main]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+# One release run per branch or tag at a time; a newer push to main waits and replaces a waiting one
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Don't install the local git hooks (Husky.Net) on CI
+  HUSKY: 0
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.minver.outputs.version }}
+      prerelease: ${{ steps.minver.outputs.prerelease }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: tree:0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.x
+
+      - name: Compute the version
+        id: minver
+        run: |
+          version=$(dotnet msbuild src/Credible.Shared -restore -t:MinVer -getProperty:MinVerVersion)
+          echo "Version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$([[ "$version" == *-* ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Check the tag
+        if: github.ref_type == 'tag'
+        env:
+          VERSION: ${{ steps.minver.outputs.version }}
+        run: |
+          if [[ "v$VERSION" != "$GITHUB_REF_NAME" ]]; then
+            echo "::error::The version $VERSION doesn't match the tag $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+      # Fail before anything is published if the release notes are missing
+      - name: Check the changelog
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.minver.outputs.version }}
+        run: ./scripts/Get-ReleaseNotes.ps1 -Version $env:VERSION
+
+  binaries:
+    needs: [ci, version]
+    runs-on: ubuntu-latest
+    env:
+      MINVERVERSIONOVERRIDE: ${{ needs.version.outputs.version }}
+
+    strategy:
+      matrix:
+        include:
+          - { project: Credible.Server, profile: win-x64, name: credible-server-win-x64 }
+          - { project: Credible.Server, profile: linux-x64, name: credible-server-linux-x64 }
+          - { project: Credible.CLI, profile: win-x64, name: credible-cli-win-x64 }
+          - { project: Credible.CLI, profile: linux-x64-aot, name: credible-cli-linux-x64-aot }
+          # native AOT can't cross-compile to another architecture/OS on this runner, so these are trimmed single files
+          - { project: Credible.CLI, profile: linux-arm64, name: credible-cli-linux-arm64 }
+          - { project: Credible.CLI, profile: osx-arm64, name: credible-cli-osx-arm64 }
+
+    name: binaries (${{ matrix.name }})
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.x
+
+      - name: Publish
+        run: dotnet publish ./src/${{ matrix.project }}/${{ matrix.project }}.csproj -p:PublishProfile=${{ matrix.profile }}
+
+      # zip keeps the executable bit of the Linux and macOS binaries
+      - name: Zip
+        working-directory: ./src/${{ matrix.project }}/bin/publish
+        run: zip -r "$GITHUB_WORKSPACE/${{ matrix.name }}.zip" "./${{ matrix.name }}" -x '*.pdb' '*.dbg'
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ matrix.name }}.zip
+          archive: false
+          if-no-files-found: error
+
+  docker:
+    needs: [ci, version]
+    runs-on: ubuntu-latest
+    env:
+      MINVERVERSIONOVERRIDE: ${{ needs.version.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.x
+
+      - name: Image tags
+        id: tags
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            tags="$VERSION;edge"
+          elif [[ "$PRERELEASE" == true ]]; then
+            tags="$VERSION"
+          else
+            IFS=. read -r major minor _ <<< "$VERSION"
+            tags="$VERSION;$major.$minor;$major;latest"
+          fi
+          echo "Tags: $tags"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+
+      - name: Docker login
+        uses: docker/login-action@v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Builds the image with the .NET SDK (container settings in Credible.Server.csproj) and pushes it to Docker Hub
+      - name: Publish image
+        env:
+          TAGS: ${{ steps.tags.outputs.tags }}
+        run: >
+          dotnet publish ./src/Credible.Server/Credible.Server.csproj -t:PublishContainer
+          -p:ContainerRegistry=docker.io -p:ContainerImageTags="\"$TAGS\""
+
+  github-release:
+    if: github.ref_type == 'tag'
+    needs: [version, binaries, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download binaries
+        uses: actions/download-artifact@v8
+        with:
+          pattern: credible-*
+          path: dist
+          merge-multiple: true
+          skip-decompress: true
+
+      - name: Release notes
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: ./scripts/Get-ReleaseNotes.ps1 -Version $env:VERSION | Out-File release-notes.md
+
+      - name: Create release
+        uses: softprops/action-gh-release@v3.0.5
+        with:
+          body_path: release-notes.md
+          prerelease: ${{ needs.version.outputs.prerelease }}
+          fail_on_unmatched_files: true
+          files: |
+            LICENSE
+            dist/*.zip

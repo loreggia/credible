@@ -1,8 +1,7 @@
 # Credible
 
-[![CI](https://github.com/loreggia/credible/actions/workflows/ci.yml/badge.svg)](https://github.com/loreggia/credible/actions/workflows/ci.yml)
-[![GitHub release](https://github.com/loreggia/credible/actions/workflows/github-release.yml/badge.svg)](https://github.com/loreggia/credible/actions/workflows/github-release.yml)
-[![Docker release](https://github.com/loreggia/credible/actions/workflows/docker-release.yml/badge.svg)](https://github.com/loreggia/credible/actions/workflows/docker-release.yml)
+[![Release](https://github.com/loreggia/credible/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/loreggia/credible/actions/workflows/release.yml)
+[![GitHub release](https://img.shields.io/github/v/release/loreggia/credible)](https://github.com/loreggia/credible/releases/latest)
 
 Credible is a secret/password manager server aimed for usage in CI/CD pipelines through its CLI access tool.
 
@@ -16,7 +15,9 @@ Credible is a secret/password manager server aimed for usage in CI/CD pipelines 
 
 ### Docker
 
-The image is [`loreggia/credible`](https://hub.docker.com/r/loreggia/credible).
+The image is [`loreggia/credible`](https://hub.docker.com/r/loreggia/credible). Its tags are the versions (`1.2.3`,
+and `1.2`, `1` and `latest` for the newest of each), and `edge` for the latest build of `main`; see the
+[changelog](CHANGELOG.md) for the changes of each version.
 [`docker/docker-compose.yml`](docker/docker-compose.yml) is an example running the server with a PostgreSQL database
 behind a reverse proxy.
 

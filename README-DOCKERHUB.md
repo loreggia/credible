@@ -25,7 +25,12 @@ See the [README](https://github.com/loreggia/credible#server-configuration) for 
 reverse proxy and the CLI, and [`docker-compose.yml`](https://github.com/loreggia/credible/blob/main/docker/docker-compose.yml)
 for an example with PostgreSQL and nginx-proxy.
 
+# Tags
+
+- `1.2.3`: a version; `1.2`, `1` and `latest` point to the newest version of each, see the
+  [changelog](https://github.com/loreggia/credible/blob/main/CHANGELOG.md)
+- `edge`: the latest build of `main` (each build also has its own tag, e.g. `1.2.4-preview.0.5`)
+
 # Builds
 
-[![CI](https://github.com/loreggia/credible/actions/workflows/ci.yml/badge.svg)](https://github.com/loreggia/credible/actions/workflows/ci.yml)
-[![Docker release](https://github.com/loreggia/credible/actions/workflows/docker-release.yml/badge.svg)](https://github.com/loreggia/credible/actions/workflows/docker-release.yml)
+[![Release](https://github.com/loreggia/credible/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/loreggia/credible/actions/workflows/release.yml)
