@@ -9,6 +9,11 @@ Credible is a secret/password manager server aimed for usage in CI/CD pipelines 
   It hosts the admin UI and the API, and is its own OpenID Connect provider.
 - The **CLI** authenticates as a client and fetches secrets in a pipeline, or injects them into files.
 
+> [!WARNING]
+> Credible is in early development and not ready for production use yet. Don't use it for secrets that matter: it
+> hasn't had a security review, and until version 1.0 a new version can change the API, the CLI, the configuration
+> and the database without a migration path.
+
 # Installation
 
 ## Server

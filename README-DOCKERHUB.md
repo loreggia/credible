@@ -2,6 +2,10 @@
 
 [Credible](https://github.com/loreggia/credible) is a secret/password manager server aimed for usage in CI/CD pipelines through its CLI access tool.
 
+> **Warning:** Credible is in early development and not ready for production use yet. Don't use it for secrets that
+> matter: it hasn't had a security review, and until version 1.0 a new version can change the API, the CLI, the
+> configuration and the database without a migration path.
+
 # Usage
 
 The server is configured with environment variables, e.g. with PostgreSQL:
