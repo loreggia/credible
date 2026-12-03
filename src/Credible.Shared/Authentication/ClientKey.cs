@@ -208,8 +208,13 @@ public sealed class ClientKey : IDisposable
                         throw new FormatException("The JSON Web Key's 'n' has leading zero bytes.");
                     }
 
+                    // checked before the key is created: OpenSSL refuses some invalid exponents itself, with a
+                    // message that doesn't say why
+                    var exponent = Decode(jwk.E, "e");
+                    CheckExponent(exponent);
+
                     return FromRsa(
-                        RSA.Create(new RSAParameters { Modulus = modulus, Exponent = Decode(jwk.E, "e") }),
+                        RSA.Create(new RSAParameters { Modulus = modulus, Exponent = exponent }),
                         hasPrivateKey: false
                     );
 
@@ -328,15 +333,31 @@ public sealed class ClientKey : IDisposable
             throw new FormatException($"RSA keys must have at least {MinRsaKeySize} bits; this one has {size}.");
         }
 
-        // e = 1 would make every message its own signature
-        var exponent = new BigInteger(parameters.Exponent, isUnsigned: true, isBigEndian: true);
-        if (exponent < 3 || exponent.IsEven)
+        try
+        {
+            CheckExponent(parameters.Exponent!);
+        }
+        catch (FormatException)
         {
             rsa.Dispose();
-            throw new FormatException("The RSA key's public exponent isn't valid; it must be odd and at least 3.");
+            throw;
         }
 
         return new ClientKey(rsa, hasPrivateKey);
+    }
+
+    /// <summary>
+    /// Refuses an RSA public exponent that is even or less than 3.
+    /// </summary>
+    /// <param name="exponent">The exponent as an unsigned big-endian integer.</param>
+    private static void CheckExponent(byte[] exponent)
+    {
+        // e = 1 would make every message its own signature
+        var value = new BigInteger(exponent, isUnsigned: true, isBigEndian: true);
+        if (value < 3 || value.IsEven)
+        {
+            throw new FormatException("The RSA key's public exponent isn't valid; it must be odd and at least 3.");
+        }
     }
 
     private static byte[] Decode(string? value, string name)
