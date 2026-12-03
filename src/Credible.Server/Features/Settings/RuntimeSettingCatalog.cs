@@ -151,7 +151,8 @@ public abstract class RuntimeSettingGroup
     public abstract object? GetDefault(string path);
 
     /// <summary>
-    /// Binds the options from <paramref name="configuration"/> and validates them with the registered
+    /// Binds the options from <paramref name="configuration"/>, applies the registered
+    /// <see cref="IPostConfigureOptions{TOptions}"/> and validates them with the registered
     /// <see cref="IValidateOptions{TOptions}"/> (data annotations included).
     /// </summary>
     /// <param name="configuration">The configuration with the new values.</param>
@@ -191,6 +192,12 @@ public sealed class RuntimeSettingGroup<TOptions> : RuntimeSettingGroup
         catch (InvalidOperationException ex)
         {
             return [ex.Message];
+        }
+
+        // e.g. the defaults derived from other options, as the options monitor does before validating
+        foreach (var postConfigure in services.GetServices<IPostConfigureOptions<TOptions>>())
+        {
+            postConfigure.PostConfigure(Options.DefaultName, options);
         }
 
         return services
@@ -255,7 +262,7 @@ public static class RuntimeSettingCatalog
             Email,
             nameof(EmailOptions.FromAddress),
             "From address",
-            "The address mails are sent from.",
+            "The address mails are sent from. Without one, credible@ and the host of the authority.",
             RuntimeSettingType.Text
         ),
         new(

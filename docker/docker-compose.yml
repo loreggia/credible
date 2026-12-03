@@ -10,7 +10,6 @@ services:
       - Credible__Authentication__Authority=https://${HOSTNAME}
       - Credible__Database__Provider=PostgreSql
       - ConnectionStrings__Database=Host=database;Database=credible;Username=credible;Password=changeme;
-      - Credible__Email__FromAddress=credible@${HOSTNAME}
       - Credible__Email__Provider=Smtp
       - ConnectionStrings__Smtp=Endpoint=smtp://${HOSTNAME}:25
       # optional token certificates (see the README), mounted from ./certs; without them they're generated

@@ -31,13 +31,21 @@ public class EmailSender : IEmailSender
 }
 
 /// <summary>
-/// Checks the settings of the chosen provider, which data annotations can't: the SendGrid API key is only required
-/// when mails are sent through SendGrid.
+/// Checks what data annotations can't: that there is a from address, set or derived from the authority, and the
+/// settings of the chosen provider (the SendGrid API key is only required when mails are sent through SendGrid).
 /// </summary>
 public class EmailOptionsValidator : IValidateOptions<EmailOptions>
 {
     public ValidateOptionsResult Validate(string? name, EmailOptions options)
     {
+        // set by EmailOptionsDefaults if the authority is a URL
+        if (string.IsNullOrWhiteSpace(options.FromAddress))
+        {
+            return ValidateOptionsResult.Fail(
+                "The email from address is required if it can't be derived from the authority."
+            );
+        }
+
         if (options.Provider == EmailProviderType.SendGrid && string.IsNullOrWhiteSpace(options.SendGrid.ApiKey))
         {
             return ValidateOptionsResult.Fail("The SendGrid API key is required to send mails through SendGrid.");

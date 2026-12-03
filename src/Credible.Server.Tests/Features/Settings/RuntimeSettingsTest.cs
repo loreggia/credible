@@ -60,6 +60,7 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
             .BindConfiguration(AuthenticationOptions.Section)
             .ValidateDataAnnotations();
         services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.Section).ValidateDataAnnotations();
+        services.AddSingleton<IPostConfigureOptions<EmailOptions>, EmailOptionsDefaults>();
         services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
         services.AddOptions<SecretsOptions>().BindConfiguration(SecretsOptions.Section).ValidateDataAnnotations();
     }
@@ -158,6 +159,17 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
         await Assert.That(ex.Errors).IsNotEmpty();
         await Assert.That(await DbContext.Settings.AnyAsync()).IsFalse();
         await Assert.That(Configuration[MaxVersions]).IsEqualTo("10");
+    }
+
+    [Test]
+    public async Task Update_WithAnEmptyFromAddress_DerivesItFromTheAuthority()
+    {
+        await Handler.HandleAsync(Request((FromAddress, "")));
+
+        await Assert.That(Configuration[FromAddress]).IsEqualTo("");
+        await Assert
+            .That(ServiceProvider.GetRequiredService<IOptionsMonitor<EmailOptions>>().CurrentValue.FromAddress)
+            .IsEqualTo("credible@localhost");
     }
 
     [Test]

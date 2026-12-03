@@ -23,7 +23,8 @@ public class SendGridEmailSender : IEmailSender
         var options = _options.CurrentValue;
 
         var client = new SendGridClient(options.SendGrid.ApiKey);
-        var from = new EmailAddress(options.FromAddress, options.FromName);
+        // set or derived from the authority, checked by EmailOptionsValidator
+        var from = new EmailAddress(options.FromAddress!, options.FromName);
         var to = new EmailAddress(email);
         var message = MailHelper.CreateSingleEmail(from, to, subject, htmlMessage, htmlMessage);
         message.SetClickTracking(false, false);
