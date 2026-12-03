@@ -49,15 +49,7 @@ public partial class IdentityEmailService : IIdentityEmailService
             }
         );
 
-        await _emailSender.SendAsync(
-            email,
-            new EmailMessage("Confirm your email address", "Confirm your email address")
-            {
-                Paragraphs = [$"Confirm that {email} is your address to finish setting up your Credible account."],
-                Action = new EmailAction("Confirm email address", url),
-                Notes = [LinkLifetimeNote, "If you didn't expect this mail, you can ignore it."],
-            }
-        );
+        await _emailSender.SendAsync(email, IdentityEmails.EmailConfirmation(email, url, LinkLifetime));
     }
 
     public async Task SendEmailChangeConfirmationAsync(UserEntity user, string newEmail)
@@ -78,24 +70,7 @@ public partial class IdentityEmailService : IIdentityEmailService
 
         await _emailSender.SendAsync(
             newEmail,
-            new EmailMessage("Confirm your new email address", "Confirm your new email address")
-            {
-                Paragraphs =
-                [
-                    "You asked to change the email address of your Credible account. Confirm the new address to "
-                        + "finish the change: until then, your current address stays in use.",
-                ],
-                Details =
-                    email == null
-                        ? [new EmailDetail("New address", newEmail)]
-                        : [new EmailDetail("Current address", email), new EmailDetail("New address", newEmail)],
-                Action = new EmailAction("Confirm new address", url),
-                Notes =
-                [
-                    LinkLifetimeNote,
-                    "If you didn't ask for this, you can ignore this mail: your address stays the same.",
-                ],
-            }
+            IdentityEmails.EmailChangeConfirmation(email, newEmail, url, LinkLifetime)
         );
     }
 
@@ -104,22 +79,7 @@ public partial class IdentityEmailService : IIdentityEmailService
         var email = await _userManager.GetEmailAsync(user) ?? throw new InvalidOperationException("No email.");
         var url = await GetResetPasswordUrlAsync(user);
 
-        await _emailSender.SendAsync(
-            email,
-            new EmailMessage("Reset your password", "Reset your Credible password")
-            {
-                Paragraphs =
-                [
-                    $"Someone, hopefully you, asked to reset the password of the Credible account for {email}.",
-                ],
-                Action = new EmailAction("Reset password", url),
-                Notes =
-                [
-                    LinkLifetimeNote,
-                    "If you didn't ask for this, you can ignore this mail: your password stays the same.",
-                ],
-            }
-        );
+        await _emailSender.SendAsync(email, IdentityEmails.PasswordReset(email, url, LinkLifetime));
     }
 
     public async Task<bool> TrySendSetPasswordMessageAsync(UserEntity user, bool isNewAccount)
@@ -129,25 +89,7 @@ public partial class IdentityEmailService : IIdentityEmailService
             var email = await _userManager.GetEmailAsync(user) ?? throw new InvalidOperationException("No email.");
             var url = await GetResetPasswordUrlAsync(user);
 
-            await _emailSender.SendAsync(
-                email,
-                new EmailMessage("Set your password", "Set your Credible password")
-                {
-                    Paragraphs =
-                    [
-                        isNewAccount
-                            ? $"An administrator created a Credible account for you ({email}). Set a password to sign in."
-                            : $"An administrator reset the password of your Credible account ({email}). Set a new "
-                                + "password to sign in again.",
-                    ],
-                    Action = new EmailAction("Set password", url),
-                    Notes =
-                    [
-                        LinkLifetimeNote,
-                        "If the link has expired, ask your Credible administrator to reset your password again.",
-                    ],
-                }
-            );
+            await _emailSender.SendAsync(email, IdentityEmails.SetPassword(email, url, LinkLifetime, isNewAccount));
 
             return true;
         }
@@ -162,28 +104,7 @@ public partial class IdentityEmailService : IIdentityEmailService
     /// How long the links work: the lifetime of the tokens of the default token provider, which creates the email
     /// confirmation, change email and password reset tokens.
     /// </summary>
-    private string LinkLifetimeNote => $"The link works for {DescribeLifetime(_tokenOptions.Value.TokenLifespan)}.";
-
-    /// <summary>
-    /// Describes a token lifetime, e.g. <c>24 hours</c> or <c>3 days</c>.
-    /// </summary>
-    /// <param name="lifetime">The lifetime.</param>
-    public static string DescribeLifetime(TimeSpan lifetime)
-    {
-        if (lifetime < TimeSpan.FromHours(1))
-        {
-            return Plural((int)Math.Round(lifetime.TotalMinutes), "minute");
-        }
-
-        if (lifetime <= TimeSpan.FromHours(48) || lifetime.Hours != 0)
-        {
-            return Plural((int)Math.Round(lifetime.TotalHours), "hour");
-        }
-
-        return Plural((int)lifetime.TotalDays, "day");
-    }
-
-    private static string Plural(int count, string unit) => count == 1 ? $"1 {unit}" : $"{count} {unit}s";
+    private TimeSpan LinkLifetime => _tokenOptions.Value.TokenLifespan;
 
     private static string Encode(string token) => WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 

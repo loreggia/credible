@@ -115,41 +115,15 @@ public partial class SecretExpiryNotificationJob : IJob
         DateTimeOffset now
     )
     {
-        var name = value.Environment == null ? path : $"{path} ({value.Environment.Name})";
-        var expiry = _expiries.Of(value.ExpiresAt)!;
-        var description = expiry.Describe(now);
-        var expired = expiry.ExpiresAt <= now;
-        var consequence = (expired, _expiries.BlockExpired) switch
-        {
-            (true, true) => "Credible no longer hands it out: pipelines that use it fail until it has a new value.",
-            (true, false) => "Pipelines that use it still get it, with a warning.",
-            (false, true) => "Once it has expired, Credible no longer hands it out and pipelines that use it fail.",
-            (false, false) => "Once it has expired, pipelines that use it get a warning.",
-        };
-        var message = new EmailMessage($"Credible: {name} {description}", $"A secret {description}")
-        {
-            Paragraphs =
-            [
-                $"The value of {name} {description}. {consequence}",
-                "Set a new value, or change its expiry, to stop these mails.",
-            ],
-            Details =
-            [
-                new EmailDetail("Secret", path),
-                new EmailDetail("Environment", value.Environment?.Name ?? "All (default value)"),
-                new EmailDetail(
-                    expired ? "Expired" : "Expires",
-                    $"{expiry.ExpiresAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC"
-                ),
-            ],
-            Action = GetSecretUrl(value.Secret) is { } url ? new EmailAction("Open in Credible", url) : null,
-            Notes =
-            [
-                _options.CurrentValue.ExpiryNotificationRecipients.Length > 0
-                    ? "You get these mails because you are one of the configured expiry notification recipients."
-                    : "You get these mails because you can write to the secret's folder.",
-            ],
-        };
+        var message = SecretExpiryEmail.Create(
+            path,
+            value.Environment?.Name,
+            _expiries.Of(value.ExpiresAt)!,
+            now,
+            _expiries.BlockExpired,
+            GetSecretUrl(value.Secret),
+            _options.CurrentValue.ExpiryNotificationRecipients.Length > 0
+        );
 
         try
         {

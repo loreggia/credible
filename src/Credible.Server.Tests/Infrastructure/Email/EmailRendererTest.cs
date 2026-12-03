@@ -1,4 +1,5 @@
 using Credible.Server.Infrastructure.Email;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
@@ -88,36 +89,30 @@ public class EmailRendererTest
             );
     }
 
-    [Test]
-    [Arguments(1, "24 hours")]
-    [Arguments(2, "48 hours")]
-    [Arguments(3, "3 days")]
-    public async Task DescribeLifetime_UsesHoursUpToTwoDays(int days, string expected)
-    {
-        await Assert
-            .That(Credible.Server.Services.IdentityEmailService.DescribeLifetime(TimeSpan.FromDays(days)))
-            .IsEqualTo(expected);
-    }
-
-    [Test]
-    public async Task DescribeLifetime_UsesMinutesBelowAnHour()
-    {
-        await Assert
-            .That(Credible.Server.Services.IdentityEmailService.DescribeLifetime(TimeSpan.FromMinutes(30)))
-            .IsEqualTo("30 minutes");
-    }
-
-    private static Task<RenderedEmail> RenderAsync(
+    internal static async Task<RenderedEmail> RenderAsync(
         EmailMessage message,
         string? authority = "https://credible.example.com"
     )
     {
-        var services = new ServiceCollection().AddLogging().BuildServiceProvider();
+        // the component services of the server (through MVC), with scope validation as in development: the renderer
+        // must not resolve scoped services from the root provider
+        var builder = WebApplication.CreateBuilder();
+        var collection = builder.Services;
+        collection.AddControllersWithViews();
+        collection.AddRazorPages();
+        var services = collection.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+        await Assert
+            .That(
+                collection.Any(d =>
+                    d.ServiceType.Name == "ComponentsActivitySource" && d.Lifetime == ServiceLifetime.Scoped
+                )
+            )
+            .IsTrue();
         var renderer = new EmailRenderer(
-            services,
+            services.GetRequiredService<IServiceScopeFactory>(),
             NullLoggerFactory.Instance,
             Options.Create(new AuthenticationOptions { Authority = authority! })
         );
-        return renderer.RenderAsync(message);
+        return await renderer.RenderAsync(message);
     }
 }

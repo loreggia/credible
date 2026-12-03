@@ -15,15 +15,15 @@ public class EmailRenderer
 {
     private readonly IOptions<AuthenticationOptions> _authenticationOptions;
     private readonly ILoggerFactory _loggerFactory;
-    private readonly IServiceProvider _services;
+    private readonly IServiceScopeFactory _scopeFactory;
 
     public EmailRenderer(
-        IServiceProvider services,
+        IServiceScopeFactory scopeFactory,
         ILoggerFactory loggerFactory,
         IOptions<AuthenticationOptions> authenticationOptions
     )
     {
-        _services = services;
+        _scopeFactory = scopeFactory;
         _loggerFactory = loggerFactory;
         _authenticationOptions = authenticationOptions;
     }
@@ -44,7 +44,10 @@ public class EmailRenderer
             }
         );
 
-        await using var renderer = new HtmlRenderer(_services, _loggerFactory);
+        // in a scope of its own: the renderer needs scoped services (e.g. ComponentsActivitySource), and mails are
+        // also sent outside of requests, e.g. by the expiry job
+        await using var scope = _scopeFactory.CreateAsyncScope();
+        await using var renderer = new HtmlRenderer(scope.ServiceProvider, _loggerFactory);
         var html = await renderer.Dispatcher.InvokeAsync(async () =>
             (await renderer.RenderComponentAsync<EmailLayout>(parameters)).ToHtmlString()
         );
