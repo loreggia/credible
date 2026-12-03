@@ -2,14 +2,11 @@
 #nullable disable
 
 using System.Security.Claims;
-using System.Text;
-using System.Text.Encodings.Web;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
 
@@ -24,7 +21,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
         public const string NoAccountMessage = "No account exists for this email; ask an administrator.";
 
         private readonly IOptionsSnapshot<AuthenticationOptions> _authenticationOptions;
-        private readonly IEmailSender _emailSender;
+        private readonly IIdentityEmailService _emailService;
         private readonly IUserEmailStore<UserEntity> _emailStore;
         private readonly ILogger<ExternalLoginModel> _logger;
         private readonly SignInManager<UserEntity> _signInManager;
@@ -36,7 +33,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             UserManager<UserEntity> userManager,
             IUserStore<UserEntity> userStore,
             ILogger<ExternalLoginModel> logger,
-            IEmailSender emailSender,
+            IIdentityEmailService emailService,
             IOptionsSnapshot<AuthenticationOptions> authenticationOptions
         )
         {
@@ -46,7 +43,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             _userStore = userStore;
             _emailStore = GetEmailStore();
             _logger = logger;
-            _emailSender = emailSender;
+            _emailService = emailService;
         }
 
         /// <summary>
@@ -280,26 +277,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
         {
             _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
 
-            var userId = await _userManager.GetUserIdAsync(user);
-            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-            var callbackUrl = Url.Page(
-                "/Account/ConfirmEmail",
-                pageHandler: null,
-                values: new
-                {
-                    area = "Identity",
-                    userId = userId,
-                    code = code,
-                },
-                protocol: Request.Scheme
-            );
-
-            await _emailSender.SendEmailAsync(
-                email,
-                "Confirm your email",
-                $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl ?? "")}'>clicking here</a>."
-            );
+            await _emailService.SendEmailConfirmationAsync(user);
 
             // If account confirmation is required, we need to show the link if we don't have a real email sender
             if (_userManager.Options.SignIn.RequireConfirmedAccount)

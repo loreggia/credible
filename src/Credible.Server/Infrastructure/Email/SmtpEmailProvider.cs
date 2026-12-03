@@ -1,22 +1,25 @@
 using System.Data.Common;
 using System.Net;
 using System.Net.Mail;
+using System.Net.Mime;
 using System.Text;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Options;
 
 namespace Credible.Server.Infrastructure.Email;
 
-public class SmtpEmailSender : IEmailSender
+/// <summary>
+/// Sends mails to the SMTP server of the <c>Smtp</c> connection string.
+/// </summary>
+public class SmtpEmailProvider : IEmailProvider
 {
     private readonly IConfiguration _configuration;
-    private readonly ILogger<SmtpEmailSender> _logger;
+    private readonly ILogger<SmtpEmailProvider> _logger;
     private readonly IOptionsMonitor<EmailOptions> _options;
 
-    public SmtpEmailSender(
+    public SmtpEmailProvider(
         IOptionsMonitor<EmailOptions> options,
         IConfiguration configuration,
-        ILogger<SmtpEmailSender> logger
+        ILogger<SmtpEmailProvider> logger
     )
     {
         _options = options;
@@ -24,7 +27,7 @@ public class SmtpEmailSender : IEmailSender
         _logger = logger;
     }
 
-    public async Task SendEmailAsync(string email, string subject, string htmlMessage)
+    public async Task SendAsync(string email, RenderedEmail message)
     {
         var options = _options.CurrentValue;
         var connectionStringBuilder = new DbConnectionStringBuilder
@@ -41,16 +44,20 @@ public class SmtpEmailSender : IEmailSender
         // set or derived from the authority, checked by EmailOptionsValidator
         var from = new MailAddress(options.FromAddress!, options.FromName);
         var to = new MailAddress(email);
-        var message = new MailMessage(from, to)
+        // multipart/alternative: the plain text part first, clients show the last part they support
+        using var mail = new MailMessage(from, to)
         {
-            Subject = subject,
+            Subject = message.Subject,
             SubjectEncoding = Encoding.UTF8,
-            Body = htmlMessage,
+            Body = message.Text,
             BodyEncoding = Encoding.UTF8,
-            IsBodyHtml = true,
+            IsBodyHtml = false,
         };
+        mail.AlternateViews.Add(
+            AlternateView.CreateAlternateViewFromString(message.Html, Encoding.UTF8, MediaTypeNames.Text.Html)
+        );
 
-        var client = new SmtpClient(endpointUri.Host, endpointUri.Port) { EnableSsl = options.Smtp.EnableSsl };
+        using var client = new SmtpClient(endpointUri.Host, endpointUri.Port) { EnableSsl = options.Smtp.EnableSsl };
 
         if (!string.IsNullOrEmpty(userName))
         {
@@ -61,12 +68,12 @@ public class SmtpEmailSender : IEmailSender
         {
             // SmtpClient.Timeout only applies to the synchronous Send
             using var timeout = new CancellationTokenSource(options.Timeout);
-            await client.SendMailAsync(message, timeout.Token);
+            await client.SendMailAsync(mail, timeout.Token);
             _logger.LogInformation("SMTP message sent to {email}.", email);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send SMTP message to {to}. Subject: {subject}", email, subject);
+            _logger.LogError(ex, "Failed to send SMTP message to {to}. Subject: {subject}", email, message.Subject);
             throw;
         }
     }

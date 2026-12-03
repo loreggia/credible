@@ -40,7 +40,9 @@ public class UpdateUserTest : FeatureTest<UpdateUser.Handler>
         await Assert.That(entity.Email).IsEqualTo("new@email");
         await Assert.That(entity.UserName).IsEqualTo("new@email");
         await Assert.That(entity.Groups).Contains(x => x.Uid == userGroup.Uid);
-        await Assert.That(EmailSender.Messages.Select(m => m.Email)).Contains("new@email");
+        var confirmation = EmailSender.Messages.Single(m => m.Email == "new@email");
+        await Assert.That(confirmation.Message.Subject).IsEqualTo("Confirm your email address");
+        await Assert.That(confirmation.Message.Paragraphs.Single()).Contains("new@email");
     }
 
     [Test]

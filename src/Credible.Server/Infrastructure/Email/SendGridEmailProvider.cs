@@ -1,24 +1,26 @@
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Options;
 using SendGrid;
 using SendGrid.Helpers.Mail;
 
 namespace Credible.Server.Infrastructure.Email;
 
-public class SendGridEmailSender : IEmailSender
+/// <summary>
+/// Sends mails through the SendGrid API.
+/// </summary>
+public class SendGridEmailProvider : IEmailProvider
 {
-    private readonly ILogger<SendGridEmailSender> _logger;
+    private readonly ILogger<SendGridEmailProvider> _logger;
     private readonly IOptionsMonitor<EmailOptions> _options;
 
-    public SendGridEmailSender(IOptionsMonitor<EmailOptions> options, ILogger<SendGridEmailSender> logger)
+    public SendGridEmailProvider(IOptionsMonitor<EmailOptions> options, ILogger<SendGridEmailProvider> logger)
     {
         _options = options;
         _logger = logger;
     }
 
-    public async Task SendEmailAsync(string email, string subject, string htmlMessage)
+    public async Task SendAsync(string email, RenderedEmail message)
     {
-        _logger.LogInformation("Sending email to {to} via SendGrid. Subject: {subject}", email, subject);
+        _logger.LogInformation("Sending email to {to} via SendGrid. Subject: {subject}", email, message.Subject);
 
         var options = _options.CurrentValue;
 
@@ -26,10 +28,10 @@ public class SendGridEmailSender : IEmailSender
         // set or derived from the authority, checked by EmailOptionsValidator
         var from = new EmailAddress(options.FromAddress!, options.FromName);
         var to = new EmailAddress(email);
-        var message = MailHelper.CreateSingleEmail(from, to, subject, htmlMessage, htmlMessage);
-        message.SetClickTracking(false, false);
+        var mail = MailHelper.CreateSingleEmail(from, to, message.Subject, message.Text, message.Html);
+        mail.SetClickTracking(false, false);
         using var timeout = new CancellationTokenSource(options.Timeout);
-        var response = await client.SendEmailAsync(message, timeout.Token);
+        var response = await client.SendEmailAsync(mail, timeout.Token);
 
         if (response.IsSuccessStatusCode)
         {
@@ -37,7 +39,7 @@ public class SendGridEmailSender : IEmailSender
         }
         else
         {
-            _logger.LogError("Failed to send email to {to} via SendGrid. Subject: {subject}", email, subject);
+            _logger.LogError("Failed to send email to {to} via SendGrid. Subject: {subject}", email, message.Subject);
             throw new InvalidOperationException($"SendGrid returned {(int)response.StatusCode} {response.StatusCode}.");
         }
     }

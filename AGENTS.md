@@ -58,6 +58,8 @@ OpenIddict server (client credentials for CLI, auth code + PKCE for the UI, refr
 
 ### Configuration
 
+Mails are sent through `IEmailSender` (`Infrastructure/Email`, not the Identity UI interface of the same name) as an `EmailMessage` (heading, paragraphs, details, one button, notes, all plain text); `EmailRenderer` turns it into the HTML part (`Templates/EmailLayout.razor`, rendered with `HtmlRenderer`: inline styles, no images) and the plain text part, and the `IEmailProvider` of the configured provider (`SmtpEmailProvider`, `SendGridEmailProvider`) sends both. The account mails are built in `IdentityEmailService`.
+
 Server settings are under the `Credible` section (`Database`, `Authentication`, `Email` with Smtp/SendGrid providers) plus `ConnectionStrings:Database`/`Smtp`; options are validated on start and invalid config is printed and exits with code 1. Environment variable form: `Credible__Database__Provider`.
 
 ### Tests

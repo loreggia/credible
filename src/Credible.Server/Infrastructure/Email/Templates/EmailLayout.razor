@@ -1,0 +1,123 @@
+@*
+    The HTML of every mail (see EmailRenderer). Mail clients support little CSS, so the layout is tables with inline
+    styles, no images (most clients block them until asked) and no web fonts. Razor components drop HTML comments, so
+    there are no Outlook conditional comments either: the button is a padded table cell, which Outlook shows as well.
+*@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>@Message.Subject</title>
+</head>
+<body style="margin:0;padding:0;background-color:@Background;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:@Background;">@Preheader</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:@Background;">
+        <tr>
+            <td align="center" style="padding:32px 16px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+                    <tr>
+                        <td style="background-color:@Brand;border-radius:8px 8px 0 0;padding:20px 32px;font-family:@FontFamily;font-size:20px;font-weight:700;letter-spacing:0.5px;color:#ffffff;">
+                            Credible
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background-color:#ffffff;border:1px solid @Border;border-top:0;border-radius:0 0 8px 8px;padding:32px;font-family:@FontFamily;font-size:15px;line-height:24px;color:@Foreground;">
+                            <h1 style="margin:0 0 16px;font-size:22px;line-height:30px;font-weight:600;color:@Foreground;">@Message.Heading</h1>
+
+                            @foreach (var paragraph in Message.Paragraphs)
+                            {
+                                <p style="margin:0 0 16px;">@paragraph</p>
+                            }
+
+                            @if (Message.Details.Count > 0)
+                            {
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;border:1px solid @Border;border-radius:6px;background-color:@Subtle;">
+                                    @foreach (var detail in Message.Details)
+                                    {
+                                        <tr>
+                                            <td valign="top" style="padding:10px 16px;font-family:@FontFamily;font-size:13px;line-height:20px;color:@Muted;white-space:nowrap;width:1%;">@detail.Label</td>
+                                            <td valign="top" style="padding:10px 16px 10px 0;font-family:@FontFamily;font-size:14px;line-height:20px;color:@Foreground;font-weight:600;word-break:break-word;">@detail.Value</td>
+                                        </tr>
+                                    }
+                                </table>
+                            }
+
+                            @if (Message.Action is { } action)
+                            {
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+                                    <tr>
+                                        <td align="center" bgcolor="@Brand" style="border-radius:6px;background-color:@Brand;">
+                                            <a href="@action.Url" target="_blank" style="display:inline-block;padding:12px 24px;font-family:@FontFamily;font-size:15px;font-weight:600;line-height:20px;color:#ffffff;text-decoration:none;border-radius:6px;">@action.Label</a>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <p style="margin:0 0 16px;font-size:13px;line-height:20px;color:@Muted;">
+                                    If the button doesn't work, open this link:<br />
+                                    <a href="@action.Url" target="_blank" style="color:@Brand;word-break:break-all;">@action.Url</a>
+                                </p>
+                            }
+
+                            @if (Message.Notes.Count > 0)
+                            {
+                                <div style="margin-top:24px;padding-top:16px;border-top:1px solid @Border;">
+                                    @foreach (var note in Message.Notes)
+                                    {
+                                        <p style="margin:0 0 8px;font-size:13px;line-height:20px;color:@Muted;">@note</p>
+                                    }
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center" style="padding:16px 32px;font-family:@FontFamily;font-size:12px;line-height:18px;color:@Muted;">
+                            @if (SiteUrl != null)
+                            {
+                                <text>Sent by Credible at </text><a href="@SiteUrl" target="_blank" style="color:@Muted;">@SiteName</a><text>.</text>
+                            }
+                            else
+                            {
+                                <text>Sent by Credible.</text>
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+
+@code {
+    // the Credible brand ramp (Credible.Server.UI/branding/brand.json): step 80 is the primary color
+    private const string Brand = "#007075";
+    private const string Background = "#f5f5f5";
+    private const string Border = "#e0e0e0";
+    private const string Foreground = "#242424";
+    private const string Muted = "#616161";
+    private const string Subtle = "#fafafa";
+    private const string FontFamily =
+        "'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif";
+
+    /// <summary>
+    /// The mail.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public EmailMessage Message { get; set; } = null!;
+
+    /// <summary>
+    /// The address of the Credible server, linked in the footer, or null to leave it out.
+    /// </summary>
+    [Parameter]
+    public string? SiteUrl { get; set; }
+
+    /// <summary>
+    /// The text of the <see cref="SiteUrl"/> link, e.g. its host.
+    /// </summary>
+    [Parameter]
+    public string? SiteName { get; set; }
+
+    private string Preheader => Message.Preheader ?? Message.Paragraphs.FirstOrDefault() ?? "";
+}

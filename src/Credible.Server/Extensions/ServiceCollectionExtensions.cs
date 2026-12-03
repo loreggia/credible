@@ -11,7 +11,6 @@ using Credible.Server.Jobs;
 using Credible.Server.Services;
 using Credible.Shared;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -81,9 +80,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
 
         // the provider can change at runtime, so the sender is picked for each mail
-        services.AddTransient<SmtpEmailSender>();
-        services.AddTransient<SendGridEmailSender>();
+        services.AddTransient<SmtpEmailProvider>();
+        services.AddTransient<SendGridEmailProvider>();
         services.AddTransient<IEmailSender, EmailSender>();
+        services.AddSingleton<EmailRenderer>();
 
         services.AddScoped<IIdentityEmailService, IdentityEmailService>();
 
