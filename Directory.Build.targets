@@ -22,12 +22,15 @@
   >
     <Exec Command="npm run build" />
 
-    <!-- Generated files need to be included manually, or they won't get picked up for the Blazor build targets -->
+    <!--
+      Generated files need to be included manually, or they won't get picked up for the Blazor build targets.
+      A glob in a target ignores DefaultItemExcludes, so exclude them here (bin/obj, e.g. an earlier publish output).
+    -->
     <ItemGroup>
       <None Remove="**/*.css" />
-      <None Include="**/*.css" />
+      <None Include="**/*.css" Exclude="$(DefaultItemExcludes)" />
       <None Remove="**/*.js" />
-      <None Include="**/*.js" />
+      <None Include="**/*.js" Exclude="$(DefaultItemExcludes)" />
     </ItemGroup>
 
     <WriteLinesToFile
