@@ -17,8 +17,12 @@ public class EmailOptions
         SendGrid = new();
     }
 
-    [Required, EmailAddress]
-    public string FromAddress { get; set; } = null!;
+    /// <summary>
+    /// The address mails are sent from. Without one, <c>credible@</c> and the host of the
+    /// <see cref="Authentication.AuthenticationOptions.Authority"/> (<see cref="EmailOptionsDefaults"/>).
+    /// </summary>
+    [EmailAddress]
+    public string? FromAddress { get; set; }
 
     public string? FromName { get; set; }
 

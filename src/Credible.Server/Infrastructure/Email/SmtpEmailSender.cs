@@ -38,7 +38,8 @@ public class SmtpEmailSender : IEmailSender
         var userName = userInfo.Length > 0 ? userInfo[0] : null;
         var password = userInfo.Length > 1 ? userInfo[1] : null;
 
-        var from = new MailAddress(options.FromAddress, options.FromName);
+        // set or derived from the authority, checked by EmailOptionsValidator
+        var from = new MailAddress(options.FromAddress!, options.FromName);
         var to = new MailAddress(email);
         var message = new MailMessage(from, to)
         {

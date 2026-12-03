@@ -56,7 +56,7 @@ invalid, the server prints `Invalid configuration: ...` and exits with code 1.
 | `Credible:Authentication:AzureAd:Instance`                 | `https://login.microsoftonline.com/`   | The sign-in authority                                                                              |
 | `Credible:Authentication:AzureAd:AllowRegistration`        | `true`                                 | Create an account for an Azure AD login without a matching one                                     |
 | `Credible:Email:Provider`                                  | `Smtp`                                 | `Smtp` or `SendGrid`, for the account emails (e.g. password reset)                                 |
-| `Credible:Email:FromAddress`                               | **required**                           | The sender address                                                                                 |
+| `Credible:Email:FromAddress`                               | `credible@<authority host>`            | The sender address                                                                                 |
 | `Credible:Email:FromName`                                  |                                        | The sender name                                                                                    |
 | `ConnectionStrings:Smtp`                                   |                                        | `Endpoint=smtp://<user>:<password>@<host>:<port>`; user and password are optional                  |
 | `Credible:Email:Smtp:EnableSsl`                            | `true`                                 | Use TLS for SMTP                                                                                   |
@@ -77,7 +77,6 @@ For example, with PostgreSQL:
 Credible__Database__Provider=PostgreSql
 ConnectionStrings__Database="Host=db;Database=credible;Username=credible;Password=..."
 Credible__Authentication__Authority=https://credible.example.com
-Credible__Email__FromAddress=credible@example.com
 ConnectionStrings__Smtp="Endpoint=smtp://user:password@smtp.example.com:587"
 ```
 
