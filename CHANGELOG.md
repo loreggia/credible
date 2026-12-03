@@ -11,6 +11,8 @@ release.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
 The first versioned release.
 
 ### Added
@@ -52,4 +54,5 @@ The first versioned release.
 - The password of a new admin user isn't logged.
 - The CLI has no committed client credentials, and its `appsettings.json` is optional.
 
-[Unreleased]: https://github.com/loreggia/credible/commits/main
+[Unreleased]: https://github.com/loreggia/credible/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/loreggia/credible/releases/tag/v0.1.0
