@@ -32,6 +32,9 @@ public class ResetUserPasswordTest : FeatureTest<ResetUserPassword.Handler>
         await Assert.That(response.SetPasswordMailSent).IsTrue();
         await Assert.That(response.Password).IsNull();
         await Assert.That(EmailSender.Messages.Single().Email).IsEqualTo("password@test");
+        await Assert
+            .That(EmailSender.Messages.Single().Message.Paragraphs.Single())
+            .StartsWith("An administrator reset");
     }
 
     [Test]

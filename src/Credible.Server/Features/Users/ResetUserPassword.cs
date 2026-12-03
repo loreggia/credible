@@ -68,7 +68,7 @@ public static class ResetUserPassword
 
             if (!request.GeneratePassword)
             {
-                var mailSent = await _emailService.TrySendSetPasswordMessageAsync(user);
+                var mailSent = await _emailService.TrySendSetPasswordMessageAsync(user, isNewAccount: false);
                 return new ResetUserPasswordResponse(user.Uid, mailSent, null);
             }
 

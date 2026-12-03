@@ -1,25 +1,22 @@
 // Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
-using System.Text;
-using System.Text.Encodings.Web;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Services;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
 
 namespace Credible.Server.Areas.Identity.Pages.Account.Manage
 {
     public class EmailModel : PageModel
     {
-        private readonly IEmailSender _emailSender;
+        private readonly IIdentityEmailService _emailService;
         private readonly UserManager<UserEntity> _userManager;
 
-        public EmailModel(UserManager<UserEntity> userManager, IEmailSender emailSender)
+        public EmailModel(UserManager<UserEntity> userManager, IIdentityEmailService emailService)
         {
             _userManager = userManager;
-            _emailSender = emailSender;
+            _emailService = emailService;
         }
 
         /// <summary>
@@ -77,26 +74,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var email = await _userManager.GetEmailAsync(user);
             if (Input.NewEmail != email)
             {
-                var userId = await _userManager.GetUserIdAsync(user);
-                var code = await _userManager.GenerateChangeEmailTokenAsync(user, Input.NewEmail);
-                code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                var callbackUrl = Url.Page(
-                    "/Account/ConfirmEmailChange",
-                    pageHandler: null,
-                    values: new
-                    {
-                        area = "Identity",
-                        userId = userId,
-                        email = Input.NewEmail,
-                        code = code,
-                    },
-                    protocol: Request.Scheme
-                );
-                await _emailSender.SendEmailAsync(
-                    Input.NewEmail,
-                    "Confirm your email",
-                    $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>."
-                );
+                await _emailService.SendEmailChangeConfirmationAsync(user, Input.NewEmail);
 
                 StatusMessage = "Confirmation link to change email sent. Please check your email.";
                 return RedirectToPage();
@@ -120,26 +98,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
                 return Page();
             }
 
-            var userId = await _userManager.GetUserIdAsync(user);
-            var email = await _userManager.GetEmailAsync(user);
-            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-            var callbackUrl = Url.Page(
-                "/Account/ConfirmEmail",
-                pageHandler: null,
-                values: new
-                {
-                    area = "Identity",
-                    userId = userId,
-                    code = code,
-                },
-                protocol: Request.Scheme
-            );
-            await _emailSender.SendEmailAsync(
-                email,
-                "Confirm your email",
-                $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>."
-            );
+            await _emailService.SendEmailConfirmationAsync(user);
 
             StatusMessage = "Verification email sent. Please check your email.";
             return RedirectToPage();

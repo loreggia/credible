@@ -42,7 +42,10 @@ public class CreateUserTest : FeatureTest<CreateUser.Handler>
 
         var message = EmailSender.Messages.Single();
         await Assert.That(message.Email).IsEqualTo("test@localhost");
-        await Assert.That(message.Subject).IsEqualTo("Set your password");
+        await Assert.That(message.Message.Subject).IsEqualTo("Set your password");
+        await Assert.That(message.Message.Paragraphs.Single()).StartsWith("An administrator created");
+        await Assert.That(message.Message.Action!.Label).IsEqualTo("Set password");
+        await Assert.That(message.Message.Notes).Contains("The link works for 24 hours.");
     }
 
     [Test]

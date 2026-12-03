@@ -1,15 +1,16 @@
-using System.Text.Encodings.Web;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Secrets;
+using Credible.Server.Infrastructure.Email;
 using Credible.Server.Models;
 using Credible.Server.Services;
+using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Quartz;
+using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
 
 namespace Credible.Server.Jobs;
 
@@ -21,6 +22,7 @@ namespace Credible.Server.Jobs;
 /// </summary>
 public partial class SecretExpiryNotificationJob : IJob
 {
+    private readonly IOptions<AuthenticationOptions> _authenticationOptions;
     private readonly ApplicationDbContext _dbContext;
     private readonly IEmailSender _emailSender;
     private readonly SecretExpiries _expiries;
@@ -34,6 +36,7 @@ public partial class SecretExpiryNotificationJob : IJob
         IEmailSender emailSender,
         SecretExpiries expiries,
         IOptionsMonitor<SecretsOptions> options,
+        IOptions<AuthenticationOptions> authenticationOptions,
         ILogger<SecretExpiryNotificationJob> logger
     )
     {
@@ -42,6 +45,7 @@ public partial class SecretExpiryNotificationJob : IJob
         _emailSender = emailSender;
         _expiries = expiries;
         _options = options;
+        _authenticationOptions = authenticationOptions;
         _logger = logger;
     }
 
@@ -111,20 +115,21 @@ public partial class SecretExpiryNotificationJob : IJob
         DateTimeOffset now
     )
     {
-        var name = value.Environment == null ? path : $"{path} ({value.Environment.Name})";
-        var expiry = _expiries.Of(value.ExpiresAt)!;
-        var description = expiry.Describe(now);
-        var subject = $"Credible: {name} {description}";
-        var body =
-            $"<p>The secret <strong>{HtmlEncoder.Default.Encode(name)}</strong> {description} "
-            + $"({expiry.ExpiresAt:yyyy-MM-dd HH:mm} UTC).</p>"
-            + "<p>Set a new value, or change its expiry, to stop these mails.</p>";
+        var message = SecretExpiryEmail.Create(
+            path,
+            value.Environment?.Name,
+            _expiries.Of(value.ExpiresAt)!,
+            now,
+            _expiries.BlockExpired,
+            GetSecretUrl(value.Secret),
+            _options.CurrentValue.ExpiryNotificationRecipients.Length > 0
+        );
 
         try
         {
             foreach (var recipient in recipients)
             {
-                await _emailSender.SendEmailAsync(recipient, subject, body);
+                await _emailSender.SendAsync(recipient, message);
             }
 
             return true;
@@ -134,6 +139,24 @@ public partial class SecretExpiryNotificationJob : IJob
             LogSendFailed(ex, path);
             return false;
         }
+    }
+
+    /// <summary>
+    /// The secret in the UI: its folder, with the secret open in its editor. Null if the
+    /// <see cref="AuthenticationOptions.Authority"/> isn't an absolute URL.
+    /// </summary>
+    /// <param name="secret">The secret, with its folder.</param>
+    private string? GetSecretUrl(SecretEntity secret)
+    {
+        if (!Uri.TryCreate(_authenticationOptions.Value.Authority, UriKind.Absolute, out var authority))
+        {
+            return null;
+        }
+
+        // the UI is served below the authority, which may have a path
+        var root = new Uri(authority.AbsoluteUri.TrimEnd('/') + "/");
+        var type = secret.Kind == SecretKind.File ? FolderItemType.File : FolderItemType.Value;
+        return new Uri(root, $"secrets?folder={secret.Folder.Uid}&item={secret.Uid}&type={type}").AbsoluteUri;
     }
 
     /// <summary>

@@ -118,7 +118,7 @@ public static class CreateUser
                 isAdmin = addToRoleResult.Succeeded;
             }
 
-            var mailSent = await _emailService.TrySendSetPasswordMessageAsync(user);
+            var mailSent = await _emailService.TrySendSetPasswordMessageAsync(user, isNewAccount: true);
 
             return new CreateUserResponse(user.Uid, user.Email, isAdmin, mailSent);
         }

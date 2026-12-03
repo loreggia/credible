@@ -122,7 +122,7 @@ public static class UpdateUser
                     );
                 }
 
-                await _emailService.SendEmailVerificationMessage(user);
+                await _emailService.SendEmailConfirmationAsync(user);
             }
 
             if (request.IsAdmin && !isAdmin)

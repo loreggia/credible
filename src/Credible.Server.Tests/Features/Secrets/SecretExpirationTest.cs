@@ -1,3 +1,4 @@
+using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Environments;
 using Credible.Server.Features.Folders;
@@ -36,6 +37,8 @@ public abstract class SecretExpirationTestBase : FeatureTest
     {
         base.ConfigureServices(services, config);
         services.AddTransforms();
+        // below a path, as behind a reverse proxy: the links in the expiry mails keep it
+        services.Configure<AuthenticationOptions>(o => o.Authority = "https://credible.example.com/vault");
     }
 
     public override async Task InitializeAsync()
@@ -248,8 +251,18 @@ public class SecretExpirationTest : SecretExpirationTestBase
 
         await Assert.That(await job.NotifyAsync()).IsEqualTo(1);
         await Assert.That(await job.NotifyAsync()).IsEqualTo(0);
-        await Assert.That(EmailSender.Messages.Single().Email).IsEqualTo(writer.Email);
-        await Assert.That(EmailSender.Messages.Single().Subject).IsEqualTo("Credible: Apps/Db expires in 3 days");
+        var warning = EmailSender.Messages.Single();
+        await Assert.That(warning.Email).IsEqualTo(writer.Email);
+        await Assert.That(warning.Message.Subject).IsEqualTo("Credible: Apps/Db expires in 3 days");
+        await Assert.That(warning.Message.Heading).IsEqualTo("A secret expires in 3 days");
+        await Assert
+            .That(warning.Message.Details.Select(d => (d.Label, d.Value)).Take(2))
+            .IsEquivalentTo([("Secret", "Apps/Db"), ("Environment", "All (default value)")]);
+        await Assert.That(warning.Message.Details[2].Label).IsEqualTo("Expires");
+        await Assert
+            .That(warning.Message.Action!.Url)
+            .IsEqualTo($"https://credible.example.com/vault/secrets?folder={FolderUid}&item={uid}&type=Value");
+        await Assert.That(warning.Message.Notes.Single()).Contains("write to the secret's folder");
 
         // once it has expired, the second mail is sent
         await DbContext
@@ -258,7 +271,8 @@ public class SecretExpirationTest : SecretExpirationTestBase
         DbContext.ChangeTracker.Clear();
         await Assert.That(await job.NotifyAsync()).IsEqualTo(1);
         await Assert.That(await job.NotifyAsync()).IsEqualTo(0);
-        await Assert.That(EmailSender.Messages[1].Subject).StartsWith("Credible: Apps/Db expired on ");
+        await Assert.That(EmailSender.Messages[1].Message.Subject).StartsWith("Credible: Apps/Db expired on ");
+        await Assert.That(EmailSender.Messages[1].Message.Details[2].Label).IsEqualTo("Expired");
     }
 
     [Test]

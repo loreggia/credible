@@ -108,7 +108,7 @@ public class RegisterModel : PageModel
                     }
                 }
 
-                await _emailService.SendEmailVerificationMessage(user);
+                await _emailService.SendEmailConfirmationAsync(user);
 
                 if (_userManager.Options.SignIn.RequireConfirmedAccount)
                 {

@@ -6,6 +6,7 @@ using Credible.Server.Extensions;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Configuration;
+using Credible.Server.Infrastructure.Email;
 using Credible.Server.Infrastructure.OpenApi;
 using Credible.Server.Infrastructure.Transport;
 using Credible.Server.Services;
@@ -159,6 +160,9 @@ try
                 .AddPreferredSecuritySchemes("oidc")
                 .AddDefaultScopes("oidc", SharedGlobals.Scopes.Admin, SharedGlobals.Scopes.Api);
         });
+
+        // every mail with sample data, to see changes to them without sending any
+        app.MapEmailPreviews();
     }
 
     app.Run();

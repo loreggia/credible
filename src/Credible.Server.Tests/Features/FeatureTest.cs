@@ -2,9 +2,9 @@ using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Extensions;
 using Credible.Server.Features.Secrets;
+using Credible.Server.Infrastructure.Email;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -28,6 +28,7 @@ public abstract class FeatureTest : DbContextTest
         services.AddSingleton<LinkGenerator, TestLinkGenerator>();
         services.AddSingleton<TestEmailSender>();
         services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<TestEmailSender>());
+        services.AddSingleton<EmailRenderer>();
 
         services.AddScoped<IFolderService, FolderService>();
         services.AddScoped<IPermissionService, PermissionService>();
