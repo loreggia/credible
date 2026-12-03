@@ -48,7 +48,7 @@ public static class AddClientKey
             var descriptor = new OpenIddictApplicationDescriptor();
             await _applicationManager.PopulateAsync(descriptor, application, cancellationToken);
             var keyInfo = ClientKeys.AddKey(descriptor, key, _timeProvider.GetUtcNow());
-            await _applicationManager.UpdateAsync(application, descriptor, cancellationToken);
+            await ClientKeys.UpdateAsync(_applicationManager, application, descriptor, cancellationToken);
 
             return new ClientKeyResponse(keyInfo, key.HasPrivateKey ? key.ExportPrivateKeyPem() : null);
         }

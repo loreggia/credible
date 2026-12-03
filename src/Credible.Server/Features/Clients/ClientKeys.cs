@@ -55,23 +55,39 @@ public static class ClientKeys
             return ClientKey.Generate();
         }
 
-        ClientKey key;
         try
         {
-            key = ClientKey.Import(publicKey);
+            return ImportPublicKey(publicKey);
         }
         catch (FormatException ex)
         {
             throw ApiException.BadRequest(ex.Message);
         }
+    }
 
-        if (key.HasPrivateKey)
+    /// <summary>
+    /// Saves a changed application, refusing the change when someone else changed the application meanwhile.
+    /// </summary>
+    /// <param name="manager">The application manager.</param>
+    /// <param name="application">The application.</param>
+    /// <param name="descriptor">The changed descriptor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <exception cref="ApiException">The application was changed meanwhile.</exception>
+    public static async Task UpdateAsync(
+        IOpenIddictApplicationManager manager,
+        object application,
+        OpenIddictApplicationDescriptor descriptor,
+        CancellationToken cancellationToken
+    )
+    {
+        try
         {
-            key.Dispose();
-            throw ApiException.BadRequest(PrivateKeyMessage);
+            await manager.UpdateAsync(application, descriptor, cancellationToken);
         }
-
-        return key;
+        catch (OpenIddictExceptions.ConcurrencyException)
+        {
+            throw ApiException.Conflict("The client was changed meanwhile; reload it and try again.");
+        }
     }
 
     /// <summary>
@@ -186,11 +202,7 @@ public static class ClientKeys
 
                 try
                 {
-                    using var key = ClientKey.Import(value);
-                    if (key.HasPrivateKey)
-                    {
-                        context.AddFailure(PrivateKeyMessage);
-                    }
+                    using var key = ImportPublicKey(value);
                 }
                 catch (FormatException ex)
                 {
@@ -202,6 +214,41 @@ public static class ClientKeys
 
     private const string PrivateKeyMessage =
         "This is a private key: paste the public key only, and keep the private key where the client runs.";
+
+    private static ClientKey ImportPublicKey(string text)
+    {
+        // ClientKey refuses RSA private JWKs with a message about the format; here the point is that it's private
+        if (IsPrivateJsonWebKey(text))
+        {
+            throw new FormatException(PrivateKeyMessage);
+        }
+
+        var key = ClientKey.Import(text);
+        if (key.HasPrivateKey)
+        {
+            key.Dispose();
+            throw new FormatException(PrivateKeyMessage);
+        }
+
+        return key;
+    }
+
+    private static bool IsPrivateJsonWebKey(string text)
+    {
+        if (!text.TrimStart().StartsWith('{'))
+        {
+            return false;
+        }
+
+        try
+        {
+            return !string.IsNullOrEmpty(JsonWebKey.Create(text).D);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
 
     private static Dictionary<string, DateTimeOffset> ReadAddedAt(IReadOnlyDictionary<string, JsonElement> properties)
     {

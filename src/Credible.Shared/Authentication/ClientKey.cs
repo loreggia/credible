@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using Microsoft.IdentityModel.Tokens;
@@ -97,12 +98,29 @@ public sealed class ClientKey : IDisposable
     {
         ArgumentNullException.ThrowIfNull(pem);
 
-        if (!PemEncoding.TryFind(pem, out var fields))
+        // OpenSSL writes the curve as an EC PARAMETERS block before an EC private key unless told not to
+        var offset = 0;
+        string label;
+        while (true)
         {
-            throw new FormatException("The key isn't in PEM format.");
+            if (!PemEncoding.TryFind(pem.AsSpan(offset), out var fields))
+            {
+                throw new FormatException(
+                    offset == 0 ? "The key isn't in PEM format." : "The PEM text contains no key."
+                );
+            }
+
+            label = pem.AsSpan(offset)[fields.Label].ToString();
+            var location = fields.Location.GetOffsetAndLength(pem.Length - offset);
+            if (label != "EC PARAMETERS")
+            {
+                pem = pem.Substring(offset + location.Offset, location.Length);
+                break;
+            }
+
+            offset += location.Offset + location.Length;
         }
 
-        var label = pem[fields.Label];
         var hasPrivateKey = label switch
         {
             "PRIVATE KEY" or "EC PRIVATE KEY" or "RSA PRIVATE KEY" => true,
@@ -180,13 +198,18 @@ public sealed class ClientKey : IDisposable
                 case JsonWebAlgorithmsKeyTypes.RSA:
                     if (hasPrivateKey)
                     {
-                        throw new FormatException(
-                            "RSA private keys in JWK format aren't supported; use a PEM private key."
-                        );
+                        throw new FormatException("RSA private keys in JWK format aren't supported.");
+                    }
+
+                    var modulus = Decode(jwk.N, "n");
+                    if (modulus[0] == 0)
+                    {
+                        // RFC 7518 forbids them, and they would change the key's size and thumbprint
+                        throw new FormatException("The JSON Web Key's 'n' has leading zero bytes.");
                     }
 
                     return FromRsa(
-                        RSA.Create(new RSAParameters { Modulus = Decode(jwk.N, "n"), Exponent = Decode(jwk.E, "e") }),
+                        RSA.Create(new RSAParameters { Modulus = modulus, Exponent = Decode(jwk.E, "e") }),
                         hasPrivateKey: false
                     );
 
@@ -296,11 +319,21 @@ public sealed class ClientKey : IDisposable
 
     private static ClientKey FromRsa(RSA rsa, bool hasPrivateKey)
     {
-        if (rsa.KeySize < MinRsaKeySize)
+        // the size of the modulus itself: KeySize counts leading zero bytes
+        var parameters = rsa.ExportParameters(includePrivateParameters: false);
+        var size = new BigInteger(parameters.Modulus, isUnsigned: true, isBigEndian: true).GetBitLength();
+        if (size < MinRsaKeySize)
         {
-            var size = rsa.KeySize;
             rsa.Dispose();
             throw new FormatException($"RSA keys must have at least {MinRsaKeySize} bits; this one has {size}.");
+        }
+
+        // e = 1 would make every message its own signature
+        var exponent = new BigInteger(parameters.Exponent, isUnsigned: true, isBigEndian: true);
+        if (exponent < 3 || exponent.IsEven)
+        {
+            rsa.Dispose();
+            throw new FormatException("The RSA key's public exponent isn't valid; it must be odd and at least 3.");
         }
 
         return new ClientKey(rsa, hasPrivateKey);

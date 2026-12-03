@@ -19,6 +19,12 @@ public static class ClientKeyAuthentication
     public const string UsedAssertionTokenType = "credible_client_assertion";
 
     /// <summary>
+    /// How long a client assertion may be valid at most, counted from when the server receives it; the CLI's assertions
+    /// are valid for 2 minutes, so this leaves room for clocks that differ.
+    /// </summary>
+    public static readonly TimeSpan MaxAssertionLifetime = TimeSpan.FromMinutes(10);
+
+    /// <summary>
     /// Lets clients authenticate with client assertions only (client secrets are refused), and refuses replayed
     /// assertions.
     /// </summary>
@@ -39,8 +45,9 @@ public static class ClientKeyAuthentication
     }
 
     /// <summary>
-    /// Refuses client assertions without a <c>jti</c> and ones that were already used, by recording each used
-    /// assertion as a token entry (hashed <c>client_id</c> and <c>jti</c>; OpenIddict prunes the entries).
+    /// Refuses client assertions without a <c>jti</c>, ones valid for longer than <see cref="MaxAssertionLifetime"/> and
+    /// ones that were already used, by recording each used assertion as a token entry (hashed <c>client_id</c> and
+    /// <c>jti</c>; OpenIddict prunes the entries).
     /// </summary>
     public sealed class RejectReplayedClientAssertions : IOpenIddictServerHandler<ProcessAuthenticationContext>
     {
@@ -72,6 +79,19 @@ public static class ClientKeyAuthentication
                 return;
             }
 
+            // OpenIddict only checks that the assertion hasn't expired; a long-lived one could be replayed once its
+            // entry is pruned, so only short-lived assertions are accepted
+            var now = _timeProvider.GetUtcNow();
+            var expiresAt = principal.GetExpirationDate();
+            if (expiresAt == null || expiresAt.Value - now > MaxAssertionLifetime)
+            {
+                context.Reject(
+                    Errors.InvalidClient,
+                    $"The client assertion must expire within {MaxAssertionLifetime.TotalMinutes:0} minutes."
+                );
+                return;
+            }
+
             // the issuer is the client ID, checked by OpenIddict before this handler
             var referenceId = $"client_assertion:{principal.GetClaim(Claims.Issuer)}:{jti}";
             if (await _tokenManager.FindByReferenceIdAsync(referenceId) != null)
@@ -80,7 +100,6 @@ public static class ClientKeyAuthentication
                 return;
             }
 
-            var now = _timeProvider.GetUtcNow();
             try
             {
                 await _tokenManager.CreateAsync(

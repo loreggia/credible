@@ -235,7 +235,8 @@ or as environment variables (e.g. pipeline secrets), or in an `appsettings.json`
 
 Clients authenticate with a key pair instead of a secret (`private_key_jwt`, RFC 7523): for each token request the CLI
 signs a short-lived client assertion (2 minutes, single use) with the client's private key, and the server only knows
-the public key. A logged assertion is useless once it's used or expired. Client secrets aren't supported.
+the public key. The server refuses an assertion that was already used, or that is valid for longer than 10 minutes, so a
+logged assertion is useless once it's used or expired. Client secrets aren't supported.
 
 - **Creating a client** in the admin UI generates a key pair by default and shows the private key once; store it, e.g.
   as a pipeline secret. To keep the private key out of Credible altogether, create the key pair where the client runs
@@ -251,6 +252,9 @@ the public key. A logged assertion is useless once it's used or expired. Client 
 - **Rotating without downtime:** add a new key under "Manage keys", move the client to it, then remove the old key.
   **Regenerate key** replaces all keys with a new one at once, like a password reset: the old keys stop working right
   away.
+- **Write on Clients means access to every client's secrets:** whoever can add a key to a client can authenticate as
+  it, and the client's own keys keep working, so nothing breaks to give it away. Adding a key is recorded in the audit
+  log; give Write on Clients only to the people who may act as any pipeline.
 
 ### Environments
 

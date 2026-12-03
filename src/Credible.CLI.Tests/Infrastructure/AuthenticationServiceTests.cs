@@ -4,6 +4,7 @@ using Credible.CLI.Api;
 using Credible.CLI.Configuration;
 using Credible.CLI.Infrastructure;
 using Credible.Shared.Authentication;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -108,6 +109,31 @@ public class AuthenticationServiceTests
 
         await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
         await Assert.That(server.Requests).IsEmpty();
+    }
+
+    [Test]
+    public async Task KeyThatIsNeitherPemNorAFile_IsNotLogged()
+    {
+        // e.g. a base64-encoded PEM: the private key itself, so it must not end up in the pipeline's log
+        using var key = ClientKey.Generate();
+        var value = Convert.ToBase64String(Encoding.ASCII.GetBytes(key.ExportPrivateKeyPem()));
+        var logs = new CliTestHost.LogCollector();
+        using var loggerFactory = LoggerFactory.Create(builder => builder.AddProvider(logs));
+        var server = new StubOpenIdServer();
+        var service = new AuthenticationService(
+            Microsoft.Extensions.Options.Options.Create(
+                new AuthenticationOptions { ClientId = "client", ClientKey = value }
+            ),
+            new AuthenticationApiClient(new HttpClient(server) { BaseAddress = new Uri(Authority) }),
+            loggerFactory.CreateLogger<AuthenticationService>(),
+            TimeProvider.System
+        );
+
+        var exception = await Assert.ThrowsAsync<CliException>(service.GetAccessTokenAsync);
+
+        await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
+        await Assert.That(logs.Errors).IsNotEmpty();
+        await Assert.That(string.Join("\n", logs.Errors)).DoesNotContain(value[..20]);
     }
 
     [Test]

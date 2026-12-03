@@ -51,7 +51,7 @@ public static class RegenerateClientKey
             await _applicationManager.PopulateAsync(descriptor, application, cancellationToken);
             ClientKeys.ClearKeys(descriptor);
             var keyInfo = ClientKeys.AddKey(descriptor, key, _timeProvider.GetUtcNow());
-            await _applicationManager.UpdateAsync(application, descriptor, cancellationToken);
+            await ClientKeys.UpdateAsync(_applicationManager, application, descriptor, cancellationToken);
 
             return new ClientKeyResponse(keyInfo, key.ExportPrivateKeyPem());
         }

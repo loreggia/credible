@@ -107,7 +107,10 @@ public class AuthenticationService : IAuthenticationService
         {
             if (!File.Exists(value))
             {
-                _logger.LogError("The client key is neither PEM text nor the path of an existing file: {path}", value);
+                // never log the value: it may be the private key in a form that isn't PEM (base64, quoted, JWK)
+                _logger.LogError(
+                    "The client key is neither PEM text nor the path of an existing file; pass the private key as PEM or the path of a PEM file."
+                );
                 throw new CliException(Globals.ExitCodes.InvalidArgument);
             }
 

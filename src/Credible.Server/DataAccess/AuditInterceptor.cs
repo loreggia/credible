@@ -5,6 +5,7 @@ using Credible.Server.DataAccess.Entities;
 using Credible.Shared.Models.Audit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Credible.Server.DataAccess;
 
@@ -52,6 +53,9 @@ public class AuditInterceptor : SaveChangesInterceptor
                 e.Entity is not AuditEntity
                 && e.State is not (EntityState.Detached or EntityState.Unchanged)
                 && !Attribute.IsDefined(e.Entity.GetType(), typeof(ExcludeFromAuditAttribute))
+                // a used client assertion is recorded on every client login, only to refuse replays
+                && e.Entity
+                    is not OpenIddictEntityFrameworkCoreToken { Type: ClientKeyAuthentication.UsedAssertionTokenType }
             )
             .ToList();
 

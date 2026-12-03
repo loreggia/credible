@@ -84,5 +84,13 @@ public class CreateClientTest : FeatureTest<CreateClient.Handler>
                 Handler.HandleAsync(new CreateClientRequest("Test", key.ExportPrivateKeyPem()))
             )
             .And.HasMessageContaining("private key");
+        // so is an RSA private key as JWK, with the same message rather than one about the format
+        await Assert
+            .ThrowsAsync<ValidationException>(() =>
+                Handler.HandleAsync(
+                    new CreateClientRequest("Test", """{"kty":"RSA","n":"AQAB","e":"AQAB","d":"AQAB"}""")
+                )
+            )
+            .And.HasMessageContaining("paste the public key only");
     }
 }

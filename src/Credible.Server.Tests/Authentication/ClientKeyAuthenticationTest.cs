@@ -153,6 +153,51 @@ public class ClientKeyAuthenticationTest
     }
 
     [Test]
+    public async Task LongLivedAssertion_IsRefused()
+    {
+        using var key = ClientKey.Generate();
+        await CreateClientAsync("client", key);
+
+        var response = await RequestTokenAsync(
+            "client",
+            ClientAssertion.Create(key, "client", Issuer, DateTimeOffset.UtcNow, TimeSpan.FromHours(1))
+        );
+
+        await Assert.That(response.Error).IsEqualTo(Errors.InvalidClient);
+        await Assert.That(response.ErrorDescription).Contains("must expire within");
+        await Assert.That(response.AccessToken).IsNull();
+    }
+
+    [Test]
+    public async Task AssertionWithinTheMaxLifetime_IsAccepted()
+    {
+        using var key = ClientKey.Generate();
+        await CreateClientAsync("client", key);
+
+        var response = await RequestTokenAsync(
+            "client",
+            ClientAssertion.Create(key, "client", Issuer, DateTimeOffset.UtcNow, TimeSpan.FromMinutes(9))
+        );
+
+        await Assert.That(response.AccessToken).IsNotNull();
+    }
+
+    [Test]
+    public async Task ReplayedAssertion_AtTheSameTime_IsAcceptedOnce()
+    {
+        using var key = ClientKey.Generate();
+        await CreateClientAsync("client", key);
+        var assertion = Assertion(key, "client");
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => RequestTokenAsync("client", assertion)));
+
+        await Assert.That(responses.Count(r => r.AccessToken != null)).IsEqualTo(1);
+        await Assert
+            .That(responses.Where(r => r.AccessToken == null).Select(r => r.Error ?? "").Distinct().ToList())
+            .IsEquivalentTo([Errors.InvalidClient]);
+    }
+
+    [Test]
     public async Task WrongAudience_IsRefused()
     {
         using var key = ClientKey.Generate();

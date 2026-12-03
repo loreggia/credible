@@ -166,5 +166,56 @@ public class ClientKeyTest
         await Assert.That(() => ClientKey.Import(rsaPrivateJwk)).Throws<FormatException>();
     }
 
+    [Test]
+    public async Task RsaJsonWebKey_WithAPaddedModulus_IsRefused()
+    {
+        // a 1024-bit key padded to 2048 bits with zero bytes would pass a check of the byte length
+        using var rsa1024 = RSA.Create(1024);
+        var parameters = rsa1024.ExportParameters(includePrivateParameters: false);
+        var padded = new byte[256];
+        parameters.Modulus!.CopyTo(padded, 256 - parameters.Modulus.Length);
+
+        await Assert
+            .That(() => ClientKey.Import($$"""{"kty":"RSA","n":"{{Encode(padded)}}","e":"AQAB"}"""))
+            .Throws<FormatException>()
+            .WithMessageContaining("leading zero");
+    }
+
+    [Test]
+    [Arguments("AQ")] // 1
+    [Arguments("Ag")] // 2
+    [Arguments("AQAA")] // 65536
+    public async Task RsaJsonWebKey_WithAnInvalidExponent_IsRefused(string exponent)
+    {
+        using var rsa = RSA.Create(2048);
+        var modulus = Encode(rsa.ExportParameters(includePrivateParameters: false).Modulus!);
+
+        await Assert
+            .That(() => ClientKey.Import($$"""{"kty":"RSA","n":"{{modulus}}","e":"{{exponent}}"}"""))
+            .Throws<FormatException>()
+            .WithMessageContaining("exponent");
+    }
+
+    [Test]
+    public async Task EcParametersBlock_BeforeTheKey_IsSkipped()
+    {
+        // what `openssl ecparam -name prime256v1 -genkey` writes without -noout
+        using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var pem =
+            "-----BEGIN EC PARAMETERS-----\nBggqhkjOPQMBBw==\n-----END EC PARAMETERS-----\n"
+            + ecdsa.ExportECPrivateKeyPem();
+
+        using var key = ClientKey.ImportPem(pem);
+
+        await Assert.That(key.HasPrivateKey).IsTrue();
+        await Assert.That(key.ExportPublicKeyPem()).IsEqualTo(ecdsa.ExportSubjectPublicKeyInfoPem());
+        await Assert
+            .That(() =>
+                ClientKey.ImportPem("-----BEGIN EC PARAMETERS-----\nBggqhkjOPQMBBw==\n-----END EC PARAMETERS-----")
+            )
+            .Throws<FormatException>()
+            .WithMessageContaining("no key");
+    }
+
     private static string Encode(byte[] bytes) => System.Buffers.Text.Base64Url.EncodeToString(bytes);
 }
