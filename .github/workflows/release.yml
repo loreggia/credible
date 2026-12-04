@@ -155,14 +155,13 @@ jobs:
           dotnet publish ./src/Credible.Server/Credible.Server.csproj -t:PublishContainer
           -p:ContainerRegistry=docker.io -p:ContainerImageTags="\"$TAGS\""
 
-      # Docker Hub shows README-DOCKERHUB.md as the overview of the repository. Editing it needs a token with the
-      # Read, Write & Delete scope, so it's a separate secret from the token that pushes the images.
+      # Docker Hub shows README-DOCKERHUB.md as the overview of the repository (needs the Read, Write & Delete scope)
       - name: Update Docker Hub description
         if: github.ref == 'refs/heads/main'
         uses: peter-evans/dockerhub-description@v5.0.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_DESCRIPTION_TOKEN }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: loreggia/credible
           readme-filepath: ./README-DOCKERHUB.md
 
