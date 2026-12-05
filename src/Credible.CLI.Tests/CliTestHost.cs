@@ -21,12 +21,36 @@ namespace Credible.CLI.Tests;
 /// </summary>
 public sealed class CliTestHost : IDisposable
 {
+    private readonly bool _ownsDirectory = true;
+
     public CliTestHost()
     {
         Environment = new FakeEnvironment(Directory.CreateTempSubdirectory("credible-cli-tests").FullName);
     }
 
+    private CliTestHost(CliTestHost other, string currentDirectory)
+    {
+        _ownsDirectory = false;
+        Api = other.Api;
+        Processes = other.Processes;
+        Logs = other.Logs;
+        Configuration = other.Configuration;
+        Environment = new FakeEnvironment(currentDirectory);
+        foreach (var (name, value) in other.Environment.Variables)
+        {
+            Environment.Variables[name] = value;
+        }
+    }
+
     public FakeApiClient Api { get; } = new();
+
+    public FakeProcessRunner Processes { get; } = new();
+
+    /// <summary>
+    /// A host with the same API, processes, logs and configuration that runs in another directory, e.g. a
+    /// subdirectory of this one; it isn't disposed.
+    /// </summary>
+    public CliTestHost WithCurrentDirectory(string currentDirectory) => new(this, currentDirectory);
 
     public FakeEnvironment Environment { get; }
 
@@ -59,6 +83,7 @@ public sealed class CliTestHost : IDisposable
         services.AddLogging(logging => logging.ClearProviders().AddProvider(Logs));
         services.AddSingleton<IApiClient>(Api);
         services.AddSingleton<ICliEnvironment>(Environment);
+        services.AddSingleton<IProcessRunner>(Processes);
 
         var serviceProvider = services.BuildServiceProvider(true);
         Services = serviceProvider;
@@ -71,7 +96,10 @@ public sealed class CliTestHost : IDisposable
     public void Dispose()
     {
         (Services as IDisposable)?.Dispose();
-        Directory.Delete(Environment.CurrentDirectory, recursive: true);
+        if (_ownsDirectory)
+        {
+            Directory.Delete(Environment.CurrentDirectory, recursive: true);
+        }
     }
 
     public sealed class FakeEnvironment(string currentDirectory) : ICliEnvironment
@@ -79,8 +107,6 @@ public sealed class CliTestHost : IDisposable
         public string CurrentDirectory { get; } = currentDirectory;
 
         public Dictionary<string, string?> Variables { get; } = new();
-
-        public List<(string Name, string? Value, EnvironmentVariableTarget Target)> SetVariables { get; } = [];
 
         /// <summary>
         /// Everything written to stdout; <see cref="MemoryStream.ToArray"/> still works after the command closed it.
@@ -90,9 +116,6 @@ public sealed class CliTestHost : IDisposable
         public string? GetEnvironmentVariable(string name) => Variables.GetValueOrDefault(name);
 
         public Stream OpenStandardOutput() => Stdout;
-
-        public void SetEnvironmentVariable(string name, string? value, EnvironmentVariableTarget target) =>
-            SetVariables.Add((name, value, target));
     }
 
     public sealed class FakeApiClient : IApiClient
@@ -355,6 +378,58 @@ public sealed class CliTestHost : IDisposable
             );
         }
 
+        /// <summary>
+        /// The bulk reads, see <see cref="GetSecretValuesAsync"/>.
+        /// </summary>
+        public List<GetSecretValuesRequest> ValuesRequests { get; } = [];
+
+        /// <summary>
+        /// The paths of revoked secrets.
+        /// </summary>
+        public HashSet<string> Revoked { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Reads each secret like <see cref="GetSecretValueAsync"/>, with an error item instead of an exception.
+        /// </summary>
+        public async Task<GetSecretValuesResponse> GetSecretValuesAsync(
+            GetSecretValuesRequest request,
+            CancellationToken ct = default
+        )
+        {
+            ThrowIfError();
+            ValuesRequests.Add(request);
+            var items = new List<SecretValueItem>();
+            foreach (var secret in request.Secrets)
+            {
+                if (Revoked.Contains(secret.Path))
+                {
+                    items.Add(
+                        new SecretValueItem(secret.Path, null, SecretValueError.Gone, $"{secret.Path} is revoked.")
+                    );
+                    continue;
+                }
+
+                try
+                {
+                    var value = await GetSecretValueAsync(secret.Path, request.Environment, secret.Version, ct);
+                    items.Add(
+                        new SecretValueItem(secret.Path, value.Value)
+                        {
+                            Kind = value.Kind,
+                            Uid = value.Uid,
+                            Expiry = value.Expiry,
+                        }
+                    );
+                }
+                catch (ApiRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+                {
+                    items.Add(new SecretValueItem(secret.Path, null, SecretValueError.NotFound, ex.Message));
+                }
+            }
+
+            return new GetSecretValuesResponse(items);
+        }
+
         public Task<bool> TestConnectionAsync(CancellationToken ct = default)
         {
             ThrowIfError();
@@ -369,6 +444,30 @@ public sealed class CliTestHost : IDisposable
             {
                 throw Error;
             }
+        }
+    }
+
+    /// <summary>
+    /// Records the commands of <c>run</c> instead of starting them.
+    /// </summary>
+    public sealed class FakeProcessRunner : IProcessRunner
+    {
+        public List<(
+            IReadOnlyList<string> Command,
+            IReadOnlyDictionary<string, string> Environment,
+            string Directory
+        )> Runs { get; } = [];
+
+        public int ExitCode { get; set; }
+
+        public Task<int> RunAsync(
+            IReadOnlyList<string> command,
+            IReadOnlyDictionary<string, string> environment,
+            string workingDirectory
+        )
+        {
+            Runs.Add((command, environment, workingDirectory));
+            return Task.FromResult(ExitCode);
         }
     }
 

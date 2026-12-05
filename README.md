@@ -255,6 +255,68 @@ or as environment variables (e.g. pipeline secrets), or in an `appsettings.json`
 | `--client-id`   | `Credible__Authentication__ClientId`              |
 | `--client-key`  | `Credible__Authentication__ClientKey`             |
 | `--environment` | `Credible__Environment` or `CREDIBLE_ENVIRONMENT` |
+| `--manifest`    | `CREDIBLE_MANIFEST`                               |
+
+The server and the environment can also come from the project's `credible.json` (see below): options win over
+environment variables, which win over `credible.json`, which wins over `appsettings.json`. The CLI reuses its access
+token until shortly before it expires, so a command that makes several requests authenticates once.
+
+### Project secrets: `credible.json`, `run`, `export` and `pull`
+
+A project lists the secrets it needs in a `credible.json` at its root. It's meant to be committed: it holds the
+secrets' paths, not their values. The CLI uses the first `credible.json` in the current directory and its parents, or
+the file of `--manifest` (`-m`) or `CREDIBLE_MANIFEST`. A manifest that can't be read fails every command with exit
+code 2.
+
+```jsonc
+{
+  "server": "https://credible.example.com", // optional
+  "environment": "dev", // optional
+  // environment variables for run and export: name -> secret path
+  "env": { "ConnectionStrings__Db": "MyApp/Db", "API_KEY": "MyApp/ApiKey" },
+  // file secrets for pull, paths relative to credible.json
+  "files": [{ "secret": "MyApp/cert.pfx", "path": "certs/app.pfx" }],
+  // transforms for pull: file is written, source (default: file) is transformed
+  "transforms": [{ "transform": "MyApp/appsettings", "file": "appsettings.Local.json", "source": "appsettings.json" }],
+}
+```
+
+`run` and `export` read all the secrets of `env`, plus those of `--env NAME=Folder/Secret` (repeatable; it wins over
+an entry of the same name), in one request. If one of them can't be read, every problem is listed and nothing is
+started or written; the exit code is the first one's (e.g. 30 for a missing secret, 32 for a revoked one).
+`--fail-on-expired` fails for an expired value, as with `secret get`.
+
+`credible run [--env NAME=path ...] -- <command> [args]` starts the command with the secrets added to its
+environment, passes stdin, stdout and stderr through, and exits with the command's exit code (127 if it can't be
+started). Ctrl+C goes to the command, and `run` waits for it to stop. For example `credible run -- dotnet run`,
+`credible run -- npm run dev` or `credible run -- ./gradlew bootRun`.
+
+`credible export [--format <format>] [--out <file>] [--env NAME=path ...]` writes all the secrets at once:
+
+| Format                | Output                                                                                        |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `dotenv` (default)    | `.env` lines, `NAME="value"`                                                                  |
+| `shell`               | `export NAME='value'` statements, e.g. for `eval "$(credible export -f shell)"`               |
+| `json`                | A JSON object of names and values                                                             |
+| `properties`          | A Java `.properties` file (non-ASCII characters as `\uXXXX`)                                  |
+| `github`              | Masks the values in the job log and adds them to `$GITHUB_ENV`, for the following steps       |
+| `azure`               | Sets secret Azure DevOps pipeline variables                                                   |
+| `teamcity`            | Sets `env.NAME` parameters of the TeamCity build; masked only if they are password parameters |
+| `dotnet-user-secrets` | Merges them into the project's .NET user secrets, with `__` in names as `:`                   |
+
+`--out` writes a file instead of stdout (`dotenv`, `shell`, `json`, `properties`); on Linux and macOS only the current
+user can read it. Keep such files out of git. `dotenv`, `shell` and the pipeline formats need names of letters, digits
+and underscores; `json`, `properties` and `dotnet-user-secrets` take any name, e.g. `spring.datasource.password`.
+`dotnet-user-secrets` writes `%APPDATA%\Microsoft\UserSecrets\<id>\secrets.json` (Windows) or
+`~/.microsoft/usersecrets/<id>/secrets.json`, with the `UserSecretsId` of the project file in the current directory or
+of `--user-secrets-id`, keeping the file's other entries.
+
+`credible pull [--dry-run]` writes the files of `files` and runs the transforms of `transforms`, e.g. when deploying or
+setting up a checkout. `--dry-run` lists what it would write. Like `secret get-file`, it writes the files with the
+permissions of the umask (usually readable by everyone on Linux and macOS), so a service running as another user can
+read them; to keep them to the current user, run it with `umask 077`, e.g. `(umask 077 && credible pull)`. A file secret
+always replaces the file, so it gets these permissions each time; a transform's output that already exists keeps its
+own.
 
 ### Client keys
 
@@ -287,7 +349,7 @@ Environments (e.g. `development`, `staging`, `production`) are managed in the ad
 on Environments to change them, and everyone can list them. `environment list` writes their names, one per line.
 
 A secret has a default value and can override it per environment, e.g. a different connection string in
-`production`. `--environment` (`-e`) picks the environment whose values `secret get`, `secret set-env-var` and
+`production`. `--environment` (`-e`) picks the environment whose values `secret get`, `run`, `export`, `pull` and
 `transform` (for its placeholders) read: the environment's override if the secret has one, else the default value.
 Without it, the default values are read. An unknown environment name fails like a missing secret.
 
@@ -309,13 +371,14 @@ A secret holds either a text value or a file (e.g. a certificate); both can be o
 
 `secret get --secret <path> [--format <format>] [--variable <name>]` outputs a secret's value:
 
-| Format          | Output                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------ |
-| `raw` (default) | The value on stdout                                                                        |
-| `github`        | Masks the value in the job log and adds it to `$GITHUB_ENV`, for the following steps       |
-| `azure`         | Sets a secret Azure DevOps pipeline variable (`##vso[task.setvariable ...;issecret=true]`) |
-| `dotenv`        | A `.env` line, `NAME="value"`                                                              |
-| `shell`         | An `export NAME='value'` statement, e.g. for `eval "$(credible secret get ...)"`           |
+| Format          | Output                                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| `raw` (default) | The value on stdout                                                                            |
+| `github`        | Masks the value in the job log and adds it to `$GITHUB_ENV`, for the following steps           |
+| `azure`         | Sets a secret Azure DevOps pipeline variable (`##vso[task.setvariable ...;issecret=true]`)     |
+| `dotenv`        | A `.env` line, `NAME="value"`                                                                  |
+| `shell`         | An `export NAME='value'` statement, e.g. for `eval "$(credible secret get ...)"`               |
+| `teamcity`      | Sets the `env.NAME` parameter of the TeamCity build; masked only if it is a password parameter |
 
 Every format except `raw` needs `--variable`.
 
@@ -338,17 +401,13 @@ revocation can be undone. The history keeps which versions were revoked; those c
 
 The default value and each override can have an expiry date, so rotations aren't missed. An expired value is still
 served: the response says when it expires (also in the `X-Credible-Expires-At` and `X-Credible-Expired` headers), and
-`secret get`, `secret get-file` and `secret set-env-var` print a warning to stderr for a value that expires within
+`secret get`, `secret get-file`, `run`, `export` and `pull` print a warning to stderr for a value that expires within
 `Credible:Secrets:ExpiryWarningDays` or has expired, e.g. `WARN Apps/Db expires in 6 days.`. Pass `--fail-on-expired`
 to exit with code 33 instead for an expired value. With `Credible:Secrets:BlockExpired` the server refuses expired
 values like revoked ones. Once a day the server mails the folder's writers (or
 `Credible:Secrets:ExpiryNotificationRecipients`) when a value starts to expire soon and when it has expired, once
 each; changing the expiry starts over. The admin UI shows the expiry in the folder view, can list only the values
 that expire soon, and the home page lists them across the folders you can read.
-
-`secret set-env-var --secret <path> --variable <name> [--user | --system]` sets an environment variable of the
-current user or the system (Windows only). Without `--user` or `--system` it's only set for the CLI process itself,
-so in pipelines use `secret get` with the `github` or `azure` format instead.
 
 Files used to be attached to secrets. When upgrading, a secret without a value and with exactly one file becomes
 a file secret with the same name. Every other file becomes a file secret of its own in the same folder, named after
@@ -420,22 +479,23 @@ Except for `JSON`, which re-serializes the document, the handlers keep the rest 
 
 Errors are written to stderr, and the exit code tells a pipeline what went wrong:
 
-| Code | Meaning                                                                      |
-| ---- | ---------------------------------------------------------------------------- |
-| 0    | Success                                                                      |
-| 1    | Unknown error                                                                |
-| 2    | Invalid arguments                                                            |
-| 10   | Could not connect to the server (unreachable, TLS error, timeout)            |
-| 11   | Authentication failed (wrong client ID or secret, or the token was rejected) |
-| 12   | Permission denied (no access to the folder, or not for the environment)      |
-| 13   | The server rejected or failed the request                                    |
-| 20   | File not found (the input file of `transform`)                               |
-| 21   | The transform failed                                                         |
-| 22   | Transform not found                                                          |
-| 30   | Secret not found (or it has no value for the environment)                    |
-| 31   | Folder not found (or not readable)                                           |
-| 32   | The secret's value is revoked                                                |
-| 33   | The secret's value has expired (with `--fail-on-expired`)                    |
+| Code | Meaning                                                                              |
+| ---- | ------------------------------------------------------------------------------------ |
+| 0    | Success                                                                              |
+| 1    | Unknown error                                                                        |
+| 2    | Invalid arguments                                                                    |
+| 10   | Could not connect to the server (unreachable, TLS error, timeout)                    |
+| 11   | Authentication failed (wrong client ID or secret, or the token was rejected)         |
+| 12   | Permission denied (no access to the folder, or not for the environment)              |
+| 13   | The server rejected or failed the request                                            |
+| 20   | File not found (the input file of `transform` or `pull`)                             |
+| 21   | The transform failed                                                                 |
+| 22   | Transform not found                                                                  |
+| 30   | Secret not found (or it has no value for the environment)                            |
+| 31   | Folder not found (or not readable)                                                   |
+| 32   | The secret's value is revoked                                                        |
+| 33   | The secret's value has expired (with `--fail-on-expired`)                            |
+| 127  | The command of `run` could not be started (otherwise `run` exits with its exit code) |
 
 ### Pipeline examples
 

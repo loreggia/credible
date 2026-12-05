@@ -4,6 +4,7 @@ using Credible.CLI.Api;
 using Credible.CLI.Commands;
 using Credible.CLI.Commands.Secret;
 using Credible.CLI.Configuration;
+using Credible.CLI.Manifest;
 using Credible.Shared.Transport;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -70,7 +71,12 @@ public class Program
             return Globals.ExitCodes.InvalidArgument;
         }
 
-        return await parseResult.InvokeAsync();
+        // run waits for its command after Ctrl+C (which the command gets as well) instead of being cancelled
+        var configuration =
+            parseResult.CommandResult.Command is RunCommand
+                ? new InvocationConfiguration { ProcessTerminationTimeout = null }
+                : null;
+        return await parseResult.InvokeAsync(configuration);
     }
 
     /// <summary>
@@ -91,8 +97,13 @@ public class Program
                 .AddCustomConsole();
         });
 
+        // the project's credible.json, whose server and environment become configuration before the options are bound
+        ManifestConfigurationSource.Insert(configurationManager);
+        services.AddSingleton<IManifestProvider, ManifestProvider>();
+
         services
             .AddOptions<ServerOptions>()
+            .Configure<IManifestProvider>((_, manifest) => manifest.Get())
             .BindConfiguration(ServerOptions.Section)
             .Configure(
                 (ServerOptions options, IConfiguration configuration) =>
@@ -109,12 +120,14 @@ public class Program
         services
             .AddOptions<EnvironmentOptions>()
             .Configure(
-                (EnvironmentOptions options, IConfiguration configuration) =>
+                (EnvironmentOptions options, IConfiguration configuration, IManifestProvider manifest) =>
                 {
+                    manifest.Get();
                     options.Name = new[]
                     {
                         configuration[EnvironmentOptions.Key],
                         configuration[EnvironmentOptions.Variable],
+                        configuration[EnvironmentOptions.ManifestKey],
                     }.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
                 }
             );
@@ -136,10 +149,10 @@ public class Program
             .AddHttpMessageHandler<TransportHandler>();
 
         services.AddSingleton<ICliEnvironment, CliEnvironment>();
+        services.AddSingleton<IProcessRunner, ProcessRunner>();
 
         services.AddSingleton<GetSecretCommand.GetSecretAction>();
         services.AddSingleton<GetSecretFileCommand.GetSecretFileAction>();
-        services.AddSingleton<SetEnvVarCommand.SetEnvVarAction>();
         services.AddSingleton<SecretVersionsCommand.SecretVersionsAction>();
         services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
         services.AddSingleton<TransformCommand.TransformAction>();
@@ -148,12 +161,18 @@ public class Program
         services.AddSingleton<ListCommands.ListSecretsAction>();
         services.AddSingleton<ListCommands.ListTransformsAction>();
         services.AddSingleton<SearchCommand.SearchAction>();
+        services.AddSingleton<RunCommand.RunAction>();
+        services.AddSingleton<ExportCommand.ExportAction>();
+        services.AddSingleton<PullCommand.PullAction>();
     }
 
     public static RootCommand CreateRootCommand(IServiceProvider serviceProvider)
     {
         var rootCommand = new RootCommand("Credible CLI")
         {
+            new RunCommand(serviceProvider),
+            new ExportCommand(serviceProvider),
+            new PullCommand(serviceProvider),
             new SecretCommand(serviceProvider),
             new FolderCommand(serviceProvider),
             new EnvironmentCommand(serviceProvider),
@@ -165,6 +184,7 @@ public class Program
             new EnvironmentOption(serviceProvider),
             new ClientIdOption(serviceProvider),
             new ClientKeyOption(serviceProvider),
+            new ManifestOption(serviceProvider),
         };
 
         rootCommand.SetAction(_ =>
@@ -183,7 +203,7 @@ public class Program
     }
 }
 
-internal static class Extensions
+public static class Extensions
 {
     public static IHttpClientBuilder UseServerUrl(this IHttpClientBuilder builder)
     {
@@ -191,7 +211,22 @@ internal static class Extensions
             (sp, client) =>
             {
                 var serverUrl = sp.GetRequiredService<IOptions<ServerOptions>>().Value.Url;
-                client.BaseAddress = new Uri(serverUrl);
+                if (
+                    !Uri.TryCreate(serverUrl, UriKind.Absolute, out var baseAddress)
+                    || (baseAddress.Scheme != Uri.UriSchemeHttps && baseAddress.Scheme != Uri.UriSchemeHttp)
+                )
+                {
+                    throw new CliException(
+                        Globals.ExitCodes.InvalidArgument,
+                        logMessage: true,
+                        string.IsNullOrEmpty(serverUrl)
+                            ? $"No server URL: pass {Globals.GlobalOptions.Server}, set Credible__Server__Url, or add "
+                                + $"\"server\" to {ProjectManifest.FileName}."
+                            : $"The server URL '{serverUrl}' is not an http(s) URL, e.g. https://credible.example.com."
+                    );
+                }
+
+                client.BaseAddress = baseAddress;
             }
         );
     }

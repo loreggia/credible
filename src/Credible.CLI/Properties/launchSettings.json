@@ -15,9 +15,9 @@
       "commandName": "Project",
       "commandLineArgs": "tc -s https://localhost:5000"
     },
-    "SetEnvVar": {
+    "Export": {
       "commandName": "Project",
-      "commandLineArgs": "s var -var x -s testfolder/testsecret",
+      "commandLineArgs": "export --env DB=testfolder/testsecret",
       "environmentVariables": {
         "Credible__Server__Url": "https://localhost:5000"
       }

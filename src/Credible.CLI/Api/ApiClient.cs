@@ -129,6 +129,20 @@ public class ApiClient : IApiClient
             ct
         );
 
+    public async Task<GetSecretValuesResponse> GetSecretValuesAsync(
+        GetSecretValuesRequest request,
+        CancellationToken ct = default
+    )
+    {
+        using var response = await _httpClient.PostAsJsonAsync(
+            "/api/v1/Secrets/Values",
+            request,
+            GeneratedJsonContext.Default.GetSecretValuesRequest,
+            ct
+        );
+        return await ReadAsync(response, GeneratedJsonContext.Default.GetSecretValuesResponse, ct);
+    }
+
     public async Task<IReadOnlyList<SecretVersionListItem>> GetSecretVersionsAsync(
         Guid secretUid,
         string? environment,

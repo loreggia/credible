@@ -16,17 +16,18 @@ public static class Globals
     {
         public const string Environment = "environment";
         public const string EnvironmentAlias = "env";
+        public const string Export = "export";
         public const string Folder = "folder";
         public const string GetSecret = "get";
         public const string GetSecretFile = "get-file";
         public const string List = "list";
         public const string ListAlias = "ls";
+        public const string Pull = "pull";
+        public const string Run = "run";
         public const string Search = "search";
         public const string Secret = "secret";
         public const string SecretVersions = "versions";
         public const string SecretAlias = "s";
-        public const string SetEnvVar = "set-env-var";
-        public const string SetEnvVarAlias = "var";
         public const string TestConnection = "test-connection";
         public const string TestConnectionAlias = "tc";
         public const string Transform = "transform";
@@ -50,6 +51,11 @@ public static class Globals
         public const int FolderNotFound = 31;
         public const int SecretRevoked = 32;
         public const int SecretExpired = 33;
+
+        /// <summary>
+        /// The command of <c>run</c> could not be started, e.g. it doesn't exist (as in POSIX shells).
+        /// </summary>
+        public const int CommandNotStarted = 127;
     }
 
     public static class GlobalOptions
@@ -60,6 +66,8 @@ public static class Globals
         public const string ClientKeyAlias = "-ck";
         public const string Environment = "--environment";
         public const string EnvironmentAlias = "-e";
+        public const string Manifest = "--manifest";
+        public const string ManifestAlias = "-m";
         public const string Server = "--server";
         public const string ServerAlias = "-s";
         public const string Verbose = "--verbose";

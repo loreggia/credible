@@ -1,10 +1,11 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Credible.CLI.Commands.Secret;
 
 /// <summary>
-/// Formats a secret value for the output formats of <see cref="GetSecretCommand"/>.
+/// Formats a secret value for the output formats of <see cref="GetSecretCommand"/> and <see cref="ExportCommand"/>.
 /// </summary>
 public static partial class SecretOutput
 {
@@ -13,8 +14,96 @@ public static partial class SecretOutput
     public const string AzureDevOps = "azure";
     public const string DotEnv = "dotenv";
     public const string Shell = "shell";
+    public const string TeamCity = "teamcity";
+    public const string Json = "json";
+    public const string Properties = "properties";
+    public const string DotNetUserSecrets = "dotnet-user-secrets";
 
-    public static readonly string[] Formats = [Raw, GitHub, AzureDevOps, DotEnv, Shell];
+    /// <summary>
+    /// The formats of <c>secret get</c>.
+    /// </summary>
+    public static readonly string[] Formats = [Raw, GitHub, AzureDevOps, DotEnv, Shell, TeamCity];
+
+    /// <summary>
+    /// A TeamCity service message that sets the environment variable of the following build steps, see
+    /// https://www.jetbrains.com/help/teamcity/service-messages.html#Adding+or+Changing+a+Build+Parameter. TeamCity
+    /// only masks the value in the build log if the parameter is defined as a password parameter.
+    /// </summary>
+    public static string TeamCityParameter(string name, string value) =>
+        $"##teamcity[setParameter name='env.{EscapeTeamCity(name)}' value='{EscapeTeamCity(value)}']\n";
+
+    /// <summary>
+    /// A line of a Java <c>.properties</c> file. Characters outside printable ASCII are written as <c>\uXXXX</c>,
+    /// since <c>.properties</c> files are read as ISO-8859-1 by default.
+    /// </summary>
+    public static string PropertiesLine(string name, string value) =>
+        $"{EscapeProperties(name, isKey: true)}={EscapeProperties(value, isKey: false)}\n";
+
+    private static string EscapeTeamCity(string value)
+    {
+        var builder = new StringBuilder(value.Length);
+        foreach (var c in value)
+        {
+            builder.Append(
+                c switch
+                {
+                    '|' => "||",
+                    '\'' => "|'",
+                    '\n' => "|n",
+                    '\r' => "|r",
+                    '[' => "|[",
+                    ']' => "|]",
+                    '\u0085' => "|x",
+                    '\u2028' => "|l",
+                    '\u2029' => "|p",
+                    _ => c.ToString(),
+                }
+            );
+        }
+
+        return builder.ToString();
+    }
+
+    private static string EscapeProperties(string value, bool isKey)
+    {
+        var builder = new StringBuilder(value.Length);
+        foreach (var c in value)
+        {
+            switch (c)
+            {
+                case '\\':
+                    builder.Append(@"\\");
+                    break;
+                case '\n':
+                    builder.Append(@"\n");
+                    break;
+                case '\r':
+                    builder.Append(@"\r");
+                    break;
+                case '\t':
+                    builder.Append(@"\t");
+                    break;
+                case '\f':
+                    builder.Append(@"\f");
+                    break;
+                // the separators and comment characters of a key, and the leading space of a value, which would be
+                // skipped
+                case ' ' when isKey || builder.Length == 0:
+                case '=' or ':' when isKey:
+                case '#' or '!' when isKey || builder.Length == 0:
+                    builder.Append('\\').Append(c);
+                    break;
+                case < ' ' or > '~':
+                    builder.Append(@"\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                    break;
+                default:
+                    builder.Append(c);
+                    break;
+            }
+        }
+
+        return builder.ToString();
+    }
 
     /// <summary>
     /// Whether the name can be used as an environment/pipeline variable name in every format.

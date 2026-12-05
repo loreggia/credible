@@ -24,7 +24,7 @@ public sealed class GetSecretFileCommand : Command
     public GetSecretFileCommand(IServiceProvider serviceProvider)
         : base(Globals.Commands.GetSecretFile, "Downloads the file of a file secret")
     {
-        Add(SetEnvVarCommand.SecretOption);
+        Add(GetSecretCommand.SecretOption);
         Add(FileOption);
         Add(OutOption);
         Add(GetSecretCommand.VersionOption);
@@ -58,7 +58,7 @@ public sealed class GetSecretFileCommand : Command
 
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
-            var secretPath = parseResult.GetRequiredValue(SetEnvVarCommand.SecretOption);
+            var secretPath = parseResult.GetRequiredValue(GetSecretCommand.SecretOption);
             var outPath = parseResult.GetValue(OutOption);
             var environment = _options.Value.Name;
             var version = parseResult.GetValue(GetSecretCommand.VersionOption);
@@ -89,25 +89,7 @@ public sealed class GetSecretFileCommand : Command
             }
 
             var targetPath = SecretFileTarget.GetOutputPath(file.FileName, outPath, _environment.CurrentDirectory);
-            Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
-
-            // download next to the target first, so a failed download doesn't leave a broken or truncated file
-            var partialPath = $"{targetPath}.{Guid.NewGuid():N}.partial";
-            try
-            {
-                await using (var stream = new FileStream(partialPath, FileMode.CreateNew, FileAccess.Write))
-                {
-                    await _apiClient.DownloadSecretFileAsync(secret.Uid, environment, version, stream, ct);
-                }
-                File.Move(partialPath, targetPath, overwrite: true);
-            }
-            finally
-            {
-                if (File.Exists(partialPath))
-                {
-                    File.Delete(partialPath);
-                }
-            }
+            await SecretFileTarget.DownloadAsync(_apiClient, secret.Uid, environment, version, targetPath, ct);
 
             _logger.LogInformation(
                 "Saved file {file} of secret {name} to {path}.",
