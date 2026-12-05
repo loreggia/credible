@@ -1,0 +1,8 @@
+name: "credible"
+
+query-filters:
+  # The API authenticates with bearer tokens only (ApiController accepts only the OpenIddict validation scheme), so a
+  # browser can't send credentials for it on its own and there is nothing to forge. The cookie-authenticated Identity
+  # pages and the authorize endpoint validate antiforgery tokens themselves.
+  - exclude:
+      id: cs/web/missing-token-validation
