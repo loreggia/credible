@@ -2,9 +2,14 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
+    <!-- The executable is `credible` (credible.exe on Windows); the namespaces stay Credible.CLI -->
+    <AssemblyName>credible</AssemblyName>
+    <RootNamespace>Credible.CLI</RootNamespace>
     <PublishAot>true</PublishAot>
     <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- No ICU needed, so the binary also runs in minimal images and CI containers without libicu -->
+    <InvariantGlobalization>true</InvariantGlobalization>
     <!--<VerifyReferenceAotCompatibility>true</VerifyReferenceAotCompatibility>-->
   </PropertyGroup>
 
@@ -13,8 +18,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- For local runs; the released CLI is the executable alone (the defaults are in Program.ConfigureServices) -->
     <Content Include="appsettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
     </Content>
   </ItemGroup>
 

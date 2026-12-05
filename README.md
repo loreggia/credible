@@ -218,9 +218,29 @@ until the server restarts.
 
 ## CLI
 
-Download the CLI package for your platform from the [Releases](https://github.com/loreggia/credible/releases) page
-(`credible-cli-<os>-<arch>.zip`, a single executable) and run `./Credible.CLI`. `--help` lists the commands and their
-options, e.g. `./Credible.CLI secret get --help`.
+The CLI is a single executable, `credible`. Install it with the install script, which downloads the release for your
+platform, checks it against the release's `checksums.txt` and puts it in `~/.local/bin` (Linux, macOS) or
+`%LOCALAPPDATA%\Programs\credible` (Windows):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/loreggia/credible/main/scripts/install/install.sh | sh
+```
+
+```powershell
+irm https://raw.githubusercontent.com/loreggia/credible/main/scripts/install/install.ps1 | iex
+```
+
+The scripts take a version and a directory (`sh -s -- --version 1.2.0 --dir /usr/local/bin`; `-Version` and
+`-InstallDir` in PowerShell, which also takes `-AddToPath`), or the environment variables `CREDIBLE_VERSION` and
+`CREDIBLE_INSTALL_DIR`. On GitHub Actions and Azure DevOps they add the directory to the `PATH` of the next steps.
+
+Or download the archive for your platform from the [Releases](https://github.com/loreggia/credible/releases) page:
+`credible-cli-<os>-<arch>.tar.gz` for `linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64`, and
+`credible-cli-win-x64.zip`. The Docker image [`loreggia/credible-cli`](https://hub.docker.com/r/loreggia/credible-cli)
+(amd64 and arm64) has `credible` as its entrypoint, and also works on musl-based distributions such as Alpine, which
+the binaries don't support.
+
+`credible --help` lists the commands and their options, e.g. `credible secret get --help`.
 
 `test-connection` checks the server URL and the client's credentials.
 
@@ -295,7 +315,7 @@ A secret holds either a text value or a file (e.g. a certificate); both can be o
 | `github`        | Masks the value in the job log and adds it to `$GITHUB_ENV`, for the following steps       |
 | `azure`         | Sets a secret Azure DevOps pipeline variable (`##vso[task.setvariable ...;issecret=true]`) |
 | `dotenv`        | A `.env` line, `NAME="value"`                                                              |
-| `shell`         | An `export NAME='value'` statement, e.g. for `eval "$(./Credible.CLI secret get ...)"`     |
+| `shell`         | An `export NAME='value'` statement, e.g. for `eval "$(credible secret get ...)"`           |
 
 Every format except `raw` needs `--variable`.
 
@@ -422,17 +442,16 @@ Errors are written to stderr, and the exit code tells a pipeline what went wrong
 GitHub Actions, with the client's credentials in repository secrets:
 
 ```yaml
+- name: Install the Credible CLI
+  run: curl -fsSL https://raw.githubusercontent.com/loreggia/credible/main/scripts/install/install.sh | sh
 - name: Get secrets
   env:
     Credible__Server__Url: https://credible.example.com
     Credible__Authentication__ClientId: ${{ secrets.CREDIBLE_CLIENT_ID }}
     Credible__Authentication__ClientKey: ${{ secrets.CREDIBLE_CLIENT_KEY }} # the private key's PEM
   run: |
-    curl -sSfL -o credible.zip https://github.com/loreggia/credible/releases/latest/download/credible-cli-linux-x64-aot.zip
-    unzip -q credible.zip
-    CLI=./credible-cli-linux-x64-aot/Credible.CLI
-    $CLI secret get --secret Apps/Web/DbPassword --format github --variable DB_PASSWORD
-    $CLI transform -t appsettings -f ./publish/appsettings.json
+    credible secret get --secret Apps/Web/DbPassword --format github --variable DB_PASSWORD
+    credible transform -t appsettings -f ./publish/appsettings.json
 - name: Deploy
   run: ./deploy.sh # DB_PASSWORD is set, and masked in the log
 ```
@@ -445,10 +464,9 @@ path is passed:
   name: clientKey
   inputs:
     secureFile: client-key.pem
-- script: |
-    curl -sSfL -o credible.zip https://github.com/loreggia/credible/releases/latest/download/credible-cli-linux-x64-aot.zip
-    unzip -q credible.zip
-    ./credible-cli-linux-x64-aot/Credible.CLI secret get --secret Apps/Web/DbPassword --format azure --variable DbPassword
+- script: curl -fsSL https://raw.githubusercontent.com/loreggia/credible/main/scripts/install/install.sh | sh
+  displayName: Install the Credible CLI
+- script: credible secret get --secret Apps/Web/DbPassword --format azure --variable DbPassword
   displayName: Get secrets
   env:
     Credible__Server__Url: https://credible.example.com

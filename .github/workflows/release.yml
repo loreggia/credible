@@ -1,9 +1,10 @@
 name: "release"
 
-# After CI passes, publishes every push to main as a prerelease (Docker image X.Y.Z-preview.0.N and edge, binaries as
-# artifacts of the run) and every version tag vX.Y.Z as a release (Docker image X.Y.Z, X.Y, X and latest, and a GitHub
-# release with the binaries and the version's section of CHANGELOG.md). The version comes from MinVer
-# (Directory.Build.props). A tag with a prerelease suffix (v1.2.0-rc.1) only gets its own Docker tag and a GitHub prerelease.
+# After CI passes, publishes every push to main as a prerelease (Docker images X.Y.Z-preview.0.N and edge, binaries and
+# checksums.txt as artifacts of the run) and every version tag vX.Y.Z as a release (Docker images X.Y.Z, X.Y, X and
+# latest, and a GitHub release with the binaries, checksums.txt and the version's section of CHANGELOG.md). The version
+# comes from MinVer (Directory.Build.props). A tag with a prerelease suffix (v1.2.0-rc.1) only gets its own Docker tags
+# and a GitHub prerelease.
 on:
   push:
     branches: [main]
@@ -30,6 +31,7 @@ jobs:
     outputs:
       version: ${{ steps.minver.outputs.version }}
       prerelease: ${{ steps.minver.outputs.prerelease }}
+      image-tags: ${{ steps.tags.outputs.tags }}
 
     steps:
       - uses: actions/checkout@v7
@@ -50,6 +52,24 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "prerelease=$([[ "$version" == *-* ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
+      # The tags of the Docker images, separated by ';'
+      - name: Image tags
+        id: tags
+        env:
+          VERSION: ${{ steps.minver.outputs.version }}
+          PRERELEASE: ${{ steps.minver.outputs.prerelease }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            tags="$VERSION;edge"
+          elif [[ "$PRERELEASE" == true ]]; then
+            tags="$VERSION"
+          else
+            IFS=. read -r major minor _ <<< "$VERSION"
+            tags="$VERSION;$major.$minor;$major;latest"
+          fi
+          echo "Tags: $tags"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+
       - name: Check the tag
         if: github.ref_type == 'tag'
         env:
@@ -68,7 +88,7 @@ jobs:
           VERSION: ${{ steps.minver.outputs.version }}
         run: ./scripts/Get-ReleaseNotes.ps1 -Version $env:VERSION
 
-  binaries:
+  server-binaries:
     needs: [ci, version]
     runs-on: ubuntu-latest
     env:
@@ -76,16 +96,9 @@ jobs:
 
     strategy:
       matrix:
-        include:
-          - { project: Credible.Server, profile: win-x64, name: credible-server-win-x64 }
-          - { project: Credible.Server, profile: linux-x64, name: credible-server-linux-x64 }
-          - { project: Credible.CLI, profile: win-x64, name: credible-cli-win-x64 }
-          - { project: Credible.CLI, profile: linux-x64-aot, name: credible-cli-linux-x64-aot }
-          # native AOT can't cross-compile to another architecture/OS on this runner, so these are trimmed single files
-          - { project: Credible.CLI, profile: linux-arm64, name: credible-cli-linux-arm64 }
-          - { project: Credible.CLI, profile: osx-arm64, name: credible-cli-osx-arm64 }
+        rid: [win-x64, linux-x64]
 
-    name: binaries (${{ matrix.name }})
+    name: server-binaries (${{ matrix.rid }})
 
     steps:
       - uses: actions/checkout@v7
@@ -96,17 +109,95 @@ jobs:
           dotnet-version: 11.x
 
       - name: Publish
-        run: dotnet publish ./src/${{ matrix.project }}/${{ matrix.project }}.csproj -p:PublishProfile=${{ matrix.profile }}
+        run: dotnet publish ./src/Credible.Server/Credible.Server.csproj -p:PublishProfile=${{ matrix.rid }}
 
-      # zip keeps the executable bit of the Linux and macOS binaries
       - name: Zip
-        working-directory: ./src/${{ matrix.project }}/bin/publish
-        run: zip -r "$GITHUB_WORKSPACE/${{ matrix.name }}.zip" "./${{ matrix.name }}" -x '*.pdb' '*.dbg'
+        working-directory: ./src/Credible.Server/bin/publish
+        run: zip -r "$GITHUB_WORKSPACE/credible-server-${{ matrix.rid }}.zip" "./credible-server-${{ matrix.rid }}" -x '*.pdb'
 
       - name: Upload
         uses: actions/upload-artifact@v7
         with:
-          path: ${{ matrix.name }}.zip
+          path: credible-server-${{ matrix.rid }}.zip
+          archive: false
+          if-no-files-found: error
+
+  # Native AOT only builds for the OS and architecture of the machine it runs on, so each runtime has its own runner.
+  # The archives hold the executable alone: credible-cli-<rid>.tar.gz (keeps the executable bit), and .zip on Windows.
+  cli-binaries:
+    needs: [ci, version]
+    runs-on: ${{ matrix.os }}
+    env:
+      MINVERVERSIONOVERRIDE: ${{ needs.version.outputs.version }}
+
+    strategy:
+      matrix:
+        include:
+          # The Linux binaries need glibc 2.34 or newer (Debian 12, Ubuntu 22.04, RHEL 9), not musl
+          - { rid: linux-x64, os: ubuntu-latest }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+          - { rid: osx-x64, os: macos-15-intel }
+          - { rid: osx-arm64, os: macos-latest }
+          - { rid: win-x64, os: windows-latest }
+
+    name: cli-binaries (${{ matrix.rid }})
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.x
+
+      # The native toolchain of AOT on Linux (macOS and Windows runners have Xcode and Visual Studio)
+      - name: Install clang
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq clang zlib1g-dev
+
+      - name: Publish
+        run: dotnet publish ./src/Credible.CLI/Credible.CLI.csproj -p:PublishProfile=${{ matrix.rid }}
+
+      - name: Archive
+        if: runner.os != 'Windows'
+        run: tar -czf "credible-cli-${{ matrix.rid }}.tar.gz" -C "./src/Credible.CLI/bin/publish/credible-cli-${{ matrix.rid }}" credible
+
+      - name: Archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: >
+          Compress-Archive -Path ./src/Credible.CLI/bin/publish/credible-cli-${{ matrix.rid }}/credible.exe
+          -DestinationPath credible-cli-${{ matrix.rid }}.zip
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          path: credible-cli-${{ matrix.rid }}.*
+          archive: false
+          if-no-files-found: error
+
+  # The SHA-256 of every archive, which the install scripts check (scripts/install)
+  checksums:
+    needs: [server-binaries, cli-binaries]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download binaries
+        uses: actions/download-artifact@v8
+        with:
+          pattern: credible-*
+          path: dist
+          merge-multiple: true
+          skip-decompress: true
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum credible-* | tee checksums.txt
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/checksums.txt
           archive: false
           if-no-files-found: error
 
@@ -124,23 +215,6 @@ jobs:
         with:
           dotnet-version: 11.x
 
-      - name: Image tags
-        id: tags
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-          PRERELEASE: ${{ needs.version.outputs.prerelease }}
-        run: |
-          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
-            tags="$VERSION;edge"
-          elif [[ "$PRERELEASE" == true ]]; then
-            tags="$VERSION"
-          else
-            IFS=. read -r major minor _ <<< "$VERSION"
-            tags="$VERSION;$major.$minor;$major;latest"
-          fi
-          echo "Tags: $tags"
-          echo "tags=$tags" >> "$GITHUB_OUTPUT"
-
       - name: Docker login
         uses: docker/login-action@v4.8.0
         with:
@@ -150,7 +224,7 @@ jobs:
       # Builds the image with the .NET SDK (container settings in Credible.Server.csproj) and pushes it to Docker Hub
       - name: Publish image
         env:
-          TAGS: ${{ steps.tags.outputs.tags }}
+          TAGS: ${{ needs.version.outputs.image-tags }}
         run: >
           dotnet publish ./src/Credible.Server/Credible.Server.csproj -t:PublishContainer
           -p:ContainerRegistry=docker.io -p:ContainerImageTags="\"$TAGS\""
@@ -165,12 +239,11 @@ jobs:
           repository: loreggia/credible
           readme-filepath: ./README-DOCKERHUB.md
 
-  github-release:
-    if: github.ref_type == 'tag'
-    needs: [version, binaries, docker]
+  # The CLI image loreggia/credible-cli for amd64 and arm64, from the Linux binaries of cli-binaries: native AOT can't
+  # build for another architecture, so the SDK's container publish can't make the multi-arch image itself.
+  docker-cli:
+    needs: [version, cli-binaries]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
 
     steps:
       - uses: actions/checkout@v7
@@ -178,7 +251,64 @@ jobs:
       - name: Download binaries
         uses: actions/download-artifact@v8
         with:
-          pattern: credible-*
+          pattern: credible-cli-linux-*
+          path: dist
+          merge-multiple: true
+          skip-decompress: true
+
+      # build/credible-cli.Dockerfile takes the binary of each platform from <context>/<arch>/credible
+      - name: Unpack
+        run: |
+          mkdir -p image/amd64 image/arm64
+          tar -xzf dist/credible-cli-linux-x64.tar.gz -C image/amd64
+          tar -xzf dist/credible-cli-linux-arm64.tar.gz -C image/arm64
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Docker login
+        uses: docker/login-action@v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publish image
+        env:
+          TAGS: ${{ needs.version.outputs.image-tags }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          args=()
+          IFS=';' read -ra tags <<< "$TAGS"
+          for tag in "${tags[@]}"; do args+=(--tag "loreggia/credible-cli:$tag"); done
+          docker buildx build ./image --file ./build/credible-cli.Dockerfile --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            "${args[@]}" --push
+
+      - name: Update Docker Hub description
+        if: github.ref == 'refs/heads/main'
+        uses: peter-evans/dockerhub-description@v5.0.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: loreggia/credible-cli
+          readme-filepath: ./README-DOCKERHUB-CLI.md
+
+  github-release:
+    if: github.ref_type == 'tag'
+    needs: [version, checksums, docker, docker-cli]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # The archives and checksums.txt
+      - name: Download binaries
+        uses: actions/download-artifact@v8
+        with:
           path: dist
           merge-multiple: true
           skip-decompress: true
@@ -198,3 +328,5 @@ jobs:
           files: |
             LICENSE
             dist/*.zip
+            dist/*.tar.gz
+            dist/checksums.txt

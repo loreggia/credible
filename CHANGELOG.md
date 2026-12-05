@@ -11,6 +11,20 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- Install scripts for the CLI (`scripts/install/install.sh` for Linux and macOS, `install.ps1` for Windows) that check
+  the download and put the CLI on the `PATH` of GitHub Actions and Azure DevOps pipelines.
+- The CLI's Docker image `loreggia/credible-cli` for amd64 and arm64.
+- A `checksums.txt` with the SHA-256 of every release archive.
+- A CLI build for macOS on Intel (`osx-x64`).
+
+### Changed
+
+- The CLI's executable is `credible` (was `Credible.CLI`), native AOT on every platform, without `appsettings.json`.
+- The CLI's release archives are `credible-cli-<os>-<arch>.tar.gz` (`.zip` on Windows) and hold only the executable;
+  the `-aot` assets are gone.
+
 ## [0.1.0] - 2026-12-04
 
 The first versioned release.
