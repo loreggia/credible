@@ -67,4 +67,29 @@ public class SecretOutputTests
 
         await Assert.That(result).IsEqualTo("""export NAME='it'\''s $HOME'""" + "\n");
     }
+
+    [Test]
+    public async Task TeamCityParameter_EscapesValue()
+    {
+        var lineSeparator = (char)0x2028;
+        var result = SecretOutput.TeamCityParameter("NAME", "it's [a|b]\r\n" + lineSeparator);
+
+        await Assert.That(result).IsEqualTo("##teamcity[setParameter name='env.NAME' value='it|'s |[a||b|]|r|n|l']\n");
+    }
+
+    [Test]
+    public async Task PropertiesLine_EscapesKeyAndValue()
+    {
+        var eAcute = (char)0xE9;
+        var result = SecretOutput.PropertiesLine("a=b:c d#", "  x" + '\\' + "y\n=#" + eAcute + "\t");
+
+        // after the escaped first space, the value's whitespace isn't leading anymore
+        await Assert.That(result).IsEqualTo(@"a\=b\:c\ d\#=\  x\\y\n=#\u00e9\t" + "\n");
+    }
+
+    [Test]
+    public async Task PropertiesLine_ValueStartingWithAComment_IsEscaped()
+    {
+        await Assert.That(SecretOutput.PropertiesLine("k", "#v!")).IsEqualTo(@"k=\#v!" + "\n");
+    }
 }

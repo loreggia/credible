@@ -8,6 +8,8 @@
     <PublishAot>true</PublishAot>
     <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- The code LibraryImport generates for kill() (Infrastructure/ProcessRunner.cs) -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- No ICU needed, so the binary also runs in minimal images and CI containers without libicu -->
     <InvariantGlobalization>true</InvariantGlobalization>
     <!--<VerifyReferenceAotCompatibility>true</VerifyReferenceAotCompatibility>-->

@@ -36,6 +36,8 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(UpdateSecretRequest))]
 [JsonSerializable(typeof(GetSecretValueRequest))]
 [JsonSerializable(typeof(GetSecretValueResponse))]
+[JsonSerializable(typeof(GetSecretValuesRequest))]
+[JsonSerializable(typeof(GetSecretValuesResponse))]
 [JsonSerializable(typeof(ListResponse<SecretVersionListItem>))]
 [JsonSerializable(typeof(ListResponse<ExpiringSecretListItem>))]
 [JsonSerializable(typeof(RestoreSecretVersionResponse))]

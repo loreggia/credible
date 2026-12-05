@@ -18,12 +18,33 @@ release.
 - The CLI's Docker image `loreggia/credible-cli` for amd64 and arm64.
 - A `checksums.txt` with the SHA-256 of every release archive.
 - A CLI build for macOS on Intel (`osx-x64`).
+- A project's `credible.json`, found in the current directory or its parents (or via `--manifest`), that lists the
+  secrets it needs as environment variables, files and transforms, and can set the server and environment.
+- `credible run -- <command>`, which starts a command with the project's secrets as environment variables and exits
+  with its exit code.
+- `credible export`, which writes all the project's secrets at once as `dotenv`, `shell`, `json`, Java `properties`,
+  GitHub Actions, Azure DevOps or TeamCity variables, or into .NET user secrets (`dotnet-user-secrets`).
+- `credible pull`, which writes the project's file secrets and runs its transforms.
+- The `teamcity` format of `secret get`.
+- `POST api/v1/Secrets/Values`, which reads several secret values in one request, with an error for each one that
+  can't be read.
 
 ### Changed
 
 - The CLI's executable is `credible` (was `Credible.CLI`), native AOT on every platform, without `appsettings.json`.
 - The CLI's release archives are `credible-cli-<os>-<arch>.tar.gz` (`.zip` on Windows) and hold only the executable;
   the `-aot` assets are gone.
+- The CLI reuses its access token until shortly before it expires, instead of requesting one for every API call.
+
+### Removed
+
+- `secret set-env-var`: use `run` or `export` instead. Without `--user` or `--system` it only set the variable in the
+  CLI's own process.
+
+### Fixed
+
+- CLI: a missing or invalid server URL is reported with exit code 2 and how to set it, instead of an unhandled
+  exception.
 
 ## [0.1.0] - 2026-12-04
 

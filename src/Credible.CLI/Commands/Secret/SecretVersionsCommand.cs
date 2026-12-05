@@ -17,7 +17,7 @@ public sealed class SecretVersionsCommand : Command
             "Lists the versions of a secret's value, newest first: number, date, author and 'current', tab-separated"
         )
     {
-        Add(SetEnvVarCommand.SecretOption);
+        Add(GetSecretCommand.SecretOption);
 
         SetAction(serviceProvider.GetCommandAction<SecretVersionsAction>());
     }
@@ -45,7 +45,7 @@ public sealed class SecretVersionsCommand : Command
 
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
-            var path = parseResult.GetRequiredValue(SetEnvVarCommand.SecretOption);
+            var path = parseResult.GetRequiredValue(GetSecretCommand.SecretOption);
             var environment = _options.Value.Name;
 
             var secret = await _apiClient.GetSecretValueAsync(path, environment, null, ct);

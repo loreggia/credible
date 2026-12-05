@@ -404,19 +404,6 @@ public class CommandTests
     }
 
     [Test]
-    public async Task SetEnvVar_WithEnvironment_SetsTheEnvironmentsValue()
-    {
-        _host.Api.AddSecret("Folder/Secret", "default");
-        _host.Api.Overrides[("Folder/Secret", "staging")] = "stage";
-
-        await _host.RunAsync("secret", "set-env-var", "--secret", "Folder/Secret", "-var", "X", "-e", "staging");
-
-        await Assert
-            .That(_host.Environment.SetVariables)
-            .IsEquivalentTo([("X", (string?)"stage", EnvironmentVariableTarget.Process)]);
-    }
-
-    [Test]
     public async Task Transform_PassesTheEnvironment()
     {
         _host.Api.Transforms["t"] = new ExecuteTransformResponse(true, "output");
@@ -426,39 +413,6 @@ public class CommandTests
         await _host.RunAsync("transform", "-t", "t", "-f", file, "--environment", "staging");
 
         await Assert.That(_host.Api.TransformRequests.Single().Environment).IsEqualTo("staging");
-    }
-
-    // secret set-env-var
-
-    [Test]
-    [Arguments(new string[0], EnvironmentVariableTarget.Process)]
-    [Arguments(new[] { "--user" }, EnvironmentVariableTarget.User)]
-    [Arguments(new[] { "--system" }, EnvironmentVariableTarget.Machine)]
-    public async Task SetEnvVar_SetsVariable(string[] targetArgs, EnvironmentVariableTarget target)
-    {
-        _host.Api.AddSecret("Folder/Secret", "value");
-
-        var exitCode = await _host.RunAsync([
-            "secret",
-            "set-env-var",
-            "--secret",
-            "Folder/Secret",
-            "-var",
-            "X",
-            .. targetArgs,
-        ]);
-
-        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
-        await Assert.That(_host.Environment.SetVariables).IsEquivalentTo([("X", (string?)"value", target)]);
-    }
-
-    [Test]
-    public async Task SetEnvVar_MissingSecret_IsSecretNotFound()
-    {
-        var exitCode = await _host.RunAsync("secret", "set-env-var", "--secret", "Folder/Missing", "-var", "X");
-
-        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.SecretNotFound);
-        await Assert.That(_host.Environment.SetVariables).IsEmpty();
     }
 
     // transform

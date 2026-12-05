@@ -7,8 +7,23 @@ using DuendeClientAssertion = Duende.IdentityModel.Client.ClientAssertion;
 
 namespace Credible.CLI.Infrastructure;
 
+/// <summary>
+/// Gets the access tokens of the client credentials flow. A token is reused until shortly before it expires, so a
+/// command that makes several API calls authenticates once.
+/// </summary>
 public class AuthenticationService : IAuthenticationService
 {
+    /// <summary>
+    /// How long before its expiry a token is replaced, so it doesn't expire on the way to the server.
+    /// </summary>
+    private static readonly TimeSpan ExpiryMargin = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// How long a token without <c>expires_in</c> is reused.
+    /// </summary>
+    private static readonly TimeSpan DefaultLifetime = TimeSpan.FromMinutes(1);
+
+    private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly IAuthenticationApiClient _apiClient;
     private readonly ILogger<AuthenticationService> _logger;
     private readonly IOptions<AuthenticationOptions> _options;
@@ -27,7 +42,33 @@ public class AuthenticationService : IAuthenticationService
         _timeProvider = timeProvider;
     }
 
+    private string? _accessToken;
+    private DateTimeOffset _expiresAt;
+
     public async Task<string> GetAccessTokenAsync()
+    {
+        await _lock.WaitAsync();
+        try
+        {
+            if (_accessToken == null || _timeProvider.GetUtcNow() >= _expiresAt)
+            {
+                var requestedAt = _timeProvider.GetUtcNow();
+                var (accessToken, expiresIn) = await RequestAccessTokenAsync();
+                var lifetime = expiresIn > 0 ? TimeSpan.FromSeconds(expiresIn) : DefaultLifetime;
+                _accessToken = accessToken;
+                // a short-lived token is still used once
+                _expiresAt = requestedAt + (lifetime > ExpiryMargin * 2 ? lifetime - ExpiryMargin : lifetime / 2);
+            }
+
+            return _accessToken;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    private async Task<(string AccessToken, int ExpiresIn)> RequestAccessTokenAsync()
     {
         var options = _options.Value;
         if (string.IsNullOrEmpty(options.ClientId) || string.IsNullOrEmpty(options.ClientKey))
@@ -93,7 +134,7 @@ public class AuthenticationService : IAuthenticationService
             throw new CliException(Globals.ExitCodes.AuthenticationFailed);
         }
 
-        return tokenResponse.AccessToken;
+        return (tokenResponse.AccessToken, tokenResponse.ExpiresIn);
     }
 
     /// <summary>

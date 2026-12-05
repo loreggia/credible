@@ -190,7 +190,57 @@ public class AuthenticationServiceTests
         await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.AuthenticationFailed);
     }
 
-    private static AuthenticationService CreateService(StubOpenIdServer server, string clientId, string clientKey)
+    [Test]
+    public async Task Token_IsReused_UntilShortlyBeforeItExpires()
+    {
+        using var key = ClientKey.Generate();
+        var server = new StubOpenIdServer();
+        var time = new ManualTimeProvider();
+        var service = CreateService(server, "client", key.ExportPrivateKeyPem(), time);
+
+        await service.GetAccessTokenAsync();
+        time.Advance(TimeSpan.FromMinutes(59));
+        await service.GetAccessTokenAsync();
+        await Assert.That(server.Requests.Count(r => r == "/connect/token")).IsEqualTo(1);
+
+        // expires_in is an hour: replaced 30 seconds before
+        time.Advance(TimeSpan.FromSeconds(31));
+        await service.GetAccessTokenAsync();
+        await Assert.That(server.Requests.Count(r => r == "/connect/token")).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task ConcurrentCalls_RequestOneToken()
+    {
+        using var key = ClientKey.Generate();
+        var server = new StubOpenIdServer();
+        var service = CreateService(server, "client", key.ExportPrivateKeyPem());
+
+        var tokens = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => service.GetAccessTokenAsync()));
+
+        await Assert.That(tokens.Distinct().Single()).IsEqualTo("access-token");
+        await Assert.That(server.Requests.Count(r => r == "/connect/token")).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task FailedRequest_IsNotCached()
+    {
+        using var key = ClientKey.Generate();
+        var server = new StubOpenIdServer { TokenStatus = HttpStatusCode.BadRequest };
+        var service = CreateService(server, "client", key.ExportPrivateKeyPem());
+
+        await Assert.ThrowsAsync<CliException>(service.GetAccessTokenAsync);
+        await Assert.ThrowsAsync<CliException>(service.GetAccessTokenAsync);
+
+        await Assert.That(server.Requests.Count(r => r == "/connect/token")).IsEqualTo(2);
+    }
+
+    private static AuthenticationService CreateService(
+        StubOpenIdServer server,
+        string clientId,
+        string clientKey,
+        TimeProvider? timeProvider = null
+    )
     {
         var httpClient = new HttpClient(server) { BaseAddress = new Uri(Authority) };
         var options = Microsoft.Extensions.Options.Options.Create(
@@ -200,8 +250,17 @@ public class AuthenticationServiceTests
             options,
             new AuthenticationApiClient(httpClient),
             NullLogger<AuthenticationService>.Instance,
-            TimeProvider.System
+            timeProvider ?? TimeProvider.System
         );
+    }
+
+    private sealed class ManualTimeProvider : TimeProvider
+    {
+        private DateTimeOffset _now = DateTimeOffset.UtcNow;
+
+        public override DateTimeOffset GetUtcNow() => _now;
+
+        public void Advance(TimeSpan by) => _now += by;
     }
 
     /// <summary>

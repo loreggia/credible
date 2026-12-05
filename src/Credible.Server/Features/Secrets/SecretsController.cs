@@ -173,6 +173,19 @@ public class SecretsController : ApiController
     }
 
     /// <summary>
+    /// Reads the values of several secrets by their paths, with an error item for each one that can't be read.
+    /// </summary>
+    [HttpPost("Values")]
+    public async Task<GetSecretValuesResponse> GetSecretValuesAsync(
+        [FromBody] GetSecretValuesRequest request,
+        [FromServices] GetSecretValues.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await handler.HandleAsync(request, cancellationToken);
+    }
+
+    /// <summary>
     /// Reads a secret's value by its path: the current value, or a version of it (recorded in the audit log).
     /// </summary>
     [HttpGet("{**path}")]

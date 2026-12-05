@@ -1,3 +1,5 @@
+using Credible.CLI.Api;
+
 namespace Credible.CLI.Commands.Secret;
 
 /// <summary>
@@ -37,5 +39,39 @@ public static class SecretFileTarget
             || outPath.EndsWith(Path.AltDirectorySeparatorChar);
 
         return isDirectory ? Path.Combine(fullPath, safeName) : fullPath;
+    }
+
+    /// <summary>
+    /// Downloads the file of a file secret to the path, creating its directory. It's downloaded next to the path
+    /// first, so a failed download doesn't leave a broken or truncated file.
+    /// </summary>
+    public static async Task DownloadAsync(
+        IApiClient apiClient,
+        Guid secretUid,
+        string? environment,
+        int? version,
+        string targetPath,
+        CancellationToken ct
+    )
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
+
+        var partialPath = $"{targetPath}.{Guid.NewGuid():N}.partial";
+        try
+        {
+            await using (var stream = new FileStream(partialPath, FileMode.CreateNew, FileAccess.Write))
+            {
+                await apiClient.DownloadSecretFileAsync(secretUid, environment, version, stream, ct);
+            }
+
+            File.Move(partialPath, targetPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(partialPath))
+            {
+                File.Delete(partialPath);
+            }
+        }
     }
 }

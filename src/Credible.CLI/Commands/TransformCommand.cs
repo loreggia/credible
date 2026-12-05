@@ -93,35 +93,69 @@ public class TransformCommand : Command
                 outFile ?? file
             );
 
-            // the output is written with the input's encoding, line endings and trailing newline
-            var (input, format) = TextFileFormat.Read(await File.ReadAllBytesAsync(file.FullName, cancellationToken));
-
-            var request = new ExecuteTransformRequest(
-                transform,
-                input,
-                keepVariables,
-                _options.Value.Name,
-                skipRevoked,
-                parseResult.GetValue(SecretExpiryCheck.FailOnExpiredOption)
+            var exitCode = await TransformFileAsync(
+                _apiClient,
+                _logger,
+                new ExecuteTransformRequest(
+                    transform,
+                    "",
+                    keepVariables,
+                    _options.Value.Name,
+                    skipRevoked,
+                    parseResult.GetValue(SecretExpiryCheck.FailOnExpiredOption)
+                ),
+                file.FullName,
+                (outFile ?? file).FullName,
+                cancellationToken
             );
-            var response = await _apiClient.ExecuteTransformAsync(request, cancellationToken);
-
-            foreach (var warning in response.Warnings)
+            if (exitCode != Globals.ExitCodes.Success)
             {
-                _logger.LogWarning("{warning}", warning);
+                return exitCode;
             }
-
-            if (!response.Success)
-            {
-                _logger.LogError("The transform {transform} failed: {error}", transform, response.Output);
-                return Globals.ExitCodes.TransformFailed;
-            }
-
-            await File.WriteAllBytesAsync((outFile ?? file).FullName, format.Write(response.Output), cancellationToken);
 
             _logger.LogInformation("Done.");
 
             return Globals.ExitCodes.Success;
         }
+    }
+
+    /// <summary>
+    /// Runs the transform on the input file and writes the output with the input's encoding, line endings and trailing
+    /// newline. The warnings and an error are logged.
+    /// </summary>
+    /// <param name="apiClient">The API client.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="request">The transform's request; its input is replaced with the file's content.</param>
+    /// <param name="inputPath">The file to transform.</param>
+    /// <param name="outputPath">The file to write.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The exit code: success, or <see cref="Globals.ExitCodes.TransformFailed"/>.</returns>
+    public static async Task<int> TransformFileAsync(
+        IApiClient apiClient,
+        ILogger logger,
+        ExecuteTransformRequest request,
+        string inputPath,
+        string outputPath,
+        CancellationToken cancellationToken
+    )
+    {
+        var (input, format) = TextFileFormat.Read(await File.ReadAllBytesAsync(inputPath, cancellationToken));
+
+        var response = await apiClient.ExecuteTransformAsync(request with { Input = input }, cancellationToken);
+
+        foreach (var warning in response.Warnings)
+        {
+            logger.LogWarning("{warning}", warning);
+        }
+
+        if (!response.Success)
+        {
+            logger.LogError("The transform {transform} failed: {error}", request.UidOrName, response.Output);
+            return Globals.ExitCodes.TransformFailed;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+        await File.WriteAllBytesAsync(outputPath, format.Write(response.Output), cancellationToken);
+        return Globals.ExitCodes.Success;
     }
 }

@@ -7,6 +7,12 @@ namespace Credible.CLI.Commands.Secret;
 
 public sealed class GetSecretCommand : Command
 {
+    public static readonly Option<string> SecretOption = new("--secret")
+    {
+        Description = "The path/name of the secret in the form '<folder-name>/<subfolder-name>/<secret-name>'",
+        Required = true,
+    };
+
     public static readonly Option<string> FormatOption = new("--format", "-f")
     {
         Description =
@@ -15,7 +21,8 @@ public sealed class GetSecretCommand : Command
             + "github (mask it and add it to $GITHUB_ENV), "
             + "azure (set a secret Azure DevOps pipeline variable), "
             + "dotenv (a .env line), "
-            + "shell (an export statement for eval)",
+            + "shell (an export statement for eval), "
+            + "teamcity (set an env. parameter of the TeamCity build; masked only if it is a password parameter)",
         DefaultValueFactory = _ => SecretOutput.Raw,
     };
 
@@ -40,7 +47,7 @@ public sealed class GetSecretCommand : Command
     public GetSecretCommand(IServiceProvider serviceProvider)
         : base(Globals.Commands.GetSecret, "Gets a secret value, either raw or in a format for a CI/CD pipeline")
     {
-        Add(SetEnvVarCommand.SecretOption);
+        Add(SecretOption);
         Add(FormatOption);
         Add(VariableOption);
         Add(VersionOption);
@@ -100,7 +107,7 @@ public sealed class GetSecretCommand : Command
 
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
-            var secret = parseResult.GetRequiredValue(SetEnvVarCommand.SecretOption);
+            var secret = parseResult.GetRequiredValue(SecretOption);
             var format = parseResult.GetRequiredValue(FormatOption);
             var variable = parseResult.GetValue(VariableOption) ?? string.Empty;
 
@@ -153,6 +160,9 @@ public sealed class GetSecretCommand : Command
                     break;
                 case SecretOutput.Shell:
                     await stdout.WriteAsync(SecretOutput.ShellExport(variable, value));
+                    break;
+                case SecretOutput.TeamCity:
+                    await stdout.WriteAsync(SecretOutput.TeamCityParameter(variable, value));
                     break;
                 default:
                     await stdout.WriteAsync(value);

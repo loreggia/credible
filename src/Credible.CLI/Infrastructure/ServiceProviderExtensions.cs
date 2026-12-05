@@ -13,7 +13,22 @@ public static class ServiceProviderExtensions
         return (parseResult, ct) =>
         {
             // delay service resolution until the action gets invoked
-            var action = serviceProvider.GetRequiredService<TAction>();
+            TAction action;
+            try
+            {
+                action = serviceProvider.GetRequiredService<TAction>();
+            }
+            catch (CliException ex)
+            {
+                // e.g. no server URL, found while creating the action's API client
+                if (ex.LogMessage && !string.IsNullOrEmpty(ex.Message))
+                {
+                    serviceProvider.GetRequiredService<ILogger<TAction>>().LogError("{error}", ex.Message);
+                }
+
+                return Task.FromResult(ex.ExitCode);
+            }
+
             return action.InvokeAsync(parseResult, ct);
         };
     }

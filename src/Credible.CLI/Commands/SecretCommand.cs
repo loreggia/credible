@@ -10,7 +10,6 @@ public class SecretCommand : Command
         Aliases.Add(Globals.Commands.SecretAlias);
         Add(new GetSecretCommand(serviceProvider));
         Add(new GetSecretFileCommand(serviceProvider));
-        Add(new SetEnvVarCommand(serviceProvider));
         Add(new SecretVersionsCommand(serviceProvider));
         Add(ListCommands.Secrets(serviceProvider));
     }

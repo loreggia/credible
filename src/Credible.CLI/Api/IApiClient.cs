@@ -64,6 +64,16 @@ public interface IApiClient
     );
 
     /// <summary>
+    /// Reads the values of several secrets at once; a secret that can't be read has an error instead of a value.
+    /// </summary>
+    /// <param name="request">The secrets and the environment.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task<GetSecretValuesResponse> GetSecretValuesAsync(
+        GetSecretValuesRequest request,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Lists the versions of a secret's value, newest first, without the values.
     /// </summary>
     /// <param name="secretUid">The secret.</param>

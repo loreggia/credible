@@ -22,9 +22,17 @@ public static class SecretExpiryCheck
     /// <param name="value">The value.</param>
     /// <param name="parseResult">The command's parse result, for <see cref="FailOnExpiredOption"/>.</param>
     /// <returns>Whether the command goes on; false if it fails because the value has expired.</returns>
-    public static bool Check(ILogger logger, string path, GetSecretValueResponse value, ParseResult parseResult)
+    public static bool Check(ILogger logger, string path, GetSecretValueResponse value, ParseResult parseResult) =>
+        Check(logger, path, value.Expiry, parseResult);
+
+    /// <inheritdoc cref="Check(ILogger, string, GetSecretValueResponse, ParseResult)"/>
+    /// <param name="logger">The logger.</param>
+    /// <param name="path">The secret's path.</param>
+    /// <param name="expiry">The value's expiry, or null if it doesn't expire.</param>
+    /// <param name="parseResult">The command's parse result, for <see cref="FailOnExpiredOption"/>.</param>
+    public static bool Check(ILogger logger, string path, SecretExpiry? expiry, ParseResult parseResult)
     {
-        if (value.Expiry is not { } expiry || !(expiry.IsExpired || expiry.IsExpiring))
+        if (expiry is null || !(expiry.IsExpired || expiry.IsExpiring))
         {
             return true;
         }
