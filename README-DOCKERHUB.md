@@ -29,6 +29,9 @@ See the [README](https://github.com/loreggia/credible#server-configuration) for 
 reverse proxy and the CLI, and [`docker-compose.yml`](https://github.com/loreggia/credible/blob/main/docker/docker-compose.yml)
 for an example with PostgreSQL and nginx-proxy.
 
+The CLI that pipelines use to fetch secrets has its own image,
+[`loreggia/credible-cli`](https://hub.docker.com/r/loreggia/credible-cli).
+
 # Tags
 
 - `1.2.3`: a version; `1.2`, `1` and `latest` point to the newest version of each, see the
