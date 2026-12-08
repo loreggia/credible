@@ -5,6 +5,10 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Credible.Server.Authentication;
 
+/// <summary>
+/// Registers the server's own public clients on startup, updating the stored ones so changes to them apply: the admin
+/// UI and the CLI's <c>credible login</c>.
+/// </summary>
 public class RegisterClientStartupService : IHostedService
 {
     private readonly IServiceProvider _serviceProvider;
@@ -19,8 +23,21 @@ public class RegisterClientStartupService : IHostedService
         using var scope = _serviceProvider.CreateScope();
 
         var options = scope.ServiceProvider.GetRequiredService<IOptions<AuthenticationOptions>>();
-        var authority = options.Value.Authority.TrimEnd('/');
-        var uiRedirectUrls = new List<string>(options.Value.UiRedirectUrls)
+        var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+
+        await ReplaceAsync(manager, CreateUiClient(options.Value), cancellationToken);
+        await ReplaceAsync(manager, CreateCliClient(), cancellationToken);
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    /// <summary>
+    /// The admin UI: authorization code with PKCE, as the signed-in user.
+    /// </summary>
+    public static OpenIddictApplicationDescriptor CreateUiClient(AuthenticationOptions options)
+    {
+        var authority = options.Authority.TrimEnd('/');
+        var uiRedirectUrls = new List<string>(options.UiRedirectUrls)
         {
             // add default UI callback URL
             authority + "/authentication/login-callback",
@@ -28,13 +45,6 @@ public class RegisterClientStartupService : IHostedService
             authority + "/docs/oauth-receiver.html",
             authority + "/docs/",
         };
-
-        var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
-
-        if (await manager.FindByClientIdAsync(SharedGlobals.UiClientId, cancellationToken) is { } uiApp)
-        {
-            await manager.DeleteAsync(uiApp, cancellationToken);
-        }
 
         var descriptor = new OpenIddictApplicationDescriptor
         {
@@ -64,8 +74,53 @@ public class RegisterClientStartupService : IHostedService
             descriptor.RedirectUris.Add(new Uri(url));
         }
 
-        await manager.CreateAsync(descriptor, cancellationToken);
+        return descriptor;
     }
 
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    /// <summary>
+    /// The CLI's <c>credible login</c>: a developer uses the API as themselves, with their own permissions. In a browser
+    /// (authorization code with PKCE, redirected to a port of the CLI's loopback listener) or, without one, with the
+    /// device flow. Only the <c>api</c> scope, plus <c>offline_access</c> for the refresh token the CLI keeps.
+    /// </summary>
+    public static OpenIddictApplicationDescriptor CreateCliClient() =>
+        new()
+        {
+            ClientId = SharedGlobals.CliClientId,
+            DisplayName = "Credible CLI",
+            RedirectUris = { new Uri(SharedGlobals.CliRedirectUri) },
+            Permissions =
+            {
+                Permissions.Endpoints.Authorization,
+                Permissions.Endpoints.DeviceAuthorization,
+                Permissions.Endpoints.Revocation,
+                Permissions.Endpoints.Token,
+                Permissions.GrantTypes.AuthorizationCode,
+                Permissions.GrantTypes.DeviceCode,
+                Permissions.GrantTypes.RefreshToken,
+                Permissions.ResponseTypes.Code,
+                Permissions.Prefixes.Scope + SharedGlobals.Scopes.Api,
+            },
+            Requirements = { Requirements.Features.ProofKeyForCodeExchange },
+            ClientType = ClientTypes.Public,
+            // the user confirms once that the CLI may act for them; the device flow's verification page asks each time
+            ConsentType = ConsentTypes.Explicit,
+        };
+
+    private static async Task ReplaceAsync(
+        IOpenIddictApplicationManager manager,
+        OpenIddictApplicationDescriptor descriptor,
+        CancellationToken cancellationToken
+    )
+    {
+        // updated rather than deleted and created: deleting an application deletes its authorizations and tokens too, so
+        // every restart would sign out the UI and the logged-in CLIs
+        if (await manager.FindByClientIdAsync(descriptor.ClientId!, cancellationToken) is { } existing)
+        {
+            await manager.UpdateAsync(existing, descriptor, cancellationToken);
+        }
+        else
+        {
+            await manager.CreateAsync(descriptor, cancellationToken);
+        }
+    }
 }

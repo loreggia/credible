@@ -1,4 +1,5 @@
 using Credible.Server.Infrastructure;
+using Credible.Shared.Models.Connection;
 using Microsoft.AspNetCore.Authorization;
 
 namespace Credible.Server.Features.Connection;
@@ -18,4 +19,14 @@ public class ConnectionController : ApiController
     {
         return true;
     }
+
+    /// <summary>
+    /// Who the request is authenticated as: a user or a client.
+    /// </summary>
+    [HttpGet("Identity")]
+    [Authorize(ServerGlobals.Policies.ApiScope)]
+    public Task<ConnectionIdentityResponse> GetIdentityAsync(
+        [FromServices] GetIdentity.Handler handler,
+        CancellationToken cancellationToken
+    ) => handler.HandleAsync(cancellationToken);
 }

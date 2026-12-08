@@ -28,6 +28,13 @@ release.
 - The `teamcity` format of `secret get`.
 - `POST api/v1/Secrets/Values`, which reads several secret values in one request, with an error for each one that
   can't be read.
+- `credible login`, which signs a developer in as themselves, in the browser or with a code on another device
+  (`--device`, or when there's no browser), and keeps the login per server; `credible logout` revokes it, and
+  `credible whoami` shows the server, the user or client, the environment and the token's expiry.
+- CLI profiles (`--profile`, `CREDIBLE_PROFILE`) in the user's `config.json`, each with a server and default
+  environment, which rank below the project's `credible.json`.
+- The server's `credible-cli` client and the OAuth device flow (`/connect/device`, verification page at
+  `/connect/verify`), token revocation (`/connect/revoke`), and `GET api/v1/Connection/Identity`.
 
 ### Changed
 
@@ -45,6 +52,22 @@ release.
 
 - CLI: a missing or invalid server URL is reported with exit code 2 and how to set it, instead of an unhandled
   exception.
+- Restarting the server no longer signs out the admin UI's users: its client is updated instead of deleted and created
+  again, which deleted its tokens.
+- The consent page of the authorization endpoint could not be shown.
+- CLI: messages are no longer broken into lines of the console's width (80 columns in pipelines), which split long
+  URLs and paths.
+- A new folder's secrets could not be read by path (e.g. `secret get`, `run`) until the folder tree was reloaded.
+
+### Security
+
+- A refreshed token has the user's current roles instead of those of the sign-in, and a refresh token stops working
+  when the user's security stamp changes (e.g. a new password).
+- The server's own clients (the admin UI's and the CLI's) can't be changed or deleted on the clients page.
+- Each sign-in of the admin UI and of `credible login` has an authorization of its own, so a refresh token used twice,
+  which revokes the tokens of its authorization, signs out only that sign-in instead of all of the user's ones.
+- Only the CLI's client accepts any port on its loopback redirect; the admin UI's redirect URIs must match with their
+  port.
 
 ## [0.1.0] - 2026-12-04
 

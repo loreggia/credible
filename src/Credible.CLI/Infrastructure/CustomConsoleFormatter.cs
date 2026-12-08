@@ -34,6 +34,9 @@ public class CustomConsoleFormatter : ConsoleFormatter
             }
         );
 
+        // no line breaks of its own: the terminal wraps, and URLs and paths (e.g. the sign-in URL) stay whole to copy
+        console.Profile.Width = int.MaxValue / 2;
+
         var style = GetStyle(logEntry.LogLevel);
 
         console.MarkupLine($"[{style}]{Markup.Escape(message)}[/]");

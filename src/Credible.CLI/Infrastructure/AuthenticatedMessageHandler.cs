@@ -16,7 +16,7 @@ public class AuthenticatedMessageHandler : DelegatingHandler
         CancellationToken cancellationToken
     )
     {
-        var token = await _authenticationService.GetAccessTokenAsync();
+        var token = (await _authenticationService.GetAccessTokenAsync(cancellationToken)).Value;
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return await base.SendAsync(request, cancellationToken);
     }

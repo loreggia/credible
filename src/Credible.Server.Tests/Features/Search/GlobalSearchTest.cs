@@ -5,6 +5,7 @@ using Credible.Server.Features.Search;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Features.Transforms;
 using Credible.Server.Services;
+using Credible.Shared;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
@@ -15,6 +16,7 @@ using Credible.Transforms;
 using Credible.Transforms.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using OpenIddict.Abstractions;
 
 namespace Credible.Server.Tests.Features.Search;
 
@@ -206,6 +208,29 @@ public class GlobalSearchTest : FeatureTest<GlobalSearch.Handler>
 
         UseNormalUser(Guid.NewGuid());
         await Assert.That((await SearchAsync("dev")).Groups).IsEmpty();
+    }
+
+    [Test]
+    public async Task ServersOwnClients_AreNotFound()
+    {
+        await EnsureUserAsync();
+        await GrantAreaAsync(PermissionArea.Clients, PermissionLevel.Read);
+        var applications = ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+        foreach (
+            var (clientId, name) in new[]
+            {
+                (SharedGlobals.UiClientId, "Credible UI"),
+                (SharedGlobals.CliClientId, "Credible CLI"),
+                ("pipeline", "Credible pipeline"),
+            }
+        )
+        {
+            await applications.CreateAsync(
+                new OpenIddictApplicationDescriptor { ClientId = clientId, DisplayName = name }
+            );
+        }
+
+        await Assert.That(await PathsAsync("credible", SearchResultType.Client)).IsEquivalentTo(["Credible pipeline"]);
     }
 
     [Test]

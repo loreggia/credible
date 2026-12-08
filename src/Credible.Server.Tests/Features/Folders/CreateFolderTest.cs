@@ -14,6 +14,24 @@ public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
         [new(PermissionArea.Folders, PermissionLevel.Write)];
 
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CreatedFolder_IsInTheCachedFolderTree(bool subfolder)
+    {
+        UseAdminUser();
+        var folders = ServiceProvider.GetRequiredService<IFolderService>();
+        var parent = subfolder ? await Handler.HandleAsync(new CreateFolderRequest("Parent", null, null)) : null;
+        // the tree is cached before the folder exists, e.g. by an earlier request
+        await folders.GetFolderTreeAsync(Guid.Empty);
+
+        var response = await Handler.HandleAsync(new CreateFolderRequest("New", parent?.Uid, null));
+
+        var tree = await folders.GetFolderTreeAsync(Guid.Empty);
+        var children = subfolder ? tree!.Children.Single(f => f.Uid == parent!.Uid).Children : tree!.Children;
+        await Assert.That(children.Select(f => f.Uid)).Contains(response.Uid);
+    }
+
+    [Test]
     public async Task CreateFolder_CheckSortOrder()
     {
         UseAdminUser();

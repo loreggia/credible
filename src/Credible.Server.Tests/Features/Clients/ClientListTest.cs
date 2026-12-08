@@ -47,11 +47,14 @@ public class ClientListTest : FeatureTest<ClientList.Handler>
     }
 
     [Test]
-    public async Task GetList_LeavesOutTheUiClient()
+    public async Task GetList_LeavesOutTheServersOwnClients()
     {
         var applicationManager = ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         await applicationManager.CreateAsync(
             new OpenIddictApplicationDescriptor { ClientId = SharedGlobals.UiClientId, DisplayName = "A UI" }
+        );
+        await applicationManager.CreateAsync(
+            new OpenIddictApplicationDescriptor { ClientId = SharedGlobals.CliClientId, DisplayName = "A CLI" }
         );
         var createClientHandler = ServiceProvider.GetRequiredService<CreateClient.Handler>();
         var client1 = await createClientHandler.HandleAsync(new CreateClientRequest("B 1"));

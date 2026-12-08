@@ -4,6 +4,7 @@ using Credible.CLI.Api;
 using Credible.CLI.Commands;
 using Credible.CLI.Commands.Secret;
 using Credible.CLI.Configuration;
+using Credible.CLI.Login;
 using Credible.CLI.Manifest;
 using Credible.Shared.Transport;
 using Microsoft.Extensions.Configuration;
@@ -100,10 +101,21 @@ public class Program
         // the project's credible.json, whose server and environment become configuration before the options are bound
         ManifestConfigurationSource.Insert(configurationManager);
         services.AddSingleton<IManifestProvider, ManifestProvider>();
+        // the user's profile (credible login), whose server and environment rank below the manifest's
+        ProfileConfigurationSource.Insert(configurationManager);
+        services.AddSingleton<IProfileProvider, ProfileProvider>();
+        services.AddSingleton<ICredentialStore, CredentialStore>();
+        services.AddSingleton<IBrowser, SystemBrowser>();
 
         services
             .AddOptions<ServerOptions>()
-            .Configure<IManifestProvider>((_, manifest) => manifest.Get())
+            .Configure<IManifestProvider, IProfileProvider>(
+                (_, manifest, profile) =>
+                {
+                    manifest.Get();
+                    profile.Get();
+                }
+            )
             .BindConfiguration(ServerOptions.Section)
             .Configure(
                 (ServerOptions options, IConfiguration configuration) =>
@@ -120,19 +132,39 @@ public class Program
         services
             .AddOptions<EnvironmentOptions>()
             .Configure(
-                (EnvironmentOptions options, IConfiguration configuration, IManifestProvider manifest) =>
+                (
+                    EnvironmentOptions options,
+                    IConfiguration configuration,
+                    IManifestProvider manifest,
+                    IProfileProvider profile,
+                    IOptions<ServerOptions> server
+                ) =>
                 {
                     manifest.Get();
+                    profile.Get();
+
+                    // the profile's environment is one of its server's: not used when the server is another one, e.g.
+                    // a project's or --server
+                    var profileServer = configuration[EnvironmentOptions.ProfileServerKey];
+                    var profileEnvironment =
+                        string.IsNullOrWhiteSpace(profileServer)
+                        || CredentialStore.IsSameServer(profileServer, server.Value.Url)
+                            ? configuration[EnvironmentOptions.ProfileKey]
+                            : null;
+
                     options.Name = new[]
                     {
                         configuration[EnvironmentOptions.Key],
                         configuration[EnvironmentOptions.Variable],
                         configuration[EnvironmentOptions.ManifestKey],
+                        profileEnvironment,
                     }.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
                 }
             );
 
         services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<ClientCredentialsTokenSource>();
+        services.AddSingleton<UserTokenSource>();
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<AuthenticatedMessageHandler>();
         services.AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>().UseServerUrl();
@@ -155,6 +187,9 @@ public class Program
         services.AddSingleton<GetSecretFileCommand.GetSecretFileAction>();
         services.AddSingleton<SecretVersionsCommand.SecretVersionsAction>();
         services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
+        services.AddSingleton<LoginCommand.LoginAction>();
+        services.AddSingleton<LogoutCommand.LogoutAction>();
+        services.AddSingleton<WhoamiCommand.WhoamiAction>();
         services.AddSingleton<TransformCommand.TransformAction>();
         services.AddSingleton<ListCommands.ListEnvironmentsAction>();
         services.AddSingleton<ListCommands.ListFoldersAction>();
@@ -178,6 +213,9 @@ public class Program
             new EnvironmentCommand(serviceProvider),
             new TransformCommand(serviceProvider),
             new SearchCommand(serviceProvider),
+            new LoginCommand(serviceProvider),
+            new LogoutCommand(serviceProvider),
+            new WhoamiCommand(serviceProvider),
             new TestConnectionCommand(serviceProvider),
             new VerboseOption(serviceProvider),
             new ServerOption(serviceProvider),
@@ -185,6 +223,7 @@ public class Program
             new ClientIdOption(serviceProvider),
             new ClientKeyOption(serviceProvider),
             new ManifestOption(serviceProvider),
+            new ProfileOption(serviceProvider),
         };
 
         rootCommand.SetAction(_ =>
@@ -220,8 +259,9 @@ public static class Extensions
                         Globals.ExitCodes.InvalidArgument,
                         logMessage: true,
                         string.IsNullOrEmpty(serverUrl)
-                            ? $"No server URL: pass {Globals.GlobalOptions.Server}, set Credible__Server__Url, or add "
-                                + $"\"server\" to {ProjectManifest.FileName}."
+                            ? $"No server URL: pass {Globals.GlobalOptions.Server}, set Credible__Server__Url, add "
+                                + $"\"server\" to {ProjectManifest.FileName}, or run `credible {Globals.Commands.Login} "
+                                + $"{Globals.GlobalOptions.Server} <url>`."
                             : $"The server URL '{serverUrl}' is not an http(s) URL, e.g. https://credible.example.com."
                     );
                 }

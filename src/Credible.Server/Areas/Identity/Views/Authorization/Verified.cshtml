@@ -1,0 +1,14 @@
+@model bool
+@{
+    ViewData["Title"] = Model ? "Access denied" : "Device connected";
+}
+
+<h1>@ViewData["Title"]</h1>
+@if (Model)
+{
+    <p>The device didn't get access. You can close this page.</p>
+}
+else
+{
+    <p>The device is signed in as you. You can close this page and go back to it.</p>
+}

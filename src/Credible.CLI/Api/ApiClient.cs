@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Credible.Shared.Models;
+using Credible.Shared.Models.Connection;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Search;
@@ -158,6 +159,9 @@ public class ApiClient : IApiClient
 
     public Task<bool> TestConnectionAsync(CancellationToken ct = default) =>
         GetAsync("/api/v1/Connection/Api", GeneratedJsonContext.Default.Boolean, ct);
+
+    public Task<ConnectionIdentityResponse> GetIdentityAsync(CancellationToken ct = default) =>
+        GetAsync("/api/v1/Connection/Identity", GeneratedJsonContext.Default.ConnectionIdentityResponse, ct);
 
     private static async Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken ct)
     {

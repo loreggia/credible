@@ -161,6 +161,8 @@ public static class ServiceCollectionExtensions
             .AddCore(options =>
             {
                 options.UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>();
+                // any port on the CLI's loopback redirect
+                options.ReplaceApplicationManager(typeof(LoopbackRedirectApplicationManager<>));
 
                 // Enable Quartz.NET integration.
                 options.UseQuartz();
@@ -169,7 +171,10 @@ public static class ServiceCollectionExtensions
             {
                 options
                     .SetAuthorizationEndpointUris("/connect/authorize")
+                    .SetDeviceAuthorizationEndpointUris("/connect/device")
                     .SetEndSessionEndpointUris("/connect/logout")
+                    .SetEndUserVerificationEndpointUris("/connect/verify")
+                    .SetRevocationEndpointUris("/connect/revoke")
                     .SetTokenEndpointUris("/connect/token")
                     .SetUserInfoEndpointUris("/connect/userinfo");
 
@@ -177,6 +182,8 @@ public static class ServiceCollectionExtensions
                     .AllowClientCredentialsFlow()
                     .AllowAuthorizationCodeFlow()
                     .RequireProofKeyForCodeExchange()
+                    // credible login without a browser (SSH, containers)
+                    .AllowDeviceAuthorizationFlow()
                     .AllowRefreshTokenFlow();
 
                 // clients authenticate with a key pair (private_key_jwt), not a secret
@@ -188,6 +195,7 @@ public static class ServiceCollectionExtensions
                     Scopes.Email,
                     Scopes.Profile,
                     Scopes.Roles,
+                    Scopes.OfflineAccess,
                     SharedGlobals.Scopes.Api,
                     SharedGlobals.Scopes.Admin
                 );
@@ -196,6 +204,7 @@ public static class ServiceCollectionExtensions
                     .UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
                     .EnableEndSessionEndpointPassthrough()
+                    .EnableEndUserVerificationEndpointPassthrough()
                     .EnableStatusCodePagesIntegration()
                     .EnableTokenEndpointPassthrough();
             })

@@ -242,12 +242,39 @@ the binaries don't support.
 
 `credible --help` lists the commands and their options, e.g. `credible secret get --help`.
 
-`test-connection` checks the server URL and the client's credentials.
+`test-connection` checks the server URL and the credentials; `whoami` shows the server, the user or client the CLI
+authenticates as, the environment and when the access token expires.
+
+### Signing in
+
+On a developer's machine, sign in as yourself, with your own permissions:
+
+```sh
+credible login --server https://credible.example.com
+```
+
+`login` opens the browser to sign in (the first time it asks whether the Credible CLI may use Credible as you), and
+the browser comes back to the CLI on a port of `127.0.0.1`; with `--no-browser` it only shows the URL, to open in
+another browser on the same computer. Without a browser (over SSH, in a container) or with
+`--device`, it shows a URL and a code to enter on another device instead. The login is kept per server, so the
+following commands just work, e.g. `credible run -- dotnet run`, until it's revoked or unused for 14 days. `logout`
+revokes it on the server and deletes it.
+
+The server becomes the profile's, and `--environment` with `login` its default environment, which is used only with
+the profile's server (not with another one from a project's `credible.json` or `--server`). The profiles are in
+`config.json` and the logins in `credentials.json`, in `%APPDATA%\credible` on Windows and `$XDG_CONFIG_HOME/credible`
+(`~/.config/credible`) elsewhere, or in the directory of `CREDIBLE_CONFIG_DIR`. On Windows `credentials.json` is
+encrypted for the current user (DPAPI); elsewhere only the current user can read it. The profile is `default`, or
+another one with its own server and environment through `--profile` or `CREDIBLE_PROFILE`, e.g. `credible login
+--profile work --server https://credible.work.example.com`.
+
+In pipelines the CLI authenticates as a client created in the admin UI (see [Client keys](#client-keys)), with its
+credentials as options or environment variables, e.g. pipeline secrets. A client's credentials win over a login.
 
 ### Configuration
 
-The CLI authenticates as a client created in the admin UI. Pass the server and the client's credentials as options,
-or as environment variables (e.g. pipeline secrets), or in an `appsettings.json` next to the executable:
+Pass the server, the client's credentials and the environment as options, as environment variables, or in an
+`appsettings.json` next to the executable:
 
 | Option          | Environment variable                              |
 | --------------- | ------------------------------------------------- |
@@ -256,10 +283,12 @@ or as environment variables (e.g. pipeline secrets), or in an `appsettings.json`
 | `--client-key`  | `Credible__Authentication__ClientKey`             |
 | `--environment` | `Credible__Environment` or `CREDIBLE_ENVIRONMENT` |
 | `--manifest`    | `CREDIBLE_MANIFEST`                               |
+| `--profile`     | `CREDIBLE_PROFILE`                                |
 
-The server and the environment can also come from the project's `credible.json` (see below): options win over
-environment variables, which win over `credible.json`, which wins over `appsettings.json`. The CLI reuses its access
-token until shortly before it expires, so a command that makes several requests authenticates once.
+The server and the environment can also come from the project's `credible.json` (see below) and from the profile:
+options win over environment variables, which win over `credible.json`, which wins over the profile, which wins over
+`appsettings.json`. The CLI reuses its access token until shortly before it expires, so a command that makes several
+requests authenticates once; with a login, the following commands reuse it too.
 
 ### Project secrets: `credible.json`, `run`, `export` and `pull`
 
@@ -485,7 +514,7 @@ Errors are written to stderr, and the exit code tells a pipeline what went wrong
 | 1    | Unknown error                                                                        |
 | 2    | Invalid arguments                                                                    |
 | 10   | Could not connect to the server (unreachable, TLS error, timeout)                    |
-| 11   | Authentication failed (wrong client ID or secret, or the token was rejected)         |
+| 11   | Authentication failed (wrong client ID or key, expired login, or the token rejected) |
 | 12   | Permission denied (no access to the folder, or not for the environment)              |
 | 13   | The server rejected or failed the request                                            |
 | 20   | File not found (the input file of `transform` or `pull`)                             |
