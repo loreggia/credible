@@ -122,6 +122,9 @@ public sealed class ApiClientTransportTests : IDisposable
 
     private sealed class StaticToken : IAuthenticationService
     {
-        public Task<string> GetAccessTokenAsync() => Task.FromResult("token");
+        public AuthenticationMethod GetMethod() => AuthenticationMethod.ClientCredentials;
+
+        public Task<AccessToken> GetAccessTokenAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new AccessToken("token", DateTimeOffset.UtcNow.AddHours(1)));
     }
 }

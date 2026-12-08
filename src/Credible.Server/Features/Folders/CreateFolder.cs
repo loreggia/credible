@@ -107,11 +107,12 @@ public static class CreateFolder
                     Type = PermissionType.User,
                 };
                 await _dbContext.Permissions.AddAsync(permission, CancellationToken.None);
-
-                await _folderService.RefreshCacheAsync();
             }
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+            // after saving, so the folder tree that finds secrets by path has the new folder
+            await _folderService.RefreshCacheAsync();
 
             return new CreateFolderResponse(folder.Uid, folder.Name, parent?.Uid, folder.Icon, folder.SortOrder);
         }

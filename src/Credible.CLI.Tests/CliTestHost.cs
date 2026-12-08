@@ -3,6 +3,9 @@ using System.Net;
 using System.Text;
 using Credible.CLI.Api;
 using Credible.CLI.Infrastructure;
+using Credible.CLI.Login;
+using Credible.Shared.Models.Authentication;
+using Credible.Shared.Models.Connection;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
@@ -26,12 +29,19 @@ public sealed class CliTestHost : IDisposable
     public CliTestHost()
     {
         Environment = new FakeEnvironment(Directory.CreateTempSubdirectory("credible-cli-tests").FullName);
+        // never the user's own profiles
+        Environment.Variables[ConfigDirectory.Variable] = Path.Combine(
+            Environment.CurrentDirectory,
+            ".credible-config"
+        );
     }
 
     private CliTestHost(CliTestHost other, string currentDirectory)
     {
         _ownsDirectory = false;
         Api = other.Api;
+        Credentials = other.Credentials;
+        Browser = other.Browser;
         Processes = other.Processes;
         Logs = other.Logs;
         Configuration = other.Configuration;
@@ -45,6 +55,20 @@ public sealed class CliTestHost : IDisposable
     public FakeApiClient Api { get; } = new();
 
     public FakeProcessRunner Processes { get; } = new();
+
+    public FakeCredentialStore Credentials { get; } = new();
+
+    public FakeBrowser Browser { get; } = new();
+
+    /// <summary>
+    /// The server's OpenID Connect endpoints (discovery, token, device, revocation), if a test needs them.
+    /// </summary>
+    public HttpMessageHandler? AuthenticationServer { get; set; }
+
+    /// <summary>
+    /// The CLI's clock, if a test needs another one.
+    /// </summary>
+    public TimeProvider? TimeProvider { get; set; }
 
     /// <summary>
     /// A host with the same API, processes, logs and configuration that runs in another directory, e.g. a
@@ -84,6 +108,21 @@ public sealed class CliTestHost : IDisposable
         services.AddSingleton<IApiClient>(Api);
         services.AddSingleton<ICliEnvironment>(Environment);
         services.AddSingleton<IProcessRunner>(Processes);
+        services.AddSingleton<ICredentialStore>(Credentials);
+        services.AddSingleton<IBrowser>(Browser);
+        if (AuthenticationServer != null)
+        {
+            var handler = AuthenticationServer;
+            services
+                .AddHttpClient<IAuthenticationApiClient, AuthenticationApiClient>()
+                .ConfigurePrimaryHttpMessageHandler(() => handler)
+                .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+        }
+
+        if (TimeProvider != null)
+        {
+            services.AddSingleton(TimeProvider);
+        }
 
         var serviceProvider = services.BuildServiceProvider(true);
         Services = serviceProvider;
@@ -99,6 +138,25 @@ public sealed class CliTestHost : IDisposable
         if (_ownsDirectory)
         {
             Directory.Delete(Environment.CurrentDirectory, recursive: true);
+        }
+    }
+
+    public sealed class FakeBrowser : IBrowser
+    {
+        public bool IsAvailable { get; set; }
+
+        public List<string> Opened { get; } = [];
+
+        /// <summary>
+        /// What the "browser" does with the URL, e.g. follow the sign-in's redirect.
+        /// </summary>
+        public Action<string>? OnOpen { get; set; }
+
+        public bool TryOpen(string url)
+        {
+            Opened.Add(url);
+            OnOpen?.Invoke(url);
+            return true;
         }
     }
 
@@ -434,6 +492,15 @@ public sealed class CliTestHost : IDisposable
         {
             ThrowIfError();
             return Task.FromResult(ConnectionResult);
+        }
+
+        public ConnectionIdentityResponse Identity { get; set; } =
+            new(IdentityType.Client, "client", "Test client", null);
+
+        public Task<ConnectionIdentityResponse> GetIdentityAsync(CancellationToken ct = default)
+        {
+            ThrowIfError();
+            return Task.FromResult(Identity);
         }
 
         private static ApiRequestException NotFound(string message) => new(HttpStatusCode.NotFound, message);

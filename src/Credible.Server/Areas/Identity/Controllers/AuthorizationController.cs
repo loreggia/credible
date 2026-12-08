@@ -14,6 +14,8 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Credible.Server.Areas.Identity.Controllers;
 
+// the area of its views (Areas/Identity/Views), as the routes are absolute
+[Area("Identity")]
 public class AuthorizationController : Controller
 {
     private readonly IOpenIddictApplicationManager _applicationManager;
@@ -89,34 +91,7 @@ public class AuthorizationController : Controller
             );
         }
 
-        var principal = await _signInManager.CreateUserPrincipalAsync(user);
-
-        // Note: in this sample, the granted scopes match the requested scope
-        // but you may want to allow the user to uncheck specific scopes.
-        // For that, simply restrict the list of scopes before calling SetScopes.
-        principal.SetScopes(request.GetScopes());
-        principal.SetResources(await _scopeManager.ListResourcesAsync(principal.GetScopes()).ToListAsync());
-
-        // Automatically create a permanent authorization to avoid requiring explicit consent
-        // for future authorization or token requests containing the same scopes.
-        var authorization = authorizations.LastOrDefault();
-        if (authorization == null)
-        {
-            authorization = await _authorizationManager.CreateAsync(
-                principal: principal,
-                subject: await _userManager.GetUserIdAsync(user),
-                client: (await _applicationManager.GetIdAsync(application))!,
-                type: AuthorizationTypes.Permanent,
-                scopes: principal.GetScopes()
-            );
-        }
-
-        principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(authorization));
-
-        foreach (var claim in principal.Claims)
-        {
-            claim.SetDestinations(GetDestinations(claim, principal));
-        }
+        var principal = await CreateSignInPrincipalAsync(user, application, request, authorizations.Count > 0);
 
         // Returning a SignInResult will ask OpenIddict to issue the appropriate access/identity tokens.
         return SignIn(principal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
@@ -240,35 +215,7 @@ public class AuthorizationController : Controller
             case ConsentTypes.Implicit:
             case ConsentTypes.External when authorizations.Count > 0:
             case ConsentTypes.Explicit when authorizations.Count > 0 && !request.HasPromptValue(PromptValues.Consent):
-                var principal = await _signInManager.CreateUserPrincipalAsync(user);
-
-                // Note: in this sample, the granted scopes match the requested scope
-                // but you may want to allow the user to uncheck specific scopes.
-                // For that, simply restrict the list of scopes before calling SetScopes.
-                principal.SetScopes(request.GetScopes());
-                principal.SetResources(await _scopeManager.ListResourcesAsync(principal.GetScopes()).ToListAsync());
-
-                // Automatically create a permanent authorization to avoid requiring explicit consent
-                // for future authorization or token requests containing the same scopes.
-                var authorization = authorizations.LastOrDefault();
-                if (authorization == null)
-                {
-                    authorization = await _authorizationManager.CreateAsync(
-                        principal: principal,
-                        subject: await _userManager.GetUserIdAsync(user),
-                        client: (await _applicationManager.GetIdAsync(application))!,
-                        type: AuthorizationTypes.Permanent,
-                        scopes: principal.GetScopes()
-                    );
-                }
-
-                principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(authorization));
-
-                foreach (var claim in principal.Claims)
-                {
-                    claim.SetDestinations(GetDestinations(claim, principal));
-                }
-
+                var principal = await CreateSignInPrincipalAsync(user, application, request, authorizations.Count > 0);
                 return SignIn(principal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
 
             // At this point, no authorization was found in the database and an error must be returned
@@ -309,7 +256,11 @@ public class AuthorizationController : Controller
         var request = HttpContext.GetOpenIddictServerRequest()
             ?? throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
 
-        if (request.IsAuthorizationCodeGrantType() || request.IsRefreshTokenGrantType())
+        if (
+            request.IsAuthorizationCodeGrantType()
+            || request.IsDeviceCodeGrantType()
+            || request.IsRefreshTokenGrantType()
+        )
         {
             // Retrieve the claims principal stored in the authorization code/device code/refresh token.
             var principal = (
@@ -321,11 +272,8 @@ public class AuthorizationController : Controller
                 throw new InvalidOperationException("Invalid token");
             }
 
-            // Retrieve the user profile corresponding to the authorization code/refresh token.
-            // Note: if you want to automatically invalidate the authorization code/refresh token
-            // when the user password/roles change, use the following line instead:
-            // var user = _signInManager.ValidateSecurityStampAsync(info.Principal);
-            var user = await _userManager.GetUserAsync(principal);
+            // the user of the code or token, as long as their security stamp hasn't changed since (e.g. a new password)
+            var user = await _signInManager.ValidateSecurityStampAsync(principal);
             if (user == null)
             {
                 return Forbid(
@@ -357,6 +305,8 @@ public class AuthorizationController : Controller
                 );
             }
 
+            principal = WithCurrentUserClaims(principal, await _signInManager.CreateUserPrincipalAsync(user));
+
             foreach (var claim in principal.Claims)
             {
                 claim.SetDestinations(GetDestinations(claim, principal));
@@ -385,6 +335,103 @@ public class AuthorizationController : Controller
         throw new InvalidOperationException("The specified grant type is not supported.");
     }
 
+    /// <summary>
+    /// The device flow's verification page (e.g. of <c>credible login --device</c>): asks for the user code, unless the
+    /// link already has it, and which application it belongs to.
+    /// </summary>
+    [Authorize, HttpGet("~/connect/verify"), IgnoreAntiforgeryToken]
+    public async Task<IActionResult> Verify()
+    {
+        var request = HttpContext.GetOpenIddictServerRequest()
+            ?? throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
+
+        // without a code (the verification_uri rather than verification_uri_complete), the form asks for it
+        if (string.IsNullOrEmpty(request.UserCode))
+        {
+            return View(new VerifyViewModel());
+        }
+
+        // the principal OpenIddict stored with the user code, if the code is valid
+        var result = await HttpContext.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        if (
+            result.Succeeded
+            && result.Principal.GetClaim(Claims.ClientId) is { Length: > 0 } clientId
+            && await _applicationManager.FindByClientIdAsync(clientId) is { } application
+        )
+        {
+            return View(
+                new VerifyViewModel
+                {
+                    ApplicationName = await _applicationManager.GetDisplayNameAsync(application) ?? clientId,
+                    Scope = string.Join(" ", result.Principal.GetScopes()),
+                    UserCode = request.UserCode,
+                }
+            );
+        }
+
+        return View(
+            new VerifyViewModel
+            {
+                Error = "The code is invalid or has expired. Check that you typed it correctly, or start again.",
+            }
+        );
+    }
+
+    [Authorize, FormValueRequired("submit.Accept")]
+    [HttpPost("~/connect/verify"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> VerifyAccept()
+    {
+        var user = await _userManager.GetUserAsync(User)
+            ?? throw new InvalidOperationException("The user details cannot be retrieved.");
+
+        var result = await HttpContext.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        if (!result.Succeeded || string.IsNullOrEmpty(result.Principal.GetClaim(Claims.ClientId)))
+        {
+            return View(
+                nameof(Verify),
+                new VerifyViewModel
+                {
+                    Error = "The code is invalid or has expired. Check that you typed it correctly, or start again.",
+                }
+            );
+        }
+
+        var principal = await _signInManager.CreateUserPrincipalAsync(user);
+
+        // the scopes the device asked for, as the user saw them on the page
+        principal.SetScopes(result.Principal.GetScopes());
+        principal.SetResources(await _scopeManager.ListResourcesAsync(principal.GetScopes()).ToListAsync());
+
+        foreach (var claim in principal.Claims)
+        {
+            claim.SetDestinations(GetDestinations(claim, principal));
+        }
+
+        // OpenIddict marks the user code as approved, so the device's next poll gets the tokens
+        return SignIn(
+            principal,
+            new AuthenticationProperties { RedirectUri = Url.Action(nameof(Verified)) },
+            OpenIddictServerAspNetCoreDefaults.AuthenticationScheme
+        );
+    }
+
+    [Authorize, FormValueRequired("submit.Deny")]
+    [HttpPost("~/connect/verify"), ValidateAntiForgeryToken]
+    public IActionResult VerifyDeny() =>
+        Forbid(
+            properties: new AuthenticationProperties
+            {
+                RedirectUri = Url.Action(nameof(Verified), new { denied = true }),
+            },
+            authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme
+        );
+
+    /// <summary>
+    /// The page after the verification page: the device has its tokens (or was denied them) and the browser can be closed.
+    /// </summary>
+    [Authorize, HttpGet("~/connect/verified")]
+    public IActionResult Verified(bool denied = false) => View(denied);
+
     [HttpGet("~/connect/logout"), HttpPost("~/connect/logout")]
     public async Task<IActionResult> Logout()
     {
@@ -400,6 +447,73 @@ public class AuthorizationController : Controller
             authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
             properties: new AuthenticationProperties { RedirectUri = "/" }
         );
+    }
+
+    /// <summary>
+    /// The principal of a user's sign-in to a client, with the requested scopes. The user's consent is recorded as a
+    /// permanent authorization, so later sign-ins don't ask again; the tokens of the sign-in get an ad-hoc authorization
+    /// of their own (created by OpenIddict, as no authorization is attached here). A refresh token used twice revokes
+    /// the tokens of its authorization: only those of this sign-in, not the user's other ones, e.g. the CLI on another
+    /// computer.
+    /// </summary>
+    /// <param name="user">The user.</param>
+    /// <param name="application">The client application.</param>
+    /// <param name="request">The authorization request.</param>
+    /// <param name="hasConsent">Whether the user's consent is already recorded.</param>
+    private async Task<ClaimsPrincipal> CreateSignInPrincipalAsync(
+        UserEntity user,
+        object application,
+        OpenIddictRequest request,
+        bool hasConsent
+    )
+    {
+        var principal = await _signInManager.CreateUserPrincipalAsync(user);
+        principal.SetScopes(request.GetScopes());
+        principal.SetResources(await _scopeManager.ListResourcesAsync(principal.GetScopes()).ToListAsync());
+
+        if (!hasConsent)
+        {
+            await _authorizationManager.CreateAsync(
+                principal: principal,
+                subject: await _userManager.GetUserIdAsync(user),
+                client: (await _applicationManager.GetIdAsync(application))!,
+                type: AuthorizationTypes.Permanent,
+                scopes: principal.GetScopes()
+            );
+        }
+
+        foreach (var claim in principal.Claims)
+        {
+            claim.SetDestinations(GetDestinations(claim, principal));
+        }
+
+        return principal;
+    }
+
+    /// <summary>
+    /// The principal of a code or token with the user's current claims: the stored ones are those of when the user
+    /// signed in, and a refresh token is renewed on every use, so roles taken away since would otherwise stay in the
+    /// tokens. OpenIddict's own claims (scopes, resources, authorization, ...) are kept.
+    /// </summary>
+    /// <param name="stored">The principal stored in the authorization code, device code or refresh token.</param>
+    /// <param name="current">The user's principal as it is now (<c>SignInManager.CreateUserPrincipalAsync</c>).</param>
+    public static ClaimsPrincipal WithCurrentUserClaims(ClaimsPrincipal stored, ClaimsPrincipal current)
+    {
+        var currentIdentity = (ClaimsIdentity)current.Identity!;
+        var identity = new ClaimsIdentity(
+            currentIdentity.Claims,
+            currentIdentity.AuthenticationType,
+            currentIdentity.NameClaimType,
+            currentIdentity.RoleClaimType
+        );
+        identity.AddClaims(
+            stored.Claims.Where(claim =>
+                claim.Type.StartsWith(Claims.Prefixes.Private, StringComparison.Ordinal)
+                // the destinations are those of the stored claims; the current claims have their own
+                && claim.Type != Claims.Private.ClaimDestinationsMap
+            )
+        );
+        return new ClaimsPrincipal(identity);
     }
 
     private static IEnumerable<string> GetDestinations(Claim claim, ClaimsPrincipal principal)

@@ -1,0 +1,39 @@
+@model Credible.Server.Areas.Identity.ViewModels.VerifyViewModel
+@{
+    ViewData["Title"] = "Connect a device";
+}
+
+<h1>@ViewData["Title"]</h1>
+<div class="row">
+    <div class="col-md-6">
+        @if (Model.Error != null)
+        {
+            <div class="alert alert-danger" role="alert">@Model.Error</div>
+        }
+
+        @if (string.IsNullOrEmpty(Model.UserCode))
+        {
+            <p>Enter the code the device shows, e.g. <kbd>credible login --device</kbd>.</p>
+            <form asp-controller="Authorization" asp-action="Verify" method="get">
+                <div class="form-floating mb-3">
+                    <input id="user_code" name="user_code" class="form-control" autocomplete="off" autocapitalize="characters"
+                           spellcheck="false" required autofocus placeholder="code" />
+                    <label for="user_code" class="form-label">Code</label>
+                </div>
+                <button type="submit" class="w-100 btn btn-lg btn-primary">Continue</button>
+            </form>
+        }
+        else
+        {
+            <p><strong>@Model.ApplicationName</strong> asks to use Credible as you (scopes: @Model.Scope).</p>
+            <p>Only allow it if you started the sign-in yourself and the device shows the code <kbd>@Model.UserCode</kbd>.</p>
+            <form asp-controller="Authorization" asp-action="VerifyAccept" method="post">
+                <input type="hidden" name="user_code" value="@Model.UserCode" />
+                <div class="mb-3">
+                    <button class="btn btn-lg btn-primary" name="submit.Accept" type="submit" value="Yes">Allow</button>
+                    <button class="btn btn-lg btn-danger" name="submit.Deny" type="submit" value="No">Deny</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>

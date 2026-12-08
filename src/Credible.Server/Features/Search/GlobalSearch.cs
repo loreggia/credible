@@ -1,9 +1,9 @@
 using Credible.Server.DataAccess;
+using Credible.Server.Features.Clients;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Server.Models;
 using Credible.Server.Services;
-using Credible.Shared;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Search;
@@ -492,8 +492,8 @@ public static class GlobalSearch
             var list = _applicationManager.ListAsync(
                 source =>
                 {
-                    // the UI's own client isn't managed in the UI, as in ClientList
-                    var query = source.Where(app => app.ClientId != SharedGlobals.UiClientId);
+                    // the server's own clients aren't managed in the UI, as in ClientList
+                    var query = source.Where(ClientKeys.IsManaged);
                     foreach (var term in terms)
                     {
                         query = query.Where(app => app.DisplayName!.ToLower().Contains(term));

@@ -1,7 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Server.Services;
-using Credible.Shared;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Permissions;
@@ -46,10 +45,10 @@ public static class ClientList
 
             IQueryable<OpenIddictEntityFrameworkCoreApplication> Filter(IQueryable<object> source)
             {
-                // the UI's own client isn't managed here; leave it out of the query so the count and pages match
+                // the server's own clients aren't managed here; leave them out of the query so the count and pages match
                 return source
                     .Cast<OpenIddictEntityFrameworkCoreApplication>()
-                    .Where(app => app.ClientId != SharedGlobals.UiClientId)
+                    .Where(ClientKeys.IsManaged)
                     .Filtered(request, filter => app => app.DisplayName!.ToLower().Contains(filter));
             }
 

@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Credible.Shared.Models.Account;
 using Credible.Shared.Models.Audit;
 using Credible.Shared.Models.Clients;
+using Credible.Shared.Models.Connection;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Roles;
@@ -17,6 +18,7 @@ using Credible.Shared.Models.Users;
 namespace Credible.Shared.Models;
 
 [JsonSerializable(typeof(ErrorResponse))]
+[JsonSerializable(typeof(ConnectionIdentityResponse))]
 [JsonSerializable(typeof(CreateTransportSessionRequest))]
 [JsonSerializable(typeof(CreateTransportSessionResponse))]
 [JsonSerializable(typeof(ListResponse<AuditListItem>))]

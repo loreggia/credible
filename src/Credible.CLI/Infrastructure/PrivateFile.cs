@@ -6,6 +6,19 @@ namespace Credible.CLI.Infrastructure;
 public static class PrivateFile
 {
     /// <summary>
+    /// Reads the file, sharing it with other commands. On Windows a file that's open can't be replaced, so a command
+    /// writing it meanwhile retries (<see cref="WriteAsync"/>).
+    /// </summary>
+    /// <exception cref="FileNotFoundException">There's no such file.</exception>
+    public static byte[] ReadAllBytes(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        return buffer.ToArray();
+    }
+
+    /// <summary>
     /// Replaces the file with the content, creating its directory if needed.
     /// </summary>
     public static async Task WriteAsync(string path, byte[] content, CancellationToken cancellationToken)
@@ -27,13 +40,33 @@ public static class PrivateFile
                 await stream.WriteAsync(content, cancellationToken);
             }
 
-            File.Move(partialPath, path, overwrite: true);
+            await MoveAsync(partialPath, path, cancellationToken);
         }
         finally
         {
             if (File.Exists(partialPath))
             {
                 File.Delete(partialPath);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Replaces the file, retrying for a moment while another process has it open (on Windows, a reader that doesn't
+    /// share it for deletion, or a virus scanner).
+    /// </summary>
+    private static async Task MoveAsync(string source, string destination, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                File.Move(source, destination, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < 10)
+            {
+                await Task.Delay(50 * attempt, cancellationToken);
             }
         }
     }

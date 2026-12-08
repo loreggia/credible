@@ -7,8 +7,8 @@ using OpenIddict.Abstractions;
 namespace Credible.Server.Tests.Features.Clients;
 
 /// <summary>
-/// The rules that every change to a client follows: the admin UI's own client can't be changed, changes need Write on
-/// Clients, and a change made meanwhile by someone else is a conflict.
+/// The rules that every change to a client follows: the server's own clients (admin UI, CLI) can't be changed, changes
+/// need Write on Clients, and a change made meanwhile by someone else is a conflict.
 /// </summary>
 public class ClientAccessTest : FeatureTest
 {
@@ -16,14 +16,17 @@ public class ClientAccessTest : FeatureTest
         [new(PermissionArea.Clients, PermissionLevel.Write)];
 
     [Test]
-    public async Task UiClient_CannotBeChanged()
+    [Arguments(SharedGlobals.UiClientId)]
+    // the CLI's credible login: deleting it would sign out every developer
+    [Arguments(SharedGlobals.CliClientId)]
+    public async Task ServersOwnClients_CannotBeChanged(string clientId)
     {
         var applicationManager = ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         await applicationManager.CreateAsync(
-            new OpenIddictApplicationDescriptor { ClientId = SharedGlobals.UiClientId, DisplayName = "UI" }
+            new OpenIddictApplicationDescriptor { ClientId = clientId, DisplayName = "UI" }
         );
 
-        foreach (var change in Changes(SharedGlobals.UiClientId, "key"))
+        foreach (var change in Changes(clientId, "key"))
         {
             await Assert
                 .ThrowsAsync<ApiException>(change)
@@ -31,7 +34,7 @@ public class ClientAccessTest : FeatureTest
                 .IsEqualTo(HttpStatusCode.NotFound);
         }
 
-        await Assert.That(await applicationManager.FindByClientIdAsync(SharedGlobals.UiClientId)).IsNotNull();
+        await Assert.That(await applicationManager.FindByClientIdAsync(clientId)).IsNotNull();
     }
 
     [Test]

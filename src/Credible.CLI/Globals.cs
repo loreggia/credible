@@ -21,6 +21,8 @@ public static class Globals
         public const string GetSecret = "get";
         public const string GetSecretFile = "get-file";
         public const string List = "list";
+        public const string Login = "login";
+        public const string Logout = "logout";
         public const string ListAlias = "ls";
         public const string Pull = "pull";
         public const string Run = "run";
@@ -32,6 +34,7 @@ public static class Globals
         public const string TestConnectionAlias = "tc";
         public const string Transform = "transform";
         public const string TransformAlias = "t";
+        public const string Whoami = "whoami";
     }
 
     public static class ExitCodes
@@ -68,6 +71,7 @@ public static class Globals
         public const string EnvironmentAlias = "-e";
         public const string Manifest = "--manifest";
         public const string ManifestAlias = "-m";
+        public const string Profile = "--profile";
         public const string Server = "--server";
         public const string ServerAlias = "-s";
         public const string Verbose = "--verbose";

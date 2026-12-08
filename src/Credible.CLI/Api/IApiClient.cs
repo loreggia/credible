@@ -1,3 +1,4 @@
+using Credible.Shared.Models.Connection;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Search;
@@ -98,4 +99,9 @@ public interface IApiClient
     );
 
     Task<bool> TestConnectionAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Who the CLI is authenticated as: the signed-in user or the client.
+    /// </summary>
+    Task<ConnectionIdentityResponse> GetIdentityAsync(CancellationToken cancellationToken = default);
 }

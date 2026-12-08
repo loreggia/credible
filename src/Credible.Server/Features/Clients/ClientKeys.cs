@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using System.Text.Json;
 using Credible.Server.Infrastructure;
 using Credible.Shared;
@@ -6,6 +7,7 @@ using Credible.Shared.Models.Clients;
 using FluentValidation;
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Abstractions;
+using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Credible.Server.Features.Clients;
 
@@ -22,7 +24,19 @@ public static class ClientKeys
     public const string AddedAtProperty = "credible_key_added_at";
 
     /// <summary>
-    /// Finds a client that is managed on the clients page, i.e. not the admin UI's own client.
+    /// The server's own clients (the admin UI and the CLI's <c>credible login</c>), which it registers on startup: they
+    /// aren't managed on the clients page, so they can't be changed or deleted there.
+    /// </summary>
+    public static readonly string[] OwnClientIds = [SharedGlobals.UiClientId, SharedGlobals.CliClientId];
+
+    /// <summary>
+    /// Whether an application is managed on the clients page: not one of the <see cref="OwnClientIds"/>.
+    /// </summary>
+    public static readonly Expression<Func<OpenIddictEntityFrameworkCoreApplication, bool>> IsManaged = app =>
+        !OwnClientIds.Contains(app.ClientId);
+
+    /// <summary>
+    /// Finds a client that is managed on the clients page, i.e. not one of the server's own clients (<see cref="IsManaged"/>).
     /// </summary>
     /// <param name="manager">The application manager.</param>
     /// <param name="clientId">The client ID.</param>
@@ -34,7 +48,7 @@ public static class ClientKeys
         CancellationToken cancellationToken
     )
     {
-        if (clientId == SharedGlobals.UiClientId)
+        if (OwnClientIds.Contains(clientId))
         {
             throw ApiException.NotFound();
         }
