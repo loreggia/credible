@@ -1,0 +1,14 @@
+/* Headings in the display font of the brand (Manrope), as in the admin UI */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.VPHero .name,
+.VPHero .text,
+.VPFeature .title,
+.VPNavBarTitle .title {
+    font-family: var(--credible-font-family-display);
+}
+
+.VPHero .name {
+    --vp-home-hero-name-color: var(--vp-c-brand-1);
+}

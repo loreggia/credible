@@ -361,3 +361,7 @@ MigrationBackup/
 **/wwwroot/css/
 **/wwwroot/js/
 *.razor.css*
+
+# VitePress (docs/)
+docs/.vitepress/cache/
+docs/.vitepress/dist/
