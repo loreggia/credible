@@ -69,6 +69,7 @@ export default defineConfig({
       { text: "Concepts", link: "/concepts/folders-and-permissions", activeMatch: "^/concepts/" },
       { text: "CLI", link: "/cli/installation", activeMatch: "^/cli/" },
       { text: "Pipelines", link: "/ci-cd/", activeMatch: "^/ci-cd/" },
+      { text: "Local development", link: "/local/", activeMatch: "^/local/" },
       { text: "Changelog", link: `${repoUrl}/blob/main/CHANGELOG.md` },
     ],
 
@@ -85,6 +86,7 @@ export default defineConfig({
           { text: "Encryption", link: "/server/encryption" },
           { text: "Transport encryption", link: "/server/transport-encryption" },
           { text: "Token certificates", link: "/server/token-certificates" },
+          { text: "Upgrading", link: "/server/upgrading" },
         ],
       },
       {
@@ -120,6 +122,17 @@ export default defineConfig({
           { text: "TeamCity", link: "/ci-cd/teamcity" },
           { text: "Bitbucket Pipelines", link: "/ci-cd/bitbucket" },
           { text: "Docker and Kubernetes", link: "/ci-cd/docker-kubernetes" },
+        ],
+      },
+      {
+        text: "Local development",
+        items: [
+          { text: "Overview", link: "/local/" },
+          { text: ".NET", link: "/local/dotnet" },
+          { text: "Node.js", link: "/local/node" },
+          { text: "Java", link: "/local/java" },
+          { text: "Python", link: "/local/python" },
+          { text: "Docker Compose", link: "/local/docker-compose" },
         ],
       },
     ],

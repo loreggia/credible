@@ -61,6 +61,10 @@ Writes all the secrets at once:
 `--out` (`-o`) writes a file instead of stdout (`dotenv`, `shell`, `json`, `properties`); it's replaced, and on Linux
 and macOS only the current user can read it. Keep such files out of git.
 
+`dotenv` escapes the values with backslashes (`\n`, `\"`, `\\`). Readers of `.env` files differ in what they unescape
+and expand, so a value with quotes, backslashes or `$` can change: see the [local development guides](../local/), and
+prefer `run` where it fits.
+
 `dotenv`, `shell` and the pipeline formats need names of letters, digits and underscores; `json`, `properties` and
 `dotnet-user-secrets` take any name, e.g. `spring.datasource.password`.
 
