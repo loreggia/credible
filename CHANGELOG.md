@@ -11,13 +11,15 @@ release.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
 ### Added
 
 - A documentation site at [credible.lloreggia.ch](https://credible.lloreggia.ch/), published with each
-  release: a getting-started guide, the server's installation and configuration, the concepts, the CLI reference,
-  which moved there from the README, guides for GitHub Actions, GitLab CI, Azure DevOps, Jenkins, TeamCity, Bitbucket
-  Pipelines, Docker and Kubernetes, and for local development with .NET, Node.js, Java, Python and Docker Compose. It also serves the CLI's install scripts, at
-  `https://credible.lloreggia.ch/install.sh` and `install.ps1`.
+  release: a getting-started guide, the server's installation, configuration and upgrading, the concepts, the CLI
+  reference, which moved there from the README, guides for GitHub Actions, GitLab CI, Azure DevOps, Jenkins, TeamCity,
+  Bitbucket Pipelines, Docker and Kubernetes, and for local development with .NET, Node.js, Java, Python and Docker
+  Compose. It also serves the CLI's install scripts, at `https://credible.lloreggia.ch/install.sh` and `install.ps1`.
 - Install scripts for the CLI (`scripts/install/install.sh` for Linux and macOS, `install.ps1` for Windows) that check
   the download and put the CLI on the `PATH` of GitHub Actions and Azure DevOps pipelines.
 - The CLI's Docker image `loreggia/credible-cli` for amd64 and arm64.
@@ -121,5 +123,6 @@ The first versioned release.
 - The password of a new admin user isn't logged.
 - The CLI has no committed client credentials, and its `appsettings.json` is optional.
 
-[Unreleased]: https://github.com/loreggia/credible/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/loreggia/credible/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/loreggia/credible/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/loreggia/credible/releases/tag/v0.1.0
