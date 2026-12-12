@@ -26,14 +26,15 @@ configuration, write it with `export`:
 credible export --out .env
 ```
 
-`--out` writes `NAME="value"` lines, readable only by you on Linux and macOS. python-dotenv reads the escapes they use
-(`\n`, `\"`, `\\`). Add `.env` to `.gitignore`, and run the command again when a secret changes:
+`--out` writes `NAME='value'` lines, readable only by you on Linux and macOS, which python-dotenv reads as they are. A
+value with `'` or a line break is written as `NAME="value"`, escaped with backslashes (`\n`, `\"`, `\\`), which
+python-dotenv reads too. Add `.env` to `.gitignore`, and run the command again when a secret changes:
 
 ```sh
 echo .env >> .gitignore
 ```
 
 ::: warning Values with `${`
-python-dotenv expands `${NAME}` in values by default, so a value that contains `${` changes. Load the file with
-`load_dotenv(interpolate=False)` (or `dotenv_values(".env", interpolate=False)`), or use `run`.
+python-dotenv expands `${NAME}` in values by default, even in single quotes, so a value that contains `${` changes.
+Load the file with `load_dotenv(interpolate=False)` (or `dotenv_values(".env", interpolate=False)`), or use `run`.
 :::

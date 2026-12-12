@@ -52,9 +52,12 @@ Add `.env.secrets` to `.gitignore`, and run the command again when a secret chan
 echo .env.secrets >> .gitignore
 ```
 
-::: warning Values with `$`
-Compose expands variables in the double-quoted values of an `env_file`, so a value that contains `$` changes (`$HOME`
-becomes your home directory). Use `run` for such values.
+`export` single-quotes the values, which Compose passes on as they are, including `$`, `"` and `\`.
+
+::: warning Values with single quotes or line breaks
+A value with `'` or a line break can't be single-quoted, so it's written double-quoted. Compose expands variables in
+the double-quoted values of an `env_file`, so such a value changes if it also has `$` (`$HOME` becomes your home
+directory). Use `run` for such values.
 :::
 
 Compose also reads a file named `.env` next to `compose.yaml` for the `${...}` variables in the file itself, but it

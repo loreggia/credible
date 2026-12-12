@@ -208,7 +208,7 @@ public class CommandTests
         var exitCode = await _host.RunAsync("secret", "get", "--secret", "Folder/Secret", "-f", "dotenv", "-var", "X");
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
-        await Assert.That(_host.Stdout).IsEqualTo("X=\"value\"\n");
+        await Assert.That(_host.Stdout).IsEqualTo("X='value'\n");
     }
 
     [Test]
