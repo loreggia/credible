@@ -1,0 +1,38 @@
+# Configuration
+
+Pass the server, the client's credentials and the environment as options, as environment variables, or in an
+`appsettings.json` next to the executable (with the environment variables' names, `:` for `__`):
+
+| Option                | Environment variable                              |
+| --------------------- | ------------------------------------------------- |
+| `--server`, `-s`      | `Credible__Server__Url`                           |
+| `--client-id`, `-ci`  | `Credible__Authentication__ClientId`              |
+| `--client-key`, `-ck` | `Credible__Authentication__ClientKey`             |
+| `--environment`, `-e` | `Credible__Environment` or `CREDIBLE_ENVIRONMENT` |
+| `--manifest`, `-m`    | `CREDIBLE_MANIFEST`                               |
+| `--profile`           | `CREDIBLE_PROFILE`                                |
+
+Every command takes these options, and `--verbose` (`-v`) for verbose logging output.
+
+The server and the environment can also come from the project's [`credible.json`](./manifest) and from the
+[profile](#profiles): options win over environment variables, which win over `credible.json`, which wins over the
+profile, which wins over `appsettings.json`.
+
+## Profiles
+
+[`credible login`](./authentication#signing-in-as-yourself) stores the server in the profile, and `--environment`
+with `login` as its default environment, which is used only with the profile's server (not with another one from a
+project's `credible.json` or `--server`).
+
+The profile is `default`, or another one with its own server and environment through `--profile` or
+`CREDIBLE_PROFILE`, e.g.:
+
+```sh
+credible login --profile work --server https://credible.work.example.com
+```
+
+## Files
+
+The profiles are in `config.json` and the logins in `credentials.json`, in `%APPDATA%\credible` on Windows and
+`$XDG_CONFIG_HOME/credible` (`~/.config/credible`) elsewhere, or in the directory of `CREDIBLE_CONFIG_DIR`. On Windows
+`credentials.json` is encrypted for the current user (DPAPI); elsewhere only the current user can read it.

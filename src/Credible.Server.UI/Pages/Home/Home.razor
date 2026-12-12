@@ -62,20 +62,20 @@
                 <li>Create a folder and add secrets to it on the <FluentLink Href="/secrets">Secrets</FluentLink> page.</li>
                 <li>
                     Create a client for each pipeline on the <FluentLink Href="/clients">Clients</FluentLink> page, and
-                    note its ID and secret (the secret is only shown once).
+                    store its private key, e.g. as a pipeline secret (it's only shown once).
                 </li>
                 <li>Give the client read permission on the folders it needs.</li>
                 <li>
-                    Download the CLI from the
-                    <FluentLink Href="https://github.com/loreggia/credible/releases" Target="LinkTarget.Blank">releases</FluentLink>
-                    and use the client's credentials, e.g. as pipeline secrets:
+                    <FluentLink Href="https://credible.lloreggia.ch/cli/installation" Target="LinkTarget.Blank">Install the CLI</FluentLink>
+                    and use the client's ID and private key:
                 </li>
             </ol>
             <CopyToClipboard Text="@CliExample" Label="CLI" FullWidth="true" Multiline="true" Monospace="true" />
             <FluentText As="TextTag.Paragraph" Size="TextSize.Size200">
-                See the
-                <FluentLink Href="https://github.com/loreggia/credible#cli" Target="LinkTarget.Blank">README</FluentLink>
-                for the output formats for GitHub Actions and Azure DevOps, file downloads and transforms.
+                On your own machine, sign in with <code>credible login</code> instead. See the
+                <FluentLink Href="https://credible.lloreggia.ch/" Target="LinkTarget.Blank">documentation</FluentLink>
+                for the output formats for CI/CD pipelines, a project's <code>credible.json</code>, file downloads and
+                transforms.
             </FluentText>
         </FluentCard>
     </FluentGridItem>

@@ -65,6 +65,9 @@ export default defineConfig({
 
     nav: [
       { text: "Get started", link: "/guide/getting-started" },
+      { text: "Server", link: "/server/installation", activeMatch: "^/server/" },
+      { text: "Concepts", link: "/concepts/folders-and-permissions", activeMatch: "^/concepts/" },
+      { text: "CLI", link: "/cli/installation", activeMatch: "^/cli/" },
       { text: "Changelog", link: `${repoUrl}/blob/main/CHANGELOG.md` },
     ],
 
@@ -72,6 +75,38 @@ export default defineConfig({
       {
         text: "Introduction",
         items: [{ text: "Get started", link: "/guide/getting-started" }],
+      },
+      {
+        text: "Server",
+        items: [
+          { text: "Installation", link: "/server/installation" },
+          { text: "Configuration", link: "/server/configuration" },
+          { text: "Encryption", link: "/server/encryption" },
+          { text: "Transport encryption", link: "/server/transport-encryption" },
+          { text: "Token certificates", link: "/server/token-certificates" },
+        ],
+      },
+      {
+        text: "Concepts",
+        items: [
+          { text: "Folders and permissions", link: "/concepts/folders-and-permissions" },
+          { text: "Secrets", link: "/concepts/secrets" },
+          { text: "Environments", link: "/concepts/environments" },
+          { text: "Transforms", link: "/concepts/transforms" },
+          { text: "Clients", link: "/concepts/clients" },
+          { text: "Search", link: "/concepts/search" },
+        ],
+      },
+      {
+        text: "CLI",
+        items: [
+          { text: "Installation", link: "/cli/installation" },
+          { text: "Authentication", link: "/cli/authentication" },
+          { text: "Configuration", link: "/cli/configuration" },
+          { text: "Project secrets", link: "/cli/manifest" },
+          { text: "Commands", link: "/cli/commands" },
+          { text: "Exit codes", link: "/cli/exit-codes" },
+        ],
       },
     ],
 

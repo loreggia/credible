@@ -14,7 +14,8 @@ release.
 ### Added
 
 - A documentation site at [credible.lloreggia.ch](https://credible.lloreggia.ch/), published with each
-  release, with a getting-started guide. It also serves the CLI's install scripts, at
+  release: a getting-started guide, the server's installation and configuration, the concepts, and the CLI reference,
+  which moved there from the README. It also serves the CLI's install scripts, at
   `https://credible.lloreggia.ch/install.sh` and `install.ps1`.
 - Install scripts for the CLI (`scripts/install/install.sh` for Linux and macOS, `install.ps1` for Windows) that check
   the download and put the CLI on the `PATH` of GitHub Actions and Azure DevOps pipelines.
@@ -45,6 +46,7 @@ release.
 - The CLI's release archives are `credible-cli-<os>-<arch>.tar.gz` (`.zip` on Windows) and hold only the executable;
   the `-aot` assets are gone.
 - The CLI reuses its access token until shortly before it expires, instead of requesting one for every API call.
+- The admin UI's home page describes clients with a private key instead of a secret, and links to the documentation.
 
 ### Removed
 

@@ -1,6 +1,6 @@
 # Credible
 
-[Credible](https://github.com/loreggia/credible) is a secret/password manager server aimed for usage in CI/CD pipelines through its CLI access tool.
+[Credible](https://credible.lloreggia.ch/) is a secret/password manager server aimed for usage in CI/CD pipelines through its CLI access tool.
 
 > **Warning:** Credible is in early development and not ready for production use yet. Don't use it for secrets that
 > matter: it hasn't had a security review, and until version 1.0 a new version can change the API, the CLI, the
@@ -20,13 +20,13 @@ docker run -d -p 8080:8080 \
 ```
 
 The server generates the certificates for its tokens and stores them in the database; to use your own, see
-[Token certificates](https://github.com/loreggia/credible#token-certificates).
+[Token certificates](https://credible.lloreggia.ch/server/token-certificates).
 
 On every start the server writes an admin token to its output (`docker logs`); sign in to the admin UI with any email
 address and the token as the password.
 
-See the [README](https://github.com/loreggia/credible#server-configuration) for all settings, running behind a
-reverse proxy and the CLI, and [`docker-compose.yml`](https://github.com/loreggia/credible/blob/main/docker/docker-compose.yml)
+See the [documentation](https://credible.lloreggia.ch/server/configuration) for all settings, running
+[behind a reverse proxy](https://credible.lloreggia.ch/server/installation#behind-a-reverse-proxy) and the CLI, and [`docker-compose.yml`](https://github.com/loreggia/credible/blob/main/docker/docker-compose.yml)
 for an example with PostgreSQL and nginx-proxy.
 
 The CLI that pipelines use to fetch secrets has its own image,
