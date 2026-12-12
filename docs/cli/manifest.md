@@ -49,7 +49,7 @@ Writes all the secrets at once:
 
 | Format                | Output                                                                                        |
 | --------------------- | --------------------------------------------------------------------------------------------- |
-| `dotenv` (default)    | `.env` lines, `NAME="value"`                                                                  |
+| `dotenv` (default)    | `.env` lines, `NAME='value'` (see below)                                                      |
 | `shell`               | `export NAME='value'` statements, e.g. for `eval "$(credible export -f shell)"`               |
 | `json`                | A JSON object of names and values                                                             |
 | `properties`          | A Java `.properties` file (non-ASCII characters as `\uXXXX`)                                  |
@@ -61,9 +61,11 @@ Writes all the secrets at once:
 `--out` (`-o`) writes a file instead of stdout (`dotenv`, `shell`, `json`, `properties`); it's replaced, and on Linux
 and macOS only the current user can read it. Keep such files out of git.
 
-`dotenv` escapes the values with backslashes (`\n`, `\"`, `\\`). Readers of `.env` files differ in what they unescape
-and expand, so a value with quotes, backslashes or `$` can change: see the [local development guides](../local/), and
-prefer `run` where it fits.
+`dotenv` single-quotes the values, which `.env` readers such as Node.js `--env-file`, the `dotenv` npm package and
+Docker Compose read as they are, including `$`, `"` and `\`. A value with a single quote or a line break is written
+double-quoted instead, with `\\`, `\"`, `\r` and `\n` escapes, which not every reader turns back into the value: Node.js
+and `dotenv` only undo `\n`, and Compose expands `$` in double-quoted values. Vite and python-dotenv expand `$` even in single
+quotes. See the [local development guides](../local/), and prefer `run` for such values.
 
 `dotenv`, `shell` and the pipeline formats need names of letters, digits and underscores; `json`, `properties` and
 `dotnet-user-secrets` take any name, e.g. `spring.datasource.password`.

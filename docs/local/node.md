@@ -34,7 +34,7 @@ Tools that read a `.env` file work with `export`:
 credible export --out .env
 ```
 
-`--out` writes `NAME="value"` lines, readable only by you on Linux and macOS. Node.js reads them with
+`--out` writes `NAME='value'` lines, readable only by you on Linux and macOS. Node.js reads them with
 `node --env-file=.env server.js`, or with the [`dotenv`](https://www.npmjs.com/package/dotenv) package.
 
 Add `.env` to `.gitignore`, and run the command again when a secret changes:
@@ -43,8 +43,15 @@ Add `.env` to `.gitignore`, and run the command again when a secret changes:
 echo .env >> .gitignore
 ```
 
-::: warning Values with quotes, backslashes or `$`
-The values are escaped with backslashes (`\n`, `\"`, `\\`). Node.js and `dotenv` only turn `\n` back into a line
-break, so a value with `"` or `\` changes, and Vite (with `dotenv-expand`) also expands `$` in values. Use `run` for
-such values: it passes them on as they are.
+Node.js and `dotenv` read single-quoted values as they are, including `$`, `"` and `\`.
+
+::: warning Values with `$` in Vite
+Vite expands `$NAME` and `${NAME}` in `.env` values (with `dotenv-expand`), even in single quotes, so a value that
+contains `$` changes. Use `run` for such values.
+:::
+
+::: warning Values with single quotes or line breaks
+A value with `'` or a line break can't be single-quoted, so it's written as `NAME="value"`, escaped with backslashes
+(`\n`, `\"`, `\\`). Node.js and `dotenv` only turn `\n` back into a line break, so such a value changes if it also has
+`"` or `\`. Use `run` for such values: it passes them on as they are.
 :::

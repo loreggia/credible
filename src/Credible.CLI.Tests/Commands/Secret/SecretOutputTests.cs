@@ -53,11 +53,22 @@ public class SecretOutputTests
     }
 
     [Test]
-    public async Task DotEnvLine_EscapesValue()
+    public async Task DotEnvLine_SingleQuotesValue()
     {
-        var result = SecretOutput.DotEnvLine("NAME", "a\"b\\c\nd");
+        var result = SecretOutput.DotEnvLine("NAME", "a\"b\\c$HOME${X}#d");
 
-        await Assert.That(result).IsEqualTo(@"NAME=""a\""b\\c\nd""" + "\n");
+        await Assert.That(result).IsEqualTo("""NAME='a"b\c$HOME${X}#d'""" + "\n");
+    }
+
+    [Test]
+    [Arguments("a'b", @"NAME=""a'b""")]
+    [Arguments("a\"b\\c\nd", @"NAME=""a\""b\\c\nd""")]
+    [Arguments("a\r\nb", @"NAME=""a\r\nb""")]
+    public async Task DotEnvLine_DoubleQuotesValueThatCantBeSingleQuoted(string value, string expected)
+    {
+        var result = SecretOutput.DotEnvLine("NAME", value);
+
+        await Assert.That(result).IsEqualTo(expected + "\n");
     }
 
     [Test]

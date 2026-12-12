@@ -61,7 +61,7 @@ Outputs a secret's value, for the environment of `--environment`:
 | `raw` (default) | The value on stdout                                                                            |
 | `github`        | Masks the value in the job log and adds it to `$GITHUB_ENV`, for the following steps           |
 | `azure`         | Sets a secret Azure DevOps pipeline variable (`##vso[task.setvariable ...;issecret=true]`)     |
-| `dotenv`        | A `.env` line, `NAME="value"`                                                                  |
+| `dotenv`        | A `.env` line, `NAME='value'` (quoting as for [`export`](./manifest.md#export))                |
 | `shell`         | An `export NAME='value'` statement, e.g. for `eval "$(credible secret get ...)"`               |
 | `teamcity`      | Sets the `env.NAME` parameter of the TeamCity build; masked only if it is a password parameter |
 

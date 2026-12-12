@@ -43,6 +43,9 @@ release.
 
 ### Changed
 
+- The CLI's `dotenv` format (`credible export`, `credible secret get --format dotenv`) writes single-quoted values
+  (`NAME='value'`), which Node.js `--env-file`, the `dotenv` npm package and Docker Compose read unchanged, including
+  `$`, `"` and `\`. Only values with a single quote or a line break are still double-quoted and escaped.
 - The CLI's executable is `credible` (was `Credible.CLI`), native AOT on every platform, without `appsettings.json`.
 - The CLI's release archives are `credible-cli-<os>-<arch>.tar.gz` (`.zip` on Windows) and hold only the executable;
   the `-aot` assets are gone.

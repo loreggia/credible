@@ -147,10 +147,18 @@ public static partial class SecretOutput
         $"##vso[task.setvariable variable={name};issecret=true]{EscapeAzureDevOpsData(value)}\n";
 
     /// <summary>
-    /// A <c>.env</c> line with a double-quoted value.
+    /// A <c>.env</c> line. The value is single-quoted, which <c>.env</c> readers (Node.js <c>--env-file</c>, the
+    /// <c>dotenv</c> npm package, Docker Compose) read literally, so <c>$</c>, <c>"</c> and <c>\</c> survive. A value
+    /// with a single quote or a line break can't be single-quoted, so it's double-quoted and escaped with backslashes,
+    /// which not every reader undoes the same way.
     /// </summary>
     public static string DotEnvLine(string name, string value)
     {
+        if (value.IndexOfAny(['\'', '\r', '\n']) < 0)
+        {
+            return $"{name}='{value}'\n";
+        }
+
         var escaped = value
             .Replace("\\", "\\\\", StringComparison.Ordinal)
             .Replace("\"", "\\\"", StringComparison.Ordinal)

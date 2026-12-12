@@ -41,7 +41,7 @@ public class ProjectCommandTests
         var exitCode = await host.RunAsync("export");
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
-        await Assert.That(host.Stdout).IsEqualTo("DB=\"db password\"\n");
+        await Assert.That(host.Stdout).IsEqualTo("DB='db password'\n");
     }
 
     [Test]
@@ -52,13 +52,13 @@ public class ProjectCommandTests
         await WriteManifestAsync("""{ "env": { "DB": "App/Db" } }""");
 
         await _host.RunAsync("export", "--manifest", "other/custom.json");
-        await Assert.That(_host.Stdout).IsEqualTo("KEY=\"key\"\n");
+        await Assert.That(_host.Stdout).IsEqualTo("KEY='key'\n");
 
         using var second = new CliTestHost();
         second.Api.AddSecret("App/ApiKey", "key");
         second.Environment.Variables[ManifestProvider.Variable] = Path.Combine(other, "custom.json");
         await second.RunAsync("export");
-        await Assert.That(second.Stdout).IsEqualTo("KEY=\"key\"\n");
+        await Assert.That(second.Stdout).IsEqualTo("KEY='key'\n");
     }
 
     [Test]
@@ -108,18 +108,18 @@ public class ProjectCommandTests
         // the host's configuration (appsettings.json or variables) has a server, but no environment
         var manifestOnly = _host.WithCurrentDirectory(_host.Environment.CurrentDirectory);
         await manifestOnly.RunAsync("export");
-        await Assert.That(manifestOnly.Stdout).IsEqualTo("DB=\"dev password\"\n");
+        await Assert.That(manifestOnly.Stdout).IsEqualTo("DB='dev password'\n");
         await Assert.That(ServerUrl(manifestOnly)).IsEqualTo("https://credible.test");
 
         // the configuration has the environment variables
         _host.Configuration[EnvironmentOptions.Variable] = "ci";
         var variable = _host.WithCurrentDirectory(_host.Environment.CurrentDirectory);
         await variable.RunAsync("export");
-        await Assert.That(variable.Stdout).IsEqualTo("DB=\"ci password\"\n");
+        await Assert.That(variable.Stdout).IsEqualTo("DB='ci password'\n");
 
         var option = _host.WithCurrentDirectory(_host.Environment.CurrentDirectory);
         await option.RunAsync("export", "-e", "staging");
-        await Assert.That(option.Stdout).IsEqualTo("DB=\"staging password\"\n");
+        await Assert.That(option.Stdout).IsEqualTo("DB='staging password'\n");
     }
 
     [Test]
@@ -140,7 +140,7 @@ public class ProjectCommandTests
 
         await _host.RunAsync("export", "--env", "DB=App/ApiKey", "--env", "EXTRA=App/Db");
 
-        await Assert.That(_host.Stdout).IsEqualTo("DB=\"key\"\nKEY=\"key\"\nEXTRA=\"db password\"\n");
+        await Assert.That(_host.Stdout).IsEqualTo("DB='key'\nKEY='key'\nEXTRA='db password'\n");
         // one request, each secret once
         await Assert
             .That(_host.Api.ValuesRequests.Single().Secrets.Select(s => s.Path))
@@ -180,7 +180,7 @@ public class ProjectCommandTests
 
         await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
         await Assert.That(_host.Stdout).IsEmpty();
-        await Assert.That(await File.ReadAllTextAsync(_host.PathIn(".env"))).IsEqualTo("DB=\"db password\"\n");
+        await Assert.That(await File.ReadAllTextAsync(_host.PathIn(".env"))).IsEqualTo("DB='db password'\n");
         if (!OperatingSystem.IsWindows())
         {
             await Assert
