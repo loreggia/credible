@@ -29,4 +29,32 @@
   <ItemGroup>
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
   </ItemGroup>
+
+  <!--
+    Works around dotnet/aspnetcore#64543: when the server publishes this project, the SDK's publish pass has no HTML
+    files to fill (it collects them in a build target that only runs in this project's own build), so the published
+    index.html kept its placeholders: an empty import map and blazor.webassembly#[.{fingerprint}].js, which 404s.
+    Hand it wwwroot/index.html (the only page), with the metadata of the asset the build made from it. Remove this once
+    the SDK fills index.html in a referenced publish.
+  -->
+  <Target
+    Name="_CredibleIndexHtmlForReferencedPublish"
+    AfterTargets="ResolveHtmlAssetPlaceholdersPublishConfiguration"
+    Condition="'$(OverrideHtmlAssetPlaceholders)' == 'true' and '@(_HtmlStaticWebAssets)' == ''"
+  >
+    <ItemGroup>
+      <_CredibleBuildIndexHtml
+        Include="@(StaticWebAsset)"
+        Condition="'%(AssetKind)' == 'Build' and '%(Extension)' == '.html' and $([System.String]::Copy('%(RelativePath)').StartsWith('index'))"
+      />
+      <_HtmlStaticWebAssets
+        Include="@(_CredibleBuildIndexHtml->'$(MSBuildProjectDirectory)\wwwroot\index.html')"
+        ContentRoot="$(MSBuildProjectDirectory)\wwwroot\"
+        OriginalItemSpec="wwwroot\index.html"
+        SourceType="Discovered"
+        AssetKind="All"
+      />
+      <_CredibleBuildIndexHtml Remove="@(_CredibleBuildIndexHtml)" />
+    </ItemGroup>
+  </Target>
 </Project>
