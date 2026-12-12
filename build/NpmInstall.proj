@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <NpmInstallInputs Include="$(NpmRoot)package.json;$(NpmRoot)package-lock.json;$(NpmRoot)src/*/package.json" />
+    <NpmInstallInputs Include="$(NpmRoot)package.json;$(NpmRoot)package-lock.json;$(NpmRoot)src/*/package.json;$(NpmRoot)docs/package.json" />
   </ItemGroup>
 
   <Target Name="Install" Inputs="@(NpmInstallInputs)" Outputs="$(NpmInstallStamp)">

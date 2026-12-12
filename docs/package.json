@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "name": "@credible/docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "tsc && vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vitepress": "1.6.4"
+  }
+}

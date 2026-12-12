@@ -38,6 +38,10 @@ jobs:
       - name: Check Prettier formatting
         run: npm run format:check
 
+      # The documentation site (docs/, VitePress); the release workflow deploys it for each release
+      - name: Build the docs
+        run: npm run docs:build
+
   build:
     runs-on: ubuntu-latest
 

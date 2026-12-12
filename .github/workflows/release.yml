@@ -4,7 +4,7 @@ name: "release"
 # checksums.txt as artifacts of the run) and every version tag vX.Y.Z as a release (Docker images X.Y.Z, X.Y, X and
 # latest, and a GitHub release with the binaries, checksums.txt and the version's section of CHANGELOG.md). The version
 # comes from MinVer (Directory.Build.props). A tag with a prerelease suffix (v1.2.0-rc.1) only gets its own Docker tags
-# and a GitHub prerelease.
+# and a GitHub prerelease. A release also deploys the documentation site to GitHub Pages.
 on:
   push:
     branches: [main]
@@ -330,3 +330,38 @@ jobs:
             dist/*.zip
             dist/*.tar.gz
             dist/checksums.txt
+
+  # The documentation site (docs/) on GitHub Pages, https://credible.lloreggia.ch/, for each release (not for
+  # prereleases or pushes to main), so it describes the version the install scripts it serves install. Needs GitHub
+  # Pages turned on with the "GitHub Actions" source and the custom domain credible.lloreggia.ch in the repository
+  # settings (a workflow deployment ignores a CNAME file).
+  pages:
+    if: github.ref_type == 'tag' && needs.version.outputs.prerelease == 'false'
+    needs: [version, github-release]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run docs:build
+
+      - name: Upload
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/.vitepress/dist
+
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@v5

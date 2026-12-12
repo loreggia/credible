@@ -4,10 +4,14 @@
   "private": true,
   "workspaces": [
     "src/Credible.Server",
-    "src/Credible.Server.UI"
+    "src/Credible.Server.UI",
+    "docs"
   ],
   "scripts": {
     "build": "npm run build --workspaces",
+    "docs:dev": "npm run dev --workspace docs",
+    "docs:build": "npm run build --workspace docs",
+    "docs:preview": "npm run preview --workspace docs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
