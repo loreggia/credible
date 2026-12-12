@@ -11,6 +11,11 @@ release.
 
 ## [Unreleased]
 
+### Fixed
+
+- The admin UI of the published server (the Docker image and the release zips) didn't load and showed an error: its
+  `index.html` still had the build's placeholders instead of the import map and the fingerprinted script.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added
