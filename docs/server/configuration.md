@@ -1,0 +1,105 @@
+# Configuration
+
+The settings are read from `appsettings.json` and from environment variables, where `:` becomes `__`, e.g.
+`Credible:Database:Provider` is `Credible__Database__Provider`. They are checked on startup; if one is missing or
+invalid, the server prints `Invalid configuration: ...` and exits with code 1.
+
+For example, with PostgreSQL:
+
+```sh
+Credible__Database__Provider=PostgreSql
+ConnectionStrings__Database="Host=db;Database=credible;Username=credible;Password=..."
+Credible__Authentication__Authority=https://credible.example.com
+ConnectionStrings__Smtp="Endpoint=smtp://user:password@smtp.example.com:587"
+```
+
+## Database
+
+| Setting                      | Default                   | Description                            |
+| ---------------------------- | ------------------------- | -------------------------------------- |
+| `Credible:Database:Provider` | `Sqlite`                  | `Sqlite`, `SqlServer` or `PostgreSql`  |
+| `ConnectionStrings:Database` | `Data Source=credible.db` | The connection string for the provider |
+
+## Authentication
+
+| Setting                                                    | Default                              | Description                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `Credible:Authentication:Authority`                        | **required**                         | The public URL of the server, e.g. `https://credible.example.com`                           |
+| `Credible:Authentication:UiRedirectUrls`                   |                                      | Additional redirect URLs for the admin UI's OAuth client, e.g. for an API tool              |
+| `Credible:Authentication:AllowRegistration`                | `false`                              | Let visitors create a local account on the registration page                                |
+| `Credible:Authentication:SigningCertificate:Path`          |                                      | A PFX file for signing the issued tokens, see [Token certificates](./token-certificates)    |
+| `Credible:Authentication:SigningCertificate:Password`      |                                      | The password of the PFX file                                                                |
+| `Credible:Authentication:SigningCertificate:Thumbprint`    |                                      | Instead of `Path`: the thumbprint of a certificate in the personal ("My") certificate store |
+| `Credible:Authentication:SigningCertificate:StoreLocation` | `CurrentUser`                        | The store for `Thumbprint`: `CurrentUser` or `LocalMachine`                                 |
+| `Credible:Authentication:EncryptionCertificate:...`        |                                      | The same for the certificate that encrypts the issued tokens                                |
+| `Credible:Authentication:AzureAd:IsEnabled`                | `false`                              | Allow signing in with Microsoft Entra ID (Azure AD)                                         |
+| `Credible:Authentication:AzureAd:TenantId`                 |                                      | The directory (tenant) ID                                                                   |
+| `Credible:Authentication:AzureAd:ApplicationId`            |                                      | The application (client) ID of the app registration                                         |
+| `Credible:Authentication:AzureAd:Instance`                 | `https://login.microsoftonline.com/` | The sign-in authority                                                                       |
+| `Credible:Authentication:AzureAd:AllowRegistration`        | `true`                               | Create an account for an Azure AD login without a matching one                              |
+
+For Azure AD, add `<Authority>/signin-oidc` as a web redirect URI of the app registration.
+
+## Encryption
+
+| Setting                                       | Description                                                                            |
+| --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `Credible:Encryption:Key`                     | A key that encrypts the sensitive data in the database, see [Encryption](./encryption) |
+| `Credible:Encryption:Certificate:...`         | Instead of `Key`: a certificate with an RSA key, set like `SigningCertificate`         |
+| `Credible:Encryption:PreviousKey`             | The key used before, while rotating the KEK                                            |
+| `Credible:Encryption:PreviousCertificate:...` | Instead of `PreviousKey`: the certificate used before                                  |
+
+| Setting                             | Default                                | Description                                                                                         |
+| ----------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `Credible:TransportEncryption:Mode` | `Required` (`Optional` in Development) | Whether sensitive values may travel unencrypted, see [Transport encryption](./transport-encryption) |
+
+## Email
+
+The server sends the account emails (e.g. password reset) and the [expiry](../concepts/secrets#expiry) mails.
+
+| Setting                          | Default                     | Description                                                                       |
+| -------------------------------- | --------------------------- | --------------------------------------------------------------------------------- |
+| `Credible:Email:Provider`        | `Smtp`                      | `Smtp` or `SendGrid`                                                              |
+| `Credible:Email:FromAddress`     | `credible@<authority host>` | The sender address                                                                |
+| `Credible:Email:FromName`        |                             | The sender name                                                                   |
+| `ConnectionStrings:Smtp`         |                             | `Endpoint=smtp://<user>:<password>@<host>:<port>`; user and password are optional |
+| `Credible:Email:Smtp:EnableSsl`  | `true`                      | Use TLS for SMTP                                                                  |
+| `Credible:Email:Timeout`         | `00:00:10`                  | How long sending a mail may take before it's cancelled                            |
+| `Credible:Email:SendGrid:ApiKey` |                             | The SendGrid API key                                                              |
+
+## HTTP
+
+| Setting                                | Default | Description                                            |
+| -------------------------------------- | ------- | ------------------------------------------------------ |
+| `Credible:Http:EnableHttpsRedirection` | `true`  | Redirect HTTP requests to HTTPS                        |
+| `Credible:Http:EnableHsts`             | `true`  | Send HSTS headers (not in the Development environment) |
+
+See also [Behind a reverse proxy](./installation#behind-a-reverse-proxy).
+
+## Secrets
+
+| Setting                                         | Default   | Description                                                                                 |
+| ----------------------------------------------- | --------- | ------------------------------------------------------------------------------------------- |
+| `Credible:Secrets:MaxFileSize`                  | `5242880` | The largest file a file secret can hold, per environment, in bytes                          |
+| `Credible:Secrets:MaxVersions`                  | `20`      | Versions kept of each secret's default value and of each override (0 keeps all)             |
+| `Credible:Secrets:ExpiryWarningDays`            | `14`      | Days before a value expires that it shows as expiring and a mail is sent                    |
+| `Credible:Secrets:BlockExpired`                 | `false`   | Refuse expired values like revoked ones (`410 Gone`) instead of serving them with a warning |
+| `Credible:Secrets:ExpiryNotificationRecipients` |           | Where expiry mails go; if empty, to the users with Write on the secret's folder             |
+
+See [Secrets](../concepts/secrets) for versions, revocation and expiry.
+
+## Runtime settings
+
+Administrators can change some settings without a restart on the admin UI's **Settings** page: registration, the email
+settings (except `ConnectionStrings:Smtp`) and the `Credible:Secrets` settings, except the expiry notification
+recipients. The changes are stored in the database and take effect right away; other instances pick them up within a
+minute. They're validated like the configuration on startup, so an invalid value is refused instead of saved.
+
+A value from the database wins over `appsettings.json`, but environment variables and command-line arguments win over
+the database: a setting set that way is shown as locked. `Credible:Database:*` and `ConnectionStrings:*` are never read
+from the database. The SendGrid API key is never shown again once it's saved and is left out of the audit log; like
+the secrets it's encrypted if [encryption](./encryption) is configured. To keep it out of the database, set it with an
+environment variable instead.
+
+The ASP.NET Core data protection keys (for the login cookies) are kept in the database too, so all instances share them
+and they survive container updates.

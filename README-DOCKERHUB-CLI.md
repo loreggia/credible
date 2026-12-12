@@ -1,6 +1,6 @@
 # Credible CLI
 
-The command line tool of [Credible](https://github.com/loreggia/credible), a secret/password manager server aimed for
+The command line tool of [Credible](https://credible.lloreggia.ch/), a secret/password manager server aimed for
 usage in CI/CD pipelines. The server's image is [`loreggia/credible`](https://hub.docker.com/r/loreggia/credible).
 
 > **Warning:** Credible is in early development and not ready for production use yet. Don't use it for secrets that
@@ -35,7 +35,7 @@ get-secrets:
     - credible secret get --secret Apps/Web/DbPassword --format dotenv --variable DB_PASSWORD >> deploy.env
 ```
 
-See the [README](https://github.com/loreggia/credible#cli) for the commands and their options.
+See the [documentation](https://credible.lloreggia.ch/cli/commands) for the commands and their options.
 
 # Tags
 

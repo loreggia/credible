@@ -39,7 +39,7 @@ public static class Globals
 
     public static class ExitCodes
     {
-        // keep in sync with the exit code table in README.md
+        // keep in sync with the exit code table in docs/cli/exit-codes.md
         public const int Success = 0;
         public const int UnknownError = 1;
         public const int InvalidArgument = 2;

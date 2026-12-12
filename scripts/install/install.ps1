@@ -7,8 +7,8 @@ Downloads credible-cli-win-x64.zip, checks it against the release's checksums.tx
 the install directory. On GitHub Actions and Azure DevOps the directory is added to the PATH of the next steps;
 -AddToPath adds it to the user's PATH. Runs in Windows PowerShell 5.1 and PowerShell 7.
 
-  irm <url of this script> | iex
-  & ([scriptblock]::Create((irm <url of this script>))) -Version 1.2.0
+  irm https://credible.lloreggia.ch/install.ps1 | iex
+  & ([scriptblock]::Create((irm https://credible.lloreggia.ch/install.ps1))) -Version 1.2.0
 
 .PARAMETER Version
 The version to install (X.Y.Z); default: $env:CREDIBLE_VERSION, or the latest release.
@@ -22,6 +22,9 @@ Adds the install directory to the user's PATH (for new terminals).
 .PARAMETER DownloadUrl
 Where the releases are downloaded from, for mirrors; default: $env:CREDIBLE_DOWNLOAD_URL, or
 https://github.com/loreggia/credible/releases.
+
+.LINK
+https://credible.lloreggia.ch/cli/installation
 #>
 [CmdletBinding()]
 param(

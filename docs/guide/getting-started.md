@@ -182,5 +182,9 @@ credible logout --server https://localhost:8443
 
 ## Next steps
 
-Until the rest of this site is written, the [README](https://github.com/loreggia/credible#readme) covers the server's
-configuration, the CLI's commands and options, and examples for GitHub Actions and Azure DevOps.
+- Run the server for real: [installation](../server/installation), [configuration](../server/configuration) and
+  [encryption](../server/encryption).
+- Learn how [folders and permissions](../concepts/folders-and-permissions), [environments](../concepts/environments)
+  and [transforms](../concepts/transforms) work.
+- Put a project's secrets in a [`credible.json`](../cli/manifest), or use the CLI
+  [in a pipeline](../cli/authentication#in-pipelines).

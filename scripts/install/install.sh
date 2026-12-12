@@ -1,8 +1,8 @@
 #!/bin/sh
 # Installs the Credible CLI (`credible`) on Linux and macOS from the GitHub releases of loreggia/credible.
 #
-#   curl -fsSL <url of this script> | sh
-#   curl -fsSL <url of this script> | sh -s -- --version 1.2.0 --dir /usr/local/bin
+#   curl -fsSL https://credible.lloreggia.ch/install.sh | sh
+#   curl -fsSL https://credible.lloreggia.ch/install.sh | sh -s -- --version 1.2.0 --dir /usr/local/bin
 #
 # Options (or environment variables):
 #   --version X.Y.Z  CREDIBLE_VERSION      the version to install; default: the latest release
@@ -12,6 +12,7 @@
 #
 # The archive is checked against the release's checksums.txt (SHA-256). On GitHub Actions and Azure DevOps the
 # directory is added to the PATH of the next steps. Needs curl or wget, tar, and sha256sum or shasum.
+# Documentation: https://credible.lloreggia.ch/cli/installation
 set -eu
 
 version="${CREDIBLE_VERSION:-}"

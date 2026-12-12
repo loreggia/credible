@@ -48,9 +48,9 @@ public partial class Home
         export Credible__Server__Url={NavigationManager.BaseUri.TrimEnd('/')}
         export Credible__Authentication__ClientId=<client id>
         export Credible__Authentication__ClientKey="$(cat client-key.pem)"
-        ./Credible.CLI test-connection
-        ./Credible.CLI secret list
-        ./Credible.CLI secret get --secret <folder>/<secret>
+        credible test-connection
+        credible secret list
+        credible secret get --secret <folder>/<secret>
         """;
 
     protected override async Task OnInitializedAsync()
