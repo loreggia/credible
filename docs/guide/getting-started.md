@@ -186,5 +186,6 @@ credible logout --server https://localhost:8443
   [encryption](../server/encryption).
 - Learn how [folders and permissions](../concepts/folders-and-permissions), [environments](../concepts/environments)
   and [transforms](../concepts/transforms) work.
-- Put a project's secrets in a [`credible.json`](../cli/manifest), or use the CLI
-  [in a pipeline](../cli/authentication#in-pipelines).
+- Put a project's secrets in a [`credible.json`](../cli/manifest), and read them
+  [in your pipelines](../ci-cd/): GitHub Actions, GitLab CI, Azure DevOps, Jenkins, TeamCity, Bitbucket Pipelines,
+  Docker and Kubernetes.

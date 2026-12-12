@@ -1,0 +1,130 @@
+# GitHub Actions
+
+This guide reads secrets in a GitHub Actions workflow with a [client](../concepts/clients). See
+[Pipelines](./) for creating the client and the project's `credible.json`.
+
+## Store the client key
+
+Add the client's private key as a secret of the repository or of a deployment environment (**Settings** → **Secrets
+and variables** → **Actions**), e.g. `CREDIBLE_CLIENT_KEY`, with the whole PEM text including the `BEGIN` and `END`
+lines. The client ID isn't secret: a variable such as `CREDIBLE_CLIENT_ID` will do.
+
+With a client per environment, store each one's key as a secret of the GitHub environment of the same name: a job
+then only gets the key of its `environment`, after the environment's protection rules (e.g. required reviewers).
+
+## Workflow
+
+```yaml
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      Credible__Server__Url: https://credible.example.com
+      CREDIBLE_ENVIRONMENT: production
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the Credible CLI
+        run: curl -fsSL https://credible.lloreggia.ch/install.sh | sh -s -- --version 1.2.0
+
+      - name: Get secrets
+        env:
+          Credible__Authentication__ClientId: ${{ vars.CREDIBLE_CLIENT_ID }}
+          Credible__Authentication__ClientKey: ${{ secrets.CREDIBLE_CLIENT_KEY }}
+        run: credible export --format github
+
+      - name: Deploy
+        run: ./deploy.sh # the variables of credible.json's env are set, and masked in the log
+```
+
+The install script adds `~/.local/bin` to the `PATH` of the following steps. `export --format github` masks every
+value in the job log (`::add-mask::`) and adds the variables to `$GITHUB_ENV`, so the following steps of the job have
+them. The key is only passed to the step that needs it.
+
+On a Windows runner, install the CLI with PowerShell; the rest is the same:
+
+```yaml
+- name: Install the Credible CLI
+  shell: pwsh
+  run: "& ([scriptblock]::Create((irm https://credible.lloreggia.ch/install.ps1))) -Version 1.2.0"
+```
+
+## Other ways to read secrets
+
+Run a single step with the secrets, without putting them in the job's environment:
+
+```yaml
+- name: Deploy
+  env:
+    Credible__Authentication__ClientId: ${{ vars.CREDIBLE_CLIENT_ID }}
+    Credible__Authentication__ClientKey: ${{ secrets.CREDIBLE_CLIENT_KEY }}
+  run: credible run -- ./deploy.sh
+```
+
+`run` doesn't register the values for masking: if `deploy.sh` prints one, it shows in the log. Use `export --format
+github` when that may happen.
+
+Read a single secret without a `credible.json`:
+
+```yaml
+- name: Get the database password
+  env:
+    Credible__Authentication__ClientId: ${{ vars.CREDIBLE_CLIENT_ID }}
+    Credible__Authentication__ClientKey: ${{ secrets.CREDIBLE_CLIENT_KEY }}
+  run: credible secret get --secret Apps/Web/DbPassword --format github --variable DB_PASSWORD
+```
+
+## Files and transforms
+
+`pull` writes the file secrets and runs the transforms of `credible.json`, e.g. after `dotnet publish`:
+
+```yaml
+- name: Write the configuration
+  env:
+    Credible__Authentication__ClientId: ${{ vars.CREDIBLE_CLIENT_ID }}
+    Credible__Authentication__ClientKey: ${{ secrets.CREDIBLE_CLIENT_KEY }}
+  run: credible pull
+```
+
+Or run one transform without a `credible.json`:
+
+```yaml
+- run: credible transform -t Apps/Web/appsettings -f ./publish/appsettings.json
+```
+
+Don't upload the written files with `actions/upload-artifact`: artifacts can be downloaded by anyone with read access
+to the repository. On a self-hosted runner, delete them at the end of the job.
+
+## Checking for expiring secrets
+
+A scheduled workflow can fail when a value the client can read expires soon, see [Search](../concepts/search):
+
+```yaml
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  expiring:
+    runs-on: ubuntu-latest
+    env:
+      Credible__Server__Url: https://credible.example.com
+      Credible__Authentication__ClientId: ${{ vars.CREDIBLE_CLIENT_ID }}
+      Credible__Authentication__ClientKey: ${{ secrets.CREDIBLE_CLIENT_KEY }}
+    steps:
+      - run: curl -fsSL https://credible.lloreggia.ch/install.sh | sh -s -- --version 1.2.0
+      - run: |
+          expiring=$(credible search "is:expiring")
+          if [ -n "$expiring" ]; then
+            echo "$expiring"
+            echo "::error::Secrets expire soon or have expired"
+            exit 1
+          fi
+```

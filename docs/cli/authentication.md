@@ -38,43 +38,8 @@ options or environment variables, e.g. from pipeline secrets:
 
 `--client-key` takes the private key's PEM text or the path of a PEM file.
 
-GitHub Actions, with the client's credentials in repository secrets:
-
-```yaml
-- name: Install the Credible CLI
-  run: curl -fsSL https://credible.lloreggia.ch/install.sh | sh
-- name: Get secrets
-  env:
-    Credible__Server__Url: https://credible.example.com
-    Credible__Authentication__ClientId: ${{ secrets.CREDIBLE_CLIENT_ID }}
-    Credible__Authentication__ClientKey: ${{ secrets.CREDIBLE_CLIENT_KEY }} # the private key's PEM
-  run: |
-    credible secret get --secret Apps/Web/DbPassword --format github --variable DB_PASSWORD
-    credible transform -t Apps/Web/appsettings -f ./publish/appsettings.json
-- name: Deploy
-  run: ./deploy.sh # DB_PASSWORD is set, and masked in the log
-```
-
-Azure DevOps, with the client ID in a pipeline variable and the private key as a secure file (`client-key.pem`), whose
-path is passed:
-
-```yaml
-- task: DownloadSecureFile@1
-  name: clientKey
-  inputs:
-    secureFile: client-key.pem
-- script: curl -fsSL https://credible.lloreggia.ch/install.sh | sh
-  displayName: Install the Credible CLI
-- script: credible secret get --secret Apps/Web/DbPassword --format azure --variable DbPassword
-  displayName: Get secrets
-  env:
-    Credible__Server__Url: https://credible.example.com
-    Credible__Authentication__ClientId: $(CredibleClientId)
-    Credible__Authentication__ClientKey: $(clientKey.secureFilePath)
-- script: ./deploy.sh
-  env:
-    DB_PASSWORD: $(DbPassword)
-```
+The [pipeline guides](../ci-cd/) show how to store the key and read the secrets in GitHub Actions, GitLab CI, Azure
+DevOps, Jenkins, TeamCity, Bitbucket Pipelines, Docker and Kubernetes.
 
 ## Tokens
 

@@ -45,6 +45,8 @@ credible secret get --secret Apps/Web/DbPassword --format github --variable DB_P
 - [Concepts](https://credible.lloreggia.ch/concepts/folders-and-permissions): folders and permissions, secrets,
   environments, transforms, clients
 - [CLI](https://credible.lloreggia.ch/cli/installation): installation, authentication, `credible.json`, commands
+- [Pipelines](https://credible.lloreggia.ch/ci-cd/): GitHub Actions, GitLab CI, Azure DevOps, Jenkins, TeamCity,
+  Bitbucket Pipelines, Docker and Kubernetes
 - [Changelog](CHANGELOG.md)
 
 The documentation describes the latest release; its source is in [`docs/`](docs).
