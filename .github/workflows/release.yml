@@ -331,9 +331,10 @@ jobs:
             dist/*.tar.gz
             dist/checksums.txt
 
-  # The documentation site (docs/) on GitHub Pages, https://loreggia.github.io/credible/, for each release (not for
+  # The documentation site (docs/) on GitHub Pages, https://credible.lloreggia.ch/, for each release (not for
   # prereleases or pushes to main), so it describes the version the install scripts it serves install. Needs GitHub
-  # Pages turned on with the "GitHub Actions" source in the repository settings.
+  # Pages turned on with the "GitHub Actions" source and the custom domain credible.lloreggia.ch in the repository
+  # settings (a workflow deployment ignores a CNAME file).
   pages:
     if: github.ref_type == 'tag' && needs.version.outputs.prerelease == 'false'
     needs: [version, github-release]

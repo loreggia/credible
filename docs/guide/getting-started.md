@@ -93,11 +93,11 @@ The secret's path is `Demo/Greeting`. Without an environment the CLI reads its d
 ::: code-group
 
 ```sh [Linux, macOS]
-curl -fsSL https://loreggia.github.io/credible/install.sh | sh
+curl -fsSL https://credible.lloreggia.ch/install.sh | sh
 ```
 
 ```powershell [Windows]
-irm https://loreggia.github.io/credible/install.ps1 | iex
+irm https://credible.lloreggia.ch/install.ps1 | iex
 ```
 
 :::

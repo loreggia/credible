@@ -6,8 +6,9 @@ import { defineConfig } from "vitepress";
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const repoUrl = "https://github.com/loreggia/credible";
 
-// The site is served from GitHub Pages at https://loreggia.github.io/credible/
-const base = "/credible/";
+// The site is served from GitHub Pages at its own domain, https://credible.lloreggia.ch/ (the custom domain is set in
+// the repository's Pages settings, as the site is deployed by a workflow)
+const base = "/";
 
 // The install scripts are served at <site>/install.sh and <site>/install.ps1 (scripts/install is their only copy)
 const installScripts = ["install.sh", "install.ps1"];

@@ -13,9 +13,9 @@ release.
 
 ### Added
 
-- A documentation site at [loreggia.github.io/credible](https://loreggia.github.io/credible/), published with each
+- A documentation site at [credible.lloreggia.ch](https://credible.lloreggia.ch/), published with each
   release, with a getting-started guide. It also serves the CLI's install scripts, at
-  `https://loreggia.github.io/credible/install.sh` and `install.ps1`.
+  `https://credible.lloreggia.ch/install.sh` and `install.ps1`.
 - Install scripts for the CLI (`scripts/install/install.sh` for Linux and macOS, `install.ps1` for Windows) that check
   the download and put the CLI on the `PATH` of GitHub Actions and Azure DevOps pipelines.
 - The CLI's Docker image `loreggia/credible-cli` for amd64 and arm64.
