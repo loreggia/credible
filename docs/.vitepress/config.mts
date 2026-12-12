@@ -68,6 +68,7 @@ export default defineConfig({
       { text: "Server", link: "/server/installation", activeMatch: "^/server/" },
       { text: "Concepts", link: "/concepts/folders-and-permissions", activeMatch: "^/concepts/" },
       { text: "CLI", link: "/cli/installation", activeMatch: "^/cli/" },
+      { text: "Pipelines", link: "/ci-cd/", activeMatch: "^/ci-cd/" },
       { text: "Changelog", link: `${repoUrl}/blob/main/CHANGELOG.md` },
     ],
 
@@ -106,6 +107,19 @@ export default defineConfig({
           { text: "Project secrets", link: "/cli/manifest" },
           { text: "Commands", link: "/cli/commands" },
           { text: "Exit codes", link: "/cli/exit-codes" },
+        ],
+      },
+      {
+        text: "Pipelines",
+        items: [
+          { text: "Overview", link: "/ci-cd/" },
+          { text: "GitHub Actions", link: "/ci-cd/github-actions" },
+          { text: "GitLab CI", link: "/ci-cd/gitlab" },
+          { text: "Azure DevOps", link: "/ci-cd/azure-devops" },
+          { text: "Jenkins", link: "/ci-cd/jenkins" },
+          { text: "TeamCity", link: "/ci-cd/teamcity" },
+          { text: "Bitbucket Pipelines", link: "/ci-cd/bitbucket" },
+          { text: "Docker and Kubernetes", link: "/ci-cd/docker-kubernetes" },
         ],
       },
     ],

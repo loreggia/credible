@@ -21,6 +21,8 @@ features:
     details: Secret values and files in folders, with read and write permissions per user, user group and pipeline client, limited to environments where needed.
   - title: Built for pipelines
     details: Clients sign in with a key pair, not a shared secret. One CLI call fetches every secret a job needs, as environment variables, a .env file or the CI system's masked variables.
+    link: /ci-cd/
+    linkText: Pipeline guides
   - title: Local development too
     details: Developers sign in with the browser and run their app with the project's secrets, from a credible.json committed next to the code.
   - title: Encrypted
