@@ -25,6 +25,8 @@ features:
     linkText: Pipeline guides
   - title: Local development too
     details: Developers sign in with the browser and run their app with the project's secrets, from a credible.json committed next to the code.
+    link: /local/
+    linkText: Local development guides
   - title: Encrypted
     details: Secrets are encrypted at rest with a key you configure, and travel encrypted between the CLI or the UI and the server, even behind a proxy that terminates TLS.
 ---

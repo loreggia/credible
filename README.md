@@ -41,12 +41,13 @@ credible secret get --secret Apps/Web/DbPassword --format github --variable DB_P
 # Documentation
 
 - [Get started](https://credible.lloreggia.ch/guide/getting-started): a server and the CLI on your machine
-- [Server](https://credible.lloreggia.ch/server/installation): installation, configuration, encryption
+- [Server](https://credible.lloreggia.ch/server/installation): installation, configuration, encryption, upgrading
 - [Concepts](https://credible.lloreggia.ch/concepts/folders-and-permissions): folders and permissions, secrets,
   environments, transforms, clients
 - [CLI](https://credible.lloreggia.ch/cli/installation): installation, authentication, `credible.json`, commands
 - [Pipelines](https://credible.lloreggia.ch/ci-cd/): GitHub Actions, GitLab CI, Azure DevOps, Jenkins, TeamCity,
   Bitbucket Pipelines, Docker and Kubernetes
+- [Local development](https://credible.lloreggia.ch/local/): .NET, Node.js, Java, Python, Docker Compose
 - [Changelog](CHANGELOG.md)
 
 The documentation describes the latest release; its source is in [`docs/`](docs).

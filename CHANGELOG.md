@@ -15,8 +15,8 @@ release.
 
 - A documentation site at [credible.lloreggia.ch](https://credible.lloreggia.ch/), published with each
   release: a getting-started guide, the server's installation and configuration, the concepts, the CLI reference,
-  which moved there from the README, and guides for GitHub Actions, GitLab CI, Azure DevOps, Jenkins, TeamCity,
-  Bitbucket Pipelines, Docker and Kubernetes. It also serves the CLI's install scripts, at
+  which moved there from the README, guides for GitHub Actions, GitLab CI, Azure DevOps, Jenkins, TeamCity, Bitbucket
+  Pipelines, Docker and Kubernetes, and for local development with .NET, Node.js, Java, Python and Docker Compose. It also serves the CLI's install scripts, at
   `https://credible.lloreggia.ch/install.sh` and `install.ps1`.
 - Install scripts for the CLI (`scripts/install/install.sh` for Linux and macOS, `install.ps1` for Windows) that check
   the download and put the CLI on the `PATH` of GitHub Actions and Azure DevOps pipelines.

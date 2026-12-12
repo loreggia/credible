@@ -189,3 +189,4 @@ credible logout --server https://localhost:8443
 - Put a project's secrets in a [`credible.json`](../cli/manifest), and read them
   [in your pipelines](../ci-cd/): GitHub Actions, GitLab CI, Azure DevOps, Jenkins, TeamCity, Bitbucket Pipelines,
   Docker and Kubernetes.
+- Use it for [local development](../local/) with .NET, Node.js, Java, Python or Docker Compose.

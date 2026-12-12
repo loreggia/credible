@@ -33,6 +33,8 @@ Download the server package from the [releases](https://github.com/loreggia/cred
 [Configuration](./configuration)) and run `./Credible.Server` from its folder: `appsettings.json` is read from the
 current directory.
 
+To move to a new version, see [Upgrading](./upgrading).
+
 ## Behind a reverse proxy
 
 Behind a reverse proxy that terminates TLS, set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` so that the server uses
