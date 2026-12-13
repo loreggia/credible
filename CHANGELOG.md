@@ -11,6 +11,11 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- The documentation describes how a CDN's bot protection, such as Cloudflare's Bot Fight Mode, blocks the CLI in
+  pipelines and how to exempt the server from it.
+
 ## [0.2.4] - 2026-12-14
 
 ### Fixed

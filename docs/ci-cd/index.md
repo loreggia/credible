@@ -12,6 +12,9 @@ system's own way of storing the key and passing values on:
 - [Bitbucket Pipelines](./bitbucket)
 - [Docker and Kubernetes](./docker-kubernetes)
 
+The runners must reach the server: if it's behind a CDN with bot protection, see
+[Bot protection](../server/installation#bot-protection).
+
 ## 1. Create a client
 
 Create a client for each pipeline (or each pipeline and environment) on the admin UI's **Clients** page. Creating it
