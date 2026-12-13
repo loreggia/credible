@@ -43,9 +43,10 @@ public partial class Audit
                 PageIndex = gridRequest.GetPageIndex(),
                 PageSize = gridRequest.GetPageSize(),
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<AuditListItem>>(
+            var response = await HttpClient.GetFromJsonAsync(
                 "Audit",
                 request,
+                GeneratedJsonContext.Default.ListResponseAuditListItem,
                 gridRequest.CancellationToken
             );
 

@@ -151,9 +151,10 @@ public partial class UserGroups
                 PageSize = gridRequest.GetPageSize(),
                 Filter = _searchValue,
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<UserGroupListItem>>(
+            var response = await HttpClient.GetFromJsonAsync(
                 "UserGroups",
                 request,
+                GeneratedJsonContext.Default.ListResponseUserGroupListItem,
                 gridRequest.CancellationToken
             );
             if (response?.Items != null)

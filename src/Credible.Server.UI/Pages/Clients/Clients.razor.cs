@@ -57,9 +57,10 @@ public partial class Clients
                 PageIndex = request.GetPageIndex(),
                 PageSize = request.GetPageSize(),
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<ClientListItem>>(
+            var response = await HttpClient.GetFromJsonAsync(
                 "Clients",
                 listRequest,
+                GeneratedJsonContext.Default.ListResponseClientListItem,
                 request.CancellationToken
             );
 

@@ -146,9 +146,10 @@ public partial class PermissionSelection
         try
         {
             var request = new ObjectListRequest { Filter = args.Text };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<ObjectListItem>>(
+            var response = await HttpClient.GetFromJsonAsync(
                 "Permissions/Objects",
-                request
+                request,
+                GeneratedJsonContext.Default.ListResponseObjectListItem
             );
             args.Items = response?.Items ?? [];
         }
@@ -175,9 +176,10 @@ public partial class PermissionSelection
             StateHasChanged();
 
             var request = new FolderPermissionListRequest(FolderUid.Value);
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<PermissionListItem>>(
+            var response = await HttpClient.GetFromJsonAsync(
                 $"Folders/{FolderUid}/Permissions",
-                request
+                request,
+                GeneratedJsonContext.Default.ListResponsePermissionListItem
             );
 
             if (response?.Items != null)

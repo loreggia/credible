@@ -40,7 +40,7 @@
         try
         {
             var client = HttpClientFactory.CreateClient(UnauthenticatedClient);
-            var settings = await client.GetFromJsonAsync<ServerSettingsResponse>("Settings");
+            var settings = await client.GetFromJsonAsync("Settings", GeneratedJsonContext.Default.ServerSettingsResponse);
             _registrationEnabled = settings?.RegistrationEnabled ?? false;
         }
         catch (Exception ex) when (ex is HttpRequestException or NotSupportedException or System.Text.Json.JsonException)
