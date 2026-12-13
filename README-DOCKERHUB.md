@@ -15,7 +15,7 @@ docker run -d -p 8080:8080 \
   -e Credible__Database__Provider=PostgreSql \
   -e ConnectionStrings__Database="Host=db;Database=credible;Username=credible;Password=..." \
   -e Credible__Authentication__Authority=https://credible.example.com \
-  -e ConnectionStrings__Smtp="Endpoint=smtp://user:password@smtp.example.com:587" \
+  -e ConnectionStrings__Smtp="Endpoint=smtp://smtp.example.com:587;Username=user;Password=password" \
   loreggia/credible
 ```
 
