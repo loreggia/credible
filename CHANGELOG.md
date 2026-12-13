@@ -11,6 +11,12 @@ release.
 
 ## [Unreleased]
 
+### Fixed
+
+- The admin UI and the login pages of the published server (the Docker image and the release zips) still didn't
+  load: the server didn't serve the scripts, styles and fonts that the build generates, so the UI stopped with an
+  error and the pages had no styles.
+
 ## [0.2.1] - 2026-12-13
 
 ### Fixed

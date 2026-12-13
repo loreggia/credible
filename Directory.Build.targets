@@ -33,6 +33,16 @@
       <None Include="**/*.js" Exclude="$(DefaultItemExcludes)" />
     </ItemGroup>
 
+    <!--
+      Static web assets come from Content in wwwroot, globbed when the project is evaluated: in a clean checkout (CI,
+      the release) the generated files don't exist yet then, so add them now, or the server doesn't serve them.
+    -->
+    <ItemGroup>
+      <_NpmGeneratedContent Include="wwwroot/**" Exclude="$(DefaultItemExcludes);wwwroot/src/**" />
+      <Content Include="@(_NpmGeneratedContent)" Exclude="@(Content)" />
+      <_NpmGeneratedContent Remove="@(_NpmGeneratedContent)" />
+    </ItemGroup>
+
     <WriteLinesToFile
       File="$(IntermediateOutputPath)npm-compile.stamp"
       Lines="@(NpmCompileInputFiles)"
