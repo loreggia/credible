@@ -44,6 +44,24 @@ the proxy's `X-Forwarded-Proto` and `X-Forwarded-For` headers (by default they'r
 Keep the request bodies of `/connect/*` and `/Identity/*` and the `Authorization` header out of the proxy's logs: see
 [Transport encryption](./transport-encryption).
 
+### Bot protection
+
+Pipelines call the server from CI runners, which a CDN's bot protection treats as bots: a challenge such as
+Cloudflare's "Just a moment..." page can't be solved by the CLI. The CLI then fails with
+`Authentication failed: Forbidden` (exit code 11) while the same command works from your machine. To check, request
+the token endpoint from a runner: a challenge answers with HTTP 403 and a `cf-mitigated: challenge` header instead of
+the server's own error.
+
+```sh
+curl -sS -o /dev/null -D - -X POST https://credible.example.com/connect/token
+```
+
+Exempt the paths the CLI calls, `/.well-known/*`, `/connect/*` and `/api/*`, from the bot protection, and keep it for
+the rest. On Cloudflare that's a WAF custom rule with the Skip action, but only for checks that rules can skip: the
+free plan's Bot Fight Mode can't be skipped by any rule, so either turn it off or set the server's DNS record to DNS
+only, so Cloudflare doesn't proxy it. The server then needs its own TLS certificate, for example from your reverse
+proxy.
+
 ## First sign-in
 
 On every start the server writes a new admin token to stdout (`docker logs` in Docker):
