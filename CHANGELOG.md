@@ -11,6 +11,18 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- The SMTP connection string takes the credentials as `Username` and `Password`, without any encoding:
+  `ConnectionStrings__Smtp="Endpoint=smtp://smtp.example.com:587;Username=user;Password=password"`.
+
+### Fixed
+
+- SMTP credentials in the connection string's endpoint (`smtp://user:password@host:port`) with special characters
+  didn't work: they weren't decoded, and a password with a `:` was cut off there. They're now percent-decoded, so a user
+  name or password with `@`, `:`, `/`, `;` or `%` can be given there encoded.
+- An SMTP endpoint without a port uses port 25.
+
 ## [0.2.2] - 2026-12-13
 
 ### Fixed

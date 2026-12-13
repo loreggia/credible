@@ -1,4 +1,3 @@
-using System.Data.Common;
 using System.Net;
 using System.Net.Mail;
 using System.Net.Mime;
@@ -30,16 +29,7 @@ public class SmtpEmailProvider : IEmailProvider
     public async Task SendAsync(string email, RenderedEmail message)
     {
         var options = _options.CurrentValue;
-        var connectionStringBuilder = new DbConnectionStringBuilder
-        {
-            ConnectionString = _configuration.GetConnectionString("Smtp"),
-        };
-        var endpoint = connectionStringBuilder["Endpoint"]
-            ?? throw new InvalidOperationException("Invalid Smtp connection string.");
-        var endpointUri = new Uri(endpoint.ToString()!);
-        var userInfo = endpointUri.UserInfo.Split(':');
-        var userName = userInfo.Length > 0 ? userInfo[0] : null;
-        var password = userInfo.Length > 1 ? userInfo[1] : null;
+        var connection = SmtpConnection.Parse(_configuration.GetConnectionString("Smtp"));
 
         // set or derived from the authority, checked by EmailOptionsValidator
         var from = new MailAddress(options.FromAddress!, options.FromName);
@@ -57,11 +47,11 @@ public class SmtpEmailProvider : IEmailProvider
             AlternateView.CreateAlternateViewFromString(message.Html, Encoding.UTF8, MediaTypeNames.Text.Html)
         );
 
-        using var client = new SmtpClient(endpointUri.Host, endpointUri.Port) { EnableSsl = options.Smtp.EnableSsl };
+        using var client = new SmtpClient(connection.Host, connection.Port) { EnableSsl = options.Smtp.EnableSsl };
 
-        if (!string.IsNullOrEmpty(userName))
+        if (connection.UserName is not null)
         {
-            client.Credentials = new NetworkCredential(userName, password);
+            client.Credentials = new NetworkCredential(connection.UserName, connection.Password);
         }
 
         try

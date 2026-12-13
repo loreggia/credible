@@ -10,7 +10,7 @@ For example, with PostgreSQL:
 Credible__Database__Provider=PostgreSql
 ConnectionStrings__Database="Host=db;Database=credible;Username=credible;Password=..."
 Credible__Authentication__Authority=https://credible.example.com
-ConnectionStrings__Smtp="Endpoint=smtp://user:password@smtp.example.com:587"
+ConnectionStrings__Smtp="Endpoint=smtp://smtp.example.com:587;Username=user;Password=password"
 ```
 
 ## Database
@@ -57,15 +57,23 @@ For Azure AD, add `<Authority>/signin-oidc` as a web redirect URI of the app reg
 
 The server sends the account emails (e.g. password reset) and the [expiry](../concepts/secrets#expiry) mails.
 
-| Setting                          | Default                     | Description                                                                       |
-| -------------------------------- | --------------------------- | --------------------------------------------------------------------------------- |
-| `Credible:Email:Provider`        | `Smtp`                      | `Smtp` or `SendGrid`                                                              |
-| `Credible:Email:FromAddress`     | `credible@<authority host>` | The sender address                                                                |
-| `Credible:Email:FromName`        |                             | The sender name                                                                   |
-| `ConnectionStrings:Smtp`         |                             | `Endpoint=smtp://<user>:<password>@<host>:<port>`; user and password are optional |
-| `Credible:Email:Smtp:EnableSsl`  | `true`                      | Use TLS for SMTP                                                                  |
-| `Credible:Email:Timeout`         | `00:00:10`                  | How long sending a mail may take before it's cancelled                            |
-| `Credible:Email:SendGrid:ApiKey` |                             | The SendGrid API key                                                              |
+| Setting                          | Default                     | Description                                            |
+| -------------------------------- | --------------------------- | ------------------------------------------------------ |
+| `Credible:Email:Provider`        | `Smtp`                      | `Smtp` or `SendGrid`                                   |
+| `Credible:Email:FromAddress`     | `credible@<authority host>` | The sender address                                     |
+| `Credible:Email:FromName`        |                             | The sender name                                        |
+| `ConnectionStrings:Smtp`         |                             | The SMTP server and credentials, see below             |
+| `Credible:Email:Smtp:EnableSsl`  | `true`                      | Use TLS for SMTP                                       |
+| `Credible:Email:Timeout`         | `00:00:10`                  | How long sending a mail may take before it's cancelled |
+| `Credible:Email:SendGrid:ApiKey` |                             | The SendGrid API key                                   |
+
+The SMTP connection string is `Endpoint=smtp://<host>:<port>;Username=<user>;Password=<password>`, with port 25 if the
+endpoint has none; leave out `Username` and `Password` to send without authentication. The user name and the password
+are taken as they are, without any encoding: only a value that contains a `;` needs double quotes around it (or single
+quotes, if it contains a double quote; a quote of the same kind inside the value is doubled), for example
+`Password="pa;ss"`. The credentials can also be part of the endpoint (`smtp://<user>:<password>@<host>:<port>`), but
+then they must be percent-encoded (in PowerShell: `[uri]::EscapeDataString('<password>')`); `Username` and `Password`
+win over them.
 
 ## HTTP
 
