@@ -1,13 +1,9 @@
+using System.Text.Json.Serialization.Metadata;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Audit;
-using Credible.Shared.Models.Clients;
-using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
-using Credible.Shared.Models.Transforms;
-using Credible.Shared.Models.UserGroups;
-using Credible.Shared.Models.Users;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
 namespace Credible.Server.UI.Pages.Home;
@@ -60,10 +56,12 @@ public partial class Home
 
         _tiles =
         [
-            new("Folders", new Icons.Regular.Size24.Folder(), "/secrets", () => CountAsync<FolderListItem>("Folders")),
+            new("Folders", new Icons.Regular.Size24.Folder(), "/secrets", () =>
+                CountAsync("Folders", GeneratedJsonContext.Default.ListResponseFolderListItem)
+            ),
             // transforms are stored in folders, so they're counted in the folders the user may read
             new("Transforms", new Icons.Regular.Size24.ArrowSwap(), "/secrets", () =>
-                CountAsync<TransformListItem>("Transforms")
+                CountAsync("Transforms", GeneratedJsonContext.Default.ListResponseTransformListItem)
             ),
         ];
 
@@ -71,7 +69,7 @@ public partial class Home
         {
             _tiles.Add(
                 new("Clients", new Icons.Regular.Size24.PlugConnected(), "/clients", () =>
-                    CountAsync<ClientListItem>("Clients")
+                    CountAsync("Clients", GeneratedJsonContext.Default.ListResponseClientListItem)
                 )
             );
         }
@@ -79,7 +77,9 @@ public partial class Home
         if (permissions.CanRead(PermissionArea.Users))
         {
             _tiles.Add(
-                new("Users", new Icons.Regular.Size24.Person(), "/users", () => CountAsync<UserListItem>("Users"))
+                new("Users", new Icons.Regular.Size24.Person(), "/users", () =>
+                    CountAsync("Users", GeneratedJsonContext.Default.ListResponseUserListItem)
+                )
             );
         }
 
@@ -87,7 +87,7 @@ public partial class Home
         {
             _tiles.Add(
                 new("User Groups", new Icons.Regular.Size24.People(), "/usergroups", () =>
-                    CountAsync<UserGroupListItem>("UserGroups")
+                    CountAsync("UserGroups", GeneratedJsonContext.Default.ListResponseUserGroupListItem)
                 )
             );
         }
@@ -103,10 +103,10 @@ public partial class Home
         await Task.WhenAll(loads);
     }
 
-    private async Task<long?> CountAsync<T>(string path)
+    private async Task<long?> CountAsync<T>(string path, JsonTypeInfo<ListResponse<T>> typeInfo)
     {
         // one item is enough: the response has the total count
-        var response = await HttpClient.GetFromJsonAsync<ListResponse<T>>(path, new { PageIndex = 0, PageSize = 1 });
+        var response = await HttpClient.GetFromJsonAsync(path, new { PageIndex = 0, PageSize = 1 }, typeInfo);
         return response?.TotalCount;
     }
 
@@ -161,9 +161,10 @@ public partial class Home
         try
         {
             // the latest page, without the entries that every sign-in and server start writes
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<AuditListItem>>(
+            var response = await HttpClient.GetFromJsonAsync(
                 "Audit",
-                new AuditListRequest { PageIndex = 0, PageSize = AuditPageSize }
+                new AuditListRequest { PageIndex = 0, PageSize = AuditPageSize },
+                GeneratedJsonContext.Default.ListResponseAuditListItem
             );
             _recentAudit = (response?.Items ?? [])
                 .Where(a => a.Table != SignInAuditTable && a.UserId != SystemAuditUser)

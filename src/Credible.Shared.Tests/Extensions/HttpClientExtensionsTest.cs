@@ -1,5 +1,6 @@
 using System.Net;
 using Credible.Shared.Extensions;
+using Credible.Shared.Models;
 
 namespace Credible.Shared.Tests.Extensions;
 
@@ -18,13 +19,17 @@ public class HttpClientExtensionsTest
     [Test]
     public async Task GetFromJsonAsync()
     {
-        var handler = new HttpMessageHandlerMock("true", HttpStatusCode.OK);
+        var handler = new HttpMessageHandlerMock("""{"registrationEnabled":true}""", HttpStatusCode.OK);
         var client = new HttpClient(handler);
 
         var request = new { Item = "Value" };
-        var result = await client.GetFromJsonAsync<bool>("http://test/api/path", request);
+        var result = await client.GetFromJsonAsync(
+            "http://test/api/path",
+            request,
+            GeneratedJsonContext.Default.ServerSettingsResponse
+        );
 
-        await Assert.That(result).IsTrue();
+        await Assert.That(result?.RegistrationEnabled).IsTrue();
         await Assert.That(handler.RequestUri?.ToString()).IsEqualTo("http://test/api/path?Item=Value");
         await Assert.That(handler.CallCount).IsEqualTo(1);
     }

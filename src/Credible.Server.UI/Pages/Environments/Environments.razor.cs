@@ -120,9 +120,10 @@ public partial class Environments
                 PageSize = gridRequest.GetPageSize(),
                 Filter = _searchValue,
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<EnvironmentListItem>>(
+            var response = await HttpClient.GetFromJsonAsync(
                 "Environments",
                 request,
+                GeneratedJsonContext.Default.ListResponseEnvironmentListItem,
                 gridRequest.CancellationToken
             );
 

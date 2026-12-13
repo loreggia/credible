@@ -1,23 +1,35 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Credible.Shared.Extensions;
 
 public static class HttpClientExtensions
 {
-    [RequiresDynamicCode("Uses reflection for JSON serialization")]
+    /// <summary>
+    /// Sends a GET request with <paramref name="parameters"/> as the query string and reads the JSON response.
+    /// </summary>
+    /// <param name="client">The client.</param>
+    /// <param name="path">The path, without a query string.</param>
+    /// <param name="parameters">An object whose public properties become the query string.</param>
+    /// <param name="typeInfo">
+    /// The response's JSON metadata, from the source-generated <c>GeneratedJsonContext</c>: reading it by reflection fails
+    /// in the trimmed UI, whose trimming removes the constructors of the shared models.
+    /// </param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     [RequiresUnreferencedCode("Uses reflection to get the object's property values")]
-    public static async Task<T?> GetFromJsonAsync<T>(
+    public static Task<T?> GetFromJsonAsync<T>(
         this HttpClient client,
         string path,
         object parameters,
+        JsonTypeInfo<T> typeInfo,
         CancellationToken cancellationToken = default
     )
     {
         var query = ToQueryString(parameters);
         var url = $"{path}?{query}";
-        return await HttpClientJsonExtensions.GetFromJsonAsync<T>(client, url, cancellationToken);
+        return HttpClientJsonExtensions.GetFromJsonAsync(client, url, typeInfo, cancellationToken);
     }
 
     [RequiresUnreferencedCode("Uses reflection to get the object's property values")]

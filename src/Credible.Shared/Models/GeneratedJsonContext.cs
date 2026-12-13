@@ -6,6 +6,7 @@ using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Connection;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Roles;
 using Credible.Shared.Models.Search;
 using Credible.Shared.Models.Secrets;
@@ -33,6 +34,8 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(CreateFolderResponse))]
 [JsonSerializable(typeof(UpdateFolderRequest))]
 [JsonSerializable(typeof(UpdateFolderPermissionsRequest))]
+[JsonSerializable(typeof(ListResponse<PermissionListItem>))]
+[JsonSerializable(typeof(ListResponse<ObjectListItem>))]
 [JsonSerializable(typeof(GetSecretResponse))]
 [JsonSerializable(typeof(CreateSecretRequest))]
 [JsonSerializable(typeof(UpdateSecretRequest))]
@@ -92,6 +95,7 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(CreateRoleResponse))]
 [JsonSerializable(typeof(UpdateRoleRequest))]
 [JsonSerializable(typeof(SearchResponse))]
+[JsonSerializable(typeof(ServerSettingsResponse))]
 [JsonSerializable(typeof(RuntimeSettingsResponse))]
 [JsonSerializable(typeof(UpdateRuntimeSettingsRequest))]
 // the same defaults as ASP.NET Core (camelCase, case-insensitive), so Default matches the API's JSON

@@ -11,6 +11,11 @@ release.
 
 ## [Unreleased]
 
+### Fixed
+
+- The permissions of a folder can be edited again: the published UI couldn't read the list of users, groups and clients
+  to choose from ("DeserializeNoConstructor"). The Register button also shows again when registration is enabled.
+
 ## [0.2.3] - 2026-12-13
 
 ### Added

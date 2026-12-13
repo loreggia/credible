@@ -261,9 +261,10 @@ public partial class SecretsList : IAsyncDisposable
                 EnvironmentUid = _environmentUid,
                 ExpiringOnly = _expiringOnly,
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<FolderItem>>(
+            var response = await HttpClient.GetFromJsonAsync(
                 "Folders/Items",
                 request,
+                GeneratedJsonContext.Default.ListResponseFolderItem,
                 gridRequest.CancellationToken
             );
 

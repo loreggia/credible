@@ -128,9 +128,10 @@ public partial class Users
                 PageSize = gridRequest.GetPageSize(),
                 Filter = _searchValue,
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<UserListItem>>(
+            var response = await HttpClient.GetFromJsonAsync(
                 "Users",
                 request,
+                GeneratedJsonContext.Default.ListResponseUserListItem,
                 gridRequest.CancellationToken
             );
             if (response?.Items != null)

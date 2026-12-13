@@ -102,9 +102,10 @@ public partial class Roles
                 PageSize = gridRequest.GetPageSize(),
                 Filter = _searchValue,
             };
-            var response = await HttpClient.GetFromJsonAsync<ListResponse<RoleListItem>>(
+            var response = await HttpClient.GetFromJsonAsync(
                 "Roles",
                 request,
+                GeneratedJsonContext.Default.ListResponseRoleListItem,
                 gridRequest.CancellationToken
             );
 
