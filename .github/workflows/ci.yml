@@ -66,13 +66,23 @@ jobs:
       - name: Test
         run: dotnet test --no-build --verbosity normal
 
-      # The server publishes the UI the way the release does (Release, through the project reference); its index.html
-      # must have the import map and fingerprints filled in, or the UI doesn't load (dotnet/aspnetcore#64543)
+      # Publishes the server the way the release does: Release, from a clean checkout (none of the files npm generates
+      # exist yet), with the UI through the project reference. Its index.html must have the import map and fingerprints
+      # filled in (dotnet/aspnetcore#64543), and the generated files must be static web assets, or the server doesn't
+      # serve them; either way the UI doesn't load
       - name: Check the published UI
         run: |
-          dotnet publish src/Credible.Server/Credible.Server.csproj --output "$RUNNER_TEMP/server"
+          git worktree add --detach "$RUNNER_TEMP/clean" HEAD
+          dotnet publish "$RUNNER_TEMP/clean/src/Credible.Server/Credible.Server.csproj" --output "$RUNNER_TEMP/server"
           index="$RUNNER_TEMP/server/wwwroot/index.html"
           if grep -q '#\[' "$index" || grep -q '<script type="importmap"></script>' "$index"; then
             echo "::error file=src/Credible.Server.UI/wwwroot/index.html::The published index.html still has its placeholders"
             exit 1
           fi
+          endpoints="$RUNNER_TEMP/server/Credible.Server.staticwebassets.endpoints.json"
+          for route in js/Transport.js css/Global.css css/brand.css css/site.css js/site.js lib/fonts/inter/index.css; do
+            if ! grep -q "\"Route\":\"$route\"" "$endpoints"; then
+              echo "::error file=Directory.Build.targets::The published server doesn't serve the generated $route"
+              exit 1
+            fi
+          done
