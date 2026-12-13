@@ -11,6 +11,8 @@ release.
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-14
+
 ### Fixed
 
 - The permissions of a folder can be edited again: the published UI couldn't read the list of users, groups and clients
@@ -157,7 +159,8 @@ The first versioned release.
 - The password of a new admin user isn't logged.
 - The CLI has no committed client credentials, and its `appsettings.json` is optional.
 
-[Unreleased]: https://github.com/loreggia/credible/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/loreggia/credible/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/loreggia/credible/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/loreggia/credible/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/loreggia/credible/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/loreggia/credible/compare/v0.2.0...v0.2.1
