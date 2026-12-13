@@ -11,6 +11,8 @@ release.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-13
+
 ### Fixed
 
 - The admin UI and the login pages of the published server (the Docker image and the release zips) still didn't
@@ -136,7 +138,8 @@ The first versioned release.
 - The password of a new admin user isn't logged.
 - The CLI has no committed client credentials, and its `appsettings.json` is optional.
 
-[Unreleased]: https://github.com/loreggia/credible/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/loreggia/credible/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/loreggia/credible/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/loreggia/credible/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/loreggia/credible/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/loreggia/credible/releases/tag/v0.1.0
