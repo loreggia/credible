@@ -1,10 +1,11 @@
 name: "release"
 
-# After CI passes, publishes every push to main as a prerelease (Docker images X.Y.Z-preview.0.N and edge, binaries and
-# checksums.txt as artifacts of the run) and every version tag vX.Y.Z as a release (Docker images X.Y.Z, X.Y, X and
-# latest, and a GitHub release with the binaries, checksums.txt and the version's section of CHANGELOG.md). The version
-# comes from MinVer (Directory.Build.props). A tag with a prerelease suffix (v1.2.0-rc.1) only gets its own Docker tags
-# and a GitHub prerelease. A release also deploys the documentation site to GitHub Pages.
+# After CI passes, publishes every push to main as a prerelease (Docker images X.Y.Z-preview.0.N and edge, only edge if
+# the commit already has a version tag; binaries and checksums.txt as artifacts of the run) and every version tag vX.Y.Z
+# as a release (Docker images X.Y.Z, X.Y, X and latest, and a GitHub release with the binaries, checksums.txt and the
+# version's section of CHANGELOG.md). The version comes from MinVer (Directory.Build.props). A tag with a prerelease
+# suffix (v1.2.0-rc.1) only gets its own Docker tags and a GitHub prerelease. A release also deploys the documentation
+# site to GitHub Pages.
 on:
   push:
     branches: [main]
@@ -52,14 +53,18 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "prerelease=$([[ "$version" == *-* ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      # The tags of the Docker images, separated by ';'
+      # The tags of the Docker images, separated by ';'. A push to main whose commit already has a version tag gets the
+      # release version: it only moves edge, since the tag's own run pushes the version's tags, and a main run that
+      # finishes later would otherwise replace them with its own build
       - name: Image tags
         id: tags
         env:
           VERSION: ${{ steps.minver.outputs.version }}
           PRERELEASE: ${{ steps.minver.outputs.prerelease }}
         run: |
-          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+          if [[ "$GITHUB_REF_TYPE" != tag && "$PRERELEASE" != true ]]; then
+            tags="edge"
+          elif [[ "$GITHUB_REF_TYPE" != tag ]]; then
             tags="$VERSION;edge"
           elif [[ "$PRERELEASE" == true ]]; then
             tags="$VERSION"
