@@ -4,6 +4,7 @@ using System.Text;
 using Credible.CLI.Api;
 using Credible.CLI.Infrastructure;
 using Credible.CLI.Login;
+using Credible.CLI.Update;
 using Credible.Shared.Models.Authentication;
 using Credible.Shared.Models.Connection;
 using Credible.Shared.Models.Environments;
@@ -42,6 +43,8 @@ public sealed class CliTestHost : IDisposable
         Api = other.Api;
         Credentials = other.Credentials;
         Browser = other.Browser;
+        Releases = other.Releases;
+        Installation = other.Installation;
         Processes = other.Processes;
         Logs = other.Logs;
         Configuration = other.Configuration;
@@ -59,6 +62,16 @@ public sealed class CliTestHost : IDisposable
     public FakeCredentialStore Credentials { get; } = new();
 
     public FakeBrowser Browser { get; } = new();
+
+    /// <summary>
+    /// The CLI's releases (<see cref="ReleaseSource"/>), so no test reaches GitHub.
+    /// </summary>
+    public FakeReleaseServer Releases { get; } = new();
+
+    /// <summary>
+    /// The running CLI as <c>update</c> sees it; by default not its own executable, so nothing is replaced.
+    /// </summary>
+    public FakeInstallation Installation { get; } = new();
 
     /// <summary>
     /// The server's OpenID Connect endpoints (discovery, token, device, revocation), if a test needs them.
@@ -110,6 +123,12 @@ public sealed class CliTestHost : IDisposable
         services.AddSingleton<IProcessRunner>(Processes);
         services.AddSingleton<ICredentialStore>(Credentials);
         services.AddSingleton<IBrowser>(Browser);
+        services.AddSingleton<IInstallation>(Installation);
+        var releases = Releases;
+        services
+            .AddHttpClient(ReleaseSource.ClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => releases)
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
         if (AuthenticationServer != null)
         {
             var handler = AuthenticationServer;
@@ -127,7 +146,12 @@ public sealed class CliTestHost : IDisposable
         var serviceProvider = services.BuildServiceProvider(true);
         Services = serviceProvider;
 
-        return await Program.InvokeAsync(Program.CreateRootCommand(serviceProvider), args, ParseErrors);
+        return await Program.InvokeAsync(
+            Program.CreateRootCommand(serviceProvider),
+            args,
+            ParseErrors,
+            serviceProvider.GetRequiredService<UpdateNotifier>()
+        );
     }
 
     public string PathIn(string relativePath) => Path.Combine(Environment.CurrentDirectory, relativePath);
@@ -172,6 +196,11 @@ public sealed class CliTestHost : IDisposable
         public MemoryStream Stdout { get; } = new();
 
         public string? GetEnvironmentVariable(string name) => Variables.GetValueOrDefault(name);
+
+        /// <summary>
+        /// Redirected by default, so the update hint is off unless a test turns it on.
+        /// </summary>
+        public bool IsErrorRedirected { get; set; } = true;
 
         public Stream OpenStandardOutput() => Stdout;
     }
@@ -552,6 +581,8 @@ public sealed class CliTestHost : IDisposable
         public IEnumerable<string> Errors => Entries.Where(e => e.Level >= LogLevel.Error).Select(e => e.Message);
 
         public ILogger CreateLogger(string categoryName) => new Logger(_entries);
+
+        public void Clear() => _entries.Clear();
 
         public void Dispose() { }
 

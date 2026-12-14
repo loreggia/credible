@@ -34,6 +34,7 @@ public static class Globals
         public const string TestConnectionAlias = "tc";
         public const string Transform = "transform";
         public const string TransformAlias = "t";
+        public const string Update = "update";
         public const string Whoami = "whoami";
     }
 
@@ -54,6 +55,17 @@ public static class Globals
         public const int FolderNotFound = 31;
         public const int SecretRevoked = 32;
         public const int SecretExpired = 33;
+
+        /// <summary>
+        /// <c>update --check</c>: a newer release of the CLI is available.
+        /// </summary>
+        public const int UpdateAvailable = 40;
+
+        /// <summary>
+        /// The update failed: no release for this platform, a checksum that doesn't match, or the executable can't be
+        /// replaced.
+        /// </summary>
+        public const int UpdateFailed = 41;
 
         /// <summary>
         /// The command of <c>run</c> could not be started, e.g. it doesn't exist (as in POSIX shells).

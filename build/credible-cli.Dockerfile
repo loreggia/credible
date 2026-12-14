@@ -10,6 +10,9 @@ FROM mcr.microsoft.com/dotnet/runtime-deps:11.0
 ARG TARGETARCH
 COPY --chmod=755 ${TARGETARCH}/credible /usr/local/bin/credible
 
+# The CLI doesn't show its update hint in the image, and `credible update` notes that pulling a newer tag is the way
+ENV CREDIBLE_CLI_CONTAINER=true
+
 # The non-root user of the .NET images (UID 1654)
 USER $APP_UID
 WORKDIR /work

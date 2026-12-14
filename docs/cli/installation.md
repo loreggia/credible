@@ -48,6 +48,28 @@ docker run --rm \
 Files are written to the working directory `/work`; mount a directory there to keep them, e.g. `-v "$PWD:/work"`. The
 CLI runs as the non-root user `app` (UID 1654), which needs to be able to write to it.
 
+## Updating
+
+`credible update` installs the latest release over the CLI, and `credible update --check` only tells whether there is
+one (exit code 40 when there is, see the [command](./commands#update)). The CLI is replaced where it is, so it needs to
+be able to write to its directory: run it with `sudo` (or in a terminal as administrator on Windows) if it's installed
+in a system directory such as `/usr/local/bin`; it checks that before downloading anything.
+
+It downloads from `CREDIBLE_DOWNLOAD_URL` too, like the install script, but only over https (the checksums don't
+protect a download over http, as they come over the same connection). To find the latest version, the releases' URL
+has to redirect `<url>/latest` to the release's tag (`.../tag/v1.2.0`, as GitHub does) or
+`<url>/latest/download/checksums.txt` to the release's file (`.../download/v1.2.0/checksums.txt`); on a mirror that
+does neither, pass the version with `credible update --version 1.2.0`.
+
+On your own computer the CLI also tells you after a command when a newer release is available. It looks at most once a
+day, while the command runs, and not in CI (`CI`, `TF_BUILD`, `GITHUB_ACTIONS`, ...), in the Docker image, or when
+stderr is redirected. Turn it off with `CREDIBLE_NO_UPDATE_CHECK=1` or `"updateCheck": false` in the CLI's
+[`config.json`](./configuration#files).
+
+In pipelines, install a fixed version with the install script instead, so a release doesn't change a build. To update
+the Docker image, pull a newer tag: the image's user can't replace the CLI, and an update inside a container would be
+lost when it's recreated anyway.
+
 ## Next
 
 `credible --help` lists the commands and their options, e.g. `credible secret get --help`. Then

@@ -1,4 +1,4 @@
-using System.Reflection;
+using Credible.CLI.Update;
 using Spectre.Console;
 
 namespace Credible.CLI.Infrastructure;
@@ -13,7 +13,7 @@ public static class Banner
 
     public static void Write(IAnsiConsole console)
     {
-        var version = Markup.Escape(GetVersion());
+        var version = Markup.Escape(CliVersion.Current.ToString());
 
         if (console.Profile.Capabilities.Unicode)
         {
@@ -27,20 +27,5 @@ public static class Banner
         }
 
         console.WriteLine();
-    }
-
-    private static string GetVersion()
-    {
-        var assembly = typeof(Banner).Assembly;
-        var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-
-        if (string.IsNullOrEmpty(version))
-        {
-            return assembly.GetName().Version?.ToString(3) ?? "0.0.0";
-        }
-
-        // without the commit hash that the SDK appends (1.2.3+abc123)
-        var metadataIndex = version.IndexOf('+');
-        return metadataIndex < 0 ? version : version[..metadataIndex];
     }
 }

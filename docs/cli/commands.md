@@ -22,6 +22,7 @@ wrong.
 | [`environment list`](#environment-list)      | Lists the environments                                             |
 | [`transform`](#transform)                    | Runs a transform on a file                                         |
 | [`search`](#search)                          | Searches folders, secrets and transforms                           |
+| [`update`](#update)                          | Updates the CLI, or checks for a newer version                     |
 
 The aliases: `s` for `secret`, `t` for `transform`, `env` for `environment`, and `ls` for `list`.
 
@@ -139,3 +140,19 @@ credible search <query> [--take <n>]
 Writes the path of each folder, secret and transform the client can read that matches the query, one per line, e.g.
 `credible search "is:expiring env:production"`. `--take` is the most results per type (1–100, default 100). See
 [Search](../concepts/search) for the query's operators.
+
+## `update`
+
+```sh
+credible update [--check | --version <X.Y.Z>]
+```
+
+Updates the CLI to the latest release, from the same releases as the [install script](./installation): it downloads the
+archive for your platform, checks it against the release's `checksums.txt` and replaces the executable.
+
+| Option              | Description                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `--check`           | Only check for a newer version: exit code 0 when up to date, 40 when one is available              |
+| `--version <X.Y.Z>` | Install this version instead of the latest one, also an older one, e.g. to go back after an update |
+
+See [Updating](./installation#updating).

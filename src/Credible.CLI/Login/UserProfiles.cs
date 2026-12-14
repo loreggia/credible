@@ -9,7 +9,7 @@ namespace Credible.CLI.Login;
 /// </summary>
 /// <example>
 /// <code>
-/// { "profiles": { "default": { "server": "https://credible.example.com", "environment": "dev" } } }
+/// { "profiles": { "default": { "server": "https://credible.example.com", "environment": "dev" } }, "updateCheck": false }
 /// </code>
 /// </example>
 public sealed class UserConfig
@@ -17,6 +17,11 @@ public sealed class UserConfig
     public const string FileName = "config.json";
 
     public Dictionary<string, UserProfile> Profiles { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// <c>false</c> turns off the hint about a newer release of the CLI (<see cref="Update.UpdateNotifier"/>).
+    /// </summary>
+    public bool? UpdateCheck { get; set; }
 }
 
 /// <summary>
