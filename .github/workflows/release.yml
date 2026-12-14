@@ -101,7 +101,7 @@ jobs:
 
     strategy:
       matrix:
-        rid: [win-x64, linux-x64]
+        rid: [win-x64, linux-x64, linux-arm64]
 
     name: server-binaries (${{ matrix.rid }})
 
@@ -226,7 +226,8 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Builds the image with the .NET SDK (container settings in Credible.Server.csproj) and pushes it to Docker Hub
+      # Builds the image with the .NET SDK (container settings in Credible.Server.csproj) for linux/amd64 and
+      # linux/arm64 and pushes it to Docker Hub, each tag as a manifest list of both
       - name: Publish image
         env:
           TAGS: ${{ needs.version.outputs.image-tags }}

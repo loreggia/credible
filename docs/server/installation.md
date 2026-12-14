@@ -8,7 +8,8 @@ startup.
 
 The image is [`loreggia/credible`](https://hub.docker.com/r/loreggia/credible). Its tags are the versions (`1.2.3`,
 and `1.2`, `1` and `latest` for the newest of each), and `edge` for the latest build of `main`; see the
-[changelog](https://github.com/loreggia/credible/blob/main/CHANGELOG.md) for the changes of each version.
+[changelog](https://github.com/loreggia/credible/blob/main/CHANGELOG.md) for the changes of each version. Each tag
+has an image for `linux/amd64` and one for `linux/arm64`, and Docker pulls the one for its host.
 
 The server is configured with environment variables (see [Configuration](./configuration)), e.g. with PostgreSQL:
 
@@ -29,9 +30,10 @@ In the image the server runs as the user `app` (UID 1654), which needs to be abl
 
 ## Self-hosted
 
-Download the server package from the [releases](https://github.com/loreggia/credible/releases), configure it (see
-[Configuration](./configuration)) and run `./Credible.Server` from its folder: `appsettings.json` is read from the
-current directory.
+Download the server package for your platform from the [releases](https://github.com/loreggia/credible/releases)
+(`credible-server-linux-x64.zip`, `credible-server-linux-arm64.zip` or `credible-server-win-x64.zip`, each with the
+.NET runtime), configure it (see [Configuration](./configuration)) and run `./Credible.Server` from its folder:
+`appsettings.json` is read from the current directory.
 
 To move to a new version, see [Upgrading](./upgrading).
 

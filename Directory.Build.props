@@ -1,6 +1,5 @@
 ﻿<Project>
   <PropertyGroup>
-    <ContainerRuntimeIdentifier>linux-x64</ContainerRuntimeIdentifier>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
