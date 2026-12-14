@@ -59,11 +59,12 @@ public class SmtpEmailProvider : IEmailProvider
             // SmtpClient.Timeout only applies to the synchronous Send
             using var timeout = new CancellationTokenSource(options.Timeout);
             await client.SendMailAsync(mail, timeout.Token);
-            _logger.LogInformation("SMTP message sent to {email}.", email);
+            // Without the recipient's address: it's personal data, and the subject tells the mails apart
+            _logger.LogInformation("SMTP message sent. Subject: {subject}", message.Subject);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send SMTP message to {to}. Subject: {subject}", email, message.Subject);
+            _logger.LogError(ex, "Failed to send SMTP message. Subject: {subject}", message.Subject);
             throw;
         }
     }

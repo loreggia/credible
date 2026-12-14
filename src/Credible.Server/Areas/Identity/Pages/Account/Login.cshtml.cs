@@ -94,7 +94,7 @@ public class LoginModel : PageModel
                 }
 
                 await _signInManager.SignInAsync(user, false);
-                _logger.LogInformation("User logged in with admin token: {userName}.", Input.Email);
+                _logger.LogInformation("User with ID '{UserId}' logged in with the admin token.", user.Id);
                 return LocalRedirect(returnUrl);
             }
             // This doesn't count login failures towards account lockout To enable password failures to trigger account lockout, set lockoutOnFailure: true
