@@ -98,11 +98,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             );
             if (result.Succeeded)
             {
-                _logger.LogInformation(
-                    "{Name} logged in with {LoginProvider} provider.",
-                    info.Principal.Identity!.Name,
-                    info.LoginProvider
-                );
+                _logger.LogInformation("User logged in with {LoginProvider} provider.", info.LoginProvider);
                 return LocalRedirect(returnUrl);
             }
             if (result.IsLockedOut)
@@ -220,9 +216,9 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             }
 
             _logger.LogInformation(
-                "Linked the {LoginProvider} login to the existing account {Name}.",
+                "Linked the {LoginProvider} login to the existing account with ID '{UserId}'.",
                 info.LoginProvider,
-                user.UserName
+                user.Id
             );
 
             // Sign in through the new login, so that lockout and account confirmation are checked as for any login.

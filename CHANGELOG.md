@@ -18,6 +18,11 @@ release.
 - The server image `loreggia/credible` is also published for `linux/arm64` (each tag is a manifest list of `linux/amd64`
   and `linux/arm64`), and each release has a `credible-server-linux-arm64.zip` package.
 
+### Security
+
+- The server's logs no longer contain email addresses: the mail providers log the subject of a mail without its
+  recipient, and the sign-in messages name the user by ID.
+
 ## [0.2.4] - 2026-12-14
 
 ### Fixed
