@@ -15,6 +15,8 @@ release.
 
 - The documentation describes how a CDN's bot protection, such as Cloudflare's Bot Fight Mode, blocks the CLI in
   pipelines and how to exempt the server from it.
+- The server image `loreggia/credible` is also published for `linux/arm64` (each tag is a manifest list of `linux/amd64`
+  and `linux/arm64`), and each release has a `credible-server-linux-arm64.zip` package.
 
 ## [0.2.4] - 2026-12-14
 

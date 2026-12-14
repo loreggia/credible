@@ -12,12 +12,15 @@
     <NoWarn>$(NoWarn);AV0029;AV0030</NoWarn>
     <!--
       The released image is built with `dotnet publish -t:PublishContainer` (see .github/workflows/release.yml); like the
-      Dockerfile's, it listens on 8080 (ASPNETCORE_HTTP_PORTS of the base image) as the non-root user app.
+      Dockerfile's, it listens on 8080 (ASPNETCORE_HTTP_PORTS of the base image) as the non-root user app. It's one
+      image for linux/amd64 and linux/arm64: the SDK publishes the server for each runtime and pushes a manifest list.
+      The runtimes publish one after the other, as both builds of the UI write to the same output folder.
     -->
     <ContainerRepository>loreggia/credible</ContainerRepository>
     <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0</ContainerBaseImage>
-    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
-    <ContainerRuntimeIdentifier>linux-x64</ContainerRuntimeIdentifier>
+    <RuntimeIdentifiers>win-x64;linux-x64;linux-arm64</RuntimeIdentifiers>
+    <ContainerRuntimeIdentifiers>linux-x64;linux-arm64</ContainerRuntimeIdentifiers>
+    <ContainerPublishInParallel>false</ContainerPublishInParallel>
     <NpmCompileInputs>wwwroot/src/**/*.ts;wwwroot/src/**/*.scss</NpmCompileInputs>
   </PropertyGroup>
 

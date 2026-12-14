@@ -34,6 +34,9 @@ The CLI that pipelines use to fetch secrets has its own image,
 
 # Tags
 
+Each tag has an image for `linux/amd64` and one for `linux/arm64`, and Docker pulls the one for its host. The tags
+ending in `-linux-x64` and `-linux-arm64` (e.g. `1.2.3-linux-arm64`) are the image of one platform.
+
 - `1.2.3`: a version; `1.2`, `1` and `latest` point to the newest version of each, see the
   [changelog](https://github.com/loreggia/credible/blob/main/CHANGELOG.md)
 - `edge`: the latest build of `main` (each build also has its own tag, e.g. `1.2.4-preview.0.5`)
