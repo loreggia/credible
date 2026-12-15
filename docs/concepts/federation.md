@@ -1,10 +1,10 @@
 # Keyless pipelines (federation)
 
-GitHub Actions, GitLab CI, Azure Pipelines and Bitbucket Pipelines give each job a short-lived OpenID Connect **id token** that says which
-repository, branch or environment the job runs for. A [client](./clients) can trust such tokens through **federated
-credentials** (workload identity federation): a job whose id token matches one of them authenticates as the client,
-so the pipeline stores no key that someone has to rotate. Clients keep their [keys](./clients#keys); a client can have
-both.
+GitHub Actions, GitLab CI, Azure Pipelines and Bitbucket Pipelines give each job a short-lived OpenID Connect **id
+token** that says which repository, branch or environment the job runs for. A [client](./clients) can trust such tokens
+through **federated credentials** (workload identity federation): a job whose id token matches one of them authenticates
+as the client, so the pipeline stores no key that someone has to rotate. Clients keep their [keys](./clients#keys); a
+client can have both.
 
 ## How it works
 
@@ -19,7 +19,7 @@ The server accepts the token only if:
   [Configuration](../server/configuration#federated-pipelines)), and is the issuer of one of the client's federated
   credentials;
 - it is signed with one of the issuer's current keys (from its `/.well-known/openid-configuration`), isn't expired,
-  isn't valid only later (`nbf`), and expires within 24 hours (`FederatedTokenMaxLifetime`);
+  isn't valid only later (`nbf`), and expires within 24 hours (`FederatedTokenMaxLifetime`, with 10 minutes' tolerance);
 - its audience (`aud`) is the credential's audience;
 - its subject (`sub`) matches the credential's subject, and every claim condition matches the claim of that name.
 
@@ -37,12 +37,12 @@ token's subject); a request the server refuses isn't.
 On the admin UI's **Clients** page, open **Federated credentials** on the client's row and add one. The presets build
 the issuer and subject from what you know about the pipeline:
 
-| CI system           | Issuer                                                                                                    | Subject                                                                                                | Audience                     |
-| ------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- |
-| GitHub Actions      | `https://token.actions.githubusercontent.com`                                                             | `repo:acme/web:ref:refs/heads/main`, `…:environment:production`, or with IDs `repo:acme@123/web@456:…` | the server, by default       |
-| GitLab CI           | `https://gitlab.com` or your instance                                                                     | `project_path:acme/web:ref_type:branch:ref:main`                                                       | the job's `id_tokens` `aud`  |
-| Azure Pipelines     | `https://login.microsoftonline.com/{tenant}/v2.0` (or the older `https://vstoken.dev.azure.com/{org ID}`) | the connection's subject identifier, as shown                                                          | `api://AzureADTokenExchange` |
-| Bitbucket Pipelines | `https://api.bitbucket.org/2.0/workspaces/{workspace}/pipelines-config/identity/oidc`                     | `{repository UUID}:*` (or `{repository UUID}:{environment UUID}:*`), and the `branchName` claim        | the step's `oidc: audiences` |
+| CI system           | Issuer                                                                                                    | Subject                                                                                                | Audience                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| GitHub Actions      | `https://token.actions.githubusercontent.com`                                                             | `repo:acme/web:ref:refs/heads/main`, `…:environment:production`, or with IDs `repo:acme@123/web@456:…` | the server, by default                                    |
+| GitLab CI           | `https://gitlab.com` or your instance                                                                     | `project_path:acme/web:ref_type:branch:ref:main`                                                       | the job's `id_tokens` `aud`                               |
+| Azure Pipelines     | `https://login.microsoftonline.com/{tenant}/v2.0` (or the older `https://vstoken.dev.azure.com/{org ID}`) | the connection's subject identifier, as shown                                                          | `api://AzureADTokenExchange` (Entra: its ID `fb60f99c-…`) |
+| Bitbucket Pipelines | `https://api.bitbucket.org/2.0/workspaces/{workspace}/pipelines-config/identity/oidc`                     | `{repository UUID}:*` (or `{repository UUID}:{environment UUID}:*`), and the `branchName` claim        | the step's `oidc: audiences`                              |
 
 The default audience is the server's issuer, e.g. `https://credible.example.com/` (the dialog shows it); the CLI asks
 GitHub for it unless `--federated-audience` says otherwise. **Other** takes any allowed issuer, audience, subject and
@@ -64,8 +64,9 @@ would give the key to:
   branch rules apply.
 - **Pull requests from forks:** GitHub doesn't give `pull_request` runs of forks an id token, so they can't
   authenticate. `pull_request_target` runs, however, run in the context of the base repository with its permissions,
-  while the pull request's code is at hand: don't give such workflows `id-token: write` together with code from a fork. On GitLab, rely on protected
-  branches and tags: `ref_type:branch:ref:main` matches any pipeline on `main`, so protect `main`.
+  while the pull request's code is at hand: don't give such workflows `id-token: write` together with code from a fork.
+  On GitLab, rely on protected branches and tags: `ref_type:branch:ref:main` matches any pipeline on `main`, so protect
+  `main`.
 - **Claim conditions** narrow further, e.g. `repository_owner_id` (stays the same when an owner is renamed and its
   name is taken over), `job_workflow_ref` for a reusable workflow, or GitLab's `ref_protected` = `true`.
 - **Mind what `*` crosses:** it matches any text, including `/` and `:`. `repo:acme*` would also match

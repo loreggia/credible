@@ -185,6 +185,33 @@ public class FederatedAuthenticationTests
     }
 
     [Test]
+    public async Task Azure_RefusingTheRequest_ShowsAzuresReason()
+    {
+        UseAzure();
+        _ci.Status = HttpStatusCode.BadRequest;
+        _ci.Body =
+            """{"count":123,"value":"There is no explicit reference to service connection connection-id from current stage Job.__default."}""";
+        var service = CreateService(
+            new AuthenticationOptions
+            {
+                ClientId = "client",
+                Federated = "azure",
+                FederatedServiceConnection = "connection-id",
+            }
+        );
+
+        var exception = await Assert.ThrowsAsync<CliException>(() => service.GetAccessTokenAsync());
+
+        await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.AuthenticationFailed);
+        await Assert
+            .That(exception.Message)
+            .IsEqualTo(
+                "Azure Pipelines refused the id token request (400 Bad Request): There is no explicit reference to "
+                    + "service connection connection-id from current stage Job.__default."
+            );
+    }
+
+    [Test]
     public async Task Azure_WithoutTheServiceConnection_IsInvalidArgument()
     {
         UseAzure();
@@ -375,6 +402,11 @@ public class FederatedAuthenticationTests
     {
         public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
 
+        /// <summary>
+        /// The response's body instead of the token's.
+        /// </summary>
+        public string? Body { get; set; }
+
         public List<(HttpMethod Method, string Url, string? Authorization)> Requests { get; } = [];
 
         protected override Task<HttpResponseMessage> SendAsync(
@@ -385,9 +417,12 @@ public class FederatedAuthenticationTests
             var url = request.RequestUri!.ToString();
             Requests.Add((request.Method, url, request.Headers.Authorization?.ToString()));
 
-            var body = url.StartsWith(AzureUrl, StringComparison.Ordinal)
-                ? """{"oidcToken":"azure-id-token"}"""
-                : """{"count":1,"value":"github-id-token"}""";
+            var body = Body
+                ?? (
+                    url.StartsWith(AzureUrl, StringComparison.Ordinal)
+                        ? """{"oidcToken":"azure-id-token"}"""
+                        : """{"count":1,"value":"github-id-token"}"""
+                );
             return Task.FromResult(
                 new HttpResponseMessage(Status) { Content = new StringContent(body, Encoding.UTF8, "application/json") }
             );

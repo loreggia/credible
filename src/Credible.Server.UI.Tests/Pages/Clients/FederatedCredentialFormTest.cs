@@ -133,12 +133,18 @@ public class FederatedCredentialFormTest
     [Test]
     [Arguments(
         "https://login.microsoftonline.com/11111111-2222-3333-4444-555555555555/v2.0",
-        "/eid1/c/pub/t/dGVu/a/YXBw/sc/org-id/connection-id"
+        "/eid1/c/pub/t/dGVu/a/YXBw/sc/org-id/connection-id",
+        "fb60f99c-7a34-4190-8149-302f77469936"
     )]
-    [Arguments("https://vstoken.dev.azure.com/0f4b5e6a-1111-2222-3333-444444444444", "sc://acme/Web/credible")]
-    public async Task AzureDevOps_TakesTheConnectionsIssuerAndSubject_WithTheFixedAudience(
+    [Arguments(
+        "https://vstoken.dev.azure.com/0f4b5e6a-1111-2222-3333-444444444444",
+        "sc://acme/Web/credible",
+        "api://AzureADTokenExchange"
+    )]
+    public async Task AzureDevOps_TakesTheConnectionsIssuerAndSubject_WithTheIssuersAudience(
         string issuer,
-        string subject
+        string subject,
+        string audience
     )
     {
         var form = FederatedCredentialForm.New(Settings);
@@ -149,7 +155,7 @@ public class FederatedCredentialFormTest
         var request = form.ToRequest("client-1", null);
 
         await Assert.That(request.Issuer).IsEqualTo(issuer);
-        await Assert.That(request.Audience).IsEqualTo("api://AzureADTokenExchange");
+        await Assert.That(request.Audience).IsEqualTo(audience);
         await Assert.That(request.Subject).IsEqualTo(subject);
 
         var edited = FederatedCredentialForm.From(Info(request));

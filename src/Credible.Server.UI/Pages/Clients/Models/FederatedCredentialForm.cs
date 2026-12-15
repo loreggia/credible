@@ -22,7 +22,19 @@ public sealed partial class FederatedCredentialForm
 {
     public const string GitHubIssuer = "https://token.actions.githubusercontent.com";
     public const string GitLabIssuer = "https://gitlab.com";
+
+    /// <summary>
+    /// The audience of Azure Pipelines' tokens from the older issuer, <c>https://vstoken.dev.azure.com/{organization ID}</c>.
+    /// </summary>
     public const string AzureDevOpsAudience = "api://AzureADTokenExchange";
+
+    /// <summary>
+    /// The audience of Azure Pipelines' tokens from an Entra ID tenant: the application ID of
+    /// <c>api://AzureADTokenExchange</c>, as Entra ID writes it in its tokens.
+    /// </summary>
+    public const string AzureDevOpsEntraAudience = "fb60f99c-7a34-4190-8149-302f77469936";
+
+    public const string AzureDevOpsVstokenIssuerPrefix = "https://vstoken.dev.azure.com/";
     public const string BitbucketIssuerPrefix = "https://api.bitbucket.org/2.0/workspaces/";
     public const string BitbucketIssuerSuffix = "/pipelines-config/identity/oidc";
     public const string BitbucketBranchClaim = "branchName";
@@ -119,7 +131,14 @@ public sealed partial class FederatedCredentialForm
     /// The audience the credential gets.
     /// </summary>
     public string EffectiveAudience =>
-        Provider == FederatedProvider.AzureDevOps ? AzureDevOpsAudience : Audience.Trim();
+        Provider switch
+        {
+            FederatedProvider.AzureDevOps
+                when Issuer.Trim().StartsWith(AzureDevOpsVstokenIssuerPrefix, StringComparison.OrdinalIgnoreCase) =>
+                AzureDevOpsAudience,
+            FederatedProvider.AzureDevOps => AzureDevOpsEntraAudience,
+            _ => Audience.Trim(),
+        };
 
     /// <summary>
     /// The subject the credential gets, empty when there is none.

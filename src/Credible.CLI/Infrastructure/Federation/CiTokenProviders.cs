@@ -50,6 +50,58 @@ public static class CiTokenProviders
     public static readonly string[] Names = [GitHub, GitLab, AzureDevOps, Bitbucket, Auto];
 
     /// <summary>
+    /// The reason in a refused request's response, e.g. Azure DevOps's <c>{"value":"There is no explicit reference to
+    /// service connection …"}</c> or GitHub's <c>{"message":"…"}</c>, shortened; null without one.
+    /// </summary>
+    /// <param name="response">The response.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    private static async Task<string?> ReadErrorAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        string text;
+        try
+        {
+            text = (await response.Content.ReadAsStringAsync(cancellationToken)).Trim();
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(text);
+            if (document.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var name in (string[])["message", "value", "error_description", "error"])
+                {
+                    if (
+                        document.RootElement.TryGetProperty(name, out var value)
+                        && value.ValueKind == JsonValueKind.String
+                        && value.GetString() is { Length: > 0 } message
+                    )
+                    {
+                        text = message.Trim();
+                        break;
+                    }
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // not JSON: the text as it is
+        }
+
+        if (text.Length == 0 || text.StartsWith('<'))
+        {
+            // nothing, or an HTML page
+            return null;
+        }
+
+        const int maxLength = 300;
+        return text.Length <= maxLength ? text : text[..maxLength] + "…";
+    }
+
+    /// <summary>
     /// Sends a request for an id token and reads the token from a property of the JSON response.
     /// </summary>
     /// <param name="client">The HTTP client.</param>
@@ -83,10 +135,12 @@ public static class CiTokenProviders
         {
             if (!response.IsSuccessStatusCode)
             {
+                var reason = await ReadErrorAsync(response, cancellationToken);
                 throw new CliException(
                     Globals.ExitCodes.AuthenticationFailed,
                     logMessage: true,
-                    $"{ciSystem} refused the id token request ({(int)response.StatusCode} {response.ReasonPhrase})."
+                    $"{ciSystem} refused the id token request ({(int)response.StatusCode} {response.ReasonPhrase})"
+                        + (reason == null ? "." : $": {reason}")
                 );
             }
 
@@ -253,18 +307,14 @@ public sealed class BitbucketTokenProvider : ICiTokenProvider
 
 /// <summary>
 /// Azure Pipelines: the token is requested from <c>SYSTEM_OIDCREQUESTURI</c> for a service connection, with the job's
-/// <c>System.AccessToken</c>, which a step only has when it maps it to <c>SYSTEM_ACCESSTOKEN</c>. Its audience is always
-/// <c>api://AzureADTokenExchange</c>.
+/// <c>System.AccessToken</c>, which a step only has when it maps it to <c>SYSTEM_ACCESSTOKEN</c>, and only for a connection
+/// a task of the stage names. Its audience is <c>api://AzureADTokenExchange</c> (from an Entra ID tenant, that
+/// application's ID), whatever the CLI asks for.
 /// </summary>
 public sealed class AzureDevOpsTokenProvider : ICiTokenProvider
 {
     public const string RequestUriVariable = "SYSTEM_OIDCREQUESTURI";
     public const string AccessTokenVariable = "SYSTEM_ACCESSTOKEN";
-
-    /// <summary>
-    /// The audience of Azure DevOps's id tokens.
-    /// </summary>
-    public const string Audience = "api://AzureADTokenExchange";
 
     private readonly ICliEnvironment _environment;
     private readonly IHttpClientFactory _httpClientFactory;
