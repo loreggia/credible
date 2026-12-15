@@ -52,6 +52,17 @@ public sealed partial class FederatedCredentialForm
     /// </summary>
     public string Repository { get; set; } = "";
 
+    /// <summary>
+    /// GitHub: the owner's ID, for the immutable subject format of repositories created after 2026-07-15 (or opted in):
+    /// <c>repo:owner@owner-id/repo@repo-id:…</c>. Empty for the older format.
+    /// </summary>
+    public string OwnerId { get; set; } = "";
+
+    /// <summary>
+    /// GitHub: the repository's ID, with <see cref="OwnerId"/>.
+    /// </summary>
+    public string RepositoryId { get; set; } = "";
+
     public GitHubRunKind GitHubKind { get; set; } = GitHubRunKind.Branch;
 
     /// <summary>
@@ -101,15 +112,33 @@ public sealed partial class FederatedCredentialForm
             {
                 FederatedProvider.GitHub => GitHubKind switch
                 {
-                    GitHubRunKind.Branch => $"repo:{Repository.Trim()}:ref:refs/heads/{Ref.Trim()}",
-                    GitHubRunKind.Tag => $"repo:{Repository.Trim()}:ref:refs/tags/{Ref.Trim()}",
-                    GitHubRunKind.Environment => $"repo:{Repository.Trim()}:environment:{Ref.Trim()}",
-                    _ => $"repo:{Repository.Trim()}:pull_request",
+                    GitHubRunKind.Branch => $"repo:{GitHubRepository}:ref:refs/heads/{Ref.Trim()}",
+                    GitHubRunKind.Tag => $"repo:{GitHubRepository}:ref:refs/tags/{Ref.Trim()}",
+                    GitHubRunKind.Environment => $"repo:{GitHubRepository}:environment:{Ref.Trim()}",
+                    _ => $"repo:{GitHubRepository}:pull_request",
                 },
                 FederatedProvider.GitLab =>
                     $"project_path:{ProjectPath.Trim()}:ref_type:{(IsTag ? "tag" : "branch")}:ref:{Ref.Trim()}",
                 _ => Subject.Trim(),
             };
+
+    /// <summary>
+    /// The repository part of a GitHub subject: <c>owner/repo</c>, or <c>owner@owner-id/repo@repo-id</c> with both IDs.
+    /// </summary>
+    private string GitHubRepository
+    {
+        get
+        {
+            var repository = Repository.Trim();
+            var slash = repository.IndexOf('/');
+            if (slash <= 0 || OwnerId.Trim().Length == 0 || RepositoryId.Trim().Length == 0)
+            {
+                return repository;
+            }
+
+            return $"{repository[..slash]}@{OwnerId.Trim()}/{repository[(slash + 1)..]}@{RepositoryId.Trim()}";
+        }
+    }
 
     /// <summary>
     /// A new credential's values.
@@ -152,6 +181,13 @@ public sealed partial class FederatedCredentialForm
         {
             case FederatedProvider.GitHub when GitHubSubject().Match(subject) is { Success: true } match:
                 form.Repository = match.Groups["repo"].Value;
+                if (GitHubImmutableRepository().Match(form.Repository) is { Success: true } ids)
+                {
+                    form.Repository = $"{ids.Groups["owner"].Value}/{ids.Groups["name"].Value}";
+                    form.OwnerId = ids.Groups["ownerId"].Value;
+                    form.RepositoryId = ids.Groups["repoId"].Value;
+                }
+
                 (form.GitHubKind, form.Ref) = match.Groups switch
                 {
                     var g when g["branch"].Success => (GitHubRunKind.Branch, g["branch"].Value),
@@ -206,6 +242,9 @@ public sealed partial class FederatedCredentialForm
         @"^repo:(?<repo>[^:*]+):(?:ref:refs/heads/(?<branch>[^*]+)|ref:refs/tags/(?<tag>[^*]+)|environment:(?<env>[^*]+)|pull_request)$"
     )]
     private static partial Regex GitHubSubject();
+
+    [GeneratedRegex(@"^(?<owner>[^/@]+)@(?<ownerId>[^/@]+)/(?<name>[^/@]+)@(?<repoId>[^/@]+)$")]
+    private static partial Regex GitHubImmutableRepository();
 
     [GeneratedRegex(@"^project_path:(?<path>[^:*]+):ref_type:(?<type>branch|tag):ref:(?<ref>[^*]+)$")]
     private static partial Regex GitLabSubject();

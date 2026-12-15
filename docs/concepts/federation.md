@@ -37,11 +37,11 @@ token's subject); a request the server refuses isn't.
 On the admin UI's **Clients** page, open **Federated credentials** on the client's row and add one. The presets build
 the issuer and subject from what you know about the pipeline:
 
-| CI system       | Issuer                                                                                                    | Subject                                                         | Audience                     |
-| --------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------- |
-| GitHub Actions  | `https://token.actions.githubusercontent.com`                                                             | `repo:acme/web:ref:refs/heads/main`, `…:environment:production` | the server, by default       |
-| GitLab CI       | `https://gitlab.com` or your instance                                                                     | `project_path:acme/web:ref_type:branch:ref:main`                | the job's `id_tokens` `aud`  |
-| Azure Pipelines | `https://login.microsoftonline.com/{tenant}/v2.0` (or the older `https://vstoken.dev.azure.com/{org ID}`) | the connection's subject identifier, as shown                   | `api://AzureADTokenExchange` |
+| CI system       | Issuer                                                                                                    | Subject                                                                                                | Audience                     |
+| --------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| GitHub Actions  | `https://token.actions.githubusercontent.com`                                                             | `repo:acme/web:ref:refs/heads/main`, `…:environment:production`, or with IDs `repo:acme@123/web@456:…` | the server, by default       |
+| GitLab CI       | `https://gitlab.com` or your instance                                                                     | `project_path:acme/web:ref_type:branch:ref:main`                                                       | the job's `id_tokens` `aud`  |
+| Azure Pipelines | `https://login.microsoftonline.com/{tenant}/v2.0` (or the older `https://vstoken.dev.azure.com/{org ID}`) | the connection's subject identifier, as shown                                                          | `api://AzureADTokenExchange` |
 
 The default audience is the server's issuer, e.g. `https://credible.example.com/` (the dialog shows it); the CLI asks
 GitHub for it unless `--federated-audience` says otherwise. **Other** takes any allowed issuer, audience, subject and

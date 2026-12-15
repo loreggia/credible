@@ -31,6 +31,43 @@ public class FederatedCredentialFormTest
     }
 
     [Test]
+    [Arguments(GitHubRunKind.Branch, "main", "repo:acme@123456/web@456789:ref:refs/heads/main")]
+    [Arguments(GitHubRunKind.Tag, "v1.0.0", "repo:acme@123456/web@456789:ref:refs/tags/v1.0.0")]
+    [Arguments(GitHubRunKind.Environment, "production", "repo:acme@123456/web@456789:environment:production")]
+    [Arguments(GitHubRunKind.PullRequest, "", "repo:acme@123456/web@456789:pull_request")]
+    public async Task GitHub_WithIds_BuildsTheImmutableSubject(GitHubRunKind kind, string reference, string subject)
+    {
+        var form = FederatedCredentialForm.New(Settings);
+        form.Repository = "acme/web";
+        form.OwnerId = " 123456 ";
+        form.RepositoryId = "456789";
+        form.GitHubKind = kind;
+        form.Ref = reference;
+
+        var request = form.ToRequest("client-1", null);
+
+        await Assert.That(request.Subject).IsEqualTo(subject);
+
+        var edited = FederatedCredentialForm.From(Info(request));
+        await Assert.That(edited.CustomSubject).IsFalse();
+        await Assert.That(edited.Repository).IsEqualTo("acme/web");
+        await Assert.That(edited.OwnerId).IsEqualTo("123456");
+        await Assert.That(edited.RepositoryId).IsEqualTo("456789");
+        await Assert.That(edited.GitHubKind).IsEqualTo(kind);
+        await Assert.That(edited.EffectiveSubject).IsEqualTo(subject);
+    }
+
+    [Test]
+    public async Task GitHub_WithOnlyOneId_UsesTheOlderFormat()
+    {
+        var form = FederatedCredentialForm.New(Settings);
+        form.Repository = "acme/web";
+        form.OwnerId = "123456";
+
+        await Assert.That(form.ToRequest("client-1", null).Subject).IsEqualTo("repo:acme/web:ref:refs/heads/main");
+    }
+
+    [Test]
     public async Task GitLab_UsesTheServersInstance()
     {
         var form = FederatedCredentialForm.New(Settings);

@@ -62,8 +62,16 @@ Instead of storing a key, the job can authenticate with its GitHub OIDC id token
 [Keyless pipelines](../concepts/federation). Add a federated credential to the client (**Clients** → **Federated
 credentials**, preset GitHub Actions), e.g. for the branch `main` of `acme/web` (subject
 `repo:acme/web:ref:refs/heads/main`) or for the environment `production` (`repo:acme/web:environment:production`; a
-job with an `environment` has the environment's subject, not the branch's). Then give the job `id-token: write` and
-run the CLI with `--federated github` and the client's ID, without a key:
+job with an `environment` has the environment's subject, not the branch's).
+
+Repositories created after 15 July 2026, renamed or transferred since, or opted in to immutable subjects (in the
+organization's or repository's OIDC settings) have the owner's and the repository's IDs in the subject:
+`repo:acme@123456/web@456789:ref:refs/heads/main`. For those, also fill in the preset's **Owner ID** and **Repository
+ID**, e.g. from `gh api repos/acme/web --jq '.owner.id, .id'`; they don't change when the owner or repository is
+renamed. If you're unsure which format a repository has, the
+[actions-oidc-debugger](https://github.com/github/actions-oidc-debugger) action prints a job's claims.
+
+Then give the job `id-token: write` and run the CLI with `--federated github` and the client's ID, without a key:
 
 ```yaml
 jobs:
