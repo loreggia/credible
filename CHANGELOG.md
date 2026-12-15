@@ -11,6 +11,8 @@ release.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
 ### Added
 
 - Keyless pipelines: a client can have federated credentials (admin UI: **Clients** → **Federated credentials**), so a
@@ -202,7 +204,8 @@ The first versioned release.
 - The password of a new admin user isn't logged.
 - The CLI has no committed client credentials, and its `appsettings.json` is optional.
 
-[Unreleased]: https://github.com/loreggia/credible/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/loreggia/credible/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/loreggia/credible/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/loreggia/credible/compare/v0.2.4...v0.3.0
 [0.2.4]: https://github.com/loreggia/credible/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/loreggia/credible/compare/v0.2.2...v0.2.3
