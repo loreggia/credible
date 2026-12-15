@@ -39,6 +39,7 @@ public class AuthenticationOptions
             ["GitHub"] = "https://token.actions.githubusercontent.com",
             ["GitLab"] = "https://gitlab.com",
             ["AzureDevOps"] = "https://vstoken.dev.azure.com/*",
+            ["Bitbucket"] = "https://api.bitbucket.org/2.0/workspaces/*/pipelines-config/identity/oidc",
         };
 
     /// <summary>

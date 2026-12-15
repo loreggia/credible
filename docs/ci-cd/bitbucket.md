@@ -56,6 +56,43 @@ script:
   - ./deploy.sh
 ```
 
+## Keyless authentication {#keyless}
+
+Instead of storing a key, a step can authenticate with its Bitbucket OIDC id token, see
+[Keyless pipelines](../concepts/federation). The repository's **Repository settings** → **Pipelines** → **OpenID
+Connect** page shows the workspace's identity provider URL and audience, and in its example payload the repository's
+UUID and, for a deployment environment you pick, the environment's UUID.
+
+Add a federated credential to the client (**Clients** → **Federated credentials**, preset Bitbucket Pipelines) with the
+workspace, the repository's UUID, and optionally the deployment environment's UUID and a branch. Bitbucket's subject
+is `{repository UUID}[:{environment UUID}]:{step UUID}`, with a new step UUID for every run, so the preset trusts any
+step of the repository (`{repository UUID}:*`) or of the environment, and limits the branch with a condition on the
+`branchName` claim. Then list the credential's audience in the step, the server's issuer by default, and run the CLI
+with `--federated bitbucket` and the client's ID:
+
+```yaml
+definitions:
+  steps:
+    - step: &deploy
+        name: Deploy
+        oidc:
+          audiences:
+            - https://credible.example.com/ # the credential's audience: the server's issuer by default
+        script:
+          - curl -fsSL https://credible.lloreggia.ch/install.sh | sh -s -- --version 1.2.0
+          - export PATH="$HOME/.local/bin:$PATH"
+          - export Credible__Server__Url=https://credible.example.com
+          - export Credible__Authentication__ClientId=3f0c… # the client's ID, not secret
+          - export CREDIBLE_FEDERATED=bitbucket
+          - export CREDIBLE_ENVIRONMENT=$BITBUCKET_DEPLOYMENT_ENVIRONMENT
+          - credible run -- ./deploy.sh
+```
+
+The CLI reads the token from `BITBUCKET_STEP_OIDC_TOKEN`. Without `oidc: audiences`, the token's audience is the
+workspace's audience from the OpenID Connect page (`ari:cloud:bitbucket::workspace/…`): set that as the credential's
+audience instead. The server allows the issuers of all Bitbucket workspaces by default
+(`Credible:Authentication:FederatedIssuers:Bitbucket`); each credential names its workspace.
+
 ## Files and transforms
 
 `pull` writes the file secrets and runs the transforms of `credible.json`:

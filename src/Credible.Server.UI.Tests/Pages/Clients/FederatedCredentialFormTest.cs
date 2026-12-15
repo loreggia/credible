@@ -68,6 +68,49 @@ public class FederatedCredentialFormTest
     }
 
     [Test]
+    [Arguments("1de489be-ce6a-42a0-a8c8-eadbf1174ac7", "", "main", "{1de489be-ce6a-42a0-a8c8-eadbf1174ac7}:*", true)]
+    [Arguments(
+        "{1de489be-ce6a-42a0-a8c8-eadbf1174ac7}",
+        "{bd715740-c970-486b-b68a-b421ec2a1f8b}",
+        "",
+        "{1de489be-ce6a-42a0-a8c8-eadbf1174ac7}:{bd715740-c970-486b-b68a-b421ec2a1f8b}:*",
+        false
+    )]
+    public async Task Bitbucket_BuildsTheIssuerSubjectAndBranchCondition(
+        string repository,
+        string environment,
+        string branch,
+        string subject,
+        bool hasBranch
+    )
+    {
+        var form = FederatedCredentialForm.New(Settings);
+        form.Provider = FederatedProvider.Bitbucket;
+        form.Workspace = "acme";
+        form.RepositoryUuid = repository;
+        form.EnvironmentUuid = environment;
+        form.Ref = branch;
+        form.ClaimConditions = [new() { Name = "pipelineUuid", Value = "{p}" }];
+
+        var request = form.ToRequest("client-1", null);
+
+        await Assert
+            .That(request.Issuer)
+            .IsEqualTo("https://api.bitbucket.org/2.0/workspaces/acme/pipelines-config/identity/oidc");
+        await Assert.That(request.Audience).IsEqualTo("https://credible.example.com/");
+        await Assert.That(request.Subject).IsEqualTo(subject);
+        await Assert.That(request.ClaimConditions!.ContainsKey("branchName")).IsEqualTo(hasBranch);
+        await Assert.That(request.ClaimConditions!["pipelineUuid"]).IsEqualTo("{p}");
+
+        var edited = FederatedCredentialForm.From(Info(request));
+        await Assert.That(edited.CustomSubject).IsFalse();
+        await Assert.That(edited.Workspace).IsEqualTo("acme");
+        await Assert.That(edited.Ref).IsEqualTo(branch);
+        await Assert.That(edited.ClaimConditions.Select(c => c.Name)).IsEquivalentTo(["pipelineUuid"]);
+        await Assert.That(edited.ToRequest("client-1", null)).IsEquivalentTo(request);
+    }
+
+    [Test]
     public async Task GitLab_UsesTheServersInstance()
     {
         var form = FederatedCredentialForm.New(Settings);

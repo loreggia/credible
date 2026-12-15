@@ -36,6 +36,7 @@ public static class CiTokenProviders
     public const string GitHub = "github";
     public const string GitLab = "gitlab";
     public const string AzureDevOps = "azure";
+    public const string Bitbucket = "bitbucket";
     public const string Auto = "auto";
 
     /// <summary>
@@ -46,7 +47,7 @@ public static class CiTokenProviders
     /// <summary>
     /// The values <c>--federated</c> accepts.
     /// </summary>
-    public static readonly string[] Names = [GitHub, GitLab, AzureDevOps, Auto];
+    public static readonly string[] Names = [GitHub, GitLab, AzureDevOps, Bitbucket, Auto];
 
     /// <summary>
     /// Sends a request for an id token and reads the token from a property of the JSON response.
@@ -209,6 +210,40 @@ public sealed class GitLabTokenProvider : ICiTokenProvider
             throw CiTokenProviders.MissingVariable(
                 $"The job has no id token in {variable}: declare it in .gitlab-ci.yml, e.g. "
                     + $"`id_tokens: {{ {variable}: {{ aud: {audience} }} }}`."
+            );
+        }
+
+        return Task.FromResult(token.Trim());
+    }
+}
+
+/// <summary>
+/// Bitbucket Pipelines: a step has its id token in <c>BITBUCKET_STEP_OIDC_TOKEN</c> (OIDC is on unless the step sets
+/// <c>oidc: false</c>), for the audiences of its <c>oidc: audiences</c> list, or the workspace's audience without one.
+/// </summary>
+public sealed class BitbucketTokenProvider : ICiTokenProvider
+{
+    public const string TokenVariable = "BITBUCKET_STEP_OIDC_TOKEN";
+
+    private readonly ICliEnvironment _environment;
+
+    public BitbucketTokenProvider(ICliEnvironment environment)
+    {
+        _environment = environment;
+    }
+
+    public string Name => CiTokenProviders.Bitbucket;
+
+    public bool IsDetected() => !string.IsNullOrEmpty(_environment.GetEnvironmentVariable("BITBUCKET_BUILD_NUMBER"));
+
+    public Task<string> GetTokenAsync(string audience, CancellationToken cancellationToken)
+    {
+        var token = _environment.GetEnvironmentVariable(TokenVariable);
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            throw CiTokenProviders.MissingVariable(
+                $"The step has no id token in {TokenVariable}: don't set `oidc: false` in bitbucket-pipelines.yml, "
+                    + $"and list the credential's audience, e.g. `oidc: {{ audiences: [ {audience} ] }}`."
             );
         }
 

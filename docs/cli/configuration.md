@@ -13,7 +13,7 @@ Pass the server, the client's credentials and the environment as options, as env
 | `--manifest`, `-m`    | `CREDIBLE_MANIFEST`                                           |
 | `--profile`           | `CREDIBLE_PROFILE`                                            |
 
-Every command takes these options, the other [keyless options](./authentication#keyless-in-github-actions-gitlab-ci-and-azure-pipelines), and `--verbose` (`-v`) for verbose logging output.
+Every command takes these options, the other [keyless options](./authentication#keyless), and `--verbose` (`-v`) for verbose logging output.
 
 The server and the environment can also come from the project's [`credible.json`](./manifest) and from the
 [profile](#profiles): options win over environment variables, which win over `credible.json`, which wins over the

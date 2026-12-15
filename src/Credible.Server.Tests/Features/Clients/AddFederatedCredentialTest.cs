@@ -165,6 +165,34 @@ public class AddFederatedCredentialTest : FeatureTest<AddFederatedCredential.Han
     }
 
     [Test]
+    [Arguments("{1de489be-ce6a-42a0-a8c8-eadbf1174ac7}:*", true)]
+    [Arguments("{1de489be-ce6a-42a0-a8c8-eadbf1174ac7}:{bd715740-c970-486b-b68a-b421ec2a1f8b}:*", true)]
+    [Arguments("{1de4*}:*", false)]
+    [Arguments("*:{bd715740-c970-486b-b68a-b421ec2a1f8b}:*", false)]
+    [Arguments("1de489be-ce6a-42a0-a8c8-eadbf1174ac7:*", false)]
+    public async Task Add_ABitbucketSubject_MustStartWithTheRepository(string subject, bool accepted)
+    {
+        var clientId = await CreateClientAsync(ServiceProvider);
+        var request = GitHub(
+            clientId,
+            subject: subject,
+            issuer: "https://api.bitbucket.org/2.0/workspaces/acme/pipelines-config/identity/oidc"
+        ) with
+        {
+            Provider = FederatedProvider.Bitbucket,
+        };
+
+        if (accepted)
+        {
+            await Assert.That((await Handler.HandleAsync(request)).Subject).IsEqualTo(subject);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(request));
+        }
+    }
+
+    [Test]
     public async Task Validation()
     {
         var clientId = await CreateClientAsync(ServiceProvider);

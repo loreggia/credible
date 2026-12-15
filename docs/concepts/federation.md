@@ -1,6 +1,6 @@
 # Keyless pipelines (federation)
 
-GitHub Actions, GitLab CI and Azure Pipelines give each job a short-lived OpenID Connect **id token** that says which
+GitHub Actions, GitLab CI, Azure Pipelines and Bitbucket Pipelines give each job a short-lived OpenID Connect **id token** that says which
 repository, branch or environment the job runs for. A [client](./clients) can trust such tokens through **federated
 credentials** (workload identity federation): a job whose id token matches one of them authenticates as the client,
 so the pipeline stores no key that someone has to rotate. Clients keep their [keys](./clients#keys); a client can have
@@ -37,17 +37,18 @@ token's subject); a request the server refuses isn't.
 On the admin UI's **Clients** page, open **Federated credentials** on the client's row and add one. The presets build
 the issuer and subject from what you know about the pipeline:
 
-| CI system       | Issuer                                                                                                    | Subject                                                                                                | Audience                     |
-| --------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- |
-| GitHub Actions  | `https://token.actions.githubusercontent.com`                                                             | `repo:acme/web:ref:refs/heads/main`, `…:environment:production`, or with IDs `repo:acme@123/web@456:…` | the server, by default       |
-| GitLab CI       | `https://gitlab.com` or your instance                                                                     | `project_path:acme/web:ref_type:branch:ref:main`                                                       | the job's `id_tokens` `aud`  |
-| Azure Pipelines | `https://login.microsoftonline.com/{tenant}/v2.0` (or the older `https://vstoken.dev.azure.com/{org ID}`) | the connection's subject identifier, as shown                                                          | `api://AzureADTokenExchange` |
+| CI system           | Issuer                                                                                                    | Subject                                                                                                | Audience                     |
+| ------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| GitHub Actions      | `https://token.actions.githubusercontent.com`                                                             | `repo:acme/web:ref:refs/heads/main`, `…:environment:production`, or with IDs `repo:acme@123/web@456:…` | the server, by default       |
+| GitLab CI           | `https://gitlab.com` or your instance                                                                     | `project_path:acme/web:ref_type:branch:ref:main`                                                       | the job's `id_tokens` `aud`  |
+| Azure Pipelines     | `https://login.microsoftonline.com/{tenant}/v2.0` (or the older `https://vstoken.dev.azure.com/{org ID}`) | the connection's subject identifier, as shown                                                          | `api://AzureADTokenExchange` |
+| Bitbucket Pipelines | `https://api.bitbucket.org/2.0/workspaces/{workspace}/pipelines-config/identity/oidc`                     | `{repository UUID}:*` (or `{repository UUID}:{environment UUID}:*`), and the `branchName` claim        | the step's `oidc: audiences` |
 
 The default audience is the server's issuer, e.g. `https://credible.example.com/` (the dialog shows it); the CLI asks
 GitHub for it unless `--federated-audience` says otherwise. **Other** takes any allowed issuer, audience, subject and
 claim conditions, e.g. for a self-hosted CI system. The guides show the pipeline side:
 [GitHub Actions](../ci-cd/github-actions#keyless), [GitLab CI](../ci-cd/gitlab#keyless) and
-[Azure DevOps](../ci-cd/azure-devops#keyless).
+[Azure DevOps](../ci-cd/azure-devops#keyless) and [Bitbucket Pipelines](../ci-cd/bitbucket#keyless).
 
 Managing federated credentials needs Write on Clients, like adding a key.
 

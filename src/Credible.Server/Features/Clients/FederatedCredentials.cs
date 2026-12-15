@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Credible.Server.Authentication.Federation;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
@@ -12,7 +13,7 @@ namespace Credible.Server.Features.Clients;
 /// <summary>
 /// What the operations on a client's federated credentials share.
 /// </summary>
-public static class FederatedCredentials
+public static partial class FederatedCredentials
 {
     /// <summary>
     /// The most text the claim conditions of one credential may have, as stored (JSON).
@@ -130,7 +131,7 @@ public static class FederatedCredentials
     /// <summary>
     /// The rules for the values of a credential, shared by adding and changing one.
     /// </summary>
-    public sealed class SaveValidator : AbstractValidator<SaveFederatedCredentialRequest>
+    public sealed partial class SaveValidator : AbstractValidator<SaveFederatedCredentialRequest>
     {
         public SaveValidator(FederatedIssuerPolicy issuers)
         {
@@ -191,6 +192,17 @@ public static class FederatedCredentials
                         + "without *."
                 );
             RuleFor(x => x)
+                .Must(x =>
+                    x.Provider != FederatedProvider.Bitbucket
+                    || string.IsNullOrWhiteSpace(x.Subject)
+                    || BitbucketSubject().IsMatch(x.Subject.Trim())
+                )
+                .WithName(nameof(SaveFederatedCredentialRequest.Subject))
+                .WithMessage(
+                    "A Bitbucket subject must start with the repository's UUID in braces, without *, e.g. "
+                        + "{1de489be-ce6a-42a0-a8c8-eadbf1174ac7}:*."
+                );
+            RuleFor(x => x)
                 .Must(x => string.IsNullOrWhiteSpace(x.Subject) || HasLiteralOwner(x.Provider, x.Subject.Trim()))
                 .WithName(nameof(SaveFederatedCredentialRequest.Subject))
                 .WithMessage(x =>
@@ -209,6 +221,10 @@ public static class FederatedCredentials
             "iat",
             "jti",
         };
+
+        // the repository's UUID, then the deployment environment's (optional) and the step's: {repo}[:{env}]:{step}
+        [GeneratedRegex(@"^\{[^{}*]+\}(:|$)")]
+        private static partial Regex BitbucketSubject();
 
         private static bool IsOnlyWildcards(string value) => value.Trim().All(ch => ch == FederationPatterns.Wildcard);
 

@@ -14,14 +14,14 @@ release.
 ### Added
 
 - Keyless pipelines: a client can have federated credentials (admin UI: **Clients** → **Federated credentials**), so a
-  GitHub Actions, GitLab CI or Azure Pipelines job authenticates as the client with its OIDC id token instead of a
+  GitHub Actions, GitLab CI, Azure Pipelines or Bitbucket Pipelines job authenticates as the client with its OIDC id token instead of a
   stored key. Each credential names the issuer, the audience and the subject (e.g. a repository's branch or
   environment, also in GitHub's immutable format with the owner's and repository's IDs), with `*` patterns and further
   claim conditions, and shows when it was last used; each use is recorded
-  in the audit log. The CLI takes `--federated github|gitlab|azure|auto` (`CREDIBLE_FEDERATED`),
+  in the audit log. The CLI takes `--federated github|gitlab|azure|bitbucket|auto` (`CREDIBLE_FEDERATED`),
   `--federated-audience` and `--federated-service-connection`.
 - Server settings `Credible:Authentication:FederatedIssuers` (the issuers federated credentials may use; GitHub
-  Actions, GitLab.com and Azure DevOps by default, more such as a self-managed GitLab can be added) and
+  Actions, GitLab.com, Azure DevOps and Bitbucket Pipelines by default, more such as a self-managed GitLab can be added) and
   `Credible:Authentication:FederatedTokenMaxLifetime` (24 hours). New Azure Pipelines service connections
   issue their tokens from the Entra ID tenant: add `https://login.microsoftonline.com/{tenant ID}/v2.0` to the
   allowed issuers.

@@ -23,6 +23,9 @@ public sealed partial class FederatedCredentialForm
     public const string GitHubIssuer = "https://token.actions.githubusercontent.com";
     public const string GitLabIssuer = "https://gitlab.com";
     public const string AzureDevOpsAudience = "api://AzureADTokenExchange";
+    public const string BitbucketIssuerPrefix = "https://api.bitbucket.org/2.0/workspaces/";
+    public const string BitbucketIssuerSuffix = "/pipelines-config/identity/oidc";
+    public const string BitbucketBranchClaim = "branchName";
 
     public string Name { get; set; } = "";
 
@@ -86,6 +89,21 @@ public sealed partial class FederatedCredentialForm
     public bool IsTag { get; set; }
 
     /// <summary>
+    /// Bitbucket: the workspace's name (its ID in URLs).
+    /// </summary>
+    public string Workspace { get; set; } = "";
+
+    /// <summary>
+    /// Bitbucket: the repository's UUID, with or without braces.
+    /// </summary>
+    public string RepositoryUuid { get; set; } = "";
+
+    /// <summary>
+    /// Bitbucket: the deployment environment's UUID, to trust only the steps that deploy to it; empty for any step.
+    /// </summary>
+    public string EnvironmentUuid { get; set; } = "";
+
+    /// <summary>
     /// The issuer the credential gets.
     /// </summary>
     public string EffectiveIssuer =>
@@ -93,6 +111,7 @@ public sealed partial class FederatedCredentialForm
         {
             FederatedProvider.GitHub => GitHubIssuer,
             FederatedProvider.GitLab => GitLabInstance.Trim().TrimEnd('/'),
+            FederatedProvider.Bitbucket => BitbucketIssuerPrefix + Workspace.Trim() + BitbucketIssuerSuffix,
             _ => Issuer.Trim(),
         };
 
@@ -119,6 +138,10 @@ public sealed partial class FederatedCredentialForm
                 },
                 FederatedProvider.GitLab =>
                     $"project_path:{ProjectPath.Trim()}:ref_type:{(IsTag ? "tag" : "branch")}:ref:{Ref.Trim()}",
+                // {repository}[:{environment}]:{step}: any step of the repository (or of the environment)
+                FederatedProvider.Bitbucket => EnvironmentUuid.Trim().Length == 0
+                    ? $"{Braced(RepositoryUuid)}:*"
+                    : $"{Braced(RepositoryUuid)}:{Braced(EnvironmentUuid)}:*",
                 _ => Subject.Trim(),
             };
 
@@ -139,6 +162,8 @@ public sealed partial class FederatedCredentialForm
             return $"{repository[..slash]}@{OwnerId.Trim()}/{repository[(slash + 1)..]}@{RepositoryId.Trim()}";
         }
     }
+
+    private static string Braced(string uuid) => $"{{{uuid.Trim().Trim('{', '}')}}}";
 
     /// <summary>
     /// A new credential's values.
@@ -202,6 +227,19 @@ public sealed partial class FederatedCredentialForm
                 form.IsTag = match.Groups["type"].Value == "tag";
                 form.Ref = match.Groups["ref"].Value;
                 break;
+            case FederatedProvider.Bitbucket
+                when BitbucketSubject().Match(subject) is { Success: true } match
+                    && credential.Issuer.StartsWith(BitbucketIssuerPrefix, StringComparison.Ordinal)
+                    && credential.Issuer.EndsWith(BitbucketIssuerSuffix, StringComparison.Ordinal):
+                form.Workspace = credential.Issuer[BitbucketIssuerPrefix.Length..^BitbucketIssuerSuffix.Length];
+                form.RepositoryUuid = match.Groups["repo"].Value;
+                form.EnvironmentUuid = match.Groups["env"].Value;
+                // the branch has its own field
+                form.Ref = form.ClaimConditions.Find(c => c.Name == BitbucketBranchClaim) is { } branch
+                    ? branch.Value
+                    : "";
+                form.ClaimConditions.RemoveAll(c => c.Name == BitbucketBranchClaim);
+                break;
             case FederatedProvider.AzureDevOps:
             case FederatedProvider.Generic:
                 break;
@@ -209,6 +247,14 @@ public sealed partial class FederatedCredentialForm
                 // e.g. a wildcard subject: keep it as written, with the issuer it has
                 form.CustomSubject = true;
                 form.GitLabInstance = credential.Issuer;
+                if (
+                    credential.Issuer.StartsWith(BitbucketIssuerPrefix, StringComparison.Ordinal)
+                    && credential.Issuer.EndsWith(BitbucketIssuerSuffix, StringComparison.Ordinal)
+                )
+                {
+                    form.Workspace = credential.Issuer[BitbucketIssuerPrefix.Length..^BitbucketIssuerSuffix.Length];
+                }
+
                 break;
         }
 
@@ -223,6 +269,16 @@ public sealed partial class FederatedCredentialForm
     public SaveFederatedCredentialRequest ToRequest(string clientId, Guid? uid)
     {
         var subject = EffectiveSubject;
+        var conditions = ClaimConditions
+            .Where(c => !string.IsNullOrWhiteSpace(c.Name))
+            .GroupBy(c => c.Name.Trim(), StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Last().Value.Trim(), StringComparer.Ordinal);
+        if (Provider == FederatedProvider.Bitbucket && !CustomSubject && Ref.Trim().Length > 0)
+        {
+            // Bitbucket's subject has no branch: it's a claim of its own
+            conditions[BitbucketBranchClaim] = Ref.Trim();
+        }
+
         return new SaveFederatedCredentialRequest(
             clientId,
             uid,
@@ -231,10 +287,7 @@ public sealed partial class FederatedCredentialForm
             EffectiveIssuer,
             EffectiveAudience,
             subject.Length == 0 ? null : subject,
-            ClaimConditions
-                .Where(c => !string.IsNullOrWhiteSpace(c.Name))
-                .GroupBy(c => c.Name.Trim(), StringComparer.Ordinal)
-                .ToDictionary(g => g.Key, g => g.Last().Value.Trim(), StringComparer.Ordinal)
+            conditions
         );
     }
 
@@ -245,6 +298,9 @@ public sealed partial class FederatedCredentialForm
 
     [GeneratedRegex(@"^(?<owner>[^/@]+)@(?<ownerId>[^/@]+)/(?<name>[^/@]+)@(?<repoId>[^/@]+)$")]
     private static partial Regex GitHubImmutableRepository();
+
+    [GeneratedRegex(@"^\{(?<repo>[^{}*]+)\}(?::\{(?<env>[^{}*]+)\})?:\*$")]
+    private static partial Regex BitbucketSubject();
 
     [GeneratedRegex(@"^project_path:(?<path>[^:*]+):ref_type:(?<type>branch|tag):ref:(?<ref>[^*]+)$")]
     private static partial Regex GitLabSubject();

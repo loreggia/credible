@@ -211,6 +211,7 @@ public class Program
         services.AddSingleton<FederatedTokenSource>();
         services.AddSingleton<ICiTokenProvider, GitHubTokenProvider>();
         services.AddSingleton<ICiTokenProvider, GitLabTokenProvider>();
+        services.AddSingleton<ICiTokenProvider, BitbucketTokenProvider>();
         services.AddSingleton<ICiTokenProvider, AzureDevOpsTokenProvider>();
         services
             .AddHttpClient(CiTokenProviders.HttpClientName)

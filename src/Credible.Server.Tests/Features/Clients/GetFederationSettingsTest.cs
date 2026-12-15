@@ -27,7 +27,7 @@ public class GetFederationSettingsTest : FeatureTest<GetFederationSettings.Handl
         var settings = await Handler.HandleAsync();
 
         await Assert.That(settings.DefaultAudience).IsEqualTo("https://credible.test/");
-        await Assert.That(settings.Issuers.Keys).IsEquivalentTo(["GitHub", "AzureDevOps", "MyGitLab"]);
+        await Assert.That(settings.Issuers.Keys).IsEquivalentTo(["GitHub", "AzureDevOps", "Bitbucket", "MyGitLab"]);
         await Assert.That(settings.Issuers["MyGitLab"]).IsEqualTo("https://gitlab.example.com");
     }
 

@@ -137,6 +137,30 @@ public class FederatedAuthenticationTests
     }
 
     [Test]
+    public async Task Bitbucket_SendsTheStepsToken()
+    {
+        _environment.Variables[BitbucketTokenProvider.TokenVariable] = " bitbucket-id-token\n";
+        var service = CreateService(new AuthenticationOptions { ClientId = "client", Federated = "bitbucket" });
+
+        await service.GetAccessTokenAsync();
+
+        await Assert.That(_server.TokenForms.Single()["client_assertion"]).IsEqualTo("bitbucket-id-token");
+        await Assert.That(_ci.Requests).IsEmpty();
+    }
+
+    [Test]
+    public async Task Bitbucket_WithoutTheToken_IsInvalidArgument()
+    {
+        var service = CreateService(new AuthenticationOptions { ClientId = "client", Federated = "bitbucket" });
+
+        var exception = await Assert.ThrowsAsync<CliException>(() => service.GetAccessTokenAsync());
+
+        await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
+        await Assert.That(exception.Message).Contains(BitbucketTokenProvider.TokenVariable);
+        await Assert.That(exception.Message).Contains("oidc");
+    }
+
+    [Test]
     public async Task Azure_RequestsTheTokenForTheServiceConnection()
     {
         UseAzure();
@@ -196,6 +220,7 @@ public class FederatedAuthenticationTests
     [Arguments("GITHUB_ACTIONS", "github-id-token")]
     [Arguments("TF_BUILD", "azure-id-token")]
     [Arguments("GITLAB_CI", "gitlab-id-token")]
+    [Arguments("BITBUCKET_BUILD_NUMBER", "bitbucket-id-token")]
     public async Task Auto_DetectsTheCiSystem(string variable, string expectedToken)
     {
         UseGitHub();
@@ -204,6 +229,7 @@ public class FederatedAuthenticationTests
         _environment.Variables.Remove("TF_BUILD");
         _environment.Variables[variable] = "True";
         _environment.Variables[AuthenticationOptions.DefaultFederatedTokenVariable] = "gitlab-id-token";
+        _environment.Variables[BitbucketTokenProvider.TokenVariable] = "bitbucket-id-token";
         var service = CreateService(
             new AuthenticationOptions
             {
@@ -294,7 +320,7 @@ public class FederatedAuthenticationTests
         var exception = await Assert.ThrowsAsync<CliException>(() => service.GetAccessTokenAsync());
 
         await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
-        await Assert.That(exception.Message).Contains("github, gitlab, azure, auto");
+        await Assert.That(exception.Message).Contains("github, gitlab, azure, bitbucket, auto");
     }
 
     private void UseGitHub()
@@ -323,6 +349,7 @@ public class FederatedAuthenticationTests
             new GitHubTokenProvider(_environment, httpClientFactory),
             new GitLabTokenProvider(_environment, options),
             new AzureDevOpsTokenProvider(_environment, httpClientFactory, options),
+            new BitbucketTokenProvider(_environment),
         ];
 
         return new AuthenticationService(

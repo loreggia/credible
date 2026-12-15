@@ -205,6 +205,34 @@ public class FederatedClientAuthenticationTest
     }
 
     [Test]
+    public async Task BitbucketToken_MatchesTheRepository_AndTheBranchCondition()
+    {
+        // a Bitbucket workspace's issuer (allowed by default), and a subject that ends with the step's UUID
+        const string issuer = "https://api.bitbucket.org/2.0/workspaces/acme/pipelines-config/identity/oidc";
+        const string repository = "{1de489be-ce6a-42a0-a8c8-eadbf1174ac7}";
+        await CreateClientAsync("client");
+        await AddCredentialAsync(
+            "client",
+            $"{repository}:*",
+            new Dictionary<string, string> { ["branchName"] = "main" },
+            issuer: issuer
+        );
+
+        string Token(string branch) =>
+            _issuer.CreateToken(
+                $"{repository}:{{{Guid.NewGuid()}}}",
+                issuer: issuer,
+                claims: new Dictionary<string, object> { ["repositoryUuid"] = repository, ["branchName"] = branch }
+            );
+
+        var main = await RequestTokenAsync("client", Token("main"));
+        var feature = await RequestTokenAsync("client", Token("feature"));
+
+        await Assert.That(main.AccessToken).IsNotNullOrEmpty();
+        await Assert.That(feature.Error).IsEqualTo(Errors.InvalidClient);
+    }
+
+    [Test]
     public async Task KeyAssertion_CantPassItselfOffAsFederated()
     {
         // a key assertion's claims are the client's to choose: no claim may exempt it from the replay checks
