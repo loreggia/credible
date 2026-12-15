@@ -45,13 +45,13 @@ For Azure AD, add `<Authority>/signin-oidc` as a web redirect URI of the app reg
 Pipelines can authenticate as a client with their CI system's OIDC id token, see
 [Keyless pipelines](../concepts/federation). The server only trusts the issuers listed here:
 
-| Setting                                                | Default                                       | Description                                                              |
-| ------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------ |
-| `Credible:Authentication:FederatedIssuers:GitHub`      | `https://token.actions.githubusercontent.com` | GitHub Actions                                                           |
-| `Credible:Authentication:FederatedIssuers:GitLab`      | `https://gitlab.com`                          | GitLab.com                                                               |
-| `Credible:Authentication:FederatedIssuers:AzureDevOps` | `https://vstoken.dev.azure.com/*`             | Azure Pipelines; `*` is the organization ID                              |
-| `Credible:Authentication:FederatedIssuers:<name>`      |                                               | Another issuer, e.g. a self-managed GitLab: `https://gitlab.example.com` |
-| `Credible:Authentication:FederatedTokenMaxLifetime`    | `1.00:00:00`                                  | Refuse id tokens that are valid for longer than this from now (24 hours) |
+| Setting                                                | Default                                       | Description                                                                                                                                                                                     |
+| ------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Credible:Authentication:FederatedIssuers:GitHub`      | `https://token.actions.githubusercontent.com` | GitHub Actions                                                                                                                                                                                  |
+| `Credible:Authentication:FederatedIssuers:GitLab`      | `https://gitlab.com`                          | GitLab.com                                                                                                                                                                                      |
+| `Credible:Authentication:FederatedIssuers:AzureDevOps` | `https://vstoken.dev.azure.com/*`             | Azure Pipelines older connections; `*` is the organization ID. Retired on 1 July 2027                                                                                                           |
+| `Credible:Authentication:FederatedIssuers:<name>`      |                                               | Another issuer, e.g. a self-managed GitLab (`https://gitlab.example.com`), or your Entra ID tenant for Azure Pipelines newer connections (`https://login.microsoftonline.com/{tenant ID}/v2.0`) |
+| `Credible:Authentication:FederatedTokenMaxLifetime`    | `1.00:00:00`                                  | Refuse id tokens that are valid for longer than this from now (24 hours)                                                                                                                        |
 
 An issuer must be an `https` URL; its keys are read from `<issuer>/.well-known/openid-configuration`, so the server
 must reach it. A `*` matches one path segment (no `/`, `?`, `#` or `@`); keep it in the path, as a wildcard in the host

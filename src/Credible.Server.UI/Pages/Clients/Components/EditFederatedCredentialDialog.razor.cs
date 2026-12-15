@@ -96,7 +96,7 @@ public partial class EditFederatedCredentialDialog
     {
         if (Enum.TryParse<FederatedProvider>(value, out var provider))
         {
-            if (Form.CustomSubject || Form.Provider == FederatedProvider.Generic)
+            if (Form.CustomSubject || Form.Provider is FederatedProvider.Generic or FederatedProvider.AzureDevOps)
             {
                 // the subject written for one CI system doesn't fit another
                 Form.Subject = "";

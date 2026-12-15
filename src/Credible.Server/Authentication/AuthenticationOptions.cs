@@ -29,7 +29,9 @@ public class AuthenticationOptions
     /// <summary>
     /// The issuers of CI id tokens that federated credentials may trust, by name. Configuration adds entries (e.g. a
     /// self-hosted GitLab) or overrides the defaults; an empty value disables one. A <c>*</c> stands for one path
-    /// segment, e.g. Azure DevOps's organization ID.
+    /// segment, e.g. Azure DevOps's organization ID. Azure DevOps service newer connections issue their
+    /// tokens from the Entra ID tenant instead (<c>https://login.microsoftonline.com/{tenant}/v2.0</c>), which has to be
+    /// added; the <c>vstoken.dev.azure.com</c> issuer is retired on 2027-07-01.
     /// </summary>
     public Dictionary<string, string> FederatedIssuers { get; set; } =
         new(StringComparer.OrdinalIgnoreCase)

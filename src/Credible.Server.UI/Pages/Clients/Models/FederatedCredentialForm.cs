@@ -22,7 +22,6 @@ public sealed partial class FederatedCredentialForm
 {
     public const string GitHubIssuer = "https://token.actions.githubusercontent.com";
     public const string GitLabIssuer = "https://gitlab.com";
-    public const string AzureDevOpsIssuerPrefix = "https://vstoken.dev.azure.com/";
     public const string AzureDevOpsAudience = "api://AzureADTokenExchange";
 
     public string Name { get; set; } = "";
@@ -35,14 +34,14 @@ public sealed partial class FederatedCredentialForm
     public bool CustomSubject { get; set; }
 
     /// <summary>
-    /// The issuer of the generic preset.
+    /// The issuer of the generic and Azure DevOps presets.
     /// </summary>
     public string Issuer { get; set; } = "";
 
     public string Audience { get; set; } = "";
 
     /// <summary>
-    /// The subject when it is written by hand or the preset is generic.
+    /// The subject when it is written by hand, or of the generic and Azure DevOps presets.
     /// </summary>
     public string Subject { get; set; } = "";
 
@@ -76,17 +75,6 @@ public sealed partial class FederatedCredentialForm
     public bool IsTag { get; set; }
 
     /// <summary>
-    /// Azure DevOps: the organization's ID (a GUID), the last segment of the issuer.
-    /// </summary>
-    public string OrganizationId { get; set; } = "";
-
-    public string Organization { get; set; } = "";
-
-    public string Project { get; set; } = "";
-
-    public string ServiceConnection { get; set; } = "";
-
-    /// <summary>
     /// The issuer the credential gets.
     /// </summary>
     public string EffectiveIssuer =>
@@ -94,7 +82,6 @@ public sealed partial class FederatedCredentialForm
         {
             FederatedProvider.GitHub => GitHubIssuer,
             FederatedProvider.GitLab => GitLabInstance.Trim().TrimEnd('/'),
-            FederatedProvider.AzureDevOps => AzureDevOpsIssuerPrefix + OrganizationId.Trim(),
             _ => Issuer.Trim(),
         };
 
@@ -108,7 +95,7 @@ public sealed partial class FederatedCredentialForm
     /// The subject the credential gets, empty when there is none.
     /// </summary>
     public string EffectiveSubject =>
-        CustomSubject || Provider == FederatedProvider.Generic
+        CustomSubject || Provider is FederatedProvider.Generic or FederatedProvider.AzureDevOps
             ? Subject.Trim()
             : Provider switch
             {
@@ -121,8 +108,6 @@ public sealed partial class FederatedCredentialForm
                 },
                 FederatedProvider.GitLab =>
                     $"project_path:{ProjectPath.Trim()}:ref_type:{(IsTag ? "tag" : "branch")}:ref:{Ref.Trim()}",
-                FederatedProvider.AzureDevOps =>
-                    $"sc://{Organization.Trim()}/{Project.Trim()}/{ServiceConnection.Trim()}",
                 _ => Subject.Trim(),
             };
 
@@ -181,25 +166,13 @@ public sealed partial class FederatedCredentialForm
                 form.IsTag = match.Groups["type"].Value == "tag";
                 form.Ref = match.Groups["ref"].Value;
                 break;
-            case FederatedProvider.AzureDevOps
-                when AzureDevOpsSubject().Match(subject) is { Success: true } match
-                    && credential.Issuer.StartsWith(AzureDevOpsIssuerPrefix, StringComparison.OrdinalIgnoreCase):
-                form.OrganizationId = credential.Issuer[AzureDevOpsIssuerPrefix.Length..];
-                form.Organization = match.Groups["org"].Value;
-                form.Project = match.Groups["project"].Value;
-                form.ServiceConnection = match.Groups["connection"].Value;
-                break;
+            case FederatedProvider.AzureDevOps:
             case FederatedProvider.Generic:
                 break;
             default:
                 // e.g. a wildcard subject: keep it as written, with the issuer it has
                 form.CustomSubject = true;
                 form.GitLabInstance = credential.Issuer;
-                if (credential.Issuer.StartsWith(AzureDevOpsIssuerPrefix, StringComparison.OrdinalIgnoreCase))
-                {
-                    form.OrganizationId = credential.Issuer[AzureDevOpsIssuerPrefix.Length..];
-                }
-
                 break;
         }
 
@@ -236,9 +209,6 @@ public sealed partial class FederatedCredentialForm
 
     [GeneratedRegex(@"^project_path:(?<path>[^:*]+):ref_type:(?<type>branch|tag):ref:(?<ref>[^*]+)$")]
     private static partial Regex GitLabSubject();
-
-    [GeneratedRegex(@"^sc://(?<org>[^/*]+)/(?<project>[^/*]+)/(?<connection>[^*]+)$")]
-    private static partial Regex AzureDevOpsSubject();
 
     /// <summary>
     /// A claim the id token must have.

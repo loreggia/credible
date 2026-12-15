@@ -34,6 +34,9 @@ public class FederatedClientAuthenticationTest
     private const string ServerIssuer = "https://credible.test/";
     private const string CiIssuer = "https://ci.test";
     private const string DownIssuer = "https://down.test";
+
+    // like Azure DevOps connections created now: the Entra ID tenant's issuer, with a path
+    private const string EntraIssuer = "https://login.test/11111111-2222-3333-4444-555555555555/v2.0";
     private const string Audience = "https://credible.test/";
     private const string Subject = "repo:org/repo:ref:refs/heads/main";
 
@@ -66,6 +69,7 @@ public class FederatedClientAuthenticationTest
             options.FederatedIssuers["Test"] = CiIssuer;
             options.FederatedIssuers["TestOrgs"] = $"{CiIssuer}/orgs/*";
             options.FederatedIssuers["Down"] = DownIssuer;
+            options.FederatedIssuers["Entra"] = EntraIssuer;
             // a disabled default
             options.FederatedIssuers["GitHub"] = "";
         });
@@ -171,6 +175,33 @@ public class FederatedClientAuthenticationTest
         await Assert.That(first.AccessToken).IsNotNullOrEmpty();
         await Assert.That(second.Error).IsEqualTo(Errors.InvalidClient);
         await Assert.That(second.ErrorDescription).Contains("already used");
+    }
+
+    [Test]
+    public async Task AzureDevOpsTokenOfTheEntraIssuer_GetsAToken()
+    {
+        // the issuer and subject identifier as a service connection's Edit page shows them
+        const string subject = "/eid1/c/pub/t/dGVuYW50LWlkLWJhc2U2NA/a/YXBwLWlkLWJhc2U2NA/sc/org-id/connection-id";
+        const string audience = "api://AzureADTokenExchange";
+        await CreateClientAsync("client");
+        await AddCredentialAsync("client", subject, issuer: EntraIssuer, audience: audience);
+
+        var response = await RequestTokenAsync(
+            "client",
+            _issuer.CreateToken(subject, issuer: EntraIssuer, audience: audience)
+        );
+        var otherConnection = await RequestTokenAsync(
+            "client",
+            _issuer.CreateToken(
+                subject[..^"connection-id".Length] + "other-id",
+                issuer: EntraIssuer,
+                audience: audience
+            )
+        );
+
+        await Assert.That(response.Error).IsNull();
+        await Assert.That(response.AccessToken).IsNotNullOrEmpty();
+        await Assert.That(otherConnection.Error).IsEqualTo(Errors.InvalidClient);
     }
 
     [Test]
@@ -483,7 +514,8 @@ public class FederatedClientAuthenticationTest
         string clientId,
         string? subject,
         Dictionary<string, string>? conditions = null,
-        string issuer = CiIssuer
+        string issuer = CiIssuer,
+        string audience = Audience
     )
     {
         await using var scope = _app.Services.CreateAsyncScope();
@@ -497,7 +529,7 @@ public class FederatedClientAuthenticationTest
             Name = "CI",
             Provider = FederatedProvider.Generic,
             Issuer = issuer,
-            Audience = Audience,
+            Audience = audience,
             Subject = subject,
             ClaimConditions = conditions ?? [],
             Creator = "test",

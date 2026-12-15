@@ -1,8 +1,10 @@
+using Credible.Server.Authentication;
 using Credible.Server.Features.Clients;
 using Credible.Shared;
 using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Permissions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using static Credible.Server.Tests.Features.Clients.FederatedCredentialTestData;
 
 namespace Credible.Server.Tests.Features.Clients;
@@ -13,6 +15,15 @@ public class AddFederatedCredentialTest : FeatureTest<AddFederatedCredential.Han
         [new(PermissionArea.Clients, PermissionLevel.Write)];
 
     protected override bool UseAuditInterceptor => true;
+
+    private const string EntraIssuer = "https://login.microsoftonline.com/11111111-2222-3333-4444-555555555555/v2.0";
+
+    protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
+    {
+        base.ConfigureServices(services, config);
+        // Azure DevOps newer connections issue their tokens from the Entra ID tenant
+        services.Configure<AuthenticationOptions>(options => options.FederatedIssuers["AzureEntra"] = EntraIssuer);
+    }
 
     [Test]
     public async Task Add_StoresTheCredential()
@@ -135,6 +146,25 @@ public class AddFederatedCredentialTest : FeatureTest<AddFederatedCredential.Han
     }
 
     [Test]
+    public async Task Add_WithAnEntraIssuer_IsAccepted()
+    {
+        var clientId = await CreateClientAsync(ServiceProvider);
+        const string subject =
+            "/eid1/c/pub/t/abc/a/def/sc/0f4b5e6a-1111-2222-3333-444444444444/7c8d9e0f-aaaa-bbbb-cccc-dddddddddddd";
+
+        var info = await Handler.HandleAsync(
+            GitHub(clientId, subject: subject, issuer: EntraIssuer) with
+            {
+                Provider = FederatedProvider.AzureDevOps,
+                Audience = "api://AzureADTokenExchange",
+            }
+        );
+
+        await Assert.That(info.Issuer).IsEqualTo(EntraIssuer);
+        await Assert.That(info.Subject).IsEqualTo(subject);
+    }
+
+    [Test]
     public async Task Validation()
     {
         var clientId = await CreateClientAsync(ServiceProvider);
@@ -205,6 +235,7 @@ public class AddFederatedCredentialTest : FeatureTest<AddFederatedCredential.Han
     [Arguments(FederatedProvider.GitHub, "org/repo:ref:refs/heads/main")]
     [Arguments(FederatedProvider.GitLab, "project_path:*")]
     [Arguments(FederatedProvider.AzureDevOps, "sc://*/project/connection")]
+    [Arguments(FederatedProvider.AzureDevOps, "/eid1/c/pub/t/abc/a/def/sc/*")]
     public async Task Add_WithAWildcardOwner_IsInvalid(FederatedProvider provider, string subject)
     {
         var clientId = await CreateClientAsync(ServiceProvider);

@@ -51,26 +51,31 @@ public class FederatedCredentialFormTest
     }
 
     [Test]
-    public async Task AzureDevOps_HasItsOwnIssuerAndAudience()
+    [Arguments(
+        "https://login.microsoftonline.com/11111111-2222-3333-4444-555555555555/v2.0",
+        "/eid1/c/pub/t/dGVu/a/YXBw/sc/org-id/connection-id"
+    )]
+    [Arguments("https://vstoken.dev.azure.com/0f4b5e6a-1111-2222-3333-444444444444", "sc://acme/Web/credible")]
+    public async Task AzureDevOps_TakesTheConnectionsIssuerAndSubject_WithTheFixedAudience(
+        string issuer,
+        string subject
+    )
     {
         var form = FederatedCredentialForm.New(Settings);
         form.Provider = FederatedProvider.AzureDevOps;
-        form.OrganizationId = "0f4b5e6a-1111-2222-3333-444444444444";
-        form.Organization = "acme";
-        form.Project = "Web";
-        form.ServiceConnection = "credible";
+        form.Issuer = $" {issuer} ";
+        form.Subject = subject;
 
         var request = form.ToRequest("client-1", null);
 
-        await Assert
-            .That(request.Issuer)
-            .IsEqualTo("https://vstoken.dev.azure.com/0f4b5e6a-1111-2222-3333-444444444444");
+        await Assert.That(request.Issuer).IsEqualTo(issuer);
         await Assert.That(request.Audience).IsEqualTo("api://AzureADTokenExchange");
-        await Assert.That(request.Subject).IsEqualTo("sc://acme/Web/credible");
+        await Assert.That(request.Subject).IsEqualTo(subject);
 
         var edited = FederatedCredentialForm.From(Info(request));
-        await Assert.That(edited.OrganizationId).IsEqualTo("0f4b5e6a-1111-2222-3333-444444444444");
-        await Assert.That(edited.ServiceConnection).IsEqualTo("credible");
+        await Assert.That(edited.CustomSubject).IsFalse();
+        await Assert.That(edited.EffectiveIssuer).IsEqualTo(issuer);
+        await Assert.That(edited.EffectiveSubject).IsEqualTo(subject);
     }
 
     [Test]

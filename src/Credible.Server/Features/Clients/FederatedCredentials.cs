@@ -180,6 +180,17 @@ public static class FederatedCredentials
                     "A subject of only * would trust every pipeline of the issuer: narrow it, or add claim conditions."
                 );
             RuleFor(x => x)
+                .Must(x =>
+                    x.Provider != FederatedProvider.AzureDevOps
+                    || string.IsNullOrWhiteSpace(x.Subject)
+                    || !x.Subject.Contains(FederationPatterns.Wildcard)
+                )
+                .WithName(nameof(SaveFederatedCredentialRequest.Subject))
+                .WithMessage(
+                    "The subject must be the service connection's subject identifier as Azure DevOps shows it, "
+                        + "without *."
+                );
+            RuleFor(x => x)
                 .Must(x => string.IsNullOrWhiteSpace(x.Subject) || HasLiteralOwner(x.Provider, x.Subject.Trim()))
                 .WithName(nameof(SaveFederatedCredentialRequest.Subject))
                 .WithMessage(x =>
@@ -202,10 +213,10 @@ public static class FederatedCredentials
         private static bool IsOnlyWildcards(string value) => value.Trim().All(ch => ch == FederationPatterns.Wildcard);
 
         /// <summary>
-        /// Whether a subject of a CI system names the owner (GitHub owner, GitLab top-level group, Azure DevOps
-        /// organization) literally, up to the <c>/</c> after it, so that a wildcard can't reach another owner's
-        /// pipelines (<c>repo:acme*</c> would match <c>repo:acme-evil/app</c>). A generic subject only has to be more
-        /// than wildcards.
+        /// Whether a subject of GitHub or GitLab names the owner (GitHub owner, GitLab top-level group) literally, up to
+        /// the <c>/</c> after it, so that a wildcard can't reach another owner's pipelines (<c>repo:acme*</c> would
+        /// match <c>repo:acme-evil/app</c>). Azure DevOps subjects have no wildcard at all; a generic subject only has
+        /// to be more than wildcards.
         /// </summary>
         private static bool HasLiteralOwner(FederatedProvider provider, string subject)
         {
@@ -213,7 +224,6 @@ public static class FederatedCredentials
             {
                 FederatedProvider.GitHub => "repo:",
                 FederatedProvider.GitLab => "project_path:",
-                FederatedProvider.AzureDevOps => "sc://",
                 _ => null,
             };
             if (prefix == null)
@@ -237,16 +247,14 @@ public static class FederatedCredentials
             provider switch
             {
                 FederatedProvider.GitHub => "repository's owner",
-                FederatedProvider.GitLab => "project's group",
-                _ => "organization",
+                _ => "project's group",
             };
 
         private static string OwnerExample(FederatedProvider provider) =>
             provider switch
             {
                 FederatedProvider.GitHub => "repo:acme/web:ref:refs/heads/main",
-                FederatedProvider.GitLab => "project_path:acme/web:ref_type:branch:ref:main",
-                _ => "sc://acme/Web/credible",
+                _ => "project_path:acme/web:ref_type:branch:ref:main",
             };
     }
 }

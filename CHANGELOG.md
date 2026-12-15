@@ -21,13 +21,15 @@ release.
   `--federated-audience` and `--federated-service-connection`.
 - Server settings `Credible:Authentication:FederatedIssuers` (the issuers federated credentials may use; GitHub
   Actions, GitLab.com and Azure DevOps by default, more such as a self-managed GitLab can be added) and
-  `Credible:Authentication:FederatedTokenMaxLifetime` (24 hours).
+  `Credible:Authentication:FederatedTokenMaxLifetime` (24 hours). New Azure Pipelines service connections
+  issue their tokens from the Entra ID tenant: add `https://login.microsoftonline.com/{tenant ID}/v2.0` to the
+  allowed issuers.
 
 ### Security
 
 - Federated credentials are limited to the allowed issuers (plain https URLs), need a subject or a claim condition (a
-  subject or condition of only `*` is refused, and so is a `*` in a GitHub owner, GitLab group or Azure DevOps
-  organization), and id tokens must be signed by the issuer's current keys, have the credential's audience and expire
+  subject or condition of only `*` is refused, and so is a `*` in a GitHub owner or GitLab group, or in an Azure
+  Pipelines subject), and id tokens must be signed by the issuer's current keys, have the credential's audience and expire
   within 24 hours. Unlike key assertions, an id token may be used again until it expires, since GitLab gives a job one
   token.
 
