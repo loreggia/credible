@@ -5,6 +5,7 @@ using Credible.Shared.Models;
 using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Permissions;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
 using OpenIddict.Core;
 using OpenIddict.EntityFrameworkCore.Models;
@@ -18,16 +19,19 @@ public static class ClientList
         private readonly IPermissionService _permissionService;
         private readonly IOpenIddictApplicationManager _applicationManager;
         private readonly RequestValidator _validator;
+        private readonly ApplicationDbContext _dbContext;
 
         public Handler(
             IPermissionService permissionService,
             OpenIddictApplicationManager<OpenIddictEntityFrameworkCoreApplication> applicationManager,
-            RequestValidator validator
+            RequestValidator validator,
+            ApplicationDbContext dbContext
         )
         {
             _permissionService = permissionService;
             _applicationManager = applicationManager;
             _validator = validator;
+            _dbContext = dbContext;
         }
 
         public async Task<ListResponse<ClientListItem>> HandleAsync(
@@ -58,12 +62,31 @@ public static class ClientList
                 cancellationToken
             );
 
-            var items = new List<ClientListItem>(request.PageSize ?? 1);
-
+            var apps = new List<OpenIddictEntityFrameworkCoreApplication>(request.PageSize ?? 1);
             await foreach (var app in list)
             {
+                apps.Add(app);
+            }
+
+            var appIds = apps.Select(a => a.Id!).ToList();
+            var federatedCounts = await _dbContext
+                .FederatedCredentials.Where(c => appIds.Contains(c.ApplicationId))
+                .GroupBy(c => c.ApplicationId)
+                .Select(g => new { ApplicationId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(g => g.ApplicationId, g => g.Count, cancellationToken);
+
+            var items = new List<ClientListItem>(apps.Count);
+            foreach (var app in apps)
+            {
                 var keys = await ClientKeys.GetKeysAsync(_applicationManager, app, cancellationToken);
-                items.Add(new ClientListItem(app.ClientId!, app.DisplayName!, keys));
+                items.Add(
+                    new ClientListItem(
+                        app.ClientId!,
+                        app.DisplayName!,
+                        keys,
+                        federatedCounts.GetValueOrDefault(app.Id!)
+                    )
+                );
             }
 
             return new ListResponse<ClientListItem>(count, items);

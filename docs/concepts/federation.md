@@ -1,0 +1,80 @@
+# Keyless pipelines (federation)
+
+GitHub Actions, GitLab CI and Azure Pipelines give each job a short-lived OpenID Connect **id token** that says which
+repository, branch or environment the job runs for. A [client](./clients) can trust such tokens through **federated
+credentials** (workload identity federation): a job whose id token matches one of them authenticates as the client,
+so the pipeline stores no key that someone has to rotate. Clients keep their [keys](./clients#keys); a client can have
+both.
+
+## How it works
+
+1. The CLI asks the CI system for the job's id token, for the audience Credible expects.
+2. It sends the token to the server instead of a signed key assertion, with the client's ID (a client credentials
+   request with the token as the `jwt-bearer` client assertion, RFC 7523).
+3. The server checks the token and issues an access token for the client.
+
+The server accepts the token only if:
+
+- its issuer (`iss`) is one of the server's **allowed issuers** (`Credible:Authentication:FederatedIssuers`, see
+  [Configuration](../server/configuration#federated-pipelines)), and is the issuer of one of the client's federated
+  credentials;
+- it is signed with one of the issuer's current keys (from its `/.well-known/openid-configuration`), isn't expired,
+  isn't valid only later (`nbf`), and expires within 24 hours (`FederatedTokenMaxLifetime`);
+- its audience (`aud`) is the credential's audience;
+- its subject (`sub`) matches the credential's subject, and every claim condition matches the claim of that name.
+
+A credential's subject and claim conditions are patterns: `*` matches any text, everything else must be equal (case
+sensitive). An array claim matches when one of its values does.
+
+A token may be used more than once until it expires: GitLab gives a job one token for the whole job, so every `credible`
+command of the job sends the same one. Key assertions remain single use.
+
+Each authentication updates the credential's **Last used** and is recorded in the audit log (`Login`, with the token's
+subject).
+
+## Adding a federated credential
+
+On the admin UI's **Clients** page, open **Federated credentials** on the client's row and add one. The presets build
+the issuer and subject from what you know about the pipeline:
+
+| CI system       | Issuer                                        | Subject                                                         | Audience                     |
+| --------------- | --------------------------------------------- | --------------------------------------------------------------- | ---------------------------- |
+| GitHub Actions  | `https://token.actions.githubusercontent.com` | `repo:acme/web:ref:refs/heads/main`, `…:environment:production` | the server, by default       |
+| GitLab CI       | `https://gitlab.com` or your instance         | `project_path:acme/web:ref_type:branch:ref:main`                | the job's `id_tokens` `aud`  |
+| Azure Pipelines | `https://vstoken.dev.azure.com/{org ID}`      | `sc://acme/Web/credible` (organization, project, connection)    | `api://AzureADTokenExchange` |
+
+The default audience is the server's issuer, e.g. `https://credible.example.com/` (the dialog shows it); the CLI asks
+GitHub for it unless `--federated-audience` says otherwise. **Other** takes any allowed issuer, audience, subject and
+claim conditions, e.g. for a self-hosted CI system. The guides show the pipeline side:
+[GitHub Actions](../ci-cd/github-actions#keyless), [GitLab CI](../ci-cd/gitlab#keyless) and
+[Azure DevOps](../ci-cd/azure-devops#keyless).
+
+Managing federated credentials needs Write on Clients, like adding a key.
+
+## Keeping the scope narrow
+
+Whoever can run a job whose token matches a credential can read what the client can. Scope each credential to what you
+would give the key to:
+
+- **Pin the branch or environment.** `repo:acme/web:*` trusts every branch and every pull request of the repository,
+  including branches anyone with write access can push. Prefer a protected branch or tag, or a deployment environment
+  with protection rules: on GitHub a job with `environment: production` has the subject
+  `repo:acme/web:environment:production` (and no longer the branch), so the environment's required reviewers and
+  branch rules apply.
+- **Pull requests from forks:** GitHub doesn't give `pull_request` runs of forks an id token, so they can't
+  authenticate. `pull_request_target` runs do get one, with the code of the fork at hand: don't trust them (their
+  subject is the base branch's), and don't check out the fork's code in such a workflow. On GitLab, rely on protected
+  branches and tags: `ref_type:branch:ref:main` matches any pipeline on `main`, so protect `main`.
+- **Claim conditions** narrow further, e.g. `repository_owner_id` (stays the same when an owner is renamed and its
+  name is taken over), `job_workflow_ref` for a reusable workflow, or GitLab's `ref_protected` = `true`.
+- The server refuses a credential whose subject is only `*` without conditions, and a credential without a subject
+  needs a claim condition.
+- **Allowed issuers:** only issuers in `Credible:Authentication:FederatedIssuers` can be used; remove the ones you
+  don't use (an empty value disables a default), and add your self-hosted GitLab's URL if you have one.
+
+::: warning Azure DevOps shares its audience with Entra ID
+Azure Pipelines issues tokens only for an Azure Resource Manager service connection with workload identity
+federation, and always for the audience `api://AzureADTokenExchange`. Such a token could also be exchanged at Microsoft
+Entra ID for the connection's Azure identity, so Credible could do what that identity may. Use a connection whose
+identity has no Azure permissions beyond what the pipeline needs, e.g. one created for Credible only.
+:::

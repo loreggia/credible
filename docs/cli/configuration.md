@@ -3,16 +3,17 @@
 Pass the server, the client's credentials and the environment as options, as environment variables, or in an
 `appsettings.json` next to the executable (with the environment variables' names, `:` for `__`):
 
-| Option                | Environment variable                              |
-| --------------------- | ------------------------------------------------- |
-| `--server`, `-s`      | `Credible__Server__Url`                           |
-| `--client-id`, `-ci`  | `Credible__Authentication__ClientId`              |
-| `--client-key`, `-ck` | `Credible__Authentication__ClientKey`             |
-| `--environment`, `-e` | `Credible__Environment` or `CREDIBLE_ENVIRONMENT` |
-| `--manifest`, `-m`    | `CREDIBLE_MANIFEST`                               |
-| `--profile`           | `CREDIBLE_PROFILE`                                |
+| Option                | Environment variable                                          |
+| --------------------- | ------------------------------------------------------------- |
+| `--server`, `-s`      | `Credible__Server__Url`                                       |
+| `--client-id`, `-ci`  | `Credible__Authentication__ClientId`                          |
+| `--client-key`, `-ck` | `Credible__Authentication__ClientKey`                         |
+| `--federated`         | `Credible__Authentication__Federated` or `CREDIBLE_FEDERATED` |
+| `--environment`, `-e` | `Credible__Environment` or `CREDIBLE_ENVIRONMENT`             |
+| `--manifest`, `-m`    | `CREDIBLE_MANIFEST`                                           |
+| `--profile`           | `CREDIBLE_PROFILE`                                            |
 
-Every command takes these options, and `--verbose` (`-v`) for verbose logging output.
+Every command takes these options, the other [keyless options](./authentication#keyless-in-github-actions-gitlab-ci-and-azure-pipelines), and `--verbose` (`-v`) for verbose logging output.
 
 The server and the environment can also come from the project's [`credible.json`](./manifest) and from the
 [profile](#profiles): options win over environment variables, which win over `credible.json`, which wins over the

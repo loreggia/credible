@@ -86,6 +86,24 @@ public class ClientListTest : FeatureTest<ClientList.Handler>
     }
 
     [Test]
+    public async Task GetList_CountsTheFederatedCredentials()
+    {
+        var withCredentials = await FederatedCredentialTestData.CreateClientAsync(ServiceProvider, "A");
+        await FederatedCredentialTestData.CreateClientAsync(ServiceProvider, "B");
+        var addHandler = ServiceProvider.GetRequiredService<AddFederatedCredential.Handler>();
+        await addHandler.HandleAsync(FederatedCredentialTestData.GitHub(withCredentials));
+        await addHandler.HandleAsync(
+            FederatedCredentialTestData.GitHub(withCredentials, subject: "repo:org/repo:pull_request")
+        );
+
+        var response = await Handler.HandleAsync(new ClientListRequest());
+
+        await Assert
+            .That(response.Items.Select(i => (i.Name, i.FederatedCredentialCount)))
+            .IsEquivalentTo([("A", 2), ("B", 0)], CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task Validate()
     {
         await Assert.ThrowsAsync<ValidationException>(() =>

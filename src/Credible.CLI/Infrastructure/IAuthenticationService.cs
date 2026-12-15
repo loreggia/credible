@@ -27,6 +27,11 @@ public enum AuthenticationMethod
     ClientCredentials,
 
     /// <summary>
+    /// A client's id and the CI job's OIDC id token instead of a key (<c>--federated</c>).
+    /// </summary>
+    Federated,
+
+    /// <summary>
     /// The user's login on the server, from <c>credible login</c>.
     /// </summary>
     UserLogin,

@@ -1,8 +1,11 @@
+using System.Text.Json;
 using Credible.Server.DataAccess.Entities;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Credible.Server.DataAccess;
 
@@ -24,6 +27,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
     public DbSet<DataKeyEntity> DataKeys { get; set; } = null!;
 
     public DbSet<EnvironmentEntity> Environments { get; set; } = null!;
+
+    public DbSet<FederatedCredentialEntity> FederatedCredentials { get; set; } = null!;
 
     public DbSet<FolderEntity> Folders { get; set; } = null!;
 
@@ -75,6 +80,32 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
             t.ToTable("Environment");
 
             t.HasIndex(e => e.NormalizedName).IsUnique();
+        });
+
+        builder.Entity<FederatedCredentialEntity>(t =>
+        {
+            t.ToTable("FederatedCredential");
+
+            t.HasOne<OpenIddictEntityFrameworkCoreApplication>()
+                .WithMany()
+                .HasForeignKey(c => c.ApplicationId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .IsRequired();
+            t.HasIndex(c => c.ApplicationId);
+
+            t.Property(c => c.ClaimConditions)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v, JsonSerializerOptions.Default),
+                    v =>
+                        JsonSerializer.Deserialize<Dictionary<string, string>>(v, JsonSerializerOptions.Default)
+                        ?? new(),
+                    new ValueComparer<Dictionary<string, string>>(
+                        (a, b) => a!.Count == b!.Count && !a.Except(b).Any(),
+                        v => v.Aggregate(0, (hash, pair) => HashCode.Combine(hash, pair.Key, pair.Value)),
+                        v => new Dictionary<string, string>(v)
+                    )
+                )
+                .HasMaxLength(4000);
         });
 
         builder.Entity<FolderEntity>(t =>

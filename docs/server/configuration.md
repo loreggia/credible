@@ -40,6 +40,24 @@ ConnectionStrings__Smtp="Endpoint=smtp://smtp.example.com:587;Username=user;Pass
 
 For Azure AD, add `<Authority>/signin-oidc` as a web redirect URI of the app registration.
 
+### Federated pipelines
+
+Pipelines can authenticate as a client with their CI system's OIDC id token, see
+[Keyless pipelines](../concepts/federation). The server only trusts the issuers listed here:
+
+| Setting                                                | Default                                       | Description                                                              |
+| ------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------ |
+| `Credible:Authentication:FederatedIssuers:GitHub`      | `https://token.actions.githubusercontent.com` | GitHub Actions                                                           |
+| `Credible:Authentication:FederatedIssuers:GitLab`      | `https://gitlab.com`                          | GitLab.com                                                               |
+| `Credible:Authentication:FederatedIssuers:AzureDevOps` | `https://vstoken.dev.azure.com/*`             | Azure Pipelines; `*` is the organization ID                              |
+| `Credible:Authentication:FederatedIssuers:<name>`      |                                               | Another issuer, e.g. a self-managed GitLab: `https://gitlab.example.com` |
+| `Credible:Authentication:FederatedTokenMaxLifetime`    | `1.00:00:00`                                  | Refuse id tokens that are valid for longer than this from now (24 hours) |
+
+An issuer must be an `https` URL; its keys are read from `<issuer>/.well-known/openid-configuration`, so the server
+must reach it. A `*` matches one path segment. Set a default to an empty value to turn it off, e.g.
+`Credible__Authentication__FederatedIssuers__GitLab=`. Removing an issuer makes its federated credentials stop
+working; they stay on the clients.
+
 ## Encryption
 
 | Setting                                       | Description                                                                            |

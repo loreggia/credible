@@ -56,6 +56,39 @@ On a Windows runner, install the CLI with PowerShell; the rest is the same:
   run: "& ([scriptblock]::Create((irm https://credible.lloreggia.ch/install.ps1))) -Version 1.2.0"
 ```
 
+## Keyless authentication {#keyless}
+
+Instead of storing a key, the job can authenticate with its GitHub OIDC id token, see
+[Keyless pipelines](../concepts/federation). Add a federated credential to the client (**Clients** → **Federated
+credentials**, preset GitHub Actions), e.g. for the branch `main` of `acme/web` (subject
+`repo:acme/web:ref:refs/heads/main`) or for the environment `production` (`repo:acme/web:environment:production`; a
+job with an `environment` has the environment's subject, not the branch's). Then give the job `id-token: write` and
+run the CLI with `--federated github` and the client's ID, without a key:
+
+```yaml
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write # to request the id token
+      contents: read # for actions/checkout
+    env:
+      Credible__Server__Url: https://credible.example.com
+      Credible__Authentication__ClientId: ${{ vars.CREDIBLE_CLIENT_ID }}
+      CREDIBLE_FEDERATED: github
+      CREDIBLE_ENVIRONMENT: production
+    steps:
+      - uses: actions/checkout@v7
+      - run: curl -fsSL https://credible.lloreggia.ch/install.sh | sh -s -- --version 1.2.0
+      - run: credible export --format github
+      - run: ./deploy.sh
+```
+
+The CLI requests the token for the server's issuer (e.g. `https://credible.example.com/`), the credential's default
+audience; `--federated-audience` (`CREDIBLE_FEDERATED_AUDIENCE`) asks for another one. Without `id-token: write`,
+GitHub gives the job no token and the CLI says so. Pull requests from forks get no token either.
+
 ## Other ways to read secrets
 
 Run a single step with the secrets, without putting them in the job's environment:

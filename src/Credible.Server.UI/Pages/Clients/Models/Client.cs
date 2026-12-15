@@ -14,4 +14,9 @@ public class Client
     /// The public keys the client authenticates with.
     /// </summary>
     public IReadOnlyList<ClientKeyInfo> Keys { get; init; } = [];
+
+    /// <summary>
+    /// How many federated credentials the client has.
+    /// </summary>
+    public int FederatedCredentialCount { get; init; }
 }

@@ -22,6 +22,7 @@ public class ClientsTest : UiTest
         await Assert.That(component.Markup).Contains("2 keys (ES256)");
         await Assert.That(component.FindAll("[aria-label='Manage Keys']")).Count().IsEqualTo(1);
         await Assert.That(component.FindAll("[aria-label='Regenerate Key']")).Count().IsEqualTo(1);
+        await Assert.That(component.FindAll("[aria-label='Federated Credentials']")).Count().IsEqualTo(1);
         await Assert.That(component.Markup).DoesNotContain("Secret");
     }
 

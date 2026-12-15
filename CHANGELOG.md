@@ -11,6 +11,25 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- Keyless pipelines: a client can have federated credentials (admin UI: **Clients** → **Federated credentials**), so a
+  GitHub Actions, GitLab CI or Azure Pipelines job authenticates as the client with its OIDC id token instead of a
+  stored key. Each credential names the issuer, the audience and the subject (e.g. a repository's branch or
+  environment), with `*` patterns and further claim conditions, and shows when it was last used; each use is recorded
+  in the audit log. The CLI takes `--federated github|gitlab|azure|auto` (`CREDIBLE_FEDERATED`),
+  `--federated-audience` and `--federated-service-connection`.
+- Server settings `Credible:Authentication:FederatedIssuers` (the issuers federated credentials may use; GitHub
+  Actions, GitLab.com and Azure DevOps by default, more such as a self-managed GitLab can be added) and
+  `Credible:Authentication:FederatedTokenMaxLifetime` (24 hours).
+
+### Security
+
+- Federated credentials are limited to the allowed issuers, need a subject or a claim condition (a subject of only `*`
+  is refused), and id tokens must be signed by the issuer's current keys, have the credential's audience and expire
+  within 24 hours. Unlike key assertions, an id token may be used again until it expires, since GitLab gives a job one
+  token.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

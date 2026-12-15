@@ -1,3 +1,4 @@
+using Credible.Server.Authentication.Federation;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
 using OpenIddict.Server;
@@ -72,6 +73,13 @@ public static class ClientKeyAuthentication
         public async ValueTask HandleAsync(ProcessAuthenticationContext context)
         {
             var principal = context.ClientAssertionPrincipal!;
+
+            // a CI id token may be used until it expires (FederatedClientAuthentication checked its lifetime)
+            if (FederatedClientAuthentication.IsFederated(principal))
+            {
+                return;
+            }
+
             var jti = principal.GetClaim(Claims.JwtId);
             if (string.IsNullOrEmpty(jti))
             {

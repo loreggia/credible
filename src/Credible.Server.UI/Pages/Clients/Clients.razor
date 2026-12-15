@@ -11,7 +11,7 @@
         }
     </GridToolbar>
 
-    <FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="1fr auto auto auto">
+    <FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="1fr auto auto auto auto">
         <ChildContent>
             <PropertyColumn Title="Name" Property="@(c => c.Name)" Sortable="false" />
             <TemplateColumn Title="Client ID">
@@ -20,11 +20,15 @@
             <TemplateColumn Title="Keys">
                 <FluentText title="@string.Join(", ", context.Keys.Select(k => k.Id))">@KeysText(context)</FluentText>
             </TemplateColumn>
+            <TemplateColumn Title="Federated">
+                <FluentText>@(context.FederatedCredentialCount == 0 ? "-" : context.FederatedCredentialCount.ToString())</FluentText>
+            </TemplateColumn>
             <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                 @if (permissions.CanWrite(PermissionArea.Clients))
                 {
                     <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => OnEdit(context))" />
                     <IconButton Icon="@(new Icons.Regular.Size20.KeyMultiple())" Text="Manage Keys" OnClick="@(() => OnManageKeys(context))" />
+                    <IconButton Icon="@(new Icons.Regular.Size20.CloudLink())" Text="Federated Credentials" OnClick="@(() => OnManageFederatedCredentials(context))" />
                     <IconButton Icon="@(new Icons.Regular.Size20.KeyReset())" Text="Regenerate Key" OnClick="@(() => OnRegenerateKey(context))" />
                     <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Delete" OnClick="@(() => OnDelete(context))" />
                 }

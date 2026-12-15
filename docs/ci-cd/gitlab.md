@@ -52,6 +52,42 @@ script:
   - ./deploy.sh
 ```
 
+## Keyless authentication {#keyless}
+
+Instead of storing a key, the job can authenticate with a GitLab OIDC id token, see
+[Keyless pipelines](../concepts/federation). Add a federated credential to the client (**Clients** → **Federated
+credentials**, preset GitLab CI), e.g. for the branch `main` of `acme/web` (subject
+`project_path:acme/web:ref_type:branch:ref:main`); protect the branch, since any pipeline on it matches. Then declare
+the token in the job with the credential's audience, and run the CLI with `--federated gitlab` and the client's ID:
+
+```yaml
+deploy:
+  stage: deploy
+  image: debian:12-slim
+  id_tokens:
+    CREDIBLE_ID_TOKEN:
+      aud: https://credible.example.com/ # the credential's audience: the server's issuer by default
+  variables:
+    Credible__Server__Url: https://credible.example.com
+    Credible__Authentication__ClientId: 3f0c… # the client's ID, not secret
+    CREDIBLE_FEDERATED: gitlab
+    CREDIBLE_ENVIRONMENT: production
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends ca-certificates curl
+    - curl -fsSL https://credible.lloreggia.ch/install.sh | sh
+    - export PATH="$HOME/.local/bin:$PATH"
+  script:
+    - credible run -- ./deploy.sh
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+The CLI reads the token from `CREDIBLE_ID_TOKEN`; to use another name, set
+`Credible__Authentication__FederatedTokenVariable`. GitLab gives the job one token that lives as long as the job's
+timeout, and every `credible` command of the job may use it. For a self-managed GitLab, the server must allow its URL as
+an issuer (`Credible__Authentication__FederatedIssuers__GitLab=https://gitlab.example.com`, see
+[Configuration](../server/configuration#federated-pipelines)).
+
 ## Files and transforms
 
 `pull` writes the file secrets and runs the transforms of `credible.json`:

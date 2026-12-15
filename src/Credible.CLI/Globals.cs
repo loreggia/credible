@@ -81,6 +81,9 @@ public static class Globals
         public const string ClientKeyAlias = "-ck";
         public const string Environment = "--environment";
         public const string EnvironmentAlias = "-e";
+        public const string Federated = "--federated";
+        public const string FederatedAudience = "--federated-audience";
+        public const string FederatedServiceConnection = "--federated-service-connection";
         public const string Manifest = "--manifest";
         public const string ManifestAlias = "-m";
         public const string Profile = "--profile";

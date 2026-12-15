@@ -15,14 +15,14 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201111025_RemoveOneTimeTokens";
+    public override string LastMigrationId => "20261215120102_AddFederatedCredentials";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
             .UseCollation("NOCASE")
-            .HasAnnotation("ProductVersion", "11.0.0");
+            .HasAnnotation("ProductVersion", "11.0.1");
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.AuditEntity", b =>
             {
@@ -130,6 +130,71 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Environment");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.FederatedCredentialEntity", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ApplicationId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Audience")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ClaimConditions")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("Created")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Creator")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Issuer")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("LastUsedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("Modified")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Modifier")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Provider")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Subject")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("Uid")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ApplicationId");
+
+                b.ToTable("FederatedCredential");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.FolderEntity", b =>
@@ -1135,6 +1200,15 @@ partial class SqliteDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UsersId");
 
                 b.ToTable("User_UserGroup");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.FederatedCredentialEntity", b =>
+            {
+                b.HasOne("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication", null)
+                    .WithMany()
+                    .HasForeignKey("ApplicationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.FolderEntity", b =>

@@ -104,7 +104,8 @@ public sealed class LoginCommand : Command
             await SaveProfileAsync(parseResult, server, ct);
 
             // a client's credentials win over the login, see AuthenticationService
-            if (_authenticationService.GetMethod() == AuthenticationMethod.ClientCredentials)
+            var method = _authenticationService.GetMethod();
+            if (method == AuthenticationMethod.ClientCredentials)
             {
                 _logger.LogWarning(
                     "Signed in to {server}, but client credentials are set ({clientId}/{clientKey} or "
@@ -112,6 +113,17 @@ public sealed class LoginCommand : Command
                     server,
                     Globals.GlobalOptions.ClientId,
                     Globals.GlobalOptions.ClientKey
+                );
+                return Globals.ExitCodes.Success;
+            }
+
+            if (method == AuthenticationMethod.Federated)
+            {
+                _logger.LogWarning(
+                    "Signed in to {server}, but federated authentication is set ({federated} or "
+                        + "Credible__Authentication__Federated), so commands use the client instead.",
+                    server,
+                    Globals.GlobalOptions.Federated
                 );
                 return Globals.ExitCodes.Success;
             }
