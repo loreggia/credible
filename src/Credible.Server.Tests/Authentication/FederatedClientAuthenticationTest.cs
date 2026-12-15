@@ -182,7 +182,8 @@ public class FederatedClientAuthenticationTest
     {
         // the issuer and subject identifier as a service connection's Edit page shows them
         const string subject = "/eid1/c/pub/t/dGVuYW50LWlkLWJhc2U2NA/a/YXBwLWlkLWJhc2U2NA/sc/org-id/connection-id";
-        const string audience = "api://AzureADTokenExchange";
+        // Entra ID writes the application ID of api://AzureADTokenExchange in the token
+        const string audience = "fb60f99c-7a34-4190-8149-302f77469936";
         await CreateClientAsync("client");
         await AddCredentialAsync("client", subject, issuer: EntraIssuer, audience: audience);
 
@@ -443,18 +444,34 @@ public class FederatedClientAuthenticationTest
     }
 
     [Test]
-    public async Task TokenValidForTooLong_IsRefused()
+    [Arguments(30 * 60)]
+    [Arguments(24 * 60 + 11)]
+    public async Task TokenValidForTooLong_IsRefused(int minutes)
     {
         await CreateClientAsync("client");
         await AddCredentialAsync("client", Subject);
 
         var response = await RequestTokenAsync(
             "client",
-            _issuer.CreateToken(Subject, lifetime: TimeSpan.FromHours(30))
+            _issuer.CreateToken(Subject, lifetime: TimeSpan.FromMinutes(minutes))
         );
 
         await Assert.That(response.Error).IsEqualTo(Errors.InvalidClient);
         await Assert.That(response.ErrorDescription).Contains("must expire within 24 hours");
+    }
+
+    [Test]
+    public async Task TokenOfAzurePipelines_ValidFor24HoursAnd5Minutes_IsAccepted()
+    {
+        await CreateClientAsync("client");
+        await AddCredentialAsync("client", Subject);
+
+        var response = await RequestTokenAsync(
+            "client",
+            _issuer.CreateToken(Subject, lifetime: TimeSpan.FromHours(24) + TimeSpan.FromMinutes(5))
+        );
+
+        await Assert.That(response.AccessToken).IsNotNullOrEmpty();
     }
 
     [Test]

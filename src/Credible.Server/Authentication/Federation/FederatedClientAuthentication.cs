@@ -181,7 +181,7 @@ public static class FederatedClientAuthentication
             var now = _timeProvider.GetUtcNow();
             var maxLifetime = _options.CurrentValue.FederatedTokenMaxLifetime;
             DateTimeOffset expiresAt = DateTime.SpecifyKind(token.ValidTo, DateTimeKind.Utc);
-            if (expiresAt - now > maxLifetime)
+            if (expiresAt - now > maxLifetime + LifetimeTolerance)
             {
                 context.Reject(
                     Errors.InvalidClient,
@@ -207,6 +207,13 @@ public static class FederatedClientAuthentication
             context.ValidateClientAssertion = false;
             context.Transaction.Properties[UseProperty] = new FederatedUse(credential, clientId, token.Subject);
         }
+
+        /// <summary>
+        /// How far a token may outlast <see cref="AuthenticationOptions.FederatedTokenMaxLifetime"/>: Entra ID adds 5
+        /// minutes to its tokens' lifetime (Azure Pipelines' tokens are valid for 24 hours and 5 minutes), and the clocks
+        /// may differ.
+        /// </summary>
+        internal static readonly TimeSpan LifetimeTolerance = TimeSpan.FromMinutes(10);
 
         private async Task<TokenValidationResult> ValidateAsync(
             JsonWebToken token,

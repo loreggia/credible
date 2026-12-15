@@ -29,13 +29,13 @@ public class AuthenticationOptions
 
     /// <summary>
     /// The CI system whose OIDC id token authenticates the client instead of a key (workload identity federation):
-    /// <c>github</c>, <c>gitlab</c>, <c>azure</c>, or <c>auto</c> to detect it. Empty to not use one.
+    /// <c>github</c>, <c>gitlab</c>, <c>azure</c>, <c>bitbucket</c>, or <c>auto</c> to detect it. Empty to not use one.
     /// </summary>
     public string Federated { get; set; } = "";
 
     /// <summary>
-    /// The audience to request the id token for (GitHub Actions); by default the server's issuer. GitLab sets the
-    /// audience in <c>.gitlab-ci.yml</c> and Azure DevOps always uses <c>api://AzureADTokenExchange</c>.
+    /// The audience to request the id token for (GitHub Actions); by default the server's issuer. GitLab and Bitbucket set
+    /// the audience in the pipeline's YAML and Azure DevOps sets its own.
     /// </summary>
     public string FederatedAudience { get; set; } = "";
 

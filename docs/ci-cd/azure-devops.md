@@ -83,7 +83,9 @@ identity federation:
 3. Add a federated credential to the client (**Clients** → **Federated credentials**, preset Azure Pipelines) with the
    issuer and the subject identifier as the connection shows them.
 
-Then run the CLI with `--federated azure`, the client's ID and the connection's ID, and pass it the job's access token:
+Then run the CLI with `--federated azure`, the client's ID and the connection's ID, and pass it the job's access token.
+Azure Pipelines issues a token only for a service connection that a task of the stage names, so name it in a task that
+isn't run:
 
 ```yaml
 variables:
@@ -91,6 +93,16 @@ variables:
   CREDIBLE_ENVIRONMENT: production
 
 steps:
+  # never runs: it only names the connection, which Azure Pipelines requires to issue its token
+  - task: AzureCLI@2
+    displayName: Reference the service connection
+    condition: false
+    inputs:
+      azureSubscription: credible # the service connection's name
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: "true"
+
   - script: curl -fsSL https://credible.lloreggia.ch/install.sh | sh -s -- --version 1.2.0
     displayName: Install the Credible CLI
 
@@ -104,7 +116,13 @@ steps:
 ```
 
 The CLI requests the token from `SYSTEM_OIDCREQUESTURI`, which Azure Pipelines sets, with `SYSTEM_ACCESSTOKEN`, which
-it only passes on when it's mapped like above. The token's audience is always `api://AzureADTokenExchange`.
+it only passes on when it's mapped like above. Without the task that names the connection, Azure Pipelines refuses the
+request: "There is no explicit reference to service connection … from current stage". A task that uses the connection
+anyway, such as an `AzureCLI@2` step that deploys, is enough on its own.
+
+The token's audience is always `api://AzureADTokenExchange`. Tokens from an Entra ID tenant carry that application's
+ID instead, `fb60f99c-7a34-4190-8149-302f77469936`; the preset sets the matching one for the issuer. They're valid for
+24 hours and 5 minutes, which the server's `FederatedTokenMaxLifetime` (24 hours, with 10 minutes' tolerance) allows.
 
 ## Other ways to read secrets
 

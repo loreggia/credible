@@ -43,8 +43,9 @@ public class AuthenticationOptions
         };
 
     /// <summary>
-    /// How long a CI id token may be valid at most, counted from when the server receives it; tokens that expire later are
-    /// refused. GitLab's tokens are valid for as long as the job may run.
+    /// How long a CI id token may be valid at most, counted from when the server receives it, with 10 minutes' tolerance;
+    /// tokens that expire later are refused. GitLab's tokens are valid for as long as the job may run, Azure Pipelines'
+    /// tokens for 24 hours and 5 minutes.
     /// </summary>
     public TimeSpan FederatedTokenMaxLifetime { get; set; } = TimeSpan.FromHours(24);
 
