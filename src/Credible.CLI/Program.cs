@@ -6,6 +6,7 @@ using Credible.CLI.Commands.Secret;
 using Credible.CLI.Configuration;
 using Credible.CLI.Login;
 using Credible.CLI.Manifest;
+using Credible.CLI.Update;
 using Credible.Shared.Transport;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,7 +40,21 @@ public class Program
             // disposing flushes the console logger, which writes from a background queue
             await using var serviceProvider = services.BuildServiceProvider(true);
 
-            result = await InvokeAsync(CreateRootCommand(serviceProvider), args, Console.Error);
+            if (
+                OperatingSystem.IsWindows()
+                && serviceProvider.GetRequiredService<IInstallation>().ExecutablePath is { } path
+            )
+            {
+                // the executable an update renamed while it ran
+                ExecutableReplacer.DeleteReplaced(path);
+            }
+
+            result = await InvokeAsync(
+                CreateRootCommand(serviceProvider),
+                args,
+                Console.Error,
+                serviceProvider.GetRequiredService<UpdateNotifier>()
+            );
         }
         catch (CliException ex)
         {
@@ -55,9 +70,15 @@ public class Program
     }
 
     /// <summary>
-    /// Parses the arguments and runs the command; parse errors are written to <paramref name="error"/>.
+    /// Parses the arguments and runs the command; parse errors are written to <paramref name="error"/>. The
+    /// <paramref name="updateNotifier"/> tells after the command when a newer release of the CLI exists.
     /// </summary>
-    public static async Task<int> InvokeAsync(RootCommand rootCommand, string[] args, TextWriter error)
+    public static async Task<int> InvokeAsync(
+        RootCommand rootCommand,
+        string[] args,
+        TextWriter error,
+        UpdateNotifier? updateNotifier = null
+    )
     {
         var parseResult = rootCommand.Parse(args);
 
@@ -77,7 +98,11 @@ public class Program
             parseResult.CommandResult.Command is RunCommand
                 ? new InvocationConfiguration { ProcessTerminationTimeout = null }
                 : null;
-        return await parseResult.InvokeAsync(configuration);
+        return updateNotifier == null
+            ? await parseResult.InvokeAsync(configuration)
+            : await updateNotifier.RunAsync(parseResult.CommandResult.Command, () =>
+                parseResult.InvokeAsync(configuration)
+            );
     }
 
     /// <summary>
@@ -181,6 +206,20 @@ public class Program
             .AddHttpMessageHandler<TransportHandler>();
 
         services.AddSingleton<ICliEnvironment, CliEnvironment>();
+
+        // the CLI's own releases, for update and the update hint; redirects are followed by ReleaseSource itself
+        services
+            .AddHttpClient(ReleaseSource.ClientName)
+            .ConfigureHttpClient(client =>
+            {
+                client.Timeout = TimeSpan.FromMinutes(10);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd($"credible-cli/{CliVersion.Current}");
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+        services.AddSingleton<IReleaseSource, ReleaseSource>();
+        services.AddSingleton<IInstallation, Installation>();
+        services.AddSingleton<IUpdateState, UpdateState>();
+        services.AddSingleton<UpdateNotifier>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
 
         services.AddSingleton<GetSecretCommand.GetSecretAction>();
@@ -199,6 +238,7 @@ public class Program
         services.AddSingleton<RunCommand.RunAction>();
         services.AddSingleton<ExportCommand.ExportAction>();
         services.AddSingleton<PullCommand.PullAction>();
+        services.AddSingleton<UpdateCommand.UpdateAction>();
     }
 
     public static RootCommand CreateRootCommand(IServiceProvider serviceProvider)
@@ -217,6 +257,7 @@ public class Program
             new LogoutCommand(serviceProvider),
             new WhoamiCommand(serviceProvider),
             new TestConnectionCommand(serviceProvider),
+            new UpdateCommand(serviceProvider),
             new VerboseOption(serviceProvider),
             new ServerOption(serviceProvider),
             new EnvironmentOption(serviceProvider),

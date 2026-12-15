@@ -18,4 +18,6 @@ Errors are written to stderr, and the exit code tells a pipeline what went wrong
 | 31   | Folder not found (or not readable)                                                   |
 | 32   | The secret's value is revoked                                                        |
 | 33   | The secret's value has expired (with `--fail-on-expired`)                            |
+| 40   | `update --check`: a newer version of the CLI is available                            |
+| 41   | The update failed (no release for the platform, wrong checksum, no write access)     |
 | 127  | The command of `run` could not be started (otherwise `run` exits with its exit code) |

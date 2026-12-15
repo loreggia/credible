@@ -13,6 +13,11 @@ release.
 
 ### Added
 
+- `credible update` updates the CLI to the latest release (or to `--version X.Y.Z`), from the same releases (over https
+  only) and with the same checksum check as the install scripts, and `credible update --check` tells whether a newer one exists (exit
+  code 40). On your own computer the CLI also shows a hint after a command when a newer release is available, at most
+  once a day and not in CI, in the Docker image or when stderr is redirected; `CREDIBLE_NO_UPDATE_CHECK=1` or
+  `"updateCheck": false` in `config.json` turns it off.
 - The documentation describes how a CDN's bot protection, such as Cloudflare's Bot Fight Mode, blocks the CLI in
   pipelines and how to exempt the server from it.
 - The server image `loreggia/credible` is also published for `linux/arm64` (each tag is a manifest list of `linux/amd64`

@@ -36,3 +36,7 @@ credible login --profile work --server https://credible.work.example.com
 The profiles are in `config.json` and the logins in `credentials.json`, in `%APPDATA%\credible` on Windows and
 `$XDG_CONFIG_HOME/credible` (`~/.config/credible`) elsewhere, or in the directory of `CREDIBLE_CONFIG_DIR`. On Windows
 `credentials.json` is encrypted for the current user (DPAPI); elsewhere only the current user can read it.
+
+`config.json` also takes `"updateCheck": false` (next to `"profiles"`), which turns off the hint about a newer release
+of the CLI, as `CREDIBLE_NO_UPDATE_CHECK=1` does; `update-check.json` in the same directory keeps when the CLI last
+looked for one (see [Updating](./installation#updating)).
