@@ -40,6 +40,27 @@ ConnectionStrings__Smtp="Endpoint=smtp://smtp.example.com:587;Username=user;Pass
 
 For Azure AD, add `<Authority>/signin-oidc` as a web redirect URI of the app registration.
 
+### Federated pipelines
+
+Pipelines can authenticate as a client with their CI system's OIDC id token, see
+[Keyless pipelines](../concepts/federation). The server only trusts the issuers listed here:
+
+| Setting                                                | Default                                                                     | Description                                                                                                                                                                                     |
+| ------------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Credible:Authentication:FederatedIssuers:GitHub`      | `https://token.actions.githubusercontent.com`                               | GitHub Actions                                                                                                                                                                                  |
+| `Credible:Authentication:FederatedIssuers:GitLab`      | `https://gitlab.com`                                                        | GitLab.com                                                                                                                                                                                      |
+| `Credible:Authentication:FederatedIssuers:AzureDevOps` | `https://vstoken.dev.azure.com/*`                                           | Older Azure Pipelines connections; `*` is the organization ID. Retired on 1 July 2027                                                                                                           |
+| `Credible:Authentication:FederatedIssuers:Bitbucket`   | `https://api.bitbucket.org/2.0/workspaces/*/pipelines-config/identity/oidc` | Bitbucket Pipelines; `*` is the workspace                                                                                                                                                       |
+| `Credible:Authentication:FederatedIssuers:<name>`      |                                                                             | Another issuer, e.g. a self-managed GitLab (`https://gitlab.example.com`), or your Entra ID tenant for Azure Pipelines newer connections (`https://login.microsoftonline.com/{tenant ID}/v2.0`) |
+| `Credible:Authentication:FederatedTokenMaxLifetime`    | `1.00:00:00`                                                                | Refuse id tokens that are valid for longer than this from now (24 hours)                                                                                                                        |
+
+An issuer must be an `https` URL; its keys are read from `<issuer>/.well-known/openid-configuration`, so the server
+must reach it. A `*` matches one path segment (no `/`, `?`, `#` or `@`); keep it in the path, as a wildcard in the host
+would trust every host it matches. An issuer with user info, a query or a fragment is refused, as is one that isn't
+written in its normal form (lowercase host, no default port). Set a default to an empty value to turn it off, e.g.
+`Credible__Authentication__FederatedIssuers__GitLab=`. Removing an issuer makes its federated credentials stop
+working; they stay on the clients.
+
 ## Encryption
 
 | Setting                                       | Description                                                                            |

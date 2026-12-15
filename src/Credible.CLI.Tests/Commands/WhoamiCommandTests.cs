@@ -55,6 +55,43 @@ public sealed class WhoamiCommandTests : LoginTest
     }
 
     [Test]
+    public async Task Whoami_WithTheFederatedVariable_UsesTheCiToken()
+    {
+        Host.Configuration["Credible:Authentication:ClientId"] = "pipeline";
+        Host.Configuration["CREDIBLE_FEDERATED"] = "gitlab";
+        Host.Environment.Variables["CREDIBLE_ID_TOKEN"] = "gitlab-id-token";
+        Host.Api.Identity = new(IdentityType.Client, "pipeline", "Build pipeline", null);
+
+        var result = await Host.RunAsync("whoami");
+
+        await Assert.That(result).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(OidcServer.TokenForms.Single()["client_assertion"]).IsEqualTo("gitlab-id-token");
+        await Assert.That(Host.Stdout).Contains("Method:      federated (CI id token)");
+    }
+
+    [Test]
+    public async Task Whoami_WithTheFederatedOption_UsesTheCiToken()
+    {
+        Host.Configuration["Credible:Authentication:ClientId"] = "pipeline";
+        Host.Environment.Variables["CREDIBLE_ID_TOKEN"] = "gitlab-id-token";
+        Host.Api.Identity = new(IdentityType.Client, "pipeline", "Build pipeline", null);
+
+        var result = await Host.RunAsync("whoami", "--federated", "gitlab");
+
+        await Assert.That(result).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(OidcServer.TokenForms.Single()["client_assertion"]).IsEqualTo("gitlab-id-token");
+    }
+
+    [Test]
+    public async Task FederatedOption_WithAnUnknownCiSystem_IsAParseError()
+    {
+        var result = await Host.RunAsync("whoami", "--federated", "jenkins");
+
+        await Assert.That(result).IsEqualTo(Globals.ExitCodes.InvalidArgument);
+        await Assert.That(Host.ParseErrors.ToString()).Contains("jenkins");
+    }
+
+    [Test]
     public async Task Whoami_WithoutAnyCredentials_SaysHowToSignIn()
     {
         var result = await Host.RunAsync("whoami");

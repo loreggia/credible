@@ -4,6 +4,7 @@ using Credible.CLI.Api;
 using Credible.CLI.Commands;
 using Credible.CLI.Commands.Secret;
 using Credible.CLI.Configuration;
+using Credible.CLI.Infrastructure.Federation;
 using Credible.CLI.Login;
 using Credible.CLI.Manifest;
 using Credible.CLI.Update;
@@ -152,7 +153,25 @@ public class Program
                 }
             );
 
-        services.AddOptions<AuthenticationOptions>().BindConfiguration(AuthenticationOptions.Section);
+        services
+            .AddOptions<AuthenticationOptions>()
+            .BindConfiguration(AuthenticationOptions.Section)
+            .Configure(
+                (AuthenticationOptions options, IConfiguration configuration) =>
+                {
+                    // the short variables, below --federated and Credible__Authentication__*
+                    if (string.IsNullOrWhiteSpace(options.Federated))
+                    {
+                        options.Federated = configuration[AuthenticationOptions.FederatedVariable] ?? "";
+                    }
+
+                    if (string.IsNullOrWhiteSpace(options.FederatedAudience))
+                    {
+                        options.FederatedAudience = configuration[AuthenticationOptions.FederatedAudienceVariable]
+                            ?? "";
+                    }
+                }
+            );
 
         services
             .AddOptions<EnvironmentOptions>()
@@ -189,6 +208,14 @@ public class Program
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ClientCredentialsTokenSource>();
+        services.AddSingleton<FederatedTokenSource>();
+        services.AddSingleton<ICiTokenProvider, GitHubTokenProvider>();
+        services.AddSingleton<ICiTokenProvider, GitLabTokenProvider>();
+        services.AddSingleton<ICiTokenProvider, BitbucketTokenProvider>();
+        services.AddSingleton<ICiTokenProvider, AzureDevOpsTokenProvider>();
+        services
+            .AddHttpClient(CiTokenProviders.HttpClientName)
+            .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddSingleton<UserTokenSource>();
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<AuthenticatedMessageHandler>();
@@ -263,6 +290,9 @@ public class Program
             new EnvironmentOption(serviceProvider),
             new ClientIdOption(serviceProvider),
             new ClientKeyOption(serviceProvider),
+            new FederatedOption(serviceProvider),
+            new FederatedAudienceOption(serviceProvider),
+            new FederatedServiceConnectionOption(serviceProvider),
             new ManifestOption(serviceProvider),
             new ProfileOption(serviceProvider),
         };

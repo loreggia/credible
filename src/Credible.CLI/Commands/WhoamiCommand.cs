@@ -76,7 +76,12 @@ public sealed class WhoamiCommand : Command
                 $"As:          {name} ({(identity.Type == IdentityType.Client ? "client" : "user")})"
             );
             await stdout.WriteLineAsync(
-                $"Method:      {(method == AuthenticationMethod.UserLogin ? $"credible {Globals.Commands.Login}" : "client credentials")}"
+                $"Method:      {method switch
+                {
+                    AuthenticationMethod.UserLogin => $"credible {Globals.Commands.Login}",
+                    AuthenticationMethod.Federated => "federated (CI id token)",
+                    _ => "client credentials",
+                }}"
             );
             await stdout.WriteLineAsync(
                 $"Token:       expires {token.ExpiresAt.ToLocalTime():yyyy-MM-dd HH:mm:ss zzz} (in {Math.Max(0, (int)expiresIn.TotalMinutes)} min)"

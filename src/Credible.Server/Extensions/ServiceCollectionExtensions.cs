@@ -1,5 +1,6 @@
 using System.Reflection;
 using Credible.Server.Authentication;
+using Credible.Server.Authentication.Federation;
 using Credible.Server.Authentication.TokenCertificates;
 using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
@@ -188,6 +189,8 @@ public static class ServiceCollectionExtensions
 
                 // clients authenticate with a key pair (private_key_jwt), not a secret
                 options.UseClientKeyAuthentication();
+                // or with a CI job's id token that matches one of the client's federated credentials
+                options.UseFederatedClientAuthentication();
 
                 AddCertificates(options, authOptions);
 

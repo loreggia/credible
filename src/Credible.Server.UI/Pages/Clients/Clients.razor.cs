@@ -72,6 +72,7 @@ public partial class Clients
                         Name = i.Name,
                         Id = i.Id,
                         Keys = i.Keys,
+                        FederatedCredentialCount = i.FederatedCredentialCount,
                     })
                     .ToGridResult(response.TotalCount);
             }
@@ -121,6 +122,16 @@ public partial class Clients
         {
             options.Header.Title = $"Keys of {client.Name}";
             options.Parameters.Add(nameof(ClientKeysDialog.Client), client);
+        });
+        await _grid.RefreshDataAsync();
+    }
+
+    private async Task OnManageFederatedCredentials(Client client)
+    {
+        await DialogService.ShowDialogAsync<FederatedCredentialsDialog>(options =>
+        {
+            options.Header.Title = $"Federated credentials of {client.Name}";
+            options.Parameters.Add(nameof(FederatedCredentialsDialog.Client), client);
         });
         await _grid.RefreshDataAsync();
     }

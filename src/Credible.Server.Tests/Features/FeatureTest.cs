@@ -1,4 +1,5 @@
 using Credible.Server.Authentication;
+using Credible.Server.Authentication.Federation;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Extensions;
 using Credible.Server.Features.Secrets;
@@ -35,6 +36,7 @@ public abstract class FeatureTest : DbContextTest
         services.AddScoped<ISecretValueResolver, SecretValueResolver>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<SecretExpiries>();
+        services.AddSingleton<FederatedIssuerPolicy>();
     }
 
     protected TestEmailSender EmailSender => ServiceProvider.GetRequiredService<TestEmailSender>();

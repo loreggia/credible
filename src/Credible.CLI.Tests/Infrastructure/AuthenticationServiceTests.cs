@@ -3,6 +3,7 @@ using System.Text;
 using Credible.CLI.Api;
 using Credible.CLI.Configuration;
 using Credible.CLI.Infrastructure;
+using Credible.CLI.Infrastructure.Federation;
 using Credible.CLI.Login;
 using Credible.Shared;
 using Credible.Shared.Authentication;
@@ -512,6 +513,7 @@ public class AuthenticationServiceTests
                 loggerFactory.CreateLogger<ClientCredentialsTokenSource>(),
                 timeProvider
             ),
+            new FederatedTokenSource(options, [], apiClient, timeProvider),
             new UserTokenSource(
                 serverOptions,
                 credentials,

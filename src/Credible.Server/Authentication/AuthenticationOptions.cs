@@ -27,6 +27,28 @@ public class AuthenticationOptions
     public CertificateOptions EncryptionCertificate { get; set; } = new();
 
     /// <summary>
+    /// The issuers of CI id tokens that federated credentials may trust, by name. Configuration adds entries (e.g. a
+    /// self-hosted GitLab) or overrides the defaults; an empty value disables one. A <c>*</c> stands for one path
+    /// segment, e.g. Azure DevOps's organization ID. Azure DevOps service newer connections issue their
+    /// tokens from the Entra ID tenant instead (<c>https://login.microsoftonline.com/{tenant}/v2.0</c>), which has to be
+    /// added; the <c>vstoken.dev.azure.com</c> issuer is retired on 2027-07-01.
+    /// </summary>
+    public Dictionary<string, string> FederatedIssuers { get; set; } =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["GitHub"] = "https://token.actions.githubusercontent.com",
+            ["GitLab"] = "https://gitlab.com",
+            ["AzureDevOps"] = "https://vstoken.dev.azure.com/*",
+            ["Bitbucket"] = "https://api.bitbucket.org/2.0/workspaces/*/pipelines-config/identity/oidc",
+        };
+
+    /// <summary>
+    /// How long a CI id token may be valid at most, counted from when the server receives it; tokens that expire later are
+    /// refused. GitLab's tokens are valid for as long as the job may run.
+    /// </summary>
+    public TimeSpan FederatedTokenMaxLifetime { get; set; } = TimeSpan.FromHours(24);
+
+    /// <summary>
     /// The certificate for signing the issued tokens. Without one, a development certificate is generated and stored in
     /// the current user's certificate store.
     /// </summary>

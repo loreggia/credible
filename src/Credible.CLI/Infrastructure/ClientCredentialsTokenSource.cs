@@ -39,9 +39,11 @@ public class ClientCredentialsTokenSource : ITokenSource
             // one of them alone: a client was meant, so the user's login isn't used instead
             _logger.LogError(
                 "Incomplete client credentials: pass both {clientId} and {clientKey}, or set both environment variables "
-                    + "Credible__Authentication__ClientId and Credible__Authentication__ClientKey.",
+                    + "Credible__Authentication__ClientId and Credible__Authentication__ClientKey; in a CI job, "
+                    + "{federated} authenticates the client without a key.",
                 Globals.GlobalOptions.ClientId,
-                Globals.GlobalOptions.ClientKey
+                Globals.GlobalOptions.ClientKey,
+                Globals.GlobalOptions.Federated
             );
             throw new CliException(Globals.ExitCodes.InvalidArgument);
         }

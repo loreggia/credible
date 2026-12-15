@@ -60,6 +60,52 @@ On a Windows agent, install the CLI with PowerShell; the rest is the same:
   displayName: Install the Credible CLI
 ```
 
+## Keyless authentication {#keyless}
+
+Instead of storing a key, the pipeline can authenticate with an id token of Azure DevOps, see
+[Keyless pipelines](../concepts/federation). Azure DevOps issues one only for a service connection with workload
+identity federation:
+
+1. Create an **Azure Resource Manager** service connection with **Workload identity federation**, e.g. `credible`
+   (Credible doesn't need the Azure side, so scope it to an empty resource group; read the warning in
+   [Keyless pipelines](../concepts/federation#keeping-the-scope-narrow)), and allow the pipeline to use it (the
+   connection's **Security** → **Pipeline permissions**).
+2. Open the connection (**Project settings** → **Service connections**). Its **Workload Identity federation details**
+   show the **Issuer** and the **Subject identifier**; its ID is shown under its name.
+   - Newer connections have the issuer of your Entra ID tenant,
+     `https://login.microsoftonline.com/{tenant ID}/v2.0`, and a subject identifier like
+     `/eid1/c/pub/t/…/a/…/sc/{organization ID}/{connection ID}`. The server must allow your tenant's issuer, e.g.
+     `Credible__Authentication__FederatedIssuers__AzureEntra=https://login.microsoftonline.com/{tenant ID}/v2.0` (see
+     [Configuration](../server/configuration#federated-pipelines)).
+   - Older connections have the issuer `https://vstoken.dev.azure.com/{organization ID}`, which the server allows by
+     default, and the subject identifier `sc://{organization}/{project}/{connection}`. Microsoft retires this issuer on
+     1 July 2027: convert such connections to the Entra issuer before then, and update the credential.
+3. Add a federated credential to the client (**Clients** → **Federated credentials**, preset Azure Pipelines) with the
+   issuer and the subject identifier as the connection shows them.
+
+Then run the CLI with `--federated azure`, the client's ID and the connection's ID, and pass it the job's access token:
+
+```yaml
+variables:
+  Credible__Server__Url: https://credible.example.com
+  CREDIBLE_ENVIRONMENT: production
+
+steps:
+  - script: curl -fsSL https://credible.lloreggia.ch/install.sh | sh -s -- --version 1.2.0
+    displayName: Install the Credible CLI
+
+  - script: credible export --format azure
+    displayName: Get secrets
+    env:
+      Credible__Authentication__ClientId: $(CredibleClientId)
+      Credible__Authentication__FederatedServiceConnection: 2c1a… # the service connection's ID
+      CREDIBLE_FEDERATED: azure
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken) # to request the id token
+```
+
+The CLI requests the token from `SYSTEM_OIDCREQUESTURI`, which Azure Pipelines sets, with `SYSTEM_ACCESSTOKEN`, which
+it only passes on when it's mapped like above. The token's audience is always `api://AzureADTokenExchange`.
+
 ## Other ways to read secrets
 
 Run one step with the secrets as environment variables, without pipeline variables:

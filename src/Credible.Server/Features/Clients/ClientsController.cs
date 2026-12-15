@@ -75,6 +75,69 @@ public class ClientsController : ApiController
         return await handler.HandleAsync(new RegenerateClientKeyRequest(id), cancellationToken);
     }
 
+    [HttpGet("Federation")]
+    public async Task<FederationSettings> GetFederationSettingsAsync(
+        [FromServices] GetFederationSettings.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await handler.HandleAsync(cancellationToken);
+    }
+
+    [HttpGet("{id}/FederatedCredentials")]
+    public async Task<IReadOnlyList<FederatedCredentialInfo>> ListFederatedCredentialsAsync(
+        [FromRoute] string id,
+        [FromServices] FederatedCredentialList.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await handler.HandleAsync(new FederatedCredentialListRequest(id), cancellationToken);
+    }
+
+    [HttpPost("{id}/FederatedCredentials")]
+    public async Task<FederatedCredentialInfo> AddFederatedCredentialAsync(
+        [FromRoute] string id,
+        [FromBody] SaveFederatedCredentialRequest request,
+        [FromServices] AddFederatedCredential.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        if (id != request.ClientId)
+        {
+            throw ApiException.BadRequest();
+        }
+
+        return await handler.HandleAsync(request, cancellationToken);
+    }
+
+    [HttpPut("{id}/FederatedCredentials/{uid:guid}")]
+    public async Task<FederatedCredentialInfo> UpdateFederatedCredentialAsync(
+        [FromRoute] string id,
+        [FromRoute] Guid uid,
+        [FromBody] SaveFederatedCredentialRequest request,
+        [FromServices] UpdateFederatedCredential.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        if (id != request.ClientId || uid != request.Uid)
+        {
+            throw ApiException.BadRequest();
+        }
+
+        return await handler.HandleAsync(request, cancellationToken);
+    }
+
+    [HttpDelete("{id}/FederatedCredentials/{uid:guid}")]
+    public async Task RemoveFederatedCredentialAsync(
+        [FromRoute] string id,
+        [FromRoute] Guid uid,
+        [FromServices] RemoveFederatedCredential.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        await handler.HandleAsync(new RemoveFederatedCredentialRequest(id, uid), cancellationToken);
+    }
+
     [HttpPut("{id}")]
     public async Task UpdateAsync(
         [FromRoute] string id,

@@ -1,18 +1,21 @@
 using Credible.CLI.Configuration;
+using Credible.CLI.Infrastructure.Federation;
 using Credible.CLI.Login;
 
 namespace Credible.CLI.Infrastructure;
 
 /// <summary>
 /// Chooses how the CLI authenticates and reuses the access token until shortly before it expires, so a command that
-/// makes several API calls authenticates once. A client's id or key (options or environment variables, the pipeline
-/// case) wins; otherwise the user's login on the server from <c>credible login</c> is used.
+/// makes several API calls authenticates once. A client's key wins (options or environment variables, the pipeline
+/// case), then the CI job's id token for a client (<c>--federated</c>), then a client ID alone (an error: its key is
+/// missing), then the user's login on the server from <c>credible login</c>.
 /// </summary>
 public class AuthenticationService : IAuthenticationService
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly ClientCredentialsTokenSource _clientCredentials;
     private readonly ICredentialStore _credentials;
+    private readonly FederatedTokenSource _federated;
     private readonly IOptions<AuthenticationOptions> _options;
     private readonly IOptions<ServerOptions> _serverOptions;
     private readonly TimeProvider _timeProvider;
@@ -23,6 +26,7 @@ public class AuthenticationService : IAuthenticationService
         IOptions<ServerOptions> serverOptions,
         ICredentialStore credentials,
         ClientCredentialsTokenSource clientCredentials,
+        FederatedTokenSource federated,
         UserTokenSource userLogin,
         TimeProvider timeProvider
     )
@@ -31,6 +35,7 @@ public class AuthenticationService : IAuthenticationService
         _serverOptions = serverOptions;
         _credentials = credentials;
         _clientCredentials = clientCredentials;
+        _federated = federated;
         _userLogin = userLogin;
         _timeProvider = timeProvider;
     }
@@ -41,7 +46,18 @@ public class AuthenticationService : IAuthenticationService
     public AuthenticationMethod GetMethod()
     {
         var options = _options.Value;
-        if (!string.IsNullOrEmpty(options.ClientId) || !string.IsNullOrEmpty(options.ClientKey))
+        if (!string.IsNullOrEmpty(options.ClientKey))
+        {
+            return AuthenticationMethod.ClientCredentials;
+        }
+
+        // --federated auto outside a CI system falls through, e.g. to the developer's login
+        if (_federated.ResolveProvider() != null)
+        {
+            return AuthenticationMethod.Federated;
+        }
+
+        if (!string.IsNullOrEmpty(options.ClientId))
         {
             return AuthenticationMethod.ClientCredentials;
         }
@@ -63,7 +79,8 @@ public class AuthenticationService : IAuthenticationService
             logMessage: true,
             $"Not signed in to {server}: run `credible {Globals.Commands.Login}`, or for a client set "
                 + "Credible__Authentication__ClientId and Credible__Authentication__ClientKey (or pass "
-                + $"{Globals.GlobalOptions.ClientId} and {Globals.GlobalOptions.ClientKey})."
+                + $"{Globals.GlobalOptions.ClientId} and {Globals.GlobalOptions.ClientKey}, or "
+                + $"{Globals.GlobalOptions.ClientId} and {Globals.GlobalOptions.Federated} in a CI job)."
         );
 
     public async Task<AccessToken> GetAccessTokenAsync(CancellationToken cancellationToken = default)
@@ -77,6 +94,7 @@ public class AuthenticationService : IAuthenticationService
                 ITokenSource source = GetMethod() switch
                 {
                     AuthenticationMethod.ClientCredentials => _clientCredentials,
+                    AuthenticationMethod.Federated => _federated,
                     _ => _userLogin,
                 };
                 _accessToken = await source.RequestAccessTokenAsync(cancellationToken);

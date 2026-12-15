@@ -1,8 +1,13 @@
 # Authentication
 
 The CLI authenticates either as you, after [`credible login`](#signing-in-as-yourself), or as a
-[client](../concepts/clients) with its ID and private key, e.g. [in a pipeline](#in-pipelines). A client's credentials
-win over a login.
+[client](../concepts/clients) with its ID and private key or, without a key, with the CI job's id token
+([keyless](#keyless)), e.g. [in a pipeline](#in-pipelines). The CLI
+uses the first of these it has:
+
+1. the client's key (`--client-key`), with `--client-id`;
+2. the CI job's id token (`--federated`), with `--client-id`;
+3. your login.
 
 `test-connection` checks the server URL and the credentials; `whoami` shows the server, the user or client the CLI
 authenticates as, the environment and when the access token expires.
@@ -37,6 +42,31 @@ options or environment variables, e.g. from pipeline secrets:
 | `--client-key` | `Credible__Authentication__ClientKey` |
 
 `--client-key` takes the private key's PEM text or the path of a PEM file.
+
+### Keyless in GitHub Actions, GitLab CI, Azure Pipelines and Bitbucket Pipelines {#keyless}
+
+With a federated credential on the client (see [Keyless pipelines](../concepts/federation)), the CLI authenticates
+with the job's OIDC id token instead of a key. Pass the client's ID and the CI system:
+
+| Option                                               | Environment variable                                                             |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `--federated github\|gitlab\|azure\|bitbucket\|auto` | `Credible__Authentication__Federated` or `CREDIBLE_FEDERATED`                    |
+| `--federated-audience`                               | `Credible__Authentication__FederatedAudience` or `CREDIBLE_FEDERATED_AUDIENCE`   |
+| `--federated-service-connection`                     | `Credible__Authentication__FederatedServiceConnection`                           |
+|                                                      | `Credible__Authentication__FederatedTokenVariable` (default `CREDIBLE_ID_TOKEN`) |
+
+- **github** requests the token from GitHub (the job needs `permissions: id-token: write`), for the audience
+  `--federated-audience`, by default the server's issuer (e.g. `https://credible.example.com/`).
+- **gitlab** reads the token from the variable `CREDIBLE_ID_TOKEN` (or `FederatedTokenVariable`), which the job
+  declares under `id_tokens` with its audience.
+- **azure** requests the token for the service connection `--federated-service-connection` (its ID), with the job's
+  access token in `SYSTEM_ACCESSTOKEN`; the audience is always `api://AzureADTokenExchange`.
+- **bitbucket** reads the step's token from `BITBUCKET_STEP_OIDC_TOKEN`; the step lists the credential's audience under
+  `oidc: audiences` in `bitbucket-pipelines.yml`.
+- **auto** picks the CI system the CLI runs in (`GITHUB_ACTIONS`, `GITLAB_CI`, `TF_BUILD` or `BITBUCKET_BUILD_NUMBER`), and is ignored
+  outside them, e.g. on a developer's machine.
+
+A client key, when there is one, wins. The [pipeline guides](../ci-cd/github-actions#keyless) show the whole setup.
 
 The [pipeline guides](../ci-cd/) show how to store the key and read the secrets in GitHub Actions, GitLab CI, Azure
 DevOps, Jenkins, TeamCity, Bitbucket Pipelines, Docker and Kubernetes.

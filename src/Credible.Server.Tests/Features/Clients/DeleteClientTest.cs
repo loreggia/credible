@@ -1,6 +1,7 @@
 using Credible.Server.Features.Clients;
 using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Permissions;
+using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
 
 namespace Credible.Server.Tests.Features.Clients;
@@ -22,6 +23,21 @@ public class DeleteClientTest : FeatureTest<DeleteClient.Handler>
         var applicationManager = ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         var app = await applicationManager.FindByClientIdAsync(client.Id);
         Assert.Null(app);
+    }
+
+    [Test]
+    public async Task Delete_RemovesTheFederatedCredentials()
+    {
+        var clientId = await FederatedCredentialTestData.CreateClientAsync(ServiceProvider);
+        var otherId = await FederatedCredentialTestData.CreateClientAsync(ServiceProvider, "Other");
+        var addHandler = ServiceProvider.GetRequiredService<AddFederatedCredential.Handler>();
+        await addHandler.HandleAsync(FederatedCredentialTestData.GitHub(clientId));
+        var kept = await addHandler.HandleAsync(FederatedCredentialTestData.GitHub(otherId));
+
+        await Handler.HandleAsync(new DeleteClientRequest(clientId));
+
+        var uids = await DbContext.FederatedCredentials.Select(c => c.Uid).ToListAsync();
+        await Assert.That(uids).IsEquivalentTo([kept.Uid]);
     }
 
     [Test]

@@ -16,13 +16,13 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201111030_RemoveOneTimeTokens";
+    public override string LastMigrationId => "20261215120106_AddFederatedCredentials";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -139,6 +139,73 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Environment");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.FederatedCredentialEntity", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("ApplicationId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<string>("Audience")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("ClaimConditions")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<DateTimeOffset>("Created")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Creator")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Issuer")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTimeOffset?>("LastUsedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("Modified")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Modifier")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("Provider")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Subject")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<Guid>("Uid")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ApplicationId");
+
+                b.ToTable("FederatedCredential");
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.FolderEntity", b =>
@@ -1176,6 +1243,15 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UsersId");
 
                 b.ToTable("User_UserGroup");
+            });
+
+        modelBuilder.Entity("Credible.Server.DataAccess.Entities.FederatedCredentialEntity", b =>
+            {
+                b.HasOne("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication", null)
+                    .WithMany()
+                    .HasForeignKey("ApplicationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Credible.Server.DataAccess.Entities.FolderEntity", b =>

@@ -97,6 +97,7 @@ export default defineConfig({
           { text: "Environments", link: "/concepts/environments" },
           { text: "Transforms", link: "/concepts/transforms" },
           { text: "Clients", link: "/concepts/clients" },
+          { text: "Keyless pipelines", link: "/concepts/federation" },
           { text: "Search", link: "/concepts/search" },
         ],
       },
