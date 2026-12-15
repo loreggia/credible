@@ -89,20 +89,18 @@ public static class FederatedCredentials
         CancellationToken cancellationToken
     )
     {
+        // compared here, not in the query: matching is case-sensitive, the database's collation may not be
         var others = await dbContext
             .FederatedCredentials.AsNoTracking()
-            .Where(c =>
-                c.ApplicationId == credential.ApplicationId
-                && c.Id != credential.Id
-                && c.Issuer == credential.Issuer
-                && c.Audience == credential.Audience
-                && c.Subject == credential.Subject
-            )
+            .Where(c => c.ApplicationId == credential.ApplicationId && c.Id != credential.Id)
             .ToListAsync(cancellationToken);
 
         if (
             others.Any(o =>
-                o.ClaimConditions.Count == credential.ClaimConditions.Count
+                string.Equals(o.Issuer, credential.Issuer, StringComparison.Ordinal)
+                && string.Equals(o.Audience, credential.Audience, StringComparison.Ordinal)
+                && string.Equals(o.Subject, credential.Subject, StringComparison.Ordinal)
+                && o.ClaimConditions.Count == credential.ClaimConditions.Count
                 && !o.ClaimConditions.Except(credential.ClaimConditions).Any()
             )
         )
@@ -150,7 +148,19 @@ public static class FederatedCredentials
             RuleFor(x => x.Subject).MaximumLength(1000);
             RuleForEach(x => x.ClaimConditions)
                 .Must(p => !string.IsNullOrWhiteSpace(p.Key) && !string.IsNullOrWhiteSpace(p.Value))
-                .WithMessage("A claim condition needs a claim name and a value.");
+                .WithMessage("A claim condition needs a claim name and a value.")
+                .Must(p => string.IsNullOrWhiteSpace(p.Value) || !IsOnlyWildcards(p.Value))
+                .WithMessage("A claim condition of only * matches every value: narrow it, or leave it out.")
+                .Must(p => p.Key == null || !ReservedClaims.Contains(p.Key.Trim()))
+                .WithMessage(
+                    "The issuer, audience, subject and the token's times aren't claim conditions: set the issuer, "
+                        + "audience and subject in their fields."
+                );
+            RuleFor(x => x.ClaimConditions)
+                .Must(c =>
+                    c == null || c.Keys.Select(k => k.Trim()).Distinct(StringComparer.Ordinal).Count() == c.Count
+                )
+                .WithMessage("Each claim may have only one condition.");
             RuleFor(x => x.ClaimConditions)
                 .Must(c => c == null || System.Text.Json.JsonSerializer.Serialize(c).Length <= MaxClaimConditionsLength)
                 .WithMessage($"The claim conditions may have at most {MaxClaimConditionsLength} characters.");
@@ -169,6 +179,74 @@ public static class FederatedCredentials
                 .WithMessage(
                     "A subject of only * would trust every pipeline of the issuer: narrow it, or add claim conditions."
                 );
+            RuleFor(x => x)
+                .Must(x => string.IsNullOrWhiteSpace(x.Subject) || HasLiteralOwner(x.Provider, x.Subject.Trim()))
+                .WithName(nameof(SaveFederatedCredentialRequest.Subject))
+                .WithMessage(x =>
+                    $"The subject must name the {OwnerName(x.Provider)} without *, e.g. {OwnerExample(x.Provider)}: "
+                    + "a * there would also match the pipelines of other owners."
+                );
         }
+
+        private static readonly HashSet<string> ReservedClaims = new(StringComparer.Ordinal)
+        {
+            "iss",
+            "aud",
+            "sub",
+            "exp",
+            "nbf",
+            "iat",
+            "jti",
+        };
+
+        private static bool IsOnlyWildcards(string value) => value.Trim().All(ch => ch == FederationPatterns.Wildcard);
+
+        /// <summary>
+        /// Whether a subject of a CI system names the owner (GitHub owner, GitLab top-level group, Azure DevOps
+        /// organization) literally, up to the <c>/</c> after it, so that a wildcard can't reach another owner's
+        /// pipelines (<c>repo:acme*</c> would match <c>repo:acme-evil/app</c>). A generic subject only has to be more
+        /// than wildcards.
+        /// </summary>
+        private static bool HasLiteralOwner(FederatedProvider provider, string subject)
+        {
+            var prefix = provider switch
+            {
+                FederatedProvider.GitHub => "repo:",
+                FederatedProvider.GitLab => "project_path:",
+                FederatedProvider.AzureDevOps => "sc://",
+                _ => null,
+            };
+            if (prefix == null)
+            {
+                return true;
+            }
+
+            if (!subject.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            var rest = subject[prefix.Length..];
+            var slash = rest.IndexOf('/');
+            var wildcard = rest.IndexOf(FederationPatterns.Wildcard);
+            var colon = rest.IndexOf(':');
+            return slash > 0 && (wildcard < 0 || wildcard > slash) && (colon < 0 || colon > slash);
+        }
+
+        private static string OwnerName(FederatedProvider provider) =>
+            provider switch
+            {
+                FederatedProvider.GitHub => "repository's owner",
+                FederatedProvider.GitLab => "project's group",
+                _ => "organization",
+            };
+
+        private static string OwnerExample(FederatedProvider provider) =>
+            provider switch
+            {
+                FederatedProvider.GitHub => "repo:acme/web:ref:refs/heads/main",
+                FederatedProvider.GitLab => "project_path:acme/web:ref_type:branch:ref:main",
+                _ => "sc://acme/Web/credible",
+            };
     }
 }

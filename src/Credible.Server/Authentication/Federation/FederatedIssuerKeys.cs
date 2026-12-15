@@ -28,9 +28,16 @@ public sealed class FederatedIssuerKeys
     /// </summary>
     public static readonly TimeSpan MinRefreshInterval = TimeSpan.FromSeconds(30);
 
+    /// <summary>
+    /// How long fetching an issuer's document may take.
+    /// </summary>
+    public static readonly TimeSpan FetchTimeout = TimeSpan.FromSeconds(10);
+
     private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.Ordinal);
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly SemaphoreSlim _lock = new(1, 1);
+
+    // one per issuer, so a slow issuer doesn't hold up the others
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new(StringComparer.Ordinal);
     private readonly TimeProvider _timeProvider;
 
     public FederatedIssuerKeys(IHttpClientFactory httpClientFactory, TimeProvider timeProvider)
@@ -59,7 +66,8 @@ public sealed class FederatedIssuerKeys
             return entry.Keys;
         }
 
-        await _lock.WaitAsync(cancellationToken);
+        var issuerLock = _locks.GetOrAdd(issuer, _ => new SemaphoreSlim(1, 1));
+        await issuerLock.WaitAsync(cancellationToken);
         try
         {
             // another request may have fetched them meanwhile
@@ -75,7 +83,7 @@ public sealed class FederatedIssuerKeys
         }
         finally
         {
-            _lock.Release();
+            issuerLock.Release();
         }
     }
 
@@ -98,8 +106,9 @@ public sealed class FederatedIssuerKeys
         {
             configuration = await OpenIdConnectConfigurationRetriever.GetAsync(address, retriever, cancellationToken);
         }
-        catch (Exception ex) when (ex is IOException or HttpRequestException or ArgumentException)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
+            // e.g. unreachable, timed out (a TaskCanceledException), not https, or not a valid document
             throw new InvalidOperationException($"The OpenID configuration of {issuer} couldn't be fetched.", ex);
         }
 

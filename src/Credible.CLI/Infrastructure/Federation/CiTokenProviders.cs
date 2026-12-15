@@ -282,7 +282,7 @@ public sealed class AzureDevOpsTokenProvider : ICiTokenProvider
         var separator = uri.Contains('?') ? '&' : '?';
         using var request = new HttpRequestMessage(
             HttpMethod.Post,
-            $"{uri}{separator}api-version=7.1&serviceConnectionId={Uri.EscapeDataString(serviceConnection)}"
+            $"{uri}{separator}api-version=7.1-preview.1&serviceConnectionId={Uri.EscapeDataString(serviceConnection)}"
         );
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         request.Content = new StringContent("", System.Text.Encoding.UTF8, "application/json");

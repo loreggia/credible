@@ -101,7 +101,8 @@ public class ApplicationDbContext : IdentityDbContext<UserEntity, RoleEntity, lo
                         ?? new(),
                     new ValueComparer<Dictionary<string, string>>(
                         (a, b) => a!.Count == b!.Count && !a.Except(b).Any(),
-                        v => v.Aggregate(0, (hash, pair) => HashCode.Combine(hash, pair.Key, pair.Value)),
+                        // XOR: equal dictionaries in another order have the same hash
+                        v => v.Aggregate(0, (hash, pair) => hash ^ HashCode.Combine(pair.Key, pair.Value)),
                         v => new Dictionary<string, string>(v)
                     )
                 )

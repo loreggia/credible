@@ -21,10 +21,10 @@ namespace Credible.Server.Authentication.Federation;
 public static class FederatedClientAuthentication
 {
     /// <summary>
-    /// The claim of the client assertion principal with the uid of the federated credential the client authenticated
-    /// with, which tells it apart from a key assertion.
+    /// The transaction property with the <see cref="FederatedUse"/> of a request whose client authenticated with a
+    /// federated id token. A transaction property, not a claim: a key assertion's claims are the client's to choose.
     /// </summary>
-    public const string CredentialClaim = "credible_federated_credential";
+    private const string UseProperty = "credible:federated_use";
 
     /// <summary>
     /// Lets clients authenticate with CI id tokens that match their federated credentials.
@@ -33,8 +33,11 @@ public static class FederatedClientAuthentication
     public static OpenIddictServerBuilder UseFederatedClientAuthentication(this OpenIddictServerBuilder builder)
     {
         builder.AddEventHandler(ValidateFederatedClientAssertion.Descriptor);
+        builder.AddEventHandler(RecordFederatedUse.Descriptor);
 
-        builder.Services.AddHttpClient(FederatedIssuerKeys.HttpClientName);
+        builder.Services.AddHttpClient(FederatedIssuerKeys.HttpClientName, client =>
+            client.Timeout = FederatedIssuerKeys.FetchTimeout
+        );
         builder.Services.AddSingleton<FederatedIssuerKeys>();
         builder.Services.AddSingleton<FederatedIssuerPolicy>();
         builder.Services.AddScoped<IFederatedCredentialStore, FederatedCredentialStore>();
@@ -43,10 +46,12 @@ public static class FederatedClientAuthentication
     }
 
     /// <summary>
-    /// Whether a client assertion principal stands for a federated id token.
+    /// Whether the client of a request authenticated with a federated id token (set by
+    /// <see cref="ValidateFederatedClientAssertion"/> only).
     /// </summary>
-    /// <param name="principal">The client assertion principal.</param>
-    public static bool IsFederated(ClaimsPrincipal principal) => principal.HasClaim(CredentialClaim);
+    /// <param name="transaction">The request's transaction.</param>
+    public static bool IsFederated(OpenIddictServerTransaction transaction) =>
+        transaction.Properties.TryGetValue(UseProperty, out var use) && use is FederatedUse;
 
     /// <summary>
     /// Validates a client assertion issued by someone other than the client (a CI id token) against the client's
@@ -198,10 +203,9 @@ public static class FederatedClientAuthentication
                 return;
             }
 
-            context.ClientAssertionPrincipal = CreatePrincipal(context, clientId, token, credential, expiresAt);
+            context.ClientAssertionPrincipal = CreatePrincipal(context, clientId, token, expiresAt);
             context.ValidateClientAssertion = false;
-
-            await _credentials.RecordUseAsync(credential, clientId, token.Subject, now, cancellationToken);
+            context.Transaction.Properties[UseProperty] = new FederatedUse(credential, clientId, token.Subject);
         }
 
         private async Task<TokenValidationResult> ValidateAsync(
@@ -233,7 +237,6 @@ public static class FederatedClientAuthentication
             ProcessAuthenticationContext context,
             string clientId,
             JsonWebToken token,
-            FederatedCredentialEntity credential,
             DateTimeOffset expiresAt
         )
         {
@@ -241,7 +244,6 @@ public static class FederatedClientAuthentication
             identity.SetClaim(Claims.Issuer, clientId);
             identity.SetClaim(Claims.Subject, clientId);
             identity.SetClaim(Claims.JwtId, GetTokenId(token));
-            identity.SetClaim(CredentialClaim, credential.Uid.ToString());
 
             var principal = new ClaimsPrincipal(identity);
             principal.SetAudiences(context.Options.Issuer?.AbsoluteUri ?? context.BaseUri?.AbsoluteUri ?? clientId);
@@ -260,4 +262,56 @@ public static class FederatedClientAuthentication
             return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token.EncodedToken)));
         }
     }
+
+    /// <summary>
+    /// Records the use of a federated credential (its last use and an audit entry) once the token request has
+    /// succeeded, i.e. when the token is issued, so a request that a later check refuses isn't recorded as a login.
+    /// </summary>
+    public sealed class RecordFederatedUse : IOpenIddictServerHandler<ProcessSignInContext>
+    {
+        private readonly IFederatedCredentialStore _credentials;
+        private readonly TimeProvider _timeProvider;
+
+        public RecordFederatedUse(IFederatedCredentialStore credentials, TimeProvider timeProvider)
+        {
+            _credentials = credentials;
+            _timeProvider = timeProvider;
+        }
+
+        public static OpenIddictServerHandlerDescriptor Descriptor { get; } =
+            OpenIddictServerHandlerDescriptor
+                .CreateBuilder<ProcessSignInContext>()
+                .UseScopedHandler<RecordFederatedUse>()
+                // once the tokens are generated and attached to the response (handlers ordered after the last of
+                // OpenIddict's sign-in handlers aren't reached)
+                .SetOrder(OpenIddictServerHandlers.AttachSignInParameters.Descriptor.Order + 500)
+                .SetType(OpenIddictServerHandlerType.Custom)
+                .Build();
+
+        public async ValueTask HandleAsync(ProcessSignInContext context)
+        {
+            if (
+                context.EndpointType == OpenIddictServerEndpointType.Token
+                && context.Transaction.Properties.TryGetValue(UseProperty, out var value)
+                && value is FederatedUse use
+            )
+            {
+                await _credentials.RecordUseAsync(
+                    use.Credential,
+                    use.ClientId,
+                    use.Subject,
+                    _timeProvider.GetUtcNow(),
+                    context.CancellationToken
+                );
+            }
+        }
+    }
+
+    /// <summary>
+    /// The federated credential a request's client authenticated with.
+    /// </summary>
+    /// <param name="Credential">The credential.</param>
+    /// <param name="ClientId">The client's ID.</param>
+    /// <param name="Subject">The id token's subject.</param>
+    private sealed record FederatedUse(FederatedCredentialEntity Credential, string ClientId, string? Subject);
 }

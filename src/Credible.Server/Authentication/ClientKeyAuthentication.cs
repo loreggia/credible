@@ -75,7 +75,7 @@ public static class ClientKeyAuthentication
             var principal = context.ClientAssertionPrincipal!;
 
             // a CI id token may be used until it expires (FederatedClientAuthentication checked its lifetime)
-            if (FederatedClientAuthentication.IsFederated(principal))
+            if (FederatedClientAuthentication.IsFederated(context.Transaction))
             {
                 return;
             }

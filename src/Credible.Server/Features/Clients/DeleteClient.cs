@@ -43,6 +43,9 @@ public static class DeleteClient
 
             var app = await ClientKeys.FindClientAsync(_applicationManager, request.Id, cancellationToken);
 
+            // one transaction: OpenIddict's store uses the same context and joins it
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+
             // removed here rather than by the database's cascade, so the audit log records them
             var applicationId = await _applicationManager.GetIdAsync(app, cancellationToken);
             var credentials = await _dbContext
@@ -55,6 +58,7 @@ public static class DeleteClient
             }
 
             await _applicationManager.DeleteAsync(app, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
         }
     }
 

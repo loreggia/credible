@@ -91,6 +91,12 @@ public class FederatedClientAuthenticationTest
         _app.MapPost("/connect/token", (HttpContext context) =>
         {
             var request = context.GetOpenIddictServerRequest()!;
+            if (request["refuse"] is not null)
+            {
+                // like the authorization controller refusing an authenticated client
+                return Results.Forbid(authenticationSchemes: [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);
+            }
+
             var identity = new ClaimsIdentity(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
             identity.AddClaim(new Claim(Claims.Subject, request.ClientId!));
             return Results.SignIn(
@@ -165,6 +171,54 @@ public class FederatedClientAuthenticationTest
         await Assert.That(first.AccessToken).IsNotNullOrEmpty();
         await Assert.That(second.Error).IsEqualTo(Errors.InvalidClient);
         await Assert.That(second.ErrorDescription).Contains("already used");
+    }
+
+    [Test]
+    public async Task KeyAssertion_CantPassItselfOffAsFederated()
+    {
+        // a key assertion's claims are the client's to choose: no claim may exempt it from the replay checks
+        using var key = await CreateClientAsync("client");
+        var now = DateTimeOffset.UtcNow;
+        var assertion = new JsonWebTokenHandler { SetDefaultTimesOnTokenCreation = false }.CreateToken(
+            new SecurityTokenDescriptor
+            {
+                TokenType = ClientAssertion.TokenType,
+                Issuer = "client",
+                Audience = ServerIssuer,
+                IssuedAt = now.UtcDateTime,
+                Expires = now.AddDays(365).UtcDateTime,
+                Claims = new Dictionary<string, object>
+                {
+                    [JwtRegisteredClaimNames.Sub] = "client",
+                    [JwtRegisteredClaimNames.Jti] = Guid.NewGuid().ToString("N"),
+                    ["credible_federated_credential"] = "x",
+                    ["credible:federated_use"] = "x",
+                },
+                SigningCredentials = key.CreateSigningCredentials(),
+            }
+        );
+
+        var response = await RequestTokenAsync("client", assertion);
+
+        await Assert.That(response.Error).IsEqualTo(Errors.InvalidClient);
+        await Assert.That(response.AccessToken).IsNull();
+    }
+
+    [Test]
+    public async Task RefusedTokenRequest_IsntRecordedAsALogin()
+    {
+        await CreateClientAsync("client");
+        var credential = await AddCredentialAsync("client", Subject);
+
+        // refused by the token endpoint after the client authenticated
+        var response = await RequestTokenAsync("client", _issuer.CreateToken(Subject), refuse: true);
+
+        await Assert.That(response.Error).IsNotNull();
+        await using var scope = _app.Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var stored = await dbContext.FederatedCredentials.AsNoTracking().SingleAsync(c => c.Id == credential.Id);
+        await Assert.That(stored.LastUsedAt).IsNull();
+        await Assert.That(await dbContext.Audit.AnyAsync(a => a.Type == "Login")).IsFalse();
     }
 
     [Test]
@@ -454,20 +508,21 @@ public class FederatedClientAuthenticationTest
         return credential;
     }
 
-    private async Task<OpenIddictResponse> RequestTokenAsync(string clientId, string assertion)
+    private async Task<OpenIddictResponse> RequestTokenAsync(string clientId, string assertion, bool refuse = false)
     {
-        using var response = await _client.PostAsync(
-            "/connect/token",
-            new FormUrlEncodedContent(
-                new Dictionary<string, string>
-                {
-                    [Parameters.GrantType] = GrantTypes.ClientCredentials,
-                    [Parameters.ClientId] = clientId,
-                    [Parameters.ClientAssertionType] = ClientAssertion.AssertionType,
-                    [Parameters.ClientAssertion] = assertion,
-                }
-            )
-        );
+        var parameters = new Dictionary<string, string>
+        {
+            [Parameters.GrantType] = GrantTypes.ClientCredentials,
+            [Parameters.ClientId] = clientId,
+            [Parameters.ClientAssertionType] = ClientAssertion.AssertionType,
+            [Parameters.ClientAssertion] = assertion,
+        };
+        if (refuse)
+        {
+            parameters["refuse"] = "true";
+        }
+
+        using var response = await _client.PostAsync("/connect/token", new FormUrlEncodedContent(parameters));
         var json = await response.Content.ReadAsStringAsync();
         return JsonSerializer.Deserialize<OpenIddictResponse>(json)!;
     }

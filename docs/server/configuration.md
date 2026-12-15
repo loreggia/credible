@@ -54,7 +54,9 @@ Pipelines can authenticate as a client with their CI system's OIDC id token, see
 | `Credible:Authentication:FederatedTokenMaxLifetime`    | `1.00:00:00`                                  | Refuse id tokens that are valid for longer than this from now (24 hours) |
 
 An issuer must be an `https` URL; its keys are read from `<issuer>/.well-known/openid-configuration`, so the server
-must reach it. A `*` matches one path segment. Set a default to an empty value to turn it off, e.g.
+must reach it. A `*` matches one path segment (no `/`, `?`, `#` or `@`); keep it in the path, as a wildcard in the host
+would trust every host it matches. An issuer with user info, a query or a fragment is refused, as is one that isn't
+written in its normal form (lowercase host, no default port). Set a default to an empty value to turn it off, e.g.
 `Credible__Authentication__FederatedIssuers__GitLab=`. Removing an issuer makes its federated credentials stop
 working; they stay on the clients.
 

@@ -29,8 +29,8 @@ sensitive). An array claim matches when one of its values does.
 A token may be used more than once until it expires: GitLab gives a job one token for the whole job, so every `credible`
 command of the job sends the same one. Key assertions remain single use.
 
-Each authentication updates the credential's **Last used** and is recorded in the audit log (`Login`, with the token's
-subject).
+Each token issued this way updates the credential's **Last used** and is recorded in the audit log (`Login`, with the
+token's subject); a request the server refuses isn't.
 
 ## Adding a federated credential
 
@@ -62,13 +62,17 @@ would give the key to:
   `repo:acme/web:environment:production` (and no longer the branch), so the environment's required reviewers and
   branch rules apply.
 - **Pull requests from forks:** GitHub doesn't give `pull_request` runs of forks an id token, so they can't
-  authenticate. `pull_request_target` runs do get one, with the code of the fork at hand: don't trust them (their
-  subject is the base branch's), and don't check out the fork's code in such a workflow. On GitLab, rely on protected
+  authenticate. `pull_request_target` runs, however, run in the context of the base repository with its permissions,
+  while the pull request's code is at hand: don't give such workflows `id-token: write` together with code from a fork. On GitLab, rely on protected
   branches and tags: `ref_type:branch:ref:main` matches any pipeline on `main`, so protect `main`.
 - **Claim conditions** narrow further, e.g. `repository_owner_id` (stays the same when an owner is renamed and its
   name is taken over), `job_workflow_ref` for a reusable workflow, or GitLab's `ref_protected` = `true`.
-- The server refuses a credential whose subject is only `*` without conditions, and a credential without a subject
-  needs a claim condition.
+- **Mind what `*` crosses:** it matches any text, including `/` and `:`. `repo:acme*` would also match
+  `repo:acme-evil/app`, so the server requires the GitHub owner, the GitLab top-level group and the Azure DevOps
+  organization to be written out up to the `/` after it (`repo:acme/*` is fine).
+- The server also refuses a credential whose subject is only `*` without conditions, a credential with neither a
+  subject nor a claim condition, claim conditions of only `*`, and conditions on `iss`, `aud`, `sub`, `exp`, `nbf`,
+  `iat` or `jti` (the issuer, audience and subject have their own fields).
 - **Allowed issuers:** only issuers in `Credible:Authentication:FederatedIssuers` can be used; remove the ones you
   don't use (an empty value disables a default), and add your self-hosted GitLab's URL if you have one.
 

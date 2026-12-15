@@ -27,13 +27,13 @@ public static class FederationPatterns
 
     /// <summary>
     /// Whether an issuer matches an allowed issuer in which <c>*</c> stands for one path segment (one or more characters
-    /// other than <c>/</c>), e.g. Azure DevOps's organization ID.
+    /// other than <c>/</c>, <c>?</c>, <c>#</c> and <c>@</c>), e.g. Azure DevOps's organization ID.
     /// </summary>
     /// <param name="pattern">The allowed issuer, e.g. <c>https://vstoken.dev.azure.com/*</c>.</param>
     /// <param name="issuer">The issuer.</param>
     public static bool MatchesIssuer(string pattern, string issuer)
     {
-        return Matches(pattern, issuer, "[^/]+");
+        return Matches(pattern, issuer, "[^/?#@]+");
     }
 
     private static bool Matches(string pattern, string value, string wildcard)

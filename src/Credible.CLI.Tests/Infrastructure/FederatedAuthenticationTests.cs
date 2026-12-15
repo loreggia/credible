@@ -153,7 +153,9 @@ public class FederatedAuthenticationTests
 
         var ciRequest = _ci.Requests.Single();
         await Assert.That(ciRequest.Method).IsEqualTo(HttpMethod.Post);
-        await Assert.That(ciRequest.Url).IsEqualTo($"{AzureUrl}?api-version=7.1&serviceConnectionId=connection-id");
+        await Assert
+            .That(ciRequest.Url)
+            .IsEqualTo($"{AzureUrl}?api-version=7.1-preview.1&serviceConnectionId=connection-id");
         await Assert.That(ciRequest.Authorization).IsEqualTo("Bearer system-access-token");
         await Assert.That(_server.TokenForms.Single()["client_assertion"]).IsEqualTo("azure-id-token");
     }

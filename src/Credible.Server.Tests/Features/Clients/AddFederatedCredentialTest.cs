@@ -1,5 +1,6 @@
 using Credible.Server.Features.Clients;
 using Credible.Shared;
+using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Permissions;
 using Microsoft.EntityFrameworkCore;
 using static Credible.Server.Tests.Features.Clients.FederatedCredentialTestData;
@@ -124,7 +125,10 @@ public class AddFederatedCredentialTest : FeatureTest<AddFederatedCredential.Han
                 clientId,
                 subject: "sc://org/project/connection",
                 issuer: "https://vstoken.dev.azure.com/3a4b0c1d-0000-0000-0000-000000000000"
-            )
+            ) with
+            {
+                Provider = FederatedProvider.AzureDevOps,
+            }
         );
 
         await Assert.That(info.Issuer).StartsWith("https://vstoken.dev.azure.com/");
@@ -151,13 +155,87 @@ public class AddFederatedCredentialTest : FeatureTest<AddFederatedCredential.Han
             Handler.HandleAsync(GitHub(clientId, claimConditions: new Dictionary<string, string> { ["ref"] = "" }))
         );
 
-        // a bare wildcard is fine when conditions narrow it
+        // a bare wildcard is fine when conditions narrow it (generic: a GitHub subject must name the owner)
         await Handler.HandleAsync(
             GitHub(
                 clientId,
                 subject: "*",
                 claimConditions: new Dictionary<string, string> { ["repository"] = "org/repo" }
+            ) with
+            {
+                Provider = FederatedProvider.Generic,
+            }
+        );
+    }
+
+    [Test]
+    [Arguments("repository", "*")]
+    [Arguments("repository", " ** ")]
+    [Arguments("iss", GitHubIssuer)]
+    [Arguments("aud", Audience)]
+    [Arguments("sub", "*")]
+    [Arguments("exp", "1")]
+    public async Task Add_WithAConditionThatMatchesEveryToken_IsInvalid(string claim, string value)
+    {
+        var clientId = await CreateClientAsync(ServiceProvider);
+
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(
+                GitHub(clientId, subject: "", claimConditions: new Dictionary<string, string> { [claim] = value })
             )
         );
+    }
+
+    [Test]
+    public async Task Add_WithTheSameClaimTwice_IsInvalid()
+    {
+        var clientId = await CreateClientAsync(ServiceProvider);
+
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(
+                GitHub(clientId, claimConditions: new Dictionary<string, string> { ["ref"] = "main", ["ref "] = "dev" })
+            )
+        );
+    }
+
+    [Test]
+    [Arguments(FederatedProvider.GitHub, "repo:*")]
+    [Arguments(FederatedProvider.GitHub, "repo:org*")]
+    [Arguments(FederatedProvider.GitHub, "repo:org*/repo:ref:refs/heads/main")]
+    [Arguments(FederatedProvider.GitHub, "org/repo:ref:refs/heads/main")]
+    [Arguments(FederatedProvider.GitLab, "project_path:*")]
+    [Arguments(FederatedProvider.AzureDevOps, "sc://*/project/connection")]
+    public async Task Add_WithAWildcardOwner_IsInvalid(FederatedProvider provider, string subject)
+    {
+        var clientId = await CreateClientAsync(ServiceProvider);
+
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(GitHub(clientId, subject: subject) with { Provider = provider })
+        );
+    }
+
+    [Test]
+    [Arguments(FederatedProvider.GitHub, "repo:org/*")]
+    [Arguments(FederatedProvider.GitHub, "repo:org@123/repo@456:ref:refs/heads/main")]
+    [Arguments(FederatedProvider.GitLab, "project_path:group/*:ref_type:branch:ref:main")]
+    [Arguments(FederatedProvider.Generic, "pipeline:*")]
+    public async Task Add_WithALiteralOwner_IsAccepted(FederatedProvider provider, string subject)
+    {
+        var clientId = await CreateClientAsync(ServiceProvider);
+
+        var info = await Handler.HandleAsync(GitHub(clientId, subject: subject) with { Provider = provider });
+
+        await Assert.That(info.Subject).IsEqualTo(subject);
+    }
+
+    [Test]
+    public async Task Add_ValuesThatDifferOnlyInCase_AreNotDuplicates()
+    {
+        var clientId = await CreateClientAsync(ServiceProvider);
+        await Handler.HandleAsync(GitHub(clientId, subject: "repo:Org/repo:ref:refs/heads/main"));
+
+        var info = await Handler.HandleAsync(GitHub(clientId, subject: "repo:org/repo:ref:refs/heads/main"));
+
+        await Assert.That(info.Subject).IsEqualTo("repo:org/repo:ref:refs/heads/main");
     }
 }

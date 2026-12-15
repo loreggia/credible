@@ -23,7 +23,8 @@ public sealed class FederatedIssuerPolicy
             .ToDictionary(p => p.Key, p => p.Value.Trim(), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Whether an issuer is an https URL that matches one of the <see cref="Issuers"/>.
+    /// Whether an issuer is a plain https URL (no user info, query or fragment, already in its normal form) that
+    /// matches one of the <see cref="Issuers"/>.
     /// </summary>
     /// <param name="issuer">The issuer.</param>
     public bool IsAllowed(string? issuer)
@@ -33,6 +34,11 @@ public sealed class FederatedIssuerPolicy
             || issuer.Contains(FederationPatterns.Wildcard)
             || !Uri.TryCreate(issuer, UriKind.Absolute, out var uri)
             || uri.Scheme != Uri.UriSchemeHttps
+            || uri.UserInfo.Length > 0
+            || uri.Query.Length > 0
+            || uri.Fragment.Length > 0
+            // e.g. a host in another case, a default port or dot segments: the discovery URL is built from the text
+            || !string.Equals(uri.AbsoluteUri.TrimEnd('/'), issuer.TrimEnd('/'), StringComparison.Ordinal)
         )
         {
             return false;
