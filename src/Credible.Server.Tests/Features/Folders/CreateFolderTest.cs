@@ -179,7 +179,7 @@ public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
             Handler.HandleAsync(new CreateFolderRequest(name, null, null))
         );
 
-        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
         await Assert.That(exception.Message).IsEqualTo($"A folder named '{name.Trim()}' already exists here.");
         await Assert.That(await DbContext.Folders.CountAsync()).IsEqualTo(1);
     }
@@ -194,7 +194,7 @@ public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
         await Assert
             .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new CreateFolderRequest("DB", parent1.Uid, null)))
             .And.HasProperty(x => x.StatusCode)
-            .IsEqualTo(HttpStatusCode.BadRequest);
+            .IsEqualTo(HttpStatusCode.Conflict);
 
         await Handler.HandleAsync(new CreateFolderRequest("Db", parent2.Uid, null));
         // a root folder may have the name of a subfolder

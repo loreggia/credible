@@ -203,6 +203,18 @@ public sealed class CliTestHost : IDisposable
         public bool IsErrorRedirected { get; set; } = true;
 
         public Stream OpenStandardOutput() => Stdout;
+
+        /// <summary>
+        /// Redirected by default, as in a pipeline: nobody answers a question.
+        /// </summary>
+        public bool IsInputRedirected { get; set; } = true;
+
+        /// <summary>
+        /// What the command reads from stdin.
+        /// </summary>
+        public string Stdin { get; set; } = "";
+
+        public Stream OpenStandardInput() => new MemoryStream(Encoding.UTF8.GetBytes(Stdin));
     }
 
     public sealed class FakeApiClient : IApiClient
@@ -378,6 +390,131 @@ public sealed class CliTestHost : IDisposable
         {
             ThrowIfError();
             return Task.FromResult<IReadOnlyList<EnvironmentListItem>>(Environments);
+        }
+
+        /// <summary>
+        /// The value requests that were sent, with their file.
+        /// </summary>
+        public List<(SetSecretValueRequest Request, SecretFileUpload? File)> SetRequests { get; } = [];
+
+        /// <summary>
+        /// What setting a value returns, by default a new secret at version 1.
+        /// </summary>
+        public Func<SetSecretValueRequest, SetSecretValueResponse>? SetResponse { get; set; }
+
+        /// <summary>
+        /// Thrown by the write calls when set, e.g. a conflict, while the reads still work.
+        /// </summary>
+        public Exception? WriteError { get; set; }
+
+        public List<Guid> DeletedSecrets { get; } = [];
+
+        public List<MoveSecretRequest> MovedSecrets { get; } = [];
+
+        public List<RevokeSecretValueRequest> RevokeRequests { get; } = [];
+
+        public List<UnrevokeSecretValueRequest> UnrevokeRequests { get; } = [];
+
+        public List<CreateFolderRequest> CreatedFolders { get; } = [];
+
+        public List<UpdateFolderRequest> UpdatedFolders { get; } = [];
+
+        public List<Guid> DeletedFolders { get; } = [];
+
+        public Task<SetSecretValueResponse> SetSecretValueAsync(
+            SetSecretValueRequest request,
+            SecretFileUpload? file,
+            CancellationToken ct = default
+        )
+        {
+            ThrowIfWriteError();
+            SetRequests.Add((request, file));
+            return Task.FromResult(
+                SetResponse?.Invoke(request)
+                    ?? new SetSecretValueResponse(Guid.NewGuid(), request.Path.Split('/')[^1], 1, true)
+            );
+        }
+
+        public Task DeleteSecretAsync(Guid secretUid, CancellationToken ct = default)
+        {
+            ThrowIfWriteError();
+            DeletedSecrets.Add(secretUid);
+            return Task.CompletedTask;
+        }
+
+        public Task MoveSecretAsync(MoveSecretRequest request, CancellationToken ct = default)
+        {
+            ThrowIfWriteError();
+            MovedSecrets.Add(request);
+            return Task.CompletedTask;
+        }
+
+        public Task RevokeSecretAsync(RevokeSecretValueRequest request, CancellationToken ct = default)
+        {
+            ThrowIfWriteError();
+            RevokeRequests.Add(request);
+            return Task.CompletedTask;
+        }
+
+        public Task UnrevokeSecretAsync(UnrevokeSecretValueRequest request, CancellationToken ct = default)
+        {
+            ThrowIfWriteError();
+            UnrevokeRequests.Add(request);
+            return Task.CompletedTask;
+        }
+
+        public Task<CreateFolderResponse> CreateFolderAsync(CreateFolderRequest request, CancellationToken ct = default)
+        {
+            ThrowIfWriteError();
+            CreatedFolders.Add(request);
+            var folder = new FolderListItem(
+                Guid.NewGuid(),
+                request.Name,
+                request.ParentUid,
+                null,
+                0,
+                PermissionLevel.Write
+            );
+            Folders.Add(folder);
+            FolderSecrets[folder.Uid] = [];
+            return Task.FromResult(new CreateFolderResponse(folder.Uid, folder.Name, folder.ParentUid, null, 0));
+        }
+
+        public Task UpdateFolderAsync(UpdateFolderRequest request, CancellationToken ct = default)
+        {
+            ThrowIfWriteError();
+            UpdatedFolders.Add(request);
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteFolderAsync(Guid folderUid, CancellationToken ct = default)
+        {
+            ThrowIfWriteError();
+            DeletedFolders.Add(folderUid);
+            return Task.CompletedTask;
+        }
+
+        /// <summary>
+        /// The number of transforms of each folder, counted with its secrets as its items.
+        /// </summary>
+        public Dictionary<Guid, int> FolderTransformCounts { get; } = new();
+
+        public Task<long> CountFolderItemsAsync(Guid folderUid, CancellationToken ct = default)
+        {
+            ThrowIfError();
+            return Task.FromResult<long>(
+                (FolderSecrets.GetValueOrDefault(folderUid)?.Count ?? 0)
+                    + FolderTransformCounts.GetValueOrDefault(folderUid)
+            );
+        }
+
+        private void ThrowIfWriteError()
+        {
+            ThrowIfError();
+            if (WriteError != null)
+            {
+                throw WriteError;
+            }
         }
 
         public Task<IReadOnlyList<FolderListItem>> GetFoldersAsync(CancellationToken ct = default)

@@ -155,6 +155,76 @@ internal static class SecretValues
     }
 
     /// <summary>
+    /// Sets one value of a secret, the default value or one override, and leaves the others as they are. A value is a
+    /// new version if it changed or the current one is revoked, so setting a value is how a revoked one is replaced.
+    /// </summary>
+    /// <param name="dbContext">The database context.</param>
+    /// <param name="protector">Encrypts the value.</param>
+    /// <param name="secret">The secret, with its values loaded.</param>
+    /// <param name="environment">The environment of the override, or null for the default value.</param>
+    /// <param name="value">The value of a value secret.</param>
+    /// <param name="files">The uploaded file of a file secret: one file, in any part.</param>
+    /// <param name="expiresAt">When the value expires, or null if it doesn't.</param>
+    /// <param name="maxFileSize">The largest file allowed, in bytes.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The value, with its version.</returns>
+    /// <exception cref="ApiException">Bad request: the value or the file is missing, or the file is too large.
+    /// Conflict: the value doesn't fit the secret's kind.</exception>
+    public static async Task<SecretValueEntity> SetOneAsync(
+        ApplicationDbContext dbContext,
+        ISecretProtector protector,
+        SecretEntity secret,
+        EnvironmentEntity? environment,
+        string? value,
+        IFormFileCollection? files,
+        DateTimeOffset? expiresAt,
+        long maxFileSize,
+        CancellationToken cancellationToken
+    )
+    {
+        var changed = new List<SecretValueEntity>();
+        if (secret.Kind == SecretKind.Value)
+        {
+            if (files is { Count: > 0 })
+            {
+                throw ApiException.Conflict($"{secret.Name} is a value secret: set a value instead of a file.");
+            }
+
+            if (value == null)
+            {
+                throw ApiException.BadRequest("A value is needed.");
+            }
+
+            await SetTextAsync(protector, secret, environment, value, changed, cancellationToken, force: true);
+        }
+        else
+        {
+            if (value != null)
+            {
+                throw ApiException.Conflict($"{secret.Name} is a file secret: upload a file instead of a value.");
+            }
+
+            var uploads = await ReadUploadsAsync(files, maxFileSize, cancellationToken);
+            if (uploads.Count != 1)
+            {
+                throw ApiException.BadRequest("A file secret needs one file.");
+            }
+
+            SetFile(protector, secret, environment, uploads.Values.Single(), changed);
+        }
+
+        await SetExpiriesAsync(
+            dbContext,
+            secret,
+            new Dictionary<long, DateTimeOffset?> { [environment?.Id ?? 0] = ToStored(expiresAt) },
+            changed,
+            cancellationToken
+        );
+        await AddVersionsAsync(dbContext, secret, changed, cancellationToken);
+        return Find(secret, environment)!;
+    }
+
+    /// <summary>
     /// Makes a version the current value again, as a new version. A version of an override that was removed adds the
     /// override again.
     /// </summary>
@@ -369,7 +439,8 @@ internal static class SecretValues
     }
 
     /// <summary>
-    /// Adds, changes or removes (for null) a text value. An unchanged value isn't a new version.
+    /// Adds, changes or removes (for null) a text value. An unchanged value isn't a new version, unless it's revoked
+    /// and <paramref name="force"/> is set.
     /// </summary>
     private static async Task SetTextAsync(
         ISecretProtector protector,
@@ -377,7 +448,8 @@ internal static class SecretValues
         EnvironmentEntity? environment,
         string? value,
         List<SecretValueEntity> changed,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool force = false
     )
     {
         var existing = Find(secret, environment);
@@ -393,6 +465,7 @@ internal static class SecretValues
 
         if (
             existing != null
+            && !(force && existing.RevokedAt != null)
             && await protector.UnprotectTextAsync(
                 existing.KeyId,
                 existing.Value,

@@ -173,7 +173,7 @@ public class CreateSecretTest : FeatureTest<CreateSecret.Handler>
         var exception = await Assert.ThrowsAsync<ApiException>(() =>
             Handler.HandleAsync(new CreateSecretRequest(folder.Uid, " db ", "value"))
         );
-        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
         await Assert.That(exception.Message).IsEqualTo("A secret named 'db' already exists in this folder.");
 
         await Handler.HandleAsync(new CreateSecretRequest(other.Uid, "Db", "value"));

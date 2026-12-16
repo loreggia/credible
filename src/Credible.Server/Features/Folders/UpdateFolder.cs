@@ -57,6 +57,27 @@ public static class UpdateFolder
             var oldParentId = folder.ParentId;
             var newParentId = newParent?.Id;
 
+            // moving needs Write where the folder goes, as creating it there would
+            if (newParentId != oldParentId)
+            {
+                if (newParent != null)
+                {
+                    await _permissionService.RequireFolderPermissionAsync(
+                        newParent.Uid,
+                        PermissionLevel.Write,
+                        cancellationToken
+                    );
+                }
+                else
+                {
+                    await _permissionService.RequireAreaPermissionAsync(
+                        PermissionArea.Folders,
+                        PermissionLevel.Write,
+                        cancellationToken
+                    );
+                }
+            }
+
             // moving checks the name against the new siblings
             await FolderNames.EnsureNameIsFreeAsync(
                 _dbContext,

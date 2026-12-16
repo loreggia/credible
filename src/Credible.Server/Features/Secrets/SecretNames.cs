@@ -52,7 +52,7 @@ public static class SecretNames
             )
         )
         {
-            throw ApiException.BadRequest($"A secret named '{name}' already exists in this folder.");
+            throw ApiException.Conflict($"A secret named '{name}' already exists in this folder.");
         }
     }
 }

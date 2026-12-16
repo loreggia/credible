@@ -5,24 +5,29 @@
 `--profile`, `--verbose`). Errors are written to stderr, and the [exit code](./exit-codes) tells a pipeline what went
 wrong.
 
-| Command                                      | Does                                                               |
-| -------------------------------------------- | ------------------------------------------------------------------ |
-| [`login`, `logout`](#login-logout)           | Signs you in or out                                                |
-| [`whoami`](#whoami)                          | Shows who the CLI authenticates as                                 |
-| [`test-connection`](#test-connection) (`tc`) | Checks the server URL and the credentials                          |
-| [`run`](./manifest#run)                      | Runs a command with the project's secrets as environment variables |
-| [`export`](./manifest#export)                | Writes the project's secrets at once                               |
-| [`pull`](./manifest#pull)                    | Writes the project's file secrets and runs its transforms          |
-| [`secret get`](#secret-get)                  | Outputs a secret's value                                           |
-| [`secret get-file`](#secret-get-file)        | Downloads a file secret                                            |
-| [`secret versions`](#secret-versions)        | Lists the versions of a secret's value                             |
-| [`secret list`](#listing)                    | Lists the secrets                                                  |
-| [`folder list`](#listing)                    | Lists the folders                                                  |
-| [`transform list`](#listing)                 | Lists the transforms                                               |
-| [`environment list`](#environment-list)      | Lists the environments                                             |
-| [`transform`](#transform)                    | Runs a transform on a file                                         |
-| [`search`](#search)                          | Searches folders, secrets and transforms                           |
-| [`update`](#update)                          | Updates the CLI, or checks for a newer version                     |
+| Command                                                          | Does                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [`login`, `logout`](#login-logout)                               | Signs you in or out                                                |
+| [`whoami`](#whoami)                                              | Shows who the CLI authenticates as                                 |
+| [`test-connection`](#test-connection) (`tc`)                     | Checks the server URL and the credentials                          |
+| [`run`](./manifest#run)                                          | Runs a command with the project's secrets as environment variables |
+| [`export`](./manifest#export)                                    | Writes the project's secrets at once                               |
+| [`pull`](./manifest#pull)                                        | Writes the project's file secrets and runs its transforms          |
+| [`secret get`](#secret-get)                                      | Outputs a secret's value                                           |
+| [`secret get-file`](#secret-get-file)                            | Downloads a file secret                                            |
+| [`secret versions`](#secret-versions)                            | Lists the versions of a secret's value                             |
+| [`secret set`](#secret-set)                                      | Sets a secret's value, creating the secret if needed               |
+| [`secret delete`](#changing-secrets)                             | Deletes a secret                                                   |
+| [`secret revoke`, `unrevoke`](#changing-secrets)                 | Revokes a secret's value, or undoes it                             |
+| [`secret rename`, `move`](#changing-secrets)                     | Renames a secret or moves it to another folder                     |
+| [`secret list`](#listing)                                        | Lists the secrets                                                  |
+| [`folder list`](#listing)                                        | Lists the folders                                                  |
+| [`folder create`, `delete`, `rename`, `move`](#changing-folders) | Creates, deletes, renames or moves a folder                        |
+| [`transform list`](#listing)                                     | Lists the transforms                                               |
+| [`environment list`](#environment-list)                          | Lists the environments                                             |
+| [`transform`](#transform)                                        | Runs a transform on a file                                         |
+| [`search`](#search)                                              | Searches folders, secrets and transforms                           |
+| [`update`](#update)                                              | Updates the CLI, or checks for a newer version                     |
 
 The aliases: `s` for `secret`, `t` for `transform`, `env` for `environment`, and `ls` for `list`.
 
@@ -95,6 +100,76 @@ credible secret versions --secret <path>
 
 Lists the [versions](../concepts/secrets#versions) of the secret's value for `--environment`, newest first, one per
 line: number, date, author and `current`, separated by tabs.
+
+## `secret set`
+
+```sh
+credible secret set --secret <path> (--stdin | --value <value> | --file <path>) [--kind value|file]
+                    [--expires <date|duration>] [--no-create] [--create-folders]
+```
+
+Sets a secret's value: the default value, or with `--environment` that environment's override (the other values stay
+as they are). A secret that doesn't exist is created, a value secret or, with `--file`, a file secret; `--no-create`
+only changes an existing one and fails with exit code 30 otherwise. `--create-folders` creates the folders of the path
+that don't exist (like `mkdir -p`); without it, a missing folder fails with exit code 31.
+
+The value comes from exactly one of:
+
+- `--stdin`: read from stdin, without one trailing line break, e.g. `echo "$TOKEN" | credible secret set --secret
+Apps/Token --stdin`. Use this one: the value stays out of the process list and the shell history.
+- `--value`: on the command line, visible to other processes and kept in the shell history.
+- `--file`: uploads the file as the value of a file secret.
+
+Every value that's set is a new [version](../concepts/secrets#versions); setting the value it already has changes
+nothing, unless it's revoked: setting a value replaces a revoked one, even with the same value, so it can be read
+again. `--expires` sets when the value expires, as a date or date and time (`2027-03-01`, `2027-03-01T12:00:00Z`; UTC
+without an offset) or a duration from now (`90d`, `12h`, `30m`); without it the new value doesn't expire. A value
+that doesn't fit the secret's kind (`--file` for a value secret, or the other way round) fails with exit code 34.
+
+It needs Write on the folder; an environment's override needs Write for that environment, and creating a secret or
+folder Write on the folder (see [permissions](../concepts/folders-and-permissions)). On success it writes nothing;
+with `--verbose` it logs the version.
+
+## Changing secrets
+
+```sh
+credible secret delete   --secret <path> [--yes]
+credible secret revoke   --secret <path> [--reason <text>]
+credible secret unrevoke --secret <path>
+credible secret rename   --secret <path> <name>
+credible secret move     --secret <path> <folder>
+```
+
+- `delete` deletes the secret with all its values and versions. It asks first on a terminal; `--yes` (`-y`) skips the
+  question and is needed where nobody can answer, e.g. in a pipeline (exit code 2 without it).
+- `revoke` revokes the current value (with `--environment`, that environment's override), e.g. because it leaked:
+  reading it fails with exit code 32 until a new value is set or `unrevoke` undoes it. Revoking a revoked value, or
+  undoing a revocation that isn't there, fails with exit code 34.
+- `rename` gives the secret a new name in its folder, `move` puts it in another folder (a path relative to the scope,
+  like `--secret`). Its values and versions stay with it; paths that refer to it, in manifests and transforms, have to
+  be changed too. A name that's taken fails with exit code 34; moving needs Write on both folders.
+
+They find the secret by its path among the secrets of its folder, so they work on a revoked or expired value too, and
+write nothing on success.
+
+## Changing folders
+
+```sh
+credible folder create <path> [--parents]
+credible folder delete <path> [--recursive] [--yes]
+credible folder rename <path> <name>
+credible folder move   <path> <parent>
+```
+
+- `create` creates the folder; its parent has to exist unless `--parents` (`-p`), which also creates the missing
+  parents and doesn't fail if the folder exists. An existing folder fails with exit code 34 otherwise. A top folder
+  needs Write on the Folders area, a subfolder Write on its parent.
+- `delete` deletes an empty folder; one with subfolders, secrets or transforms only with `--recursive` (`-r`), which
+  deletes them with it (exit code 34 without it). It asks first like `secret delete`, `--yes` skips the question.
+- `rename` gives the folder a new name, `move` puts it into another folder, or at the top level with `/`. A name
+  that's taken among the new siblings fails with exit code 34. Moving needs Write on the folder and where it goes.
+
+Paths are relative to the [scope](./manifest#scope), like those of the other commands.
 
 ## Listing
 

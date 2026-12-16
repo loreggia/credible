@@ -21,6 +21,13 @@ public abstract class CliCommandAction : AsynchronousCommandLineAction
     /// </summary>
     protected virtual int NotFoundExitCode => Globals.ExitCodes.UnknownError;
 
+    /// <summary>
+    /// The exit code for a 404 response, by default <see cref="NotFoundExitCode"/>; for commands whose 404 can mean
+    /// different things, e.g. a missing folder or a missing secret.
+    /// </summary>
+    /// <param name="exception">The 404 response.</param>
+    protected virtual int GetNotFoundExitCode(ApiRequestException exception) => NotFoundExitCode;
+
     public sealed override async Task<int> InvokeAsync(
         ParseResult parseResult,
         CancellationToken cancellationToken = default
@@ -53,7 +60,7 @@ public abstract class CliCommandAction : AsynchronousCommandLineAction
                     _logger.LogError("{error}", ex.Message);
                     break;
             }
-            return GetExitCode(ex.StatusCode);
+            return ex.StatusCode == HttpStatusCode.NotFound ? GetNotFoundExitCode(ex) : GetExitCode(ex.StatusCode);
         }
         catch (HttpRequestException ex)
         {
@@ -86,6 +93,7 @@ public abstract class CliCommandAction : AsynchronousCommandLineAction
             HttpStatusCode.NotFound => NotFoundExitCode,
             // a revoked secret value
             HttpStatusCode.Gone => Globals.ExitCodes.SecretRevoked,
+            HttpStatusCode.Conflict => Globals.ExitCodes.Conflict,
             _ => Globals.ExitCodes.RequestFailed,
         };
 }

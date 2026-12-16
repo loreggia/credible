@@ -220,6 +220,47 @@ public class SecretsController : ApiController
         return await handler.HandleAsync(request, cancellationToken);
     }
 
+    /// <summary>
+    /// Sets one value of a secret by its path, creating the secret if it doesn't exist (see
+    /// <see cref="SetSecretValueRequest"/>). The file of a file secret is uploaded in the part
+    /// <see cref="SecretFileParts.Default"/>.
+    /// </summary>
+    [SensitiveData]
+    [HttpPut("Value")]
+    public async Task<SetSecretValueResponse> SetValueAsync(
+        [FromMultipartJson] SetSecretValueRequest request,
+        [FromServices] SetSecretValue.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await handler.HandleAsync(
+            request with
+            {
+                Files = await GetFilesAsync(cancellationToken),
+            },
+            cancellationToken
+        );
+    }
+
+    /// <summary>
+    /// Moves a secret to another folder, renames it, or both.
+    /// </summary>
+    [HttpPost("{uid:guid}/Move")]
+    public async Task MoveAsync(
+        [FromRoute] Guid uid,
+        [FromBody] MoveSecretRequest request,
+        [FromServices] MoveSecret.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        if (uid != request.Uid)
+        {
+            throw ApiException.BadRequest();
+        }
+
+        await handler.HandleAsync(request, cancellationToken);
+    }
+
     [HttpPut("{uid:guid}")]
     public async Task UpdateAsync(
         [FromRoute] Guid uid,

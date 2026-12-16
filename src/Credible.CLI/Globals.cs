@@ -14,6 +14,8 @@ public static class Globals
 {
     public static class Commands
     {
+        public const string Create = "create";
+        public const string Delete = "delete";
         public const string Environment = "environment";
         public const string EnvironmentAlias = "env";
         public const string Export = "export";
@@ -24,16 +26,21 @@ public static class Globals
         public const string Login = "login";
         public const string Logout = "logout";
         public const string ListAlias = "ls";
+        public const string Move = "move";
         public const string Pull = "pull";
+        public const string Rename = "rename";
+        public const string Revoke = "revoke";
         public const string Run = "run";
         public const string Search = "search";
         public const string Secret = "secret";
         public const string SecretVersions = "versions";
+        public const string Set = "set";
         public const string SecretAlias = "s";
         public const string TestConnection = "test-connection";
         public const string TestConnectionAlias = "tc";
         public const string Transform = "transform";
         public const string TransformAlias = "t";
+        public const string Unrevoke = "unrevoke";
         public const string Update = "update";
         public const string Whoami = "whoami";
     }
@@ -55,6 +62,12 @@ public static class Globals
         public const int FolderNotFound = 31;
         public const int SecretRevoked = 32;
         public const int SecretExpired = 33;
+
+        /// <summary>
+        /// A change that conflicts with what's there: a name that's taken, a secret of the other kind, a folder that
+        /// isn't empty, or a value that's already (or isn't) revoked.
+        /// </summary>
+        public const int Conflict = 34;
 
         /// <summary>
         /// <c>update --check</c>: a newer release of the CLI is available.
