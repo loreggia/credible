@@ -29,6 +29,18 @@ public class SecretsListTest : UiTest
     }
 
     [Test]
+    public async Task NotAccessible_ShowsAMessage_WithoutLoadingTheFolder()
+    {
+        var component = Render<SecretsList>(p =>
+            p.Add(x => x.FolderUid, Guid.NewGuid()).Add(x => x.IsAccessible, false)
+        );
+
+        await Assert.That(component.Markup).Contains("You don't have access to this folder's secrets and transforms.");
+        await Assert.That(component.FindAll("fluent-data-grid")).IsEmpty();
+        await Assert.That(_handler.Paths).DoesNotContain(p => p.Contains("/Folders/"));
+    }
+
+    [Test]
     public async Task OpenItem_OpensItsEditor_Once()
     {
         var item = new FolderItem(Guid.NewGuid(), "", FolderItemType.File);

@@ -22,9 +22,22 @@ public class FolderPathsTests
     }
 
     [Test]
-    public async Task UnreadableParent_IsShownAsPlaceholder()
+    public async Task Accessible_LeavesOutParentsWithoutPermission()
     {
-        // the client can read Grand (granted directly) but not its parents
+        var root = Root with { Permission = PermissionLevel.None };
+        var paths = new FolderPaths([GrandChild, root, Child]);
+
+        await Assert.That(paths.GetPath(GrandChild.Uid)).IsEqualTo("Root/Child/Grand");
+        await Assert.That(paths.IsAccessible(root.Uid)).IsFalse();
+        await Assert
+            .That(string.Join(", ", paths.Accessible.Select(p => p.Path)))
+            .IsEqualTo("Root/Child, Root/Child/Grand");
+    }
+
+    [Test]
+    public async Task MissingParent_IsShownAsPlaceholder()
+    {
+        // a server that doesn't list the parents of the folders the client can access
         var paths = new FolderPaths([GrandChild]);
 
         await Assert.That(paths.GetPath(GrandChild.Uid)).IsEqualTo($"{FolderPaths.UnknownParent}/Grand");

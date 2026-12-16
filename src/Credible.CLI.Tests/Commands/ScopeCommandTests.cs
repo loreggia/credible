@@ -229,6 +229,59 @@ public class ScopeCommandTests
     }
 
     [Test]
+    public async Task FolderList_ScopeUnderUnreadableParent_ListsTheAccessibleFolders()
+    {
+        // the client can read App/Backend, App itself only as its parent
+        var app = _host.Api.AddParentFolder("App");
+        var backend = _host.Api.AddFolder("Backend", app);
+        _host.Api.AddFolder("Deep", backend);
+        _host.Configuration[ScopeOptions.Variable] = "App";
+
+        var exitCode = await _host.RunAsync("folder", "list");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("Backend\nBackend/Deep\n");
+    }
+
+    [Test]
+    public async Task SecretList_ScopeUnderUnreadableParent_ListsItsSecrets()
+    {
+        var app = _host.Api.AddParentFolder("App");
+        _host.Api.AddFolder("Backend", app, "Db");
+        _host.Configuration[ScopeOptions.Variable] = "App/Backend";
+
+        var exitCode = await _host.RunAsync("secret", "list");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("Db\n");
+    }
+
+    [Test]
+    public async Task SecretList_ScopeIsUnreadableParent_ListsTheAccessibleSubfolders()
+    {
+        var app = _host.Api.AddParentFolder("App");
+        _host.Api.AddFolder("Backend", app, "Db");
+        _host.Configuration[ScopeOptions.Variable] = "App";
+
+        var exitCode = await _host.RunAsync("secret", "list");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.Success);
+        await Assert.That(_host.Stdout).IsEqualTo("Backend/Db\n");
+    }
+
+    [Test]
+    public async Task SecretList_FolderIsUnreadableParent_IsPermissionDenied()
+    {
+        var app = _host.Api.AddParentFolder("App");
+        _host.Api.AddFolder("Backend", app, "Db");
+
+        var exitCode = await _host.RunAsync("secret", "list", "--folder", "App");
+
+        await Assert.That(exitCode).IsEqualTo(Globals.ExitCodes.PermissionDenied);
+        await Assert.That(_host.Stdout).IsEmpty();
+    }
+
+    [Test]
     public async Task TransformList_IsScoped_Relative()
     {
         _host.Api.Transforms["App/settings"] = new ExecuteTransformResponse(true, "");

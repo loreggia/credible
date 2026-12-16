@@ -105,8 +105,10 @@ credible transform list [--folder <path>]
 ```
 
 Write one path per line, e.g. `Apps/Web/ConnectionString`, which can be passed to `secret get --secret` or
-`transform -t`. Only the folders, secrets and transforms the client can read are listed. `--folder` lists only those
-of a folder, e.g. `Parent/Child` (for transforms, also those of its subfolders).
+`transform -t`. Only the folders, secrets and transforms the client can read are listed, with their full paths, even
+when the client can't read a parent folder. `--folder` lists only those of a folder, e.g. `Parent/Child` (for
+transforms, also those of its subfolders); `secret list --folder` with a folder the client sees only as a parent exits
+with [exit code 12](./exit-codes) (permission denied).
 
 With a [scope](./manifest#scope), they list the scope's folder and its subfolders, with paths relative to it.
 `--folder` is relative to the scope as well; `--folder /Other` lists `Other` from the root, with absolute paths

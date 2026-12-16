@@ -30,6 +30,13 @@ public partial class SecretsList : IAsyncDisposable
     [Parameter]
     public Guid? FolderUid { get; set; }
 
+    /// <summary>
+    /// Whether the folder's contents can be shown: false for a folder that's listed only as the parent of one the
+    /// user has a permission on.
+    /// </summary>
+    [Parameter]
+    public bool IsAccessible { get; set; } = true;
+
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
 
@@ -283,8 +290,8 @@ public partial class SecretsList : IAsyncDisposable
 
     private async Task RefreshAsync()
     {
-        // the grid isn't rendered while no folder is selected
-        if (_grid != null)
+        // the grid isn't rendered while no folder is selected, or one without access
+        if (_grid != null && IsAccessible)
         {
             await _grid.RefreshDataAsync();
         }
