@@ -269,14 +269,15 @@ jobs:
           tar -xzf dist/credible-cli-linux-x64.tar.gz -C image/amd64
           tar -xzf dist/credible-cli-linux-arm64.tar.gz -C image/arm64
 
-      - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v4.4.1
-
+      # Log in first: setup-buildx pulls the BuildKit image from Docker Hub, and anonymous pulls can be refused
       - name: Docker login
         uses: docker/login-action@v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
 
       - name: Publish image
         env:
