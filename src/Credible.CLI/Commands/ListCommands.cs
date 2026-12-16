@@ -136,7 +136,7 @@ public static class ListCommands
 
             await WriteLinesAsync(
                 _environment,
-                folders.All.Where(f => scope.IsInside(f.Path)).Select(f => scope.Relativize(f.Path))
+                folders.Accessible.Where(f => scope.IsInside(f.Path)).Select(f => scope.Relativize(f.Path))
             );
             return Globals.ExitCodes.Success;
         }
@@ -173,7 +173,7 @@ public static class ListCommands
 
             // without --folder: everything readable, or the scope's folder and its subfolders; '--folder /' is the root
             var folderPath = folderOption != null ? scope.Resolve(folderOption) : scope.Folder;
-            var selected = folders.All;
+            var selected = folders.Accessible;
             if (folderPath is { Length: > 0 })
             {
                 if (folders.Find(folderPath) is not { } uid)
@@ -182,11 +182,17 @@ public static class ListCommands
                     return Globals.ExitCodes.FolderNotFound;
                 }
 
+                if (folderOption != null && !folders.IsAccessible(uid))
+                {
+                    _logger.LogError("The folder {folder} can't be read.", folderPath);
+                    return Globals.ExitCodes.PermissionDenied;
+                }
+
                 var path = folders.GetPath(uid);
                 selected =
                     folderOption != null
                         ? [(uid, path)]
-                        : folders.All.Where(f =>
+                        : folders.Accessible.Where(f =>
                             f.Uid == uid || f.Path.StartsWith(path + "/", StringComparison.OrdinalIgnoreCase)
                         );
             }

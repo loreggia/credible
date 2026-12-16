@@ -36,6 +36,13 @@ public partial class FolderTreeView
     [Parameter]
     public EventCallback<Guid?> SelectedFolderIdChanged { get; set; }
 
+    /// <summary>
+    /// Called with whether the selected folder's contents can be shown: false for a folder that's listed only as
+    /// the parent of one the user has a permission on.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> SelectedFolderAccessibleChanged { get; set; }
+
     private IEnumerable<Folder> RootFolders => _items.Where(f => f.Parent == null);
 
     protected override async Task OnInitializedAsync()
@@ -98,8 +105,30 @@ public partial class FolderTreeView
         }
 
         SelectedFolderId = uid;
+        var accessible = IsSelectedAccessible();
+        if (!accessible)
+        {
+            // there's nothing to show but its subfolders
+            _items.First(f => f.Uid == uid).IsExpanded = true;
+        }
+
+        // a folder without access is reported before it's selected and one with access after, so the contents of
+        // neither are loaded while the selection and its access don't match
+        if (!accessible)
+        {
+            await SelectedFolderAccessibleChanged.InvokeAsync(false);
+        }
+
         await SelectedFolderIdChanged.InvokeAsync(uid);
+
+        if (accessible)
+        {
+            await SelectedFolderAccessibleChanged.InvokeAsync(true);
+        }
     }
+
+    private bool IsSelectedAccessible() =>
+        _items.FirstOrDefault(f => f.Uid == SelectedFolderId) is not { IsAccessible: false };
 
     private void CollapseAll()
     {
@@ -156,6 +185,7 @@ public partial class FolderTreeView
                             IconName = folder.Icon,
                             SortOrder = folder.SortOrder,
                             AllowEdit = folder.Permission == PermissionLevel.Write,
+                            IsAccessible = folder.Permission != PermissionLevel.None,
                             IsExpanded = expanded.Contains(folder.Uid),
                         }
                     );
@@ -172,6 +202,7 @@ public partial class FolderTreeView
 
                 // the selected folder is shown, e.g. when it's opened from a link
                 ExpandSelected();
+                await SelectedFolderAccessibleChanged.InvokeAsync(IsSelectedAccessible());
             }
         }
         catch (AccessTokenNotAvailableException ex)

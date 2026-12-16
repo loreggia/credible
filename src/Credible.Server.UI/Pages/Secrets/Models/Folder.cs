@@ -6,6 +6,12 @@ namespace Credible.Server.UI.Pages.Secrets.Models;
 public class Folder
 {
     public bool AllowEdit { get; set; }
+
+    /// <summary>
+    /// Whether the user has a permission on the folder. A folder without one is listed only as the parent of one
+    /// with: its name and place are shown, not its contents.
+    /// </summary>
+    public bool IsAccessible { get; set; } = true;
     public List<Folder> Children { get; } = [];
     public string? IconName { get; set; }
     public bool IsExpanded { get; set; }

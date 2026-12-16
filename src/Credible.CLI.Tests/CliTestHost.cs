@@ -234,6 +234,16 @@ public sealed class CliTestHost : IDisposable
             return folder;
         }
 
+        /// <summary>
+        /// Adds a folder the client sees only as the parent of one it can access (no permission, no contents).
+        /// </summary>
+        public FolderListItem AddParentFolder(string name, FolderListItem? parent = null)
+        {
+            var folder = new FolderListItem(Guid.NewGuid(), name, parent?.Uid, null, 0, PermissionLevel.None);
+            Folders.Add(folder);
+            return folder;
+        }
+
         public List<ExecuteTransformRequest> TransformRequests { get; } = [];
 
         /// <summary>

@@ -34,6 +34,11 @@ release.
 - Admin UI: the audit log and the recent changes on the home page show the email of the user or the name of the client
   that made a change instead of its ID (still in the tooltip, and shown when the user or client no longer exists), and
   the audit log's search finds entries by these names too.
+- The folder list (`GET api/v1/Folders`) also returns the parent folders of the folders the caller has a permission on,
+  with the permission `None`: their names and places in the tree are visible, their contents aren't. The admin UI
+  shows a subfolder under its parent (dimmed, without actions) instead of at the top level, and the CLI's `list`
+  commands print full paths instead of `…/Backend`, so a `scope` or `--folder` under a parent the client can't read
+  works.
 
 ### Fixed
 

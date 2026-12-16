@@ -1,4 +1,5 @@
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Permissions;
 
 namespace Credible.CLI.Commands;
 
@@ -8,11 +9,13 @@ namespace Credible.CLI.Commands;
 public sealed class FolderPaths
 {
     /// <summary>
-    /// Stands for a parent folder the client can't read (permissions on a subfolder don't extend to its parents).
+    /// Stands for a parent folder missing from the list. The server lists the parents of the folders the client can
+    /// access, so this is only a fallback.
     /// </summary>
     public const string UnknownParent = "…";
 
     private readonly Dictionary<Guid, string> _paths = new();
+    private readonly HashSet<Guid> _accessible = new();
 
     public FolderPaths(IReadOnlyCollection<FolderListItem> folders)
     {
@@ -21,6 +24,10 @@ public sealed class FolderPaths
         foreach (var folder in folders)
         {
             _paths[folder.Uid] = BuildPath(folder, byUid);
+            if (folder.Permission != PermissionLevel.None)
+            {
+                _accessible.Add(folder.Uid);
+            }
         }
     }
 
@@ -29,6 +36,18 @@ public sealed class FolderPaths
     /// </summary>
     public IEnumerable<(Guid Uid, string Path)> All =>
         _paths.Select(p => (p.Key, p.Value)).OrderBy(p => p.Value, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The folders the client has a permission on, with their paths, sorted by path. The others are listed by the
+    /// server only as parents of these, so their paths are known but not their contents.
+    /// </summary>
+    public IEnumerable<(Guid Uid, string Path)> Accessible => All.Where(f => _accessible.Contains(f.Uid));
+
+    /// <summary>
+    /// Whether the client has a permission on the folder, rather than only seeing it as a parent of one.
+    /// </summary>
+    /// <param name="uid">The folder.</param>
+    public bool IsAccessible(Guid uid) => _accessible.Contains(uid);
 
     public string GetPath(Guid uid) => _paths[uid];
 

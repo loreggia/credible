@@ -14,6 +14,11 @@ A permission counts for the folder and all its subfolders. Permissions add up: t
 own permissions, those of its parents and those of the user's groups counts. There's no way to take away in a
 subfolder what a parent folder grants.
 
+A permission on a subfolder makes the names of its parent folders visible, not their contents: with Read on
+`MyApp/Backend` only, the folder tree (and the CLI's paths) show `MyApp` as its parent, but its secrets, transforms and
+other subfolders stay hidden, and the search doesn't find it. In the admin UI such a parent is dimmed and has no
+actions.
+
 Creating a root folder needs Write on the Folders area (see [Roles](#roles)); its creator gets Write on it. A subfolder
 needs Write on its parent. Administrators have Write on every folder.
 
