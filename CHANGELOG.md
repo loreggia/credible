@@ -11,7 +11,9 @@ release.
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-16
+## [0.5.1] - 2026-12-16
+
+The release of 0.5.0, which didn't complete.
 
 ### Added
 
@@ -64,6 +66,11 @@ release.
   couldn't change.
 - A TeamCity federated credential's subject must have whole internal IDs or `*` between its colons, so that a `*`
   can't match other projects' or personal builds' IDs.
+
+## [0.5.0] - 2026-12-16
+
+Not released completely: Docker Hub refused the build of the CLI image, so only the server image was published, without
+a GitHub release, CLI image or documentation update. Its changes are released as 0.5.1.
 
 ## [0.4.0] - 2026-12-16
 
@@ -258,7 +265,8 @@ The first versioned release.
 - The password of a new admin user isn't logged.
 - The CLI has no committed client credentials, and its `appsettings.json` is optional.
 
-[Unreleased]: https://github.com/loreggia/credible/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/loreggia/credible/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/loreggia/credible/compare/v0.4.0...v0.5.1
 [0.5.0]: https://github.com/loreggia/credible/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/loreggia/credible/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/loreggia/credible/compare/v0.2.4...v0.3.0
