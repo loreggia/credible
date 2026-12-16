@@ -14,7 +14,10 @@
         <ChildContent>
             <PropertyColumn Title="Date" Property="@(a => a.Date)" Format="yyyy-MM-dd HH:mm:ss.fff" Sortable="false" />
             <PropertyColumn Title="Type" Property="@(a => a.Type)" Sortable="false" />
-            <PropertyColumn Title="User ID" Property="@(a => a.UserId)" Sortable="false" />
+            @* the name of the user or client, or its ID if it no longer exists; the ID is in the tooltip *@
+            <TemplateColumn Title="User">
+                <span title="@context.UserId">@(context.UserName ?? context.UserId)</span>
+            </TemplateColumn>
             <PropertyColumn Title="Table" Property="@(a => a.Table)" Sortable="false" />
         </ChildContent>
         <RowDetails>

@@ -11,6 +11,23 @@ release.
 
 ## [Unreleased]
 
+### Changed
+
+- Admin UI: folders in the secrets page's tree are moved by dragging the grab handle shown before their edit button
+  when the row is hovered, no longer by dragging the name, so the name only selects the folder.
+- Admin UI: the secrets page's **Create Secret** button is a split button, with **Upload File** and **Create Transform**
+  in its menu.
+- Admin UI: the menu's **Security** pages are listed under a section header instead of a collapsible group, each with
+  its own icon.
+- Admin UI: the audit log and the recent changes on the home page show the email of the user or the name of the client
+  that made a change instead of its ID (still in the tooltip, and shown when the user or client no longer exists), and
+  the audit log's search finds entries by these names too.
+
+### Fixed
+
+- Admin UI: the toolbars above the lists wrap when they're narrow, and the secrets list scrolls sideways when the
+  folder tree is widened, so no controls or columns are cut off.
+
 ## [0.4.0] - 2026-12-16
 
 ### Added

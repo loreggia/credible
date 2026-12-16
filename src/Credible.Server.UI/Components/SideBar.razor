@@ -13,31 +13,42 @@
         </FluentNavItem>
         @if (HasSecurityItems)
         {
-            <FluentNavCategory Title="Security" Expanded="true" IconRest="@(new Icons.Regular.Size20.Shield())" IconActive="@(new Icons.Filled.Size20.Shield())">
-                @if (_permissions.CanRead(PermissionArea.Clients))
-                {
-                    <FluentNavItem Href="/clients">Clients</FluentNavItem>
-                }
-                @if (_permissions.CanRead(PermissionArea.Users))
-                {
-                    <FluentNavItem Href="/users">Users</FluentNavItem>
-                }
-                @if (_permissions.CanRead(PermissionArea.UserGroups))
-                {
-                    <FluentNavItem Href="/usergroups">User Groups</FluentNavItem>
-                }
-                @if (_permissions.IsAdmin)
-                {
-                    <FluentNavItem Href="/roles">Roles</FluentNavItem>
-                }
-                @if (_permissions.CanRead(PermissionArea.Audit))
-                {
-                    <FluentNavItem Href="/audit">Audit</FluentNavItem>
-                }
-            </FluentNavCategory>
+            <FluentNavSectionHeader Title="Security" />
+        }
+        @if (_permissions.CanRead(PermissionArea.Clients))
+        {
+            <FluentNavItem Href="/clients" IconRest="@(new Icons.Regular.Size20.PlugConnected())" IconActive="@(new Icons.Filled.Size20.PlugConnected())">
+                Clients
+            </FluentNavItem>
+        }
+        @if (_permissions.CanRead(PermissionArea.Users))
+        {
+            <FluentNavItem Href="/users" IconRest="@(new Icons.Regular.Size20.Person())" IconActive="@(new Icons.Filled.Size20.Person())">
+                Users
+            </FluentNavItem>
+        }
+        @if (_permissions.CanRead(PermissionArea.UserGroups))
+        {
+            <FluentNavItem Href="/usergroups" IconRest="@(new Icons.Regular.Size20.People())" IconActive="@(new Icons.Filled.Size20.People())">
+                User Groups
+            </FluentNavItem>
         }
         @if (_permissions.IsAdmin)
         {
+            <FluentNavItem Href="/roles" IconRest="@(new Icons.Regular.Size20.PersonKey())" IconActive="@(new Icons.Filled.Size20.PersonKey())">
+                Roles
+            </FluentNavItem>
+        }
+        @if (_permissions.CanRead(PermissionArea.Audit))
+        {
+            <FluentNavItem Href="/audit" IconRest="@(new Icons.Regular.Size20.History())" IconActive="@(new Icons.Filled.Size20.History())">
+                Audit
+            </FluentNavItem>
+        }
+        @if (_permissions.IsAdmin)
+        {
+            @* ends the Security section *@
+            <FluentDivider />
             <FluentNavItem Href="/settings" IconRest="@(new Icons.Regular.Size20.Settings())" IconActive="@(new Icons.Filled.Size20.Settings())">
                 Settings
             </FluentNavItem>
