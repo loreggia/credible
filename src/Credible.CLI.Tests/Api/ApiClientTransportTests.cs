@@ -1,8 +1,11 @@
 using System.Net;
 using System.Text;
+using System.Text.Json.Nodes;
 using Credible.CLI.Api;
 using Credible.CLI.Infrastructure;
+using Credible.Shared.Models.Secrets;
 using Credible.Shared.Models.Transforms;
+using Credible.Shared.Transport;
 using Credible.Tests.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -59,6 +62,60 @@ public sealed class ApiClientTransportTests : IDisposable
         var call = _server.Calls.Single();
         await Assert.That(call.Ticket).IsEqualTo("ticket-1");
         await Assert.That(call.Request.Headers.Authorization!.Parameter).IsEqualTo("token");
+    }
+
+    [Test]
+    public async Task SetSecretValue_SealsTheValueAndTheFile()
+    {
+        var parts = new Dictionary<string, (string? ContentType, byte[] Content)>();
+        byte[]? sessionKey = null;
+        _server.Respond = (request, key) =>
+        {
+            // the request as sent: the handler gives the caller its own content back afterwards
+            sessionKey = key;
+            foreach (var part in (MultipartFormDataContent)request.Content!)
+            {
+                parts[part.Headers.ContentDisposition!.Name!.Trim('"')] = (
+                    part.Headers.ContentType?.MediaType,
+                    part.ReadAsByteArrayAsync().GetAwaiter().GetResult()
+                );
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    $$"""{"uid":"{{Guid.NewGuid()}}","name":"Db","version":2,"created":false}""",
+                    Encoding.UTF8,
+                    "application/json"
+                ),
+            };
+        };
+
+        var response = await Api.SetSecretValueAsync(
+            new SetSecretValueRequest("Apps/Db", "p@ssw0rd", "staging"),
+            new SecretFileUpload("cert.pem", "application/x-pem-file", "-----BEGIN"u8.ToArray())
+        );
+
+        await Assert.That(response.Version).IsEqualTo(2);
+        var json = JsonNode.Parse(parts["request"].Content)!;
+        await Assert.That(json["path"]!.GetValue<string>()).IsEqualTo("Apps/Db");
+        await Assert.That(json["environment"]!.GetValue<string>()).IsEqualTo("staging");
+        var sealedValue = TransportJson.GetSealedValue(json["value"]!.AsObject())!;
+        await Assert
+            .That(
+                Encoding.UTF8.GetString(
+                    TransportCrypto.Open(sessionKey!, Convert.FromBase64String(sealedValue), TransportDirection.Request)
+                )
+            )
+            .IsEqualTo("p@ssw0rd");
+
+        var (contentType, file) = parts[SecretFileParts.Default];
+        await Assert.That(contentType).IsEqualTo(TransportProtocol.SealedContentType);
+        var (fileType, content) = TransportProtocol.UnpackFile(
+            TransportCrypto.Open(sessionKey!, file, TransportDirection.Request)
+        );
+        await Assert.That(fileType).IsEqualTo("application/x-pem-file");
+        await Assert.That(Encoding.UTF8.GetString(content)).IsEqualTo("-----BEGIN");
     }
 
     [Test]

@@ -243,12 +243,12 @@ public class Program
         services.AddSingleton<ITransportSessionProvider>(sp => new HandshakeTransportSessionProvider(() =>
             sp.GetRequiredService<IHttpClientFactory>().CreateClient(TransportClientName)
         ));
-        services.AddTransient<TransportHandler>();
+        services.AddTransient<CliTransportHandler>();
         services
             .AddHttpClient<IApiClient, ApiClient>()
             .UseServerUrl()
             .AddHttpMessageHandler<AuthenticatedMessageHandler>()
-            .AddHttpMessageHandler<TransportHandler>();
+            .AddHttpMessageHandler<CliTransportHandler>();
 
         services.AddSingleton<ICliEnvironment, CliEnvironment>();
 
@@ -270,6 +270,16 @@ public class Program
         services.AddSingleton<GetSecretCommand.GetSecretAction>();
         services.AddSingleton<GetSecretFileCommand.GetSecretFileAction>();
         services.AddSingleton<SecretVersionsCommand.SecretVersionsAction>();
+        services.AddSingleton<SetSecretCommand.SetSecretAction>();
+        services.AddSingleton<SecretChangeCommands.DeleteSecretAction>();
+        services.AddSingleton<SecretChangeCommands.RevokeSecretAction>();
+        services.AddSingleton<SecretChangeCommands.UnrevokeSecretAction>();
+        services.AddSingleton<SecretChangeCommands.RenameSecretAction>();
+        services.AddSingleton<SecretChangeCommands.MoveSecretAction>();
+        services.AddSingleton<FolderChangeCommands.CreateFolderAction>();
+        services.AddSingleton<FolderChangeCommands.DeleteFolderAction>();
+        services.AddSingleton<FolderChangeCommands.RenameFolderAction>();
+        services.AddSingleton<FolderChangeCommands.MoveFolderAction>();
         services.AddSingleton<TestConnectionCommand.TestConnectionAction>();
         services.AddSingleton<LoginCommand.LoginAction>();
         services.AddSingleton<LogoutCommand.LogoutAction>();

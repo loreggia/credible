@@ -128,7 +128,7 @@ public class SecretRevocationTest : FeatureTest
     }
 
     [Test]
-    public async Task Revoke_Twice_IsABadRequest()
+    public async Task Revoke_Twice_IsAConflict()
     {
         var uid = await CreateAsync("default");
         await Revoke.HandleAsync(new RevokeSecretValueRequest(uid));
@@ -137,7 +137,7 @@ public class SecretRevocationTest : FeatureTest
             Revoke.HandleAsync(new RevokeSecretValueRequest(uid))
         );
 
-        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
     }
 
     [Test]

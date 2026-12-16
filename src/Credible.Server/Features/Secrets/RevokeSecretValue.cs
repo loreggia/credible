@@ -54,7 +54,7 @@ public static class RevokeSecretValue
 
             if (value.RevokedAt != null)
             {
-                throw ApiException.BadRequest("The value is already revoked.");
+                throw ApiException.Conflict("The value is already revoked.");
             }
 
             var revokedAt = DateTimeOffset.UtcNow;
@@ -120,7 +120,7 @@ public static class UnrevokeSecretValue
 
             if (value.RevokedAt == null)
             {
-                throw ApiException.BadRequest("The value isn't revoked.");
+                throw ApiException.Conflict("The value isn't revoked.");
             }
 
             SecretRevocations.Clear(value);

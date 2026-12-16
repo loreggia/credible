@@ -157,6 +157,107 @@ public class ApiClient : IApiClient
             )
         ).Items;
 
+    public async Task<SetSecretValueResponse> SetSecretValueAsync(
+        SetSecretValueRequest request,
+        SecretFileUpload? file,
+        CancellationToken ct = default
+    )
+    {
+        using var content = new MultipartFormDataContent();
+        content.Add(
+            SensitiveJsonContent.Create(request, GeneratedJsonContext.Default.SetSecretValueRequest, "value"),
+            "request"
+        );
+        if (file != null)
+        {
+            var fileContent = new ByteArrayContent(file.Content);
+            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(file.ContentType);
+            content.Add(fileContent, SecretFileParts.Default, file.FileName);
+        }
+
+        using var response = await _httpClient.PutAsync("/api/v1/Secrets/Value", content, ct);
+        return await ReadAsync(response, GeneratedJsonContext.Default.SetSecretValueResponse, ct);
+    }
+
+    public async Task DeleteSecretAsync(Guid secretUid, CancellationToken ct = default)
+    {
+        using var response = await _httpClient.DeleteAsync($"/api/v1/Secrets/{secretUid}", ct);
+        await EnsureSuccessAsync(response, ct);
+    }
+
+    public async Task MoveSecretAsync(MoveSecretRequest request, CancellationToken ct = default)
+    {
+        using var response = await _httpClient.PostAsJsonAsync(
+            $"/api/v1/Secrets/{request.Uid}/Move",
+            request,
+            GeneratedJsonContext.Default.MoveSecretRequest,
+            ct
+        );
+        await EnsureSuccessAsync(response, ct);
+    }
+
+    public async Task RevokeSecretAsync(RevokeSecretValueRequest request, CancellationToken ct = default)
+    {
+        using var response = await _httpClient.PostAsJsonAsync(
+            $"/api/v1/Secrets/{request.SecretUid}/Revoke",
+            request,
+            GeneratedJsonContext.Default.RevokeSecretValueRequest,
+            ct
+        );
+        await EnsureSuccessAsync(response, ct);
+    }
+
+    public async Task UnrevokeSecretAsync(UnrevokeSecretValueRequest request, CancellationToken ct = default)
+    {
+        using var response = await _httpClient.PostAsJsonAsync(
+            $"/api/v1/Secrets/{request.SecretUid}/Unrevoke",
+            request,
+            GeneratedJsonContext.Default.UnrevokeSecretValueRequest,
+            ct
+        );
+        await EnsureSuccessAsync(response, ct);
+    }
+
+    public async Task<CreateFolderResponse> CreateFolderAsync(
+        CreateFolderRequest request,
+        CancellationToken ct = default
+    )
+    {
+        using var response = await _httpClient.PostAsJsonAsync(
+            "/api/v1/Folders",
+            request,
+            GeneratedJsonContext.Default.CreateFolderRequest,
+            ct
+        );
+        return await ReadAsync(response, GeneratedJsonContext.Default.CreateFolderResponse, ct);
+    }
+
+    public async Task UpdateFolderAsync(UpdateFolderRequest request, CancellationToken ct = default)
+    {
+        using var response = await _httpClient.PutAsJsonAsync(
+            $"/api/v1/Folders/{request.Uid}",
+            request,
+            GeneratedJsonContext.Default.UpdateFolderRequest,
+            ct
+        );
+        await EnsureSuccessAsync(response, ct);
+    }
+
+    public async Task DeleteFolderAsync(Guid folderUid, CancellationToken ct = default)
+    {
+        using var response = await _httpClient.DeleteAsync($"/api/v1/Folders/{folderUid}", ct);
+        await EnsureSuccessAsync(response, ct);
+    }
+
+    public async Task<long> CountFolderItemsAsync(Guid folderUid, CancellationToken ct = default) =>
+        (
+            await GetAsync(
+                $"/api/v1/Folders/Items?FolderUid={folderUid}&PageIndex=0&PageSize=1",
+                GeneratedJsonContext.Default.ListResponseFolderItem,
+                ct
+            )
+        ).TotalCount;
+
     public Task<bool> TestConnectionAsync(CancellationToken ct = default) =>
         GetAsync("/api/v1/Connection/Api", GeneratedJsonContext.Default.Boolean, ct);
 

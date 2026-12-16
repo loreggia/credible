@@ -149,7 +149,7 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
             Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "TEST", null, null, 1))
         );
 
-        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
         await Assert.That(exception.Message).IsEqualTo("A folder named 'TEST' already exists here.");
         DbContext.ChangeTracker.Clear();
         var entity = await DbContext.Folders.FindByUidAsync(folder.Uid);
@@ -183,7 +183,7 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
                 Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Db", parent2.Uid, null, 0))
             )
             .And.HasProperty(x => x.StatusCode)
-            .IsEqualTo(HttpStatusCode.BadRequest);
+            .IsEqualTo(HttpStatusCode.Conflict);
 
         DbContext.ChangeTracker.Clear();
         var entity = await DbContext.Folders.Include(f => f.Parent).FindByUidAsync(folder.Uid);
@@ -201,5 +201,42 @@ public class UpdateFolderTest : FeatureTest<UpdateFolder.Handler>
         await Assert.ThrowsAsync<ValidationException>(() =>
             Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, name, null, null, 0))
         );
+    }
+
+    [Test]
+    public async Task Move_NeedsWriteOnTheNewParent_OrOnTheFoldersAreaForTheTop()
+    {
+        var create = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
+        var parent = await create.HandleAsync(new CreateFolderRequest("Parent", null, null));
+        var other = await create.HandleAsync(new CreateFolderRequest("Other", null, null));
+        var folder = await create.HandleAsync(new CreateFolderRequest("Folder", parent.Uid, null));
+
+        // Write on the folder only
+        var userUid = Guid.NewGuid();
+        await ServiceProvider
+            .GetRequiredService<UpdatePermissions.Handler>()
+            .HandleAsync(
+                new UpdateFolderPermissionsRequest(
+                    folder.Uid,
+                    [new PermissionUpdateItem(null, userUid, PermissionType.User, PermissionLevel.Write)]
+                )
+            );
+        UseNormalUser(userUid);
+
+        await Assert
+            .ThrowsAsync<ApiException>(() =>
+                Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Folder", other.Uid, null, 0))
+            )
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.Forbidden);
+        await Assert
+            .ThrowsAsync<ApiException>(() =>
+                Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Folder", null, null, 0))
+            )
+            .And.HasProperty(ex => ex.StatusCode)
+            .IsEqualTo(HttpStatusCode.Forbidden);
+
+        // renaming in place needs Write on the folder only
+        await Handler.HandleAsync(new UpdateFolderRequest(folder.Uid, "Renamed", parent.Uid, null, 0));
     }
 }

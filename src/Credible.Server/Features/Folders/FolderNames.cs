@@ -56,7 +56,7 @@ public static class FolderNames
             )
         )
         {
-            throw ApiException.BadRequest($"A folder named '{name}' already exists here.");
+            throw ApiException.Conflict($"A folder named '{name}' already exists here.");
         }
     }
 }

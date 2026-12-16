@@ -12,5 +12,11 @@ public class SecretCommand : Command
         Add(new GetSecretFileCommand(serviceProvider));
         Add(new SecretVersionsCommand(serviceProvider));
         Add(ListCommands.Secrets(serviceProvider));
+        Add(new SetSecretCommand(serviceProvider));
+        Add(SecretChangeCommands.Delete(serviceProvider));
+        Add(SecretChangeCommands.Revoke(serviceProvider));
+        Add(SecretChangeCommands.Unrevoke(serviceProvider));
+        Add(SecretChangeCommands.Rename(serviceProvider));
+        Add(SecretChangeCommands.Move(serviceProvider));
     }
 }

@@ -98,6 +98,42 @@ public interface IApiClient
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>
+    /// Sets one value of a secret by its path, creating the secret if the request allows it.
+    /// </summary>
+    /// <param name="request">The path, the value and how to create a missing secret.</param>
+    /// <param name="file">The file of a file secret, or null for a value.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task<SetSecretValueResponse> SetSecretValueAsync(
+        SetSecretValueRequest request,
+        SecretFileUpload? file,
+        CancellationToken cancellationToken = default
+    );
+
+    Task DeleteSecretAsync(Guid secretUid, CancellationToken cancellationToken = default);
+
+    Task MoveSecretAsync(MoveSecretRequest request, CancellationToken cancellationToken = default);
+
+    Task RevokeSecretAsync(RevokeSecretValueRequest request, CancellationToken cancellationToken = default);
+
+    Task UnrevokeSecretAsync(UnrevokeSecretValueRequest request, CancellationToken cancellationToken = default);
+
+    Task<CreateFolderResponse> CreateFolderAsync(
+        CreateFolderRequest request,
+        CancellationToken cancellationToken = default
+    );
+
+    Task UpdateFolderAsync(UpdateFolderRequest request, CancellationToken cancellationToken = default);
+
+    Task DeleteFolderAsync(Guid folderUid, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Counts the secrets and transforms of a folder (not of its subfolders).
+    /// </summary>
+    /// <param name="folderUid">The folder.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task<long> CountFolderItemsAsync(Guid folderUid, CancellationToken cancellationToken = default);
+
     Task<bool> TestConnectionAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -105,3 +141,11 @@ public interface IApiClient
     /// </summary>
     Task<ConnectionIdentityResponse> GetIdentityAsync(CancellationToken cancellationToken = default);
 }
+
+/// <summary>
+/// A file to upload as the value of a file secret.
+/// </summary>
+/// <param name="FileName">The file's name, without a path.</param>
+/// <param name="ContentType">The file's content type.</param>
+/// <param name="Content">The file's content.</param>
+public sealed record SecretFileUpload(string FileName, string ContentType, byte[] Content);

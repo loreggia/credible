@@ -9,7 +9,7 @@ public sealed class EnvironmentOption : Option<string?>
         : base(Globals.GlobalOptions.Environment, Globals.GlobalOptions.EnvironmentAlias)
     {
         Description =
-            "The environment to read secret values for, e.g. 'staging' (overrides the value from appsettings.json "
+            "The environment to read or set secret values for, e.g. 'staging' (overrides the value from appsettings.json "
             + $"and {EnvironmentOptions.Variable}) [default: the default values]";
         Arity = ArgumentArity.ZeroOrOne;
         Recursive = true;

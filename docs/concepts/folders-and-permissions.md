@@ -20,7 +20,8 @@ other subfolders stay hidden, and the search doesn't find it. In the admin UI su
 actions.
 
 Creating a root folder needs Write on the Folders area (see [Roles](#roles)); its creator gets Write on it. A subfolder
-needs Write on its parent. Administrators have Write on every folder.
+needs Write on its parent. Moving a folder needs Write on it and where it goes: on the new parent, or on the Folders
+area for the top level; moving a secret needs Write on both folders. Administrators have Write on every folder.
 
 ### Limited to environments
 

@@ -116,7 +116,7 @@ public class UpdateSecretTest : FeatureTest<UpdateSecret.Handler>
         await Assert
             .ThrowsAsync<ApiException>(() => Handler.HandleAsync(new UpdateSecretRequest(uid, "DB", "value")))
             .And.HasProperty(x => x.StatusCode)
-            .IsEqualTo(HttpStatusCode.BadRequest);
+            .IsEqualTo(HttpStatusCode.Conflict);
 
         // changing the case of its own name is fine
         await Handler.HandleAsync(new UpdateSecretRequest(uid, "OTHER", "value"));

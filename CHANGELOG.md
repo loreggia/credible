@@ -22,6 +22,14 @@ release.
   to (`Db` for `MyApp/Db`; `/Shared/Key` stays absolute). The scope applies to the paths on the command line too
   (`--env`, `--secret`, `--transform`) and to the `list` commands, which list the scope's folder with relative paths.
   `--scope` and `CREDIBLE_SCOPE` override it; `--scope /` turns it off.
+- CLI: commands that change secrets and folders, e.g. to store a generated credential or rotate a value from a
+  pipeline. `secret set` sets a secret's value (with `-e` an environment's override), from `--stdin`, `--value` or a
+  `--file`, with `--expires` (a date or `90d`), creating the secret (`--no-create` to only update it) and with
+  `--create-folders` its folders; a value that's set replaces a revoked one. `secret delete`, `revoke`, `unrevoke`,
+  `rename` and `move`, and `folder create` (`--parents`), `delete` (`--recursive`), `rename` and `move`. Deleting asks
+  for confirmation on a terminal and needs `--yes` elsewhere. Conflicts exit with the new code 34.
+- API: `PUT api/v1/Secrets/Value` sets one value of a secret by its path, creating the secret (and its folders) if
+  asked to, and `POST api/v1/Secrets/{uid}/Move` moves or renames a secret.
 
 ### Changed
 
@@ -39,6 +47,8 @@ release.
   shows a subfolder under its parent (dimmed, without actions) instead of at the top level, and the CLI's `list`
   commands print full paths instead of `…/Backend`, so a `scope` or `--folder` under a parent the client can't read
   works.
+- API: a name that's taken (secrets, folders) and revoking a revoked value (or undoing a revocation that isn't there)
+  are refused with 409 Conflict instead of 400 Bad Request.
 
 ### Fixed
 
@@ -47,6 +57,9 @@ release.
 
 ### Security
 
+- Moving a folder needs Write on its new parent, or on the Folders area to move it to the top level, as creating it
+  there would; Write on the folder itself was enough before, so a folder could be moved under a parent the user
+  couldn't change.
 - A TeamCity federated credential's subject must have whole internal IDs or `*` between its colons, so that a `*`
   can't match other projects' or personal builds' IDs.
 
