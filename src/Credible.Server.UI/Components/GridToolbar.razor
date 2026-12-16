@@ -1,26 +1,44 @@
-@* The toolbar above a data grid: actions at the start, a search box at the end. *@
-<FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" Margin="@Margin.Bottom2">
+@* The toolbar above a data grid: actions at the start, filters and a search box at the end. When it's too narrow, the
+   end group wraps to its own line, still at the end, and then its items wrap too. *@
+<FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12px" VerticalGap="8px" Wrap="true" Margin="@Margin.Bottom2">
     @ChildContent
-    <FluentSpacer />
-    @if (SearchValueChanged.HasDelegate)
-    {
-        <FluentTextInput Value="@SearchValue"
-                         ValueChanged="@SearchValueChanged"
-                         Immediate="true"
-                         ImmediateDelay="500"
-                         Placeholder="Search"
-                         AriaLabel="Search">
-            <StartTemplate>
-                <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />
-            </StartTemplate>
-        </FluentTextInput>
-    }
+    <FluentStack VerticalAlignment="VerticalAlignment.Center"
+                 HorizontalAlignment="HorizontalAlignment.End"
+                 HorizontalGap="12px"
+                 VerticalGap="8px"
+                 Wrap="true"
+                 Width="auto"
+                 Style="margin-inline-start: auto;">
+        @Filters
+        @if (SearchValueChanged.HasDelegate)
+        {
+            <FluentTextInput Value="@SearchValue"
+                             ValueChanged="@SearchValueChanged"
+                             Immediate="true"
+                             ImmediateDelay="500"
+                             Placeholder="Search"
+                             AriaLabel="Search">
+                <StartTemplate>
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />
+                </StartTemplate>
+            </FluentTextInput>
+        }
+    </FluentStack>
 </FluentStack>
 
 @code
 {
+    /// <summary>
+    /// The actions, shown at the start.
+    /// </summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// The filters, shown at the end before the search box.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Filters { get; set; }
 
     [Parameter]
     public string? SearchValue { get; set; }

@@ -107,7 +107,7 @@
                                     <td>@entry.Date.ToLocalTime().ToString("g")</td>
                                     <td>@entry.Type</td>
                                     <td>@entry.Table</td>
-                                    <td>@entry.UserId</td>
+                                    <td title="@entry.UserId">@(entry.UserName ?? entry.UserId)</td>
                                 </tr>
                             }
                         </tbody>
