@@ -84,6 +84,55 @@ object Deploy : BuildType({
 Don't put the key itself in the DSL: store it as a secure value in the project's **Versioned Settings** → **Tokens**
 and reference it as `credentialsJSON:<token>`.
 
+## Keyless authentication {#keyless}
+
+Instead of storing a key, a build can authenticate with an OIDC id token from its TeamCity server, see
+[Keyless pipelines](../concepts/federation). TeamCity issues them with JetBrains'
+[OIDC JWT plugin](https://plugins.jetbrains.com/plugin/32840-oidc-jwt/) (TeamCity 2025.11.1 or later): install it and,
+if needed, set it up under **Administration** → **Integrations** → **OIDC Tokens**.
+
+The tokens' issuer is `https://teamcity.example.com/app/oidc-jwt`, with the keys at `/app/oidc-jwt/.well-known/…`. The
+Credible server must reach them over `https`: if it can't reach TeamCity, host the two documents elsewhere and set the
+plugin's **Issuer URL**, as the plugin's documentation describes. Allow the issuer on the Credible server, named
+`TeamCity` so that the admin UI's preset fills it in:
+
+```sh
+Credible__Authentication__FederatedIssuers__TeamCity=https://teamcity.example.com/app/oidc-jwt
+```
+
+A token's subject is the path of internal IDs from the root project down to the build configuration, e.g.
+`_Root:project31:project32:bt32`, and its claims include `project_external_id`, `build_type_external_id`,
+`branch_display_name`, `branch_is_default`, `is_personal` and `agent_pool`. Internal IDs don't change when a project
+or build configuration is renamed or moved; the REST API shows them, e.g.
+`/app/rest/buildTypes/id:MyProject_Deploy?fields=internalId`.
+
+Add a federated credential to the client (**Clients** → **Federated credentials**, preset TeamCity) with the issuer, the
+build configuration's internal ID (subject `*:bt32`) or a project's (`*:project32:*`, its build configurations and
+those of its subprojects), and optionally a branch (a condition on `branch_display_name`).
+
+Then add the build feature **OIDC Token (in build parameters)** to the build configuration, with the parameter
+`env.TEAMCITY_BUILD_OIDC_TOKEN` and the credential's audience, the server's issuer by default (e.g.
+`https://credible.example.com/`); without an audience the token's audience is TeamCity's issuer. Run the CLI with
+`--federated teamcity` and the client's ID, no key:
+
+```kotlin
+params {
+    param("env.Credible__Server__Url", "https://credible.example.com")
+    param("env.Credible__Authentication__ClientId", "3f0c…") // the client's ID, not secret
+    param("env.CREDIBLE_FEDERATED", "teamcity")
+    param("env.CREDIBLE_ENVIRONMENT", "production")
+}
+```
+
+The CLI reads the token from `TEAMCITY_BUILD_OIDC_TOKEN`. The feature issues it when the build starts, valid for the
+build's timeout plus 10 minutes (10 minutes without a timeout): give the build a timeout, and keep it under the
+server's `FederatedTokenMaxLifetime` (24 hours), or the server refuses the token. The plugin's other build feature,
+**OIDC Token (on demand via HTTP request)**, isn't supported by the CLI.
+
+Personal builds (remote runs with local changes) have a subject whose IDs start with `user{id}_`, e.g.
+`user1__Root:user1_project31:user1_project32:user1_bt32`, so they don't match a credential for the build
+configuration. A credential with only claim conditions should add `is_personal` = `false`.
+
 ## Other ways to read secrets
 
 Run one step with the secrets as environment variables, without build parameters:

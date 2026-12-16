@@ -13,8 +13,11 @@ public partial class EditFederatedCredentialDialog
         nameof(FederatedProvider.GitLab),
         nameof(FederatedProvider.AzureDevOps),
         nameof(FederatedProvider.Bitbucket),
+        nameof(FederatedProvider.TeamCity),
         nameof(FederatedProvider.Generic),
     ];
+
+    private static readonly string[] TeamCityScopes = ["Build configuration", "Project"];
 
     private static readonly string[] GitHubKindNames =
     [
@@ -82,6 +85,7 @@ public partial class EditFederatedCredentialDialog
             nameof(FederatedProvider.GitLab) => "GitLab CI/CD",
             nameof(FederatedProvider.AzureDevOps) => "Azure Pipelines",
             nameof(FederatedProvider.Bitbucket) => "Bitbucket Pipelines",
+            nameof(FederatedProvider.TeamCity) => "TeamCity",
             _ => "Other (any OIDC issuer)",
         };
 

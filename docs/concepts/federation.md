@@ -1,7 +1,8 @@
 # Keyless pipelines (federation)
 
-GitHub Actions, GitLab CI, Azure Pipelines and Bitbucket Pipelines give each job a short-lived OpenID Connect **id
-token** that says which repository, branch or environment the job runs for. A [client](./clients) can trust such tokens
+GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines and TeamCity (with JetBrains' OIDC JWT plugin) give
+each job a short-lived OpenID Connect **id token** that says which repository, branch, environment or build
+configuration the job runs for. A [client](./clients) can trust such tokens
 through **federated credentials** (workload identity federation): a job whose id token matches one of them authenticates
 as the client, so the pipeline stores no key that someone has to rotate. Clients keep their [keys](./clients#keys); a
 client can have both.
@@ -43,12 +44,14 @@ the issuer and subject from what you know about the pipeline:
 | GitLab CI           | `https://gitlab.com` or your instance                                                                     | `project_path:acme/web:ref_type:branch:ref:main`                                                       | the job's `id_tokens` `aud`                               |
 | Azure Pipelines     | `https://login.microsoftonline.com/{tenant}/v2.0` (or the older `https://vstoken.dev.azure.com/{org ID}`) | the connection's subject identifier, as shown                                                          | `api://AzureADTokenExchange` (Entra: its ID `fb60f99c-…`) |
 | Bitbucket Pipelines | `https://api.bitbucket.org/2.0/workspaces/{workspace}/pipelines-config/identity/oidc`                     | `{repository UUID}:*` (or `{repository UUID}:{environment UUID}:*`), and the `branchName` claim        | the step's `oidc: audiences`                              |
+| TeamCity            | `https://{server}/app/oidc-jwt` (or the plugin's issuer URL)                                              | `*:{build configuration ID}` or `*:{project ID}:*` (internal IDs), and the `branch_display_name` claim | the build feature's audience                              |
 
 The default audience is the server's issuer, e.g. `https://credible.example.com/` (the dialog shows it); the CLI asks
 GitHub for it unless `--federated-audience` says otherwise. **Other** takes any allowed issuer, audience, subject and
 claim conditions, e.g. for a self-hosted CI system. The guides show the pipeline side:
 [GitHub Actions](../ci-cd/github-actions#keyless), [GitLab CI](../ci-cd/gitlab#keyless) and
-[Azure DevOps](../ci-cd/azure-devops#keyless) and [Bitbucket Pipelines](../ci-cd/bitbucket#keyless).
+[Azure DevOps](../ci-cd/azure-devops#keyless), [Bitbucket Pipelines](../ci-cd/bitbucket#keyless) and
+[TeamCity](../ci-cd/teamcity#keyless).
 
 Managing federated credentials needs Write on Clients, like adding a key.
 
@@ -71,12 +74,14 @@ would give the key to:
   name is taken over), `job_workflow_ref` for a reusable workflow, or GitLab's `ref_protected` = `true`.
 - **Mind what `*` crosses:** it matches any text, including `/` and `:`. `repo:acme*` would also match
   `repo:acme-evil/app`, so the server requires the GitHub owner and the GitLab top-level group to be written out up to
-  the `/` after it (`repo:acme/*` is fine). An Azure Pipelines subject identifier can't have a `*` at all.
+  the `/` after it (`repo:acme/*` is fine). An Azure Pipelines subject identifier can't have a `*` at all, and in a
+  TeamCity subject a `*` must stand for whole IDs between the colons (`*:project32:*`, not `*project32*`).
 - The server also refuses a credential whose subject is only `*` without conditions, a credential with neither a
   subject nor a claim condition, claim conditions of only `*`, and conditions on `iss`, `aud`, `sub`, `exp`, `nbf`,
   `iat` or `jti` (the issuer, audience and subject have their own fields).
 - **Allowed issuers:** only issuers in `Credible:Authentication:FederatedIssuers` can be used; remove the ones you
-  don't use (an empty value disables a default), and add your self-hosted GitLab's URL if you have one.
+  don't use (an empty value disables a default), and add your self-hosted GitLab's or TeamCity's issuer if you have
+  one.
 
 ::: warning Azure DevOps shares its audience with Entra ID
 Azure Pipelines issues tokens only for an Azure Resource Manager service connection with workload identity

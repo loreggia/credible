@@ -11,6 +11,14 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- Keyless pipelines in TeamCity: with JetBrains' OIDC JWT plugin, a TeamCity build authenticates as a client with its
+  id token. The admin UI's federated credentials have a TeamCity preset (a build configuration's or project's internal
+  ID and a branch), the CLI takes `--federated teamcity` (and detects TeamCity with `auto`) and reads the token from
+  `TEAMCITY_BUILD_OIDC_TOKEN`. A TeamCity server's issuer has to be added to
+  `Credible:Authentication:FederatedIssuers` (e.g. as `TeamCity`).
+
 ### Changed
 
 - Admin UI: folders in the secrets page's tree are moved by dragging the grab handle shown before their edit button
@@ -27,6 +35,11 @@ release.
 
 - Admin UI: the toolbars above the lists wrap when they're narrow, and the secrets list scrolls sideways when the
   folder tree is widened, so no controls or columns are cut off.
+
+### Security
+
+- A TeamCity federated credential's subject must have whole internal IDs or `*` between its colons, so that a `*`
+  can't match other projects' or personal builds' IDs.
 
 ## [0.4.0] - 2026-12-16
 

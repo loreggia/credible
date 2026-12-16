@@ -31,4 +31,10 @@ public enum FederatedProvider
     /// Bitbucket Pipelines (<c>https://api.bitbucket.org/2.0/workspaces/{workspace}/pipelines-config/identity/oidc</c>).
     /// </summary>
     Bitbucket = 4,
+
+    /// <summary>
+    /// TeamCity with JetBrains' OIDC JWT plugin (<c>https://{server}/app/oidc-jwt</c>, or the issuer URL set in the
+    /// plugin), a self-hosted issuer like a self-managed GitLab.
+    /// </summary>
+    TeamCity = 5,
 }

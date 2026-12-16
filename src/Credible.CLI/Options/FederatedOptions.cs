@@ -12,8 +12,8 @@ public sealed class FederatedOption : Option<string>
         : base(Globals.GlobalOptions.Federated)
     {
         Description =
-            "Authenticate the client with the CI job's id token instead of a key: github, gitlab, azure, bitbucket, or auto to "
-            + $"detect the CI system (overrides {AuthenticationOptions.FederatedVariable})";
+            "Authenticate the client with the CI job's id token instead of a key: github, gitlab, azure, bitbucket, "
+            + $"teamcity, or auto to detect the CI system (overrides {AuthenticationOptions.FederatedVariable})";
         Arity = ArgumentArity.ZeroOrOne;
         Recursive = true;
         AcceptOnlyFromAmong(CiTokenProviders.Names);

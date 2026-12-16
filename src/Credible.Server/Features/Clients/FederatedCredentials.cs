@@ -203,6 +203,18 @@ public static partial class FederatedCredentials
                         + "{1de489be-ce6a-42a0-a8c8-eadbf1174ac7}:*."
                 );
             RuleFor(x => x)
+                .Must(x =>
+                    x.Provider != FederatedProvider.TeamCity
+                    || string.IsNullOrWhiteSpace(x.Subject)
+                    || IsTeamCitySubject(x.Subject.Trim())
+                )
+                .WithName(nameof(SaveFederatedCredentialRequest.Subject))
+                .WithMessage(
+                    "Each part of a TeamCity subject (between the colons) must be an internal ID or *, e.g. "
+                        + "*:project32:* or *:bt32: a * within an ID would also match other projects' and personal "
+                        + "builds' IDs."
+                );
+            RuleFor(x => x)
                 .Must(x => string.IsNullOrWhiteSpace(x.Subject) || HasLiteralOwner(x.Provider, x.Subject.Trim()))
                 .WithName(nameof(SaveFederatedCredentialRequest.Subject))
                 .WithMessage(x =>
@@ -227,6 +239,20 @@ public static partial class FederatedCredentials
         private static partial Regex BitbucketSubject();
 
         private static bool IsOnlyWildcards(string value) => value.Trim().All(ch => ch == FederationPatterns.Wildcard);
+
+        /// <summary>
+        /// Whether a TeamCity subject, the internal IDs of the projects down to the build configuration
+        /// (<c>_Root:project31:project32:bt32</c>), has whole IDs or <c>*</c> between its colons, so that <c>*</c> stands for
+        /// whole IDs: <c>*project32*</c> would also match <c>project320</c> and the personal builds'
+        /// <c>user1_project32</c>.
+        /// </summary>
+        private static bool IsTeamCitySubject(string subject) =>
+            subject
+                .Split(':')
+                .All(part =>
+                    part.Length > 0
+                    && (part == FederationPatterns.Wildcard.ToString() || !part.Contains(FederationPatterns.Wildcard))
+                );
 
         /// <summary>
         /// Whether a subject of GitHub or GitLab names the owner (GitHub owner, GitLab top-level group) literally, up to

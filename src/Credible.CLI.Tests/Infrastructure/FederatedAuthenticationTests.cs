@@ -161,6 +161,30 @@ public class FederatedAuthenticationTests
     }
 
     [Test]
+    public async Task TeamCity_SendsTheBuildsToken()
+    {
+        _environment.Variables[TeamCityTokenProvider.TokenVariable] = " teamcity-id-token\n";
+        var service = CreateService(new AuthenticationOptions { ClientId = "client", Federated = "teamcity" });
+
+        await service.GetAccessTokenAsync();
+
+        await Assert.That(_server.TokenForms.Single()["client_assertion"]).IsEqualTo("teamcity-id-token");
+        await Assert.That(_ci.Requests).IsEmpty();
+    }
+
+    [Test]
+    public async Task TeamCity_WithoutTheToken_IsInvalidArgument()
+    {
+        var service = CreateService(new AuthenticationOptions { ClientId = "client", Federated = "teamcity" });
+
+        var exception = await Assert.ThrowsAsync<CliException>(() => service.GetAccessTokenAsync());
+
+        await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
+        await Assert.That(exception.Message).Contains(TeamCityTokenProvider.TokenVariable);
+        await Assert.That(exception.Message).Contains("OIDC Token (in build parameters)");
+    }
+
+    [Test]
     public async Task Azure_RequestsTheTokenForTheServiceConnection()
     {
         UseAzure();
@@ -248,6 +272,7 @@ public class FederatedAuthenticationTests
     [Arguments("TF_BUILD", "azure-id-token")]
     [Arguments("GITLAB_CI", "gitlab-id-token")]
     [Arguments("BITBUCKET_BUILD_NUMBER", "bitbucket-id-token")]
+    [Arguments("TEAMCITY_VERSION", "teamcity-id-token")]
     public async Task Auto_DetectsTheCiSystem(string variable, string expectedToken)
     {
         UseGitHub();
@@ -257,6 +282,7 @@ public class FederatedAuthenticationTests
         _environment.Variables[variable] = "True";
         _environment.Variables[AuthenticationOptions.DefaultFederatedTokenVariable] = "gitlab-id-token";
         _environment.Variables[BitbucketTokenProvider.TokenVariable] = "bitbucket-id-token";
+        _environment.Variables[TeamCityTokenProvider.TokenVariable] = "teamcity-id-token";
         var service = CreateService(
             new AuthenticationOptions
             {
@@ -347,7 +373,7 @@ public class FederatedAuthenticationTests
         var exception = await Assert.ThrowsAsync<CliException>(() => service.GetAccessTokenAsync());
 
         await Assert.That(exception!.ExitCode).IsEqualTo(Globals.ExitCodes.InvalidArgument);
-        await Assert.That(exception.Message).Contains("github, gitlab, azure, bitbucket, auto");
+        await Assert.That(exception.Message).Contains("github, gitlab, azure, bitbucket, teamcity, auto");
     }
 
     private void UseGitHub()
@@ -377,6 +403,7 @@ public class FederatedAuthenticationTests
             new GitLabTokenProvider(_environment, options),
             new AzureDevOpsTokenProvider(_environment, httpClientFactory, options),
             new BitbucketTokenProvider(_environment),
+            new TeamCityTokenProvider(_environment),
         ];
 
         return new AuthenticationService(
