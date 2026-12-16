@@ -125,12 +125,14 @@ public sealed class ExportCommand : Command
         private readonly ILogger<ExportAction> _logger;
         private readonly IManifestProvider _manifestProvider;
         private readonly IOptions<EnvironmentOptions> _options;
+        private readonly IOptions<ScopeOptions> _scope;
 
         public ExportAction(
             IApiClient apiClient,
             ICliEnvironment environment,
             IManifestProvider manifestProvider,
             IOptions<EnvironmentOptions> options,
+            IOptions<ScopeOptions> scope,
             ILogger<ExportAction> logger
         )
             : base(logger)
@@ -139,6 +141,7 @@ public sealed class ExportCommand : Command
             _environment = environment;
             _manifestProvider = manifestProvider;
             _options = options;
+            _scope = scope;
             _logger = logger;
         }
 
@@ -147,7 +150,7 @@ public sealed class ExportCommand : Command
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
             var format = parseResult.GetRequiredValue(FormatOption);
-            var variables = SecretVariables.Collect(_manifestProvider.Get(), parseResult);
+            var variables = SecretVariables.Collect(_manifestProvider.Get(), parseResult, _scope.Value);
             if (variables.Count == 0)
             {
                 _logger.LogError(

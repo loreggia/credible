@@ -68,7 +68,7 @@ Outputs a secret's value, for the environment of `--environment`:
 
 | Option                | Description                                                                                     |
 | --------------------- | ----------------------------------------------------------------------------------------------- |
-| `--secret` (required) | The secret's path, `<folder>/<subfolder>/<secret>`                                              |
+| `--secret` (required) | The secret's path, `<folder>/<subfolder>/<secret>`, relative to the [scope](./manifest#scope)   |
 | `--format`, `-f`      | The format above                                                                                |
 | `--variable`, `-var`  | The name of the variable to set; required for every format except `raw`                         |
 | `--version`           | A [version](../concepts/secrets#versions) to read instead of the current one                    |
@@ -108,6 +108,10 @@ Write one path per line, e.g. `Apps/Web/ConnectionString`, which can be passed t
 `transform -t`. Only the folders, secrets and transforms the client can read are listed. `--folder` lists only those
 of a folder, e.g. `Parent/Child` (for transforms, also those of its subfolders).
 
+With a [scope](./manifest#scope), they list the scope's folder and its subfolders, with paths relative to it.
+`--folder` is relative to the scope as well; `--folder /Other` lists `Other` from the root, with absolute paths
+(`/Other/Key`), and `--folder /` everything the client can read.
+
 ## `environment list`
 
 Writes the names of the [environments](../concepts/environments), one per line, in their sort order.
@@ -138,7 +142,8 @@ credible search <query> [--take <n>]
 ```
 
 Writes the path of each folder, secret and transform the client can read that matches the query, one per line, e.g.
-`credible search "is:expiring env:production"`. `--take` is the most results per type (1–100, default 100). See
+`credible search "is:expiring env:production"`. The paths are always full paths: the [scope](./manifest#scope) doesn't
+apply. `--take` is the most results per type (1–100, default 100). See
 [Search](../concepts/search) for the query's operators.
 
 ## `update`

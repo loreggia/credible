@@ -87,6 +87,7 @@ public static class Globals
         public const string Manifest = "--manifest";
         public const string ManifestAlias = "-m";
         public const string Profile = "--profile";
+        public const string Scope = "--scope";
         public const string Server = "--server";
         public const string ServerAlias = "-s";
         public const string Verbose = "--verbose";

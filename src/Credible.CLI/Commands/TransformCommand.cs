@@ -57,16 +57,19 @@ public class TransformCommand : Command
         private readonly IApiClient _apiClient;
         private readonly ILogger<TransformAction> _logger;
         private readonly IOptions<EnvironmentOptions> _options;
+        private readonly IOptions<ScopeOptions> _scope;
 
         public TransformAction(
             IApiClient apiClient,
             IOptions<EnvironmentOptions> options,
+            IOptions<ScopeOptions> scope,
             ILogger<TransformAction> logger
         )
             : base(logger)
         {
             _apiClient = apiClient;
             _options = options;
+            _scope = scope;
             _logger = logger;
         }
 
@@ -74,7 +77,7 @@ public class TransformCommand : Command
 
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken cancellationToken)
         {
-            var transform = parseResult.GetRequiredValue(TransformOption);
+            var transform = _scope.Value.ResolveTransform(parseResult.GetRequiredValue(TransformOption));
             var file = parseResult.GetRequiredValue(FileOption);
             var outFile = parseResult.GetValue(OutFileOption);
             var keepVariables = parseResult.GetValue(KeepVariablesOption);

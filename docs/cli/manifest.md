@@ -10,17 +10,34 @@ The CLI uses the first `credible.json` in the current directory and its parents,
 {
   "server": "https://credible.example.com", // optional
   "environment": "dev", // optional
+  "scope": "MyApp", // optional: the folder the secret and transform paths are relative to
   // environment variables for run and export: name -> secret path
-  "env": { "ConnectionStrings__Db": "MyApp/Db", "API_KEY": "MyApp/ApiKey" },
+  "env": { "ConnectionStrings__Db": "Db", "API_KEY": "ApiKey", "SHARED_KEY": "/Shared/ApiKey" },
   // file secrets for pull, paths relative to credible.json
-  "files": [{ "secret": "MyApp/cert.pfx", "path": "certs/app.pfx" }],
+  "files": [{ "secret": "cert.pfx", "path": "certs/app.pfx" }],
   // transforms for pull: file is written, source (default: file) is transformed
-  "transforms": [{ "transform": "MyApp/appsettings", "file": "appsettings.Local.json", "source": "appsettings.json" }],
+  "transforms": [{ "transform": "appsettings", "file": "appsettings.Local.json", "source": "appsettings.json" }],
 }
 ```
 
 `server` and `environment` rank between the environment variables and the profile, see
 [Configuration](./configuration).
+
+## Scope
+
+`scope` is a folder that the paths of secrets and transforms are relative to, so they don't all repeat it: with
+`"scope": "MyApp"`, `Db` is `MyApp/Db` and `Sub/Key` is `MyApp/Sub/Key`. A path that starts with `/` is absolute:
+`/Shared/ApiKey` is `Shared/ApiKey`, whatever the scope.
+
+The scope applies to every command run with the manifest, not only to its entries: `--env` of `run` and `export`,
+`--secret` of the `secret` commands, `--transform` of `transform` (a UID stays a UID) and the
+[`list` commands](./commands#listing), which list what's in the scope's folder, with paths relative to it. The
+placeholders inside a transform (`${secret:Folder/Name}`) are resolved by the server and always take full paths.
+Error messages show the full path that was looked up.
+
+`--scope` and `CREDIBLE_SCOPE` win over `scope` (and work without a manifest too); `--scope /` turns it off. The
+scope's folder isn't checked when the manifest is read: a scope that doesn't exist (or that the client can't read)
+fails when a secret is read, like a missing secret.
 
 ## Reading the secrets
 

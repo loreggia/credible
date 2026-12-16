@@ -37,6 +37,7 @@ public sealed class RunCommand : Command
         private readonly ILogger<RunAction> _logger;
         private readonly IManifestProvider _manifestProvider;
         private readonly IOptions<EnvironmentOptions> _options;
+        private readonly IOptions<ScopeOptions> _scope;
         private readonly IProcessRunner _processRunner;
 
         public RunAction(
@@ -45,6 +46,7 @@ public sealed class RunCommand : Command
             IManifestProvider manifestProvider,
             IProcessRunner processRunner,
             IOptions<EnvironmentOptions> options,
+            IOptions<ScopeOptions> scope,
             ILogger<RunAction> logger
         )
             : base(logger)
@@ -54,6 +56,7 @@ public sealed class RunCommand : Command
             _manifestProvider = manifestProvider;
             _processRunner = processRunner;
             _options = options;
+            _scope = scope;
             _logger = logger;
         }
 
@@ -62,7 +65,7 @@ public sealed class RunCommand : Command
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
             var command = parseResult.GetRequiredValue(CommandArgument);
-            var variables = SecretVariables.Collect(_manifestProvider.Get(), parseResult);
+            var variables = SecretVariables.Collect(_manifestProvider.Get(), parseResult, _scope.Value);
             if (variables.Count == 0)
             {
                 _logger.LogWarning(

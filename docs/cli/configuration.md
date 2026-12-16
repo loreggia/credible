@@ -1,6 +1,6 @@
 # Configuration
 
-Pass the server, the client's credentials and the environment as options, as environment variables, or in an
+Pass the server, the client's credentials, the environment and the [scope](./manifest#scope) as options, as environment variables, or in an
 `appsettings.json` next to the executable (with the environment variables' names, `:` for `__`):
 
 | Option                | Environment variable                                          |
@@ -11,13 +11,14 @@ Pass the server, the client's credentials and the environment as options, as env
 | `--federated`         | `Credible__Authentication__Federated` or `CREDIBLE_FEDERATED` |
 | `--environment`, `-e` | `Credible__Environment` or `CREDIBLE_ENVIRONMENT`             |
 | `--manifest`, `-m`    | `CREDIBLE_MANIFEST`                                           |
+| `--scope`             | `Credible__Scope` or `CREDIBLE_SCOPE`                         |
 | `--profile`           | `CREDIBLE_PROFILE`                                            |
 
 Every command takes these options, the other [keyless options](./authentication#keyless), and `--verbose` (`-v`) for verbose logging output.
 
 The server and the environment can also come from the project's [`credible.json`](./manifest) and from the
 [profile](#profiles): options win over environment variables, which win over `credible.json`, which wins over the
-profile, which wins over `appsettings.json`.
+profile, which wins over `appsettings.json`. The scope can come from `credible.json` too, but not from the profile.
 
 ## Profiles
 

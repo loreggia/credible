@@ -206,6 +206,23 @@ public class Program
                 }
             );
 
+        services
+            .AddOptions<ScopeOptions>()
+            .Configure(
+                (ScopeOptions options, IConfiguration configuration, IManifestProvider manifest) =>
+                {
+                    manifest.Get();
+
+                    // '/' counts as set, so it turns off the scope of the manifest
+                    options.Folder = new[]
+                    {
+                        configuration[ScopeOptions.Key],
+                        configuration[ScopeOptions.Variable],
+                        configuration[ScopeOptions.ManifestKey],
+                    }.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+                }
+            );
+
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ClientCredentialsTokenSource>();
         services.AddSingleton<FederatedTokenSource>();
@@ -295,6 +312,7 @@ public class Program
             new FederatedAudienceOption(serviceProvider),
             new FederatedServiceConnectionOption(serviceProvider),
             new ManifestOption(serviceProvider),
+            new ScopeOption(serviceProvider),
             new ProfileOption(serviceProvider),
         };
 
