@@ -39,6 +39,17 @@ public sealed partial class FederatedCredentialForm
     public const string BitbucketIssuerSuffix = "/pipelines-config/identity/oidc";
     public const string BitbucketBranchClaim = "branchName";
 
+    /// <summary>
+    /// The branch as TeamCity shows it, e.g. <c>main</c> (<c>branch_name</c> is <c>&lt;default&gt;</c> for the default
+    /// branch).
+    /// </summary>
+    public const string TeamCityBranchClaim = "branch_display_name";
+
+    /// <summary>
+    /// The internal ID of TeamCity's root project, the first part of every subject.
+    /// </summary>
+    public const string TeamCityRootProject = "_Root";
+
     public string Name { get; set; } = "";
 
     public FederatedProvider Provider { get; set; } = FederatedProvider.GitHub;
@@ -116,6 +127,22 @@ public sealed partial class FederatedCredentialForm
     public string EnvironmentUuid { get; set; } = "";
 
     /// <summary>
+    /// TeamCity: the issuer, <c>https://{server}/app/oidc-jwt</c> or the plugin's issuer URL.
+    /// </summary>
+    public string TeamCityIssuer { get; set; } = "";
+
+    /// <summary>
+    /// TeamCity: whether <see cref="TeamCityId" /> is a project's (all its build configurations, also of subprojects)
+    /// rather than a build configuration's.
+    /// </summary>
+    public bool TeamCityIsProject { get; set; }
+
+    /// <summary>
+    /// TeamCity: the internal ID of the build configuration (<c>bt32</c>) or project (<c>project32</c>).
+    /// </summary>
+    public string TeamCityId { get; set; } = "";
+
+    /// <summary>
     /// The issuer the credential gets.
     /// </summary>
     public string EffectiveIssuer =>
@@ -124,6 +151,7 @@ public sealed partial class FederatedCredentialForm
             FederatedProvider.GitHub => GitHubIssuer,
             FederatedProvider.GitLab => GitLabInstance.Trim().TrimEnd('/'),
             FederatedProvider.Bitbucket => BitbucketIssuerPrefix + Workspace.Trim() + BitbucketIssuerSuffix,
+            FederatedProvider.TeamCity => TeamCityIssuer.Trim().TrimEnd('/'),
             _ => Issuer.Trim(),
         };
 
@@ -161,6 +189,10 @@ public sealed partial class FederatedCredentialForm
                 FederatedProvider.Bitbucket => EnvironmentUuid.Trim().Length == 0
                     ? $"{Braced(RepositoryUuid)}:*"
                     : $"{Braced(RepositoryUuid)}:{Braced(EnvironmentUuid)}:*",
+                // the internal IDs from the root project down: _Root:project31:project32:bt32
+                FederatedProvider.TeamCity when !TeamCityIsProject => $"*:{TeamCityId.Trim()}",
+                FederatedProvider.TeamCity when TeamCityId.Trim() == TeamCityRootProject => $"{TeamCityRootProject}:*",
+                FederatedProvider.TeamCity => $"*:{TeamCityId.Trim()}:*",
                 _ => Subject.Trim(),
             };
 
@@ -197,6 +229,11 @@ public sealed partial class FederatedCredentialForm
         )
         {
             form.GitLabInstance = gitLab;
+        }
+
+        if (settings?.Issuers.TryGetValue(nameof(FederatedProvider.TeamCity), out var teamCity) == true)
+        {
+            form.TeamCityIssuer = teamCity;
         }
 
         return form;
@@ -259,6 +296,16 @@ public sealed partial class FederatedCredentialForm
                     : "";
                 form.ClaimConditions.RemoveAll(c => c.Name == BitbucketBranchClaim);
                 break;
+            case FederatedProvider.TeamCity when TeamCitySubject().Match(subject) is { Success: true } match:
+                form.TeamCityIssuer = credential.Issuer;
+                form.TeamCityIsProject = match.Groups["project"].Success || match.Groups["root"].Success;
+                form.TeamCityId = match.Groups["root"].Success ? TeamCityRootProject : match.Groups["id"].Value;
+                // the branch has its own field
+                form.Ref = form.ClaimConditions.Find(c => c.Name == TeamCityBranchClaim) is { } teamCityBranch
+                    ? teamCityBranch.Value
+                    : "";
+                form.ClaimConditions.RemoveAll(c => c.Name == TeamCityBranchClaim);
+                break;
             case FederatedProvider.AzureDevOps:
             case FederatedProvider.Generic:
                 break;
@@ -266,6 +313,7 @@ public sealed partial class FederatedCredentialForm
                 // e.g. a wildcard subject: keep it as written, with the issuer it has
                 form.CustomSubject = true;
                 form.GitLabInstance = credential.Issuer;
+                form.TeamCityIssuer = credential.Issuer;
                 if (
                     credential.Issuer.StartsWith(BitbucketIssuerPrefix, StringComparison.Ordinal)
                     && credential.Issuer.EndsWith(BitbucketIssuerSuffix, StringComparison.Ordinal)
@@ -297,6 +345,11 @@ public sealed partial class FederatedCredentialForm
             // Bitbucket's subject has no branch: it's a claim of its own
             conditions[BitbucketBranchClaim] = Ref.Trim();
         }
+        else if (Provider == FederatedProvider.TeamCity && !CustomSubject && Ref.Trim().Length > 0)
+        {
+            // TeamCity's subject has no branch either
+            conditions[TeamCityBranchClaim] = Ref.Trim();
+        }
 
         return new SaveFederatedCredentialRequest(
             clientId,
@@ -320,6 +373,9 @@ public sealed partial class FederatedCredentialForm
 
     [GeneratedRegex(@"^\{(?<repo>[^{}*]+)\}(?::\{(?<env>[^{}*]+)\})?:\*$")]
     private static partial Regex BitbucketSubject();
+
+    [GeneratedRegex(@"^(?:\*:(?<id>[^:*]+)(?<project>:\*)?|(?<root>_Root):\*)$")]
+    private static partial Regex TeamCitySubject();
 
     [GeneratedRegex(@"^project_path:(?<path>[^:*]+):ref_type:(?<type>branch|tag):ref:(?<ref>[^*]+)$")]
     private static partial Regex GitLabSubject();

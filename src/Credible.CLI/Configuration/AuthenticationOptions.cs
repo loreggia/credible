@@ -29,7 +29,7 @@ public class AuthenticationOptions
 
     /// <summary>
     /// The CI system whose OIDC id token authenticates the client instead of a key (workload identity federation):
-    /// <c>github</c>, <c>gitlab</c>, <c>azure</c>, <c>bitbucket</c>, or <c>auto</c> to detect it. Empty to not use one.
+    /// <c>github</c>, <c>gitlab</c>, <c>azure</c>, <c>bitbucket</c>, <c>teamcity</c>, or <c>auto</c> to detect it. Empty to not use one.
     /// </summary>
     public string Federated { get; set; } = "";
 

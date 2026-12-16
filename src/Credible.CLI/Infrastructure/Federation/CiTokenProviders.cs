@@ -37,6 +37,7 @@ public static class CiTokenProviders
     public const string GitLab = "gitlab";
     public const string AzureDevOps = "azure";
     public const string Bitbucket = "bitbucket";
+    public const string TeamCity = "teamcity";
     public const string Auto = "auto";
 
     /// <summary>
@@ -47,7 +48,7 @@ public static class CiTokenProviders
     /// <summary>
     /// The values <c>--federated</c> accepts.
     /// </summary>
-    public static readonly string[] Names = [GitHub, GitLab, AzureDevOps, Bitbucket, Auto];
+    public static readonly string[] Names = [GitHub, GitLab, AzureDevOps, Bitbucket, TeamCity, Auto];
 
     /// <summary>
     /// The reason in a refused request's response, e.g. Azure DevOps's <c>{"value":"There is no explicit reference to
@@ -298,6 +299,42 @@ public sealed class BitbucketTokenProvider : ICiTokenProvider
             throw CiTokenProviders.MissingVariable(
                 $"The step has no id token in {TokenVariable}: don't set `oidc: false` in bitbucket-pipelines.yml, "
                     + $"and list the credential's audience, e.g. `oidc: {{ audiences: [ {audience} ] }}`."
+            );
+        }
+
+        return Task.FromResult(token.Trim());
+    }
+}
+
+/// <summary>
+/// TeamCity, with JetBrains' OIDC JWT plugin: the build feature <c>OIDC Token (in build parameters)</c> puts the build's
+/// id token in the parameter <c>env.TEAMCITY_BUILD_OIDC_TOKEN</c>, an environment variable of the build steps, for the
+/// audiences set in the feature.
+/// </summary>
+public sealed class TeamCityTokenProvider : ICiTokenProvider
+{
+    public const string TokenVariable = "TEAMCITY_BUILD_OIDC_TOKEN";
+
+    private readonly ICliEnvironment _environment;
+
+    public TeamCityTokenProvider(ICliEnvironment environment)
+    {
+        _environment = environment;
+    }
+
+    public string Name => CiTokenProviders.TeamCity;
+
+    public bool IsDetected() => !string.IsNullOrEmpty(_environment.GetEnvironmentVariable("TEAMCITY_VERSION"));
+
+    public Task<string> GetTokenAsync(string audience, CancellationToken cancellationToken)
+    {
+        var token = _environment.GetEnvironmentVariable(TokenVariable);
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            throw CiTokenProviders.MissingVariable(
+                $"The build has no id token in {TokenVariable}: add the build feature \"OIDC Token (in build "
+                    + $"parameters)\" of the OIDC JWT plugin with the parameter env.{TokenVariable} and the audience "
+                    + $"{audience}."
             );
         }
 

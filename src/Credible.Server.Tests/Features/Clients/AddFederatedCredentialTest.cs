@@ -17,12 +17,15 @@ public class AddFederatedCredentialTest : FeatureTest<AddFederatedCredential.Han
     protected override bool UseAuditInterceptor => true;
 
     private const string EntraIssuer = "https://login.microsoftonline.com/11111111-2222-3333-4444-555555555555/v2.0";
+    private const string TeamCityIssuer = "https://teamcity.example.com/app/oidc-jwt";
 
     protected override void ConfigureServices(IServiceCollection services, IConfigurationRoot config)
     {
         base.ConfigureServices(services, config);
         // Azure DevOps newer connections issue their tokens from the Entra ID tenant
         services.Configure<AuthenticationOptions>(options => options.FederatedIssuers["AzureEntra"] = EntraIssuer);
+        // a self-hosted issuer, which has no default
+        services.Configure<AuthenticationOptions>(options => options.FederatedIssuers["TeamCity"] = TeamCityIssuer);
     }
 
     [Test]
@@ -180,6 +183,32 @@ public class AddFederatedCredentialTest : FeatureTest<AddFederatedCredential.Han
         ) with
         {
             Provider = FederatedProvider.Bitbucket,
+        };
+
+        if (accepted)
+        {
+            await Assert.That((await Handler.HandleAsync(request)).Subject).IsEqualTo(subject);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<ValidationException>(() => Handler.HandleAsync(request));
+        }
+    }
+
+    [Test]
+    [Arguments("*:bt32", true)]
+    [Arguments("*:project32:*", true)]
+    [Arguments("_Root:*", true)]
+    [Arguments("_Root:project31:project32:bt32", true)]
+    [Arguments("*project32*", false)]
+    [Arguments("*:bt3*", false)]
+    [Arguments("*:project32::*", false)]
+    public async Task Add_ATeamCitySubject_HasWholeIdsOrWildcards(string subject, bool accepted)
+    {
+        var clientId = await CreateClientAsync(ServiceProvider);
+        var request = GitHub(clientId, subject: subject, issuer: TeamCityIssuer) with
+        {
+            Provider = FederatedProvider.TeamCity,
         };
 
         if (accepted)

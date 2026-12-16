@@ -111,6 +111,46 @@ public class FederatedCredentialFormTest
     }
 
     [Test]
+    [Arguments(false, " bt32 ", "main", "*:bt32", true)]
+    [Arguments(true, "project32", "", "*:project32:*", false)]
+    [Arguments(true, "_Root", "", "_Root:*", false)]
+    public async Task TeamCity_BuildsTheSubjectAndBranchCondition(
+        bool isProject,
+        string id,
+        string branch,
+        string subject,
+        bool hasBranch
+    )
+    {
+        var form = FederatedCredentialForm.New(
+            Settings with
+            {
+                Issuers = new Dictionary<string, string> { ["TeamCity"] = "https://teamcity.example.com/app/oidc-jwt" },
+            }
+        );
+        form.Provider = FederatedProvider.TeamCity;
+        form.TeamCityIsProject = isProject;
+        form.TeamCityId = id;
+        form.Ref = branch;
+        form.ClaimConditions = [new() { Name = "is_personal", Value = "false" }];
+
+        var request = form.ToRequest("client-1", null);
+
+        await Assert.That(request.Issuer).IsEqualTo("https://teamcity.example.com/app/oidc-jwt");
+        await Assert.That(request.Audience).IsEqualTo("https://credible.example.com/");
+        await Assert.That(request.Subject).IsEqualTo(subject);
+        await Assert.That(request.ClaimConditions!.ContainsKey("branch_display_name")).IsEqualTo(hasBranch);
+
+        var edited = FederatedCredentialForm.From(Info(request));
+        await Assert.That(edited.CustomSubject).IsFalse();
+        await Assert.That(edited.TeamCityIsProject).IsEqualTo(isProject);
+        await Assert.That(edited.TeamCityId).IsEqualTo(id.Trim());
+        await Assert.That(edited.Ref).IsEqualTo(branch);
+        await Assert.That(edited.ClaimConditions.Select(c => c.Name)).IsEquivalentTo(["is_personal"]);
+        await Assert.That(edited.ToRequest("client-1", null)).IsEquivalentTo(request);
+    }
+
+    [Test]
     public async Task GitLab_UsesTheServersInstance()
     {
         var form = FederatedCredentialForm.New(Settings);

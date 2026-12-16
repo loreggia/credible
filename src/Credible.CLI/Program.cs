@@ -212,6 +212,7 @@ public class Program
         services.AddSingleton<ICiTokenProvider, GitHubTokenProvider>();
         services.AddSingleton<ICiTokenProvider, GitLabTokenProvider>();
         services.AddSingleton<ICiTokenProvider, BitbucketTokenProvider>();
+        services.AddSingleton<ICiTokenProvider, TeamCityTokenProvider>();
         services.AddSingleton<ICiTokenProvider, AzureDevOpsTokenProvider>();
         services
             .AddHttpClient(CiTokenProviders.HttpClientName)

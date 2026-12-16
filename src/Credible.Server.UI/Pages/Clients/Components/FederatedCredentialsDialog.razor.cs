@@ -62,6 +62,7 @@ public partial class FederatedCredentialsDialog
             FederatedProvider.GitLab => "GitLab",
             FederatedProvider.AzureDevOps => "Azure DevOps",
             FederatedProvider.Bitbucket => "Bitbucket",
+            FederatedProvider.TeamCity => "TeamCity",
             _ => "Other",
         };
 

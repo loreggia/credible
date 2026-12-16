@@ -12,7 +12,8 @@ system's own way of storing the key and passing values on:
 - [Bitbucket Pipelines](./bitbucket)
 - [Docker and Kubernetes](./docker-kubernetes)
 
-GitHub Actions, GitLab CI, Azure Pipelines and Bitbucket Pipelines can also authenticate without a stored key, with the job's OIDC id token:
+GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines and TeamCity (with JetBrains' OIDC JWT plugin) can also
+authenticate without a stored key, with the job's OIDC id token:
 see [Keyless pipelines](../concepts/federation). The other CI systems use the client's key.
 
 The runners must reach the server: if it's behind a CDN with bot protection, see
