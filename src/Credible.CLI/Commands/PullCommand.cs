@@ -36,11 +36,13 @@ public sealed class PullCommand : Command
         private readonly ILogger<PullAction> _logger;
         private readonly IManifestProvider _manifestProvider;
         private readonly IOptions<EnvironmentOptions> _options;
+        private readonly IOptions<ScopeOptions> _scope;
 
         public PullAction(
             IApiClient apiClient,
             IManifestProvider manifestProvider,
             IOptions<EnvironmentOptions> options,
+            IOptions<ScopeOptions> scope,
             ILogger<PullAction> logger
         )
             : base(logger)
@@ -48,6 +50,7 @@ public sealed class PullCommand : Command
             _apiClient = apiClient;
             _manifestProvider = manifestProvider;
             _options = options;
+            _scope = scope;
             _logger = logger;
         }
 
@@ -77,37 +80,38 @@ public sealed class PullCommand : Command
             var environment = _options.Value.Name;
             var dryRun = parseResult.GetValue(DryRunOption);
 
-            foreach (var file in files)
+            foreach (var (secretPath, filePath) in files.Select(f => (_scope.Value.Resolve(f.Secret), f.Path)))
             {
-                var path = manifest.Resolve(file.Path);
+                var path = manifest.Resolve(filePath);
                 if (dryRun)
                 {
-                    _logger.LogInformation("Would write {path} from the file secret {secret}.", path, file.Secret);
+                    _logger.LogInformation("Would write {path} from the file secret {secret}.", path, secretPath);
                     continue;
                 }
 
-                var secret = await _apiClient.GetSecretValueAsync(file.Secret, environment, null, ct);
+                var secret = await _apiClient.GetSecretValueAsync(secretPath, environment, null, ct);
                 if (secret.Kind != SecretKind.File)
                 {
                     _logger.LogError(
                         "{secret} is not a file secret; add it to the env of {manifest} instead.",
-                        file.Secret,
+                        secretPath,
                         ProjectManifest.FileName
                     );
                     return Globals.ExitCodes.InvalidArgument;
                 }
 
-                if (!SecretExpiryCheck.Check(_logger, file.Secret, secret, parseResult))
+                if (!SecretExpiryCheck.Check(_logger, secretPath, secret, parseResult))
                 {
                     return Globals.ExitCodes.SecretExpired;
                 }
 
                 await SecretFileTarget.DownloadAsync(_apiClient, secret.Uid, environment, null, path, ct);
-                _logger.LogInformation("Wrote {path} from {secret}.", path, file.Secret);
+                _logger.LogInformation("Wrote {path} from {secret}.", path, secretPath);
             }
 
             foreach (var transform in transforms)
             {
+                var transformPath = _scope.Value.ResolveTransform(transform.Transform);
                 var output = manifest.Resolve(transform.File);
                 var input = manifest.Resolve(transform.Source ?? transform.File);
                 if (dryRun)
@@ -115,7 +119,7 @@ public sealed class PullCommand : Command
                     _logger.LogInformation(
                         "Would write {output} with the transform {transform} of {input}.",
                         output,
-                        transform.Transform,
+                        transformPath,
                         input
                     );
                     continue;
@@ -126,13 +130,13 @@ public sealed class PullCommand : Command
                     _logger.LogError(
                         "The file {file} of the transform {transform} does not exist.",
                         input,
-                        transform.Transform
+                        transformPath
                     );
                     return Globals.ExitCodes.FileNotFound;
                 }
 
                 var request = new ExecuteTransformRequest(
-                    transform.Transform,
+                    transformPath,
                     "",
                     Environment: environment,
                     FailOnExpired: parseResult.GetValue(SecretExpiryCheck.FailOnExpiredOption)
@@ -160,7 +164,7 @@ public sealed class PullCommand : Command
                     return exitCode;
                 }
 
-                _logger.LogInformation("Wrote {output} with {transform}.", output, transform.Transform);
+                _logger.LogInformation("Wrote {output} with {transform}.", output, transformPath);
             }
 
             return Globals.ExitCodes.Success;

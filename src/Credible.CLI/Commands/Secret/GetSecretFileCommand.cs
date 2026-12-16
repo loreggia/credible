@@ -39,11 +39,13 @@ public sealed class GetSecretFileCommand : Command
         private readonly ICliEnvironment _environment;
         private readonly ILogger<GetSecretFileAction> _logger;
         private readonly IOptions<EnvironmentOptions> _options;
+        private readonly IOptions<ScopeOptions> _scope;
 
         public GetSecretFileAction(
             IApiClient apiClient,
             ICliEnvironment environment,
             IOptions<EnvironmentOptions> options,
+            IOptions<ScopeOptions> scope,
             ILogger<GetSecretFileAction> logger
         )
             : base(logger)
@@ -51,6 +53,7 @@ public sealed class GetSecretFileCommand : Command
             _apiClient = apiClient;
             _environment = environment;
             _options = options;
+            _scope = scope;
             _logger = logger;
         }
 
@@ -58,7 +61,7 @@ public sealed class GetSecretFileCommand : Command
 
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
-            var secretPath = parseResult.GetRequiredValue(GetSecretCommand.SecretOption);
+            var secretPath = _scope.Value.Resolve(parseResult.GetRequiredValue(GetSecretCommand.SecretOption));
             var outPath = parseResult.GetValue(OutOption);
             var environment = _options.Value.Name;
             var version = parseResult.GetValue(GetSecretCommand.VersionOption);

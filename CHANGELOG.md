@@ -18,6 +18,10 @@ release.
   ID and a branch), the CLI takes `--federated teamcity` (and detects TeamCity with `auto`) and reads the token from
   `TEAMCITY_BUILD_OIDC_TOKEN`. A TeamCity server's issuer has to be added to
   `Credible:Authentication:FederatedIssuers` (e.g. as `TeamCity`).
+- CLI: a project's `credible.json` takes a `scope`, a folder that the paths of its secrets and transforms are relative
+  to (`Db` for `MyApp/Db`; `/Shared/Key` stays absolute). The scope applies to the paths on the command line too
+  (`--env`, `--secret`, `--transform`) and to the `list` commands, which list the scope's folder with relative paths.
+  `--scope` and `CREDIBLE_SCOPE` override it; `--scope /` turns it off.
 
 ### Changed
 

@@ -1,5 +1,6 @@
 using Credible.CLI.Api;
 using Credible.CLI.Commands.Secret;
+using Credible.CLI.Configuration;
 using Credible.CLI.Manifest;
 using Credible.Shared.Models.Secrets;
 
@@ -53,20 +54,25 @@ public static class SecretVariables
     }
 
     /// <summary>
-    /// The variables to read, by name: the manifest's, then the options', which win.
+    /// The variables to read, by name: the manifest's, then the options', which win. Their paths are resolved in the
+    /// scope.
     /// </summary>
-    public static IReadOnlyList<(string Name, string Path)> Collect(LoadedManifest? manifest, ParseResult parseResult)
+    public static IReadOnlyList<(string Name, string Path)> Collect(
+        LoadedManifest? manifest,
+        ParseResult parseResult,
+        ScopeOptions scope
+    )
     {
         var variables = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (name, path) in manifest?.Content.Env ?? [])
         {
-            variables[name] = path;
+            variables[name] = scope.Resolve(path);
         }
 
         foreach (var value in parseResult.GetValue(EnvOption) ?? [])
         {
             TryParse(value, out var name, out var path);
-            variables[name] = path;
+            variables[name] = scope.Resolve(path);
         }
 
         return variables.Select(v => (v.Key, v.Value)).ToList();

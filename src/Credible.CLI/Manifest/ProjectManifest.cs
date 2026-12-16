@@ -5,16 +5,17 @@ namespace Credible.CLI.Manifest;
 /// <summary>
 /// A project's <c>credible.json</c>: which secrets the project needs, as environment variables, files and transformed
 /// files. It is meant to be committed and holds no secrets, only their paths. Paths of files are relative to the
-/// manifest's directory.
+/// manifest's directory, paths of secrets and transforms to its <see cref="Scope"/>.
 /// </summary>
 /// <example>
 /// <code>
 /// {
 ///   "server": "https://credible.example.com",
 ///   "environment": "dev",
-///   "env": { "ConnectionStrings__Db": "MyApp/Db", "API_KEY": "MyApp/ApiKey" },
-///   "files": [{ "secret": "MyApp/cert.pfx", "path": "certs/app.pfx" }],
-///   "transforms": [{ "transform": "MyApp/appsettings", "file": "appsettings.Local.json", "source": "appsettings.json" }]
+///   "scope": "MyApp",
+///   "env": { "ConnectionStrings__Db": "Db", "API_KEY": "ApiKey", "SHARED": "/Shared/Key" },
+///   "files": [{ "secret": "cert.pfx", "path": "certs/app.pfx" }],
+///   "transforms": [{ "transform": "appsettings", "file": "appsettings.Local.json", "source": "appsettings.json" }]
 /// }
 /// </code>
 /// </example>
@@ -40,6 +41,13 @@ public sealed class ProjectManifest
     /// The environment whose values are read; options and environment variables win over it.
     /// </summary>
     public string? Environment { get; set; }
+
+    /// <summary>
+    /// The folder that the secret and transform paths of the manifest and of the command line are relative to, e.g.
+    /// <c>MyApp/Backend</c>; a path that starts with <c>/</c> is absolute. Options and environment variables win over
+    /// it.
+    /// </summary>
+    public string? Scope { get; set; }
 
     /// <summary>
     /// The environment variables of <c>run</c> and the entries of <c>export</c>: the variable's name and the secret's

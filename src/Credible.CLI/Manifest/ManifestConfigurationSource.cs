@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 namespace Credible.CLI.Manifest;
 
 /// <summary>
-/// The server and environment of the project's <c>credible.json</c> as configuration. The source sits between
+/// The server, environment and scope of the project's <c>credible.json</c> as configuration. The source sits between
 /// <c>appsettings.json</c> and the environment variables (see <see cref="Insert"/>), so the manifest wins over
 /// <c>appsettings.json</c> and loses to environment variables and options. It is empty until
 /// <see cref="ManifestProvider"/> has read the manifest.
@@ -54,6 +54,12 @@ public sealed class ManifestConfigurationProvider : ConfigurationProvider
         {
             // its own key, since CREDIBLE_ENVIRONMENT wins over it but not over Credible:Environment
             data[EnvironmentOptions.ManifestKey] = manifest.Environment;
+        }
+
+        if (!string.IsNullOrWhiteSpace(manifest.Scope))
+        {
+            // its own key, like the environment, since CREDIBLE_SCOPE wins over it
+            data[ScopeOptions.ManifestKey] = manifest.Scope;
         }
 
         Data = data;

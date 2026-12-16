@@ -27,11 +27,13 @@ public sealed class SecretVersionsCommand : Command
         private readonly IApiClient _apiClient;
         private readonly ICliEnvironment _environment;
         private readonly IOptions<EnvironmentOptions> _options;
+        private readonly IOptions<ScopeOptions> _scope;
 
         public SecretVersionsAction(
             IApiClient apiClient,
             ICliEnvironment environment,
             IOptions<EnvironmentOptions> options,
+            IOptions<ScopeOptions> scope,
             ILogger<SecretVersionsAction> logger
         )
             : base(logger)
@@ -39,13 +41,14 @@ public sealed class SecretVersionsCommand : Command
             _apiClient = apiClient;
             _environment = environment;
             _options = options;
+            _scope = scope;
         }
 
         protected override int NotFoundExitCode => Globals.ExitCodes.SecretNotFound;
 
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
-            var path = parseResult.GetRequiredValue(GetSecretCommand.SecretOption);
+            var path = _scope.Value.Resolve(parseResult.GetRequiredValue(GetSecretCommand.SecretOption));
             var environment = _options.Value.Name;
 
             var secret = await _apiClient.GetSecretValueAsync(path, environment, null, ct);

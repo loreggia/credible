@@ -88,11 +88,13 @@ public sealed class GetSecretCommand : Command
         private readonly ICliEnvironment _environment;
         private readonly ILogger<GetSecretAction> _logger;
         private readonly IOptions<EnvironmentOptions> _options;
+        private readonly IOptions<ScopeOptions> _scope;
 
         public GetSecretAction(
             IApiClient apiClient,
             ICliEnvironment environment,
             IOptions<EnvironmentOptions> options,
+            IOptions<ScopeOptions> scope,
             ILogger<GetSecretAction> logger
         )
             : base(logger)
@@ -100,6 +102,7 @@ public sealed class GetSecretCommand : Command
             _apiClient = apiClient;
             _environment = environment;
             _options = options;
+            _scope = scope;
             _logger = logger;
         }
 
@@ -107,7 +110,7 @@ public sealed class GetSecretCommand : Command
 
         protected override async Task<int> ExecuteAsync(ParseResult parseResult, CancellationToken ct)
         {
-            var secret = parseResult.GetRequiredValue(SecretOption);
+            var secret = _scope.Value.Resolve(parseResult.GetRequiredValue(SecretOption));
             var format = parseResult.GetRequiredValue(FormatOption);
             var variable = parseResult.GetValue(VariableOption) ?? string.Empty;
 
