@@ -113,6 +113,12 @@ jobs:
         with:
           dotnet-version: 11.x
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
       - name: Publish
         run: dotnet publish ./src/Credible.Server/Credible.Server.csproj -p:PublishProfile=${{ matrix.rid }}
 
@@ -219,6 +225,12 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 11.x
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Docker login
         uses: docker/login-action@v4.8.0
@@ -355,6 +367,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
