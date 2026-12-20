@@ -17,6 +17,11 @@ release.
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
   Delete), instead of a different row of icon buttons per page. On file secrets, Edit and Delete were cut off.
 
+### Fixed
+
+- Admin UI: in the light theme, the "Default" and "No value" badges of the secrets list and the "Configuration file"
+  and "Default" badges on the Settings page were white on white.
+
 ## [0.5.1] - 2026-12-16
 
 The release of 0.5.0, which didn't complete.
