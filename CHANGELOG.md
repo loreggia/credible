@@ -21,6 +21,8 @@ release.
 
 - Admin UI: in the light theme, the "Default" and "No value" badges of the secrets list and the "Configuration file"
   and "Default" badges on the Settings page were white on white.
+- Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a
+  tooltip, instead of the UTC time without its zone.
 
 ## [0.5.1] - 2026-12-16
 

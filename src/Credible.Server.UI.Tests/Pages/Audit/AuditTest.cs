@@ -10,6 +10,7 @@ namespace Credible.Server.UI.Tests.Pages.Audit;
 public class AuditTest : UiTest
 {
     private const string DeletedUserId = "3f2b7c1e-0000-4000-8000-000000000001";
+    private static readonly DateTimeOffset Date = new(2026, 3, 4, 5, 6, 7, 89, TimeSpan.Zero);
 
     public AuditTest()
     {
@@ -31,6 +32,19 @@ public class AuditTest : UiTest
         await Assert.That(component.Find($"[title='{DeletedUserId}']").TextContent).IsEqualTo(DeletedUserId);
     }
 
+    [Test]
+    public async Task ShowsTheDateInLocalTime_WithTheUtcTimeInTheTooltip()
+    {
+        UsePermissions((PermissionArea.Audit, PermissionLevel.Read));
+
+        var component = Render<AuditPage>();
+        await component.WaitForStateAsync(() => component.Markup.Contains("alice@example.com"));
+
+        var date = component.FindAll("[title='2026-03-04 05:06:07.089 UTC']");
+        await Assert.That(date.Count).IsEqualTo(2);
+        await Assert.That(date[0].TextContent).IsEqualTo(Date.ToLocalTime().ToString("G"));
+    }
+
     private sealed class AuditHandler : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(
@@ -45,7 +59,7 @@ public class AuditTest : UiTest
                             2,
                             [
                                 new AuditListItem(
-                                    DateTimeOffset.UtcNow,
+                                    Date,
                                     "Create",
                                     "user-1",
                                     "Secret",
@@ -55,16 +69,7 @@ public class AuditTest : UiTest
                                     null,
                                     "alice@example.com"
                                 ),
-                                new AuditListItem(
-                                    DateTimeOffset.UtcNow,
-                                    "Delete",
-                                    DeletedUserId,
-                                    "Folder",
-                                    null,
-                                    null,
-                                    null,
-                                    null
-                                ),
+                                new AuditListItem(Date, "Delete", DeletedUserId, "Folder", null, null, null, null),
                             ]
                         )
                     ),
