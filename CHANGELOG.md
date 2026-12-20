@@ -11,6 +11,12 @@ release.
 
 ## [Unreleased]
 
+### Changed
+
+- Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
+  and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
+  Delete), instead of a different row of icon buttons per page. On file secrets, Edit and Delete were cut off.
+
 ## [0.5.1] - 2026-12-16
 
 The release of 0.5.0, which didn't complete.

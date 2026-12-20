@@ -29,10 +29,10 @@ public class DeleteEnvironmentTest : UiTest
         _api.HasOverrides = true;
 
         var component = Render<EnvironmentsPage>();
-        component.WaitForElement("[aria-label='Delete']");
+        component.WaitForElement("[aria-label='More actions']");
 
         // not awaited: the click's handler waits for the confirmations
-        _ = FindByLabel(component, "Delete").ClickAsync(new());
+        _ = ClickMenuItemAsync(FindMenuItems(component, "Delete").Single());
         Confirm("Are you sure");
         Confirm("Delete Overridden Values");
 
@@ -46,9 +46,9 @@ public class DeleteEnvironmentTest : UiTest
     public async Task WithoutOverrides_DeletesWithoutForce()
     {
         var component = Render<EnvironmentsPage>();
-        component.WaitForElement("[aria-label='Delete']");
+        component.WaitForElement("[aria-label='More actions']");
 
-        _ = FindByLabel(component, "Delete").ClickAsync(new());
+        _ = ClickMenuItemAsync(FindMenuItems(component, "Delete").Single());
         Confirm("Are you sure");
 
         component.WaitForState(() => _api.Deletes.Count == 1);
