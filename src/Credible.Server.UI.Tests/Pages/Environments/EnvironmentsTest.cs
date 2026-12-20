@@ -26,7 +26,7 @@ public class EnvironmentsTest : UiTest
         await component.WaitForElementAsync("[aria-label='Edit']");
 
         await Assert.That(component.Markup).Contains("Create Environment");
-        await Assert.That(component.FindAll("[aria-label='Delete']")).Count().IsEqualTo(2);
+        await Assert.That(FindMenuItems(component, "Delete")).Count().IsEqualTo(2);
     }
 
     [Test]

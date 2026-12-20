@@ -61,7 +61,7 @@ public class SecretsListTest : UiTest
 
         await Assert.That(component.Find("[data-kind='file']").TextContent).IsEqualTo("File · 4.2 KB");
         await Assert.That(component.FindAll("[data-kind='value']")).Count().IsEqualTo(3);
-        await Assert.That(component.FindAll("[aria-label='Download']")).Count().IsEqualTo(1);
+        await Assert.That(FindMenuItems(component, "Download")).Count().IsEqualTo(1);
         await Assert.That(component.Markup).Contains("Upload File");
     }
 
@@ -84,9 +84,9 @@ public class SecretsListTest : UiTest
         await component.WaitForElementAsync("[data-revoked]");
 
         await Assert.That(component.FindAll("[data-revoked]")).Count().IsEqualTo(1);
-        await Assert.That(component.FindAll("[aria-label='Undo revocation']")).Count().IsEqualTo(1);
+        await Assert.That(FindMenuItems(component, "Undo revocation")).Count().IsEqualTo(1);
         // A and D have a value; C has none, and E is a transform
-        await Assert.That(component.FindAll("[aria-label='Revoke']")).Count().IsEqualTo(2);
+        await Assert.That(FindMenuItems(component, "Revoke")).Count().IsEqualTo(2);
     }
 
     [Test]

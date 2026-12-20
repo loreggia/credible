@@ -20,9 +20,9 @@ public class ClientsTest : UiTest
         await component.WaitForStateAsync(() => component.Markup.Contains("Build agent"));
 
         await Assert.That(component.Markup).Contains("2 keys (ES256)");
-        await Assert.That(component.FindAll("[aria-label='Manage Keys']")).Count().IsEqualTo(1);
-        await Assert.That(component.FindAll("[aria-label='Regenerate Key']")).Count().IsEqualTo(1);
-        await Assert.That(component.FindAll("[aria-label='Federated Credentials']")).Count().IsEqualTo(1);
+        await Assert.That(FindMenuItems(component, "Manage keys")).Count().IsEqualTo(1);
+        await Assert.That(FindMenuItems(component, "Regenerate key")).Count().IsEqualTo(1);
+        await Assert.That(FindMenuItems(component, "Federated credentials")).Count().IsEqualTo(1);
         await Assert.That(component.Markup).DoesNotContain("Secret");
     }
 
@@ -66,7 +66,7 @@ public class ClientsTest : UiTest
         await component.WaitForStateAsync(() => component.Markup.Contains("Build agent"));
 
         // not awaited: the click's handler waits for the confirmation
-        _ = FindByLabel(component, "Regenerate Key").ClickAsync(new());
+        _ = ClickMenuItemAsync(FindMenuItems(component, "Regenerate key").Single());
         await Providers.WaitForStateAsync(() => FindButton("Regenerate") != null);
         await Assert.That(_api.Requests).DoesNotContain("PUT Clients/client-1/RegenerateKey");
         _ = FindButton("Regenerate")!.ClickAsync(new());

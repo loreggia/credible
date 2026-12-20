@@ -11,6 +11,12 @@ release.
 
 ## [Unreleased]
 
+### Changed
+
+- Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
+  and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
+  Delete), instead of a different row of icon buttons per page. On file secrets, Edit and Delete were cut off.
+
 ### Fixed
 
 - Admin UI: in the light theme, the "Default" and "No value" badges of the secrets list and the "Configuration file"

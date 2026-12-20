@@ -19,8 +19,9 @@
                 <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                     @if (permissions.CanWrite(PermissionArea.UserGroups))
                     {
-                        <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => EditAsync(context))" />
-                        <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Delete" OnClick="@(() => DeleteAsync(context))" />
+                        <RowActions OnEdit="@(() => EditAsync(context))">
+                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
+                        </RowActions>
                     }
                 </TemplateColumn>
             </ChildContent>

@@ -87,6 +87,24 @@ public abstract class UiTest : IAsyncDisposable
         component.FindAll("[aria-label]").Single(e => e.GetAttribute("aria-label") == label);
 
     /// <summary>
+    /// Finds the menu items with the text <paramref name="text" />, e.g. the items of the rows' "More actions" menus.
+    /// </summary>
+    /// <param name="component">The rendered component.</param>
+    /// <param name="text">The menu item's text.</param>
+    protected static IReadOnlyList<IElement> FindMenuItems(IRenderedComponent<IComponent> component, string text) =>
+        component.FindAll("fluent-menu-item").Where(e => e.TextContent.Trim() == text).ToList();
+
+    /// <summary>
+    /// Clicks a menu item: Fluent's menu items raise a <c>menuitemchange</c> event, not a click.
+    /// </summary>
+    /// <param name="item">The <c>fluent-menu-item</c> element, e.g. from <see cref="FindMenuItems" />.</param>
+    protected static Task ClickMenuItemAsync(IElement item) =>
+        item.TriggerEventAsync(
+            "onmenuitemchange",
+            new MenuItemEventArgs { Id = item.Id ?? "", Text = item.TextContent.Trim() }
+        );
+
+    /// <summary>
     /// The number of times the JS module at <paramref name="path"/> was imported.
     /// </summary>
     /// <param name="path">The module's path, as the component imports it.</param>

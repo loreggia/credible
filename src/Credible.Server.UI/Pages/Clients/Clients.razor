@@ -26,11 +26,13 @@
             <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                 @if (permissions.CanWrite(PermissionArea.Clients))
                 {
-                    <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="Edit" OnClick="@(() => OnEdit(context))" />
-                    <IconButton Icon="@(new Icons.Regular.Size20.KeyMultiple())" Text="Manage Keys" OnClick="@(() => OnManageKeys(context))" />
-                    <IconButton Icon="@(new Icons.Regular.Size20.CloudLink())" Text="Federated Credentials" OnClick="@(() => OnManageFederatedCredentials(context))" />
-                    <IconButton Icon="@(new Icons.Regular.Size20.KeyReset())" Text="Regenerate Key" OnClick="@(() => OnRegenerateKey(context))" />
-                    <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Delete" OnClick="@(() => OnDelete(context))" />
+                    <RowActions OnEdit="@(() => OnEdit(context))">
+                        <FluentMenuItem IconStart="@(new Icons.Regular.Size20.KeyMultiple())" OnClick="@(_ => OnManageKeys(context))">Manage keys</FluentMenuItem>
+                        <FluentMenuItem IconStart="@(new Icons.Regular.Size20.CloudLink())" OnClick="@(_ => OnManageFederatedCredentials(context))">Federated credentials</FluentMenuItem>
+                        <FluentMenuItem IconStart="@(new Icons.Regular.Size20.KeyReset())" OnClick="@(_ => OnRegenerateKey(context))">Regenerate key</FluentMenuItem>
+                        <FluentDivider />
+                        <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => OnDelete(context))">Delete</FluentMenuItem>
+                    </RowActions>
                 }
             </TemplateColumn>
         </ChildContent>

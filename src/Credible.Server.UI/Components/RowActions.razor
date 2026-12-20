@@ -1,0 +1,49 @@
+@* A table row's actions: Edit as an icon button, the other actions as labelled items of a "More actions" menu, so every row's actions have the same shape. *@
+@if (OnEdit.HasDelegate)
+{
+    <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="@EditText" OnClick="@OnEdit" />
+}
+@if (ChildContent != null)
+{
+    <FluentButton Id="@_triggerId"
+                  Appearance="ButtonAppearance.Transparent"
+                  IconOnly="true"
+                  IconStart="@(new Icons.Regular.Size20.MoreHorizontal())"
+                  Title="@MoreText"
+                  aria-label="@MoreText" />
+    @* the menu is rendered in the cell, so it would inherit the Actions column's end alignment *@
+    <FluentMenu Trigger="@_triggerId" Style="text-align: start;">
+        <FluentMenuList>
+            @ChildContent
+        </FluentMenuList>
+    </FluentMenu>
+}
+
+@code
+{
+    private readonly string _triggerId = $"row-actions-{Guid.NewGuid():N}";
+
+    /// <summary>
+    /// The items of the "More actions" menu (<c>FluentMenuItem</c>s); without them the menu button isn't shown.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// The accessible name and tooltip of the Edit button.
+    /// </summary>
+    [Parameter]
+    public string EditText { get; set; } = "Edit";
+
+    /// <summary>
+    /// The accessible name and tooltip of the menu button.
+    /// </summary>
+    [Parameter]
+    public string MoreText { get; set; } = "More actions";
+
+    /// <summary>
+    /// Called when the Edit button is clicked; without it the Edit button isn't shown.
+    /// </summary>
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnEdit { get; set; }
+}
