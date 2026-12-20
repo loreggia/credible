@@ -11,6 +11,11 @@ release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Admin UI: in the light theme, the "Default" and "No value" badges of the secrets list and the "Configuration file"
+  and "Default" badges on the Settings page were white on white.
+
 ## [0.5.1] - 2026-12-16
 
 The release of 0.5.0, which didn't complete.
