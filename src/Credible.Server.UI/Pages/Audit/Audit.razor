@@ -12,7 +12,10 @@
 
     <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@HasDetails">
         <ChildContent>
-            <PropertyColumn Title="Date" Property="@(a => a.Date)" Format="yyyy-MM-dd HH:mm:ss.fff" Sortable="false" />
+            @* in the browser's time zone and format; the exact time in UTC is in the tooltip *@
+            <TemplateColumn Title="Date">
+                <span title="@context.Date.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff 'UTC'")">@context.Date.ToLocalTime().ToString("G")</span>
+            </TemplateColumn>
             <PropertyColumn Title="Type" Property="@(a => a.Type)" Sortable="false" />
             @* the name of the user or client, or its ID if it no longer exists; the ID is in the tooltip *@
             <TemplateColumn Title="User">
