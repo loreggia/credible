@@ -140,12 +140,12 @@ public partial class FolderTreeView
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("New Folder", new Folder());
+        await ShowEditDialogAsync("New folder", new Folder());
     }
 
     private async Task EditAsync(Folder folder)
     {
-        await ShowEditDialogAsync("Edit Folder", folder);
+        await ShowEditDialogAsync("Edit folder", folder);
     }
 
     private void ExpandAll()

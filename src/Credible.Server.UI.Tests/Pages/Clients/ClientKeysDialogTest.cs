@@ -45,7 +45,7 @@ public class ClientKeysDialogTest : UiTest
     {
         await ShowAsync(ClientsApi.Key1);
 
-        _ = FindButton("Add Key")!.ClickAsync(new());
+        _ = FindButton("Add key")!.ClickAsync(new());
 
         await Providers.WaitForStateAsync(() => Providers.Markup.Contains("key-3"));
         await Assert.That(_api.Added).IsEqualTo(new AddClientKeyRequest("client-1"));
@@ -60,7 +60,7 @@ public class ClientKeysDialogTest : UiTest
 
         await ClientKeyInputTest.ChoosePasteAsync(Providers);
         await Providers.Find("fluent-textarea").ChangeAsync("-----BEGIN PUBLIC KEY-----");
-        _ = FindButton("Add Key")!.ClickAsync(new());
+        _ = FindButton("Add key")!.ClickAsync(new());
 
         await Providers.WaitForStateAsync(() => Providers.Markup.Contains("key-3"));
         await Assert.That(_api.Added!.PublicKey).IsEqualTo("-----BEGIN PUBLIC KEY-----");

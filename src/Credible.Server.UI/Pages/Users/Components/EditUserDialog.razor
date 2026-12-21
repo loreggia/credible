@@ -6,10 +6,10 @@
         <EditForm id="@_formId" Model="@User" OnValidSubmit="@Submit">
             <DataAnnotationsValidator />
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
-                <FluentTextInput Label="E-Mail" TextInputType="TextInputType.Email" @bind-Value="@User.Email" Required="true" Immediate="true" Width="100%" Autofocus="true" />
+                <FluentTextInput Label="Email" TextInputType="TextInputType.Email" @bind-Value="@User.Email" Required="true" Immediate="true" Width="100%" Autofocus="true" />
                 <FluentSelect TOption="UserGroup"
                               TValue="Guid"
-                              Label="User Groups"
+                              Label="User groups"
                               Multiple="true"
                               Width="100%"
                               Items="@UserGroups"

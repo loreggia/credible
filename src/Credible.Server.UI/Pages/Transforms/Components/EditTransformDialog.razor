@@ -24,7 +24,7 @@
                     <FluentSpacer />
                     @if (!ReadOnly)
                     {
-                        <FluentButton IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@HandleAddStep">Add Step</FluentButton>
+                        <FluentButton IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@HandleAddStep">Add step</FluentButton>
                     }
                 </FluentStack>
 
@@ -52,7 +52,7 @@
                                         <FluentSpacer />
                                         @if (!ReadOnly)
                                         {
-                                            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Remove Step" OnClick="@(() => HandleRemoveStep(step))" />
+                                            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Remove step" OnClick="@(() => HandleRemoveStep(step))" />
                                         }
                                     </FluentStack>
 
@@ -118,7 +118,7 @@
                     {
                         <EnvironmentSelection Width="100%" @bind-Value="@_previewEnvironmentUid" />
                     }
-                    <FluentButton IconStart="@(new Icons.Regular.Size20.ArrowSync())" OnClick="@UpdatePreviewAsync">Refresh Preview</FluentButton>
+                    <FluentButton IconStart="@(new Icons.Regular.Size20.ArrowSync())" OnClick="@UpdatePreviewAsync">Refresh preview</FluentButton>
                     @if (_previewError != null)
                     {
                         <FluentMessageBar Intent="MessageBarIntent.Error" Layout="MessageBarLayout.MultiLine">@_previewError</FluentMessageBar>
