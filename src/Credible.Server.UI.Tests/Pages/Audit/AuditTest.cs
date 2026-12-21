@@ -75,6 +75,23 @@ public class AuditTest : UiTest
     }
 
     [Test]
+    public async Task Filters_ShowAny_WhenNotSet()
+    {
+        var component = await RenderPageAsync();
+
+        foreach (var label in new[] { "Type", "User", "Entity" })
+        {
+            var select = Select(component, label);
+            await Assert.That(select.Instance.Value).IsEqualTo("");
+            await Assert.That(select.Instance.Placeholder).IsEqualTo("Any");
+            await Assert
+                .That(select.Find("fluent-option[value='']").HasAttribute("selected"))
+                .IsTrue()
+                .Because($"{label} shows Any");
+        }
+    }
+
+    [Test]
     public async Task UserFilter_ListsTheUsersOfTheAuditLog()
     {
         var component = await RenderPageAsync();
@@ -126,7 +143,7 @@ public class AuditTest : UiTest
 
         var query = LastListQuery();
         await Assert.That(query["Type"]).IsEmpty();
-        await Assert.That(Select(component, "Type").Instance.Value).IsNull();
+        await Assert.That(Select(component, "Type").Instance.Value).IsEqualTo("");
         await Assert.That(component.FindAll("[aria-label='Clear filters']")).IsEmpty();
     }
 

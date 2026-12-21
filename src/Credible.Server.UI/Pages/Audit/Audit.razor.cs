@@ -23,13 +23,15 @@ public partial class Audit
     ];
 
     private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
-    private string? _entity;
+
+    // the selects' "Any" option is the empty value
+    private string _entity = "";
     private DateOnly? _from;
     private FluentDataGrid<AuditListItem> _grid = null!;
     private string? _searchValue;
     private DateOnly? _to;
-    private string? _type;
-    private string? _user;
+    private string _type = "";
+    private string _user = "";
     private IReadOnlyList<AuditFilterOption> _userOptions = [new("", "Any")];
     private bool _usersLoaded;
 
@@ -68,9 +70,9 @@ public partial class Audit
     {
         _from = null;
         _to = null;
-        _type = null;
-        _user = null;
-        _entity = null;
+        _type = "";
+        _user = "";
+        _entity = "";
         await RefreshAsync();
     }
 
@@ -78,7 +80,7 @@ public partial class Audit
 
     private async Task EntityChangedAsync(string? value)
     {
-        _entity = value;
+        _entity = value ?? "";
         await RefreshAsync();
     }
 
@@ -175,13 +177,13 @@ public partial class Audit
 
     private async Task TypeChangedAsync(string? value)
     {
-        _type = value;
+        _type = value ?? "";
         await RefreshAsync();
     }
 
     private async Task UserChangedAsync(string? value)
     {
-        _user = value;
+        _user = value ?? "";
         await RefreshAsync();
     }
 }
