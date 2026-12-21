@@ -16,6 +16,10 @@ release.
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
   Delete), instead of a different row of icon buttons per page. On file secrets, Edit and Delete were cut off.
+- Admin UI: on the Settings page, Save and Discard stay at the bottom of the window with the number of unsaved changes,
+  the Email section shows only the selected provider's settings (the other provider's keep their values), and the
+  timeout and the maximum file size are entered as a number with a unit (e.g. 10 seconds, 5 MB) instead of `00:00:10`
+  and `5242880`.
 - Admin UI: labels, titles and buttons use sentence case and "Email" throughout (e.g. "User groups", "Create
   secret"), and "Log in" / "Log out" as on the login page. Every list page has a one-line description under its title.
 - Admin UI: the navigation has a heading for each group (General, Access, Administration) instead of one heading and a
