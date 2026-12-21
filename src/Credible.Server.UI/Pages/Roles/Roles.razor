@@ -7,38 +7,49 @@
         <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create role</FluentButton>
     </GridToolbar>
 
-    <div style="position: relative;">
-        <FluentDataGrid @ref="@_grid" TGridItem="RoleListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(r => r.Uid)" GridTemplateColumns="1fr 2fr auto">
-            <ChildContent>
-                <PropertyColumn Title="Name" Property="@(r => r.Name)" Sortable="false" />
-                <TemplateColumn Title="Description">
-                    @if (context.IsBuiltIn)
-                    {
-                        <FluentText>Full access to everything.</FluentText>
-                    }
-                    else
-                    {
-                        <FluentText>@context.Description</FluentText>
-                    }
-                </TemplateColumn>
-                <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
-                    @if (context.IsBuiltIn)
-                    {
-                        <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="Built-in"
-                                     IconStart="@(new Icons.Regular.Size12.LockClosed())"
-                                     title="@BuiltInTooltip" data-built-in="" />
-                    }
-                    else
-                    {
-                        <RowActions OnEdit="@(() => EditAsync(context))">
-                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
-                        </RowActions>
-                    }
-                </TemplateColumn>
-            </ChildContent>
-            <EmptyContent>No matching records found</EmptyContent>
-        </FluentDataGrid>
-        <Loader IsLoading="@_isLoading" />
-    </div>
-    <FluentPaginator State="@_pagination" />
+    <PagedList Pagination="@_pagination" IsLoading="@_isLoading">
+        <ChildContent>
+            <FluentDataGrid @ref="@_grid" TGridItem="RoleListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(r => r.Uid)" GridTemplateColumns="1fr 2fr auto">
+                <ChildContent>
+                    <PropertyColumn Title="Name" Property="@(r => r.Name)" Sortable="false" />
+                    <TemplateColumn Title="Description">
+                        @if (context.IsBuiltIn)
+                        {
+                            <FluentText>Full access to everything.</FluentText>
+                        }
+                        else
+                        {
+                            <FluentText>@context.Description</FluentText>
+                        }
+                    </TemplateColumn>
+                    <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                        @if (context.IsBuiltIn)
+                        {
+                            <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="Built-in"
+                                         IconStart="@(new Icons.Regular.Size12.LockClosed())"
+                                         title="@BuiltInTooltip" data-built-in="" />
+                        }
+                        else
+                        {
+                            <RowActions OnEdit="@(() => EditAsync(context))">
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
+                            </RowActions>
+                        }
+                    </TemplateColumn>
+                </ChildContent>
+            </FluentDataGrid>
+        </ChildContent>
+        <Empty>
+            @if (!string.IsNullOrEmpty(_searchValue))
+            {
+                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching roles" Description="Try a different search." />
+            }
+            else
+            {
+                <EmptyState Icon="@(new Icons.Regular.Size24.Shield())" Title="No roles yet">
+                    <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create role</FluentButton>
+                </EmptyState>
+            }
+        </Empty>
+    </PagedList>
 </AreaAccess>

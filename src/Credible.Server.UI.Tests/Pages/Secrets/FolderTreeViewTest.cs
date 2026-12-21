@@ -1,5 +1,6 @@
 using System.Net;
 using Credible.Server.UI.Pages.Secrets.Components;
+using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Server.UI.Utilities;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Folders;
@@ -40,6 +41,8 @@ public class FolderTreeViewTest : UiTest
             .Count()
             .IsEqualTo(1);
         await Assert.That(readOnlyItem.QuerySelectorAll(".drag-handle")).Count().IsEqualTo(0);
+        // the edit button is shown on hover or selection, by its class
+        await Assert.That(writableItem.QuerySelectorAll(":scope > .edit-button[slot='aside']")).Count().IsEqualTo(1);
     }
 
     [Test]
@@ -58,24 +61,31 @@ public class FolderTreeViewTest : UiTest
     }
 
     [Test]
-    public async Task SelectingAParentWithoutAccess_ReportsItAsNotAccessible()
+    public async Task ReportsTheFolders_WithTheirParentsAndAccess()
+    {
+        IReadOnlyList<Folder>? folders = null;
+        var component = Render<FolderTreeView>(p => p.Add(x => x.FoldersChanged, value => folders = value));
+        await component.WaitForStateAsync(() => folders != null);
+
+        var child = folders!.Single(f => f.Uid == ChildUid);
+        await Assert.That(folders).Count().IsEqualTo(4);
+        await Assert.That(child.Parent?.Uid).IsEqualTo(ParentUid);
+        await Assert.That(child.Parent!.IsAccessible).IsFalse();
+        await Assert.That(child.IsAccessible).IsTrue();
+    }
+
+    [Test]
+    public async Task SelectingAFolder_ReportsItsUid()
     {
         Guid? selected = null;
-        var accessible = new List<bool>();
-        var component = Render<FolderTreeView>(p =>
-            p.Add(x => x.SelectedFolderIdChanged, uid => selected = uid)
-                .Add(x => x.SelectedFolderAccessibleChanged, value => accessible.Add(value))
-        );
+        var component = Render<FolderTreeView>(p => p.Add(x => x.SelectedFolderIdChanged, uid => selected = uid));
         await component.WaitForElementAsync("[data-folder='Child']");
-        accessible.Clear();
 
         await component.Find("[data-folder='Parent']").ClickAsync(new MouseEventArgs());
         await Assert.That(selected).IsEqualTo(ParentUid);
-        await Assert.That(accessible).IsEquivalentTo([false]);
 
         await component.Find("[data-folder='Child']").ClickAsync(new MouseEventArgs());
         await Assert.That(selected).IsEqualTo(ChildUid);
-        await Assert.That(accessible).IsEquivalentTo([false, true]);
     }
 
     private sealed class FoldersHandler : HttpMessageHandler

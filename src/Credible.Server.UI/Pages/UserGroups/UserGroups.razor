@@ -11,23 +11,36 @@
         }
     </GridToolbar>
 
-    <div style="position: relative;">
-        <FluentDataGrid @ref="@_grid" TGridItem="UserGroup" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(g => g.Uid!)">
-            <ChildContent>
-                <PropertyColumn Title="Name" Property="@(g => g.Name)" Sortable="false" />
-                <PropertyColumn Title="ID" Property="@(g => g.Uid)" Sortable="false" />
-                <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+    <PagedList Pagination="@_pagination" IsLoading="@_isLoading">
+        <ChildContent>
+            <FluentDataGrid @ref="@_grid" TGridItem="UserGroup" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(g => g.Uid!)" GridTemplateColumns="1fr auto">
+                <ChildContent>
+                    <PropertyColumn Title="Name" Property="@(g => g.Name)" Sortable="false" />
+                    <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                        @if (permissions.CanWrite(PermissionArea.UserGroups))
+                        {
+                            <RowActions OnEdit="@(() => EditAsync(context))">
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
+                            </RowActions>
+                        }
+                    </TemplateColumn>
+                </ChildContent>
+            </FluentDataGrid>
+        </ChildContent>
+        <Empty>
+            @if (!string.IsNullOrEmpty(_searchValue))
+            {
+                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching user groups" Description="Try a different search." />
+            }
+            else
+            {
+                <EmptyState Icon="@(new Icons.Regular.Size24.People())" Title="No user groups yet" Description="Groups grant permissions to several users at once.">
                     @if (permissions.CanWrite(PermissionArea.UserGroups))
                     {
-                        <RowActions OnEdit="@(() => EditAsync(context))">
-                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
-                        </RowActions>
+                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create user group</FluentButton>
                     }
-                </TemplateColumn>
-            </ChildContent>
-            <EmptyContent>No matching records found</EmptyContent>
-        </FluentDataGrid>
-        <Loader IsLoading="@_isLoading" />
-    </div>
-    <FluentPaginator State="@_pagination" />
+                </EmptyState>
+            }
+        </Empty>
+    </PagedList>
 </AreaAccess>

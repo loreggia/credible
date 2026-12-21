@@ -43,44 +43,47 @@
         <IconButton Icon="@(new Icons.Regular.Size20.ChevronUp())" Text="Collapse all" OnClick="@CollapseAllAsync" />
     </FluentStack>
 
-    <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@HasDetails">
-        <ChildContent>
-            @* in the browser's time zone and format; the exact time in UTC is in the tooltip *@
-            <TemplateColumn Title="Date" Width="14rem" MinWidth="14rem">
-                <span title="@context.Date.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff 'UTC'")">@context.Date.ToLocalTime().ToString("G")</span>
-            </TemplateColumn>
-            <PropertyColumn Title="Type" Property="@(a => a.Type)" Sortable="false" />
-            @* the name of the user or client, System for the server itself, or its ID if it no longer exists; the ID is in
-               the tooltip *@
-            <TemplateColumn Title="User">
-                <span title="@context.UserId">@(context.UserName ?? context.UserId)</span>
-            </TemplateColumn>
-            @* the name of the entity; its table is in the tooltip *@
-            <TemplateColumn Title="Entity">
-                <span title="@context.Table">@(context.Entity ?? context.Table)</span>
-            </TemplateColumn>
-        </ChildContent>
-        <RowDetails>
-            <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px" Padding="@Padding.All3">
-                @if (!string.IsNullOrEmpty(context.PrimaryKey))
-                {
-                    <CopyToClipboard Label="PrimaryKey" Text="@context.PrimaryKey" FullWidth="true" />
-                }
-                @if (HasAffectedColumns(context))
-                {
-                    <CopyToClipboard Label="AffectedColumns" Text="@context.AffectedColumns" FullWidth="true" />
-                }
-                @if (!string.IsNullOrEmpty(context.OldValues))
-                {
-                    <CopyToClipboard Label="OldValues" Text="@context.OldValues" FullWidth="true" Multiline="true" />
-                }
-                @if (!string.IsNullOrEmpty(context.NewValues))
-                {
-                    <CopyToClipboard Label="NewValues" Text="@context.NewValues" FullWidth="true" Multiline="true" />
-                }
-            </FluentStack>
-        </RowDetails>
-        <EmptyContent>No matching records found</EmptyContent>
-    </FluentDataGrid>
+    @* on a phone the columns are wider than the screen, so the grid scrolls sideways instead of being cut off *@
+    <div style="overflow-x: auto;">
+        <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@HasDetails">
+            <ChildContent>
+                @* in the browser's time zone and format; the exact time in UTC is in the tooltip *@
+                <TemplateColumn Title="Date" Width="14rem" MinWidth="14rem">
+                    <span title="@context.Date.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff 'UTC'")">@context.Date.ToLocalTime().ToString("G")</span>
+                </TemplateColumn>
+                <PropertyColumn Title="Type" Property="@(a => a.Type)" Sortable="false" />
+                @* the name of the user or client, System for the server itself, or its ID if it no longer exists; the ID is in
+                   the tooltip *@
+                <TemplateColumn Title="User">
+                    <span title="@context.UserId">@(context.UserName ?? context.UserId)</span>
+                </TemplateColumn>
+                @* the name of the entity; its table is in the tooltip *@
+                <TemplateColumn Title="Entity">
+                    <span title="@context.Table">@(context.Entity ?? context.Table)</span>
+                </TemplateColumn>
+            </ChildContent>
+            <RowDetails>
+                <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px" Padding="@Padding.All3">
+                    @if (!string.IsNullOrEmpty(context.PrimaryKey))
+                    {
+                        <CopyToClipboard Label="PrimaryKey" Text="@context.PrimaryKey" FullWidth="true" />
+                    }
+                    @if (HasAffectedColumns(context))
+                    {
+                        <CopyToClipboard Label="AffectedColumns" Text="@context.AffectedColumns" FullWidth="true" />
+                    }
+                    @if (!string.IsNullOrEmpty(context.OldValues))
+                    {
+                        <CopyToClipboard Label="OldValues" Text="@context.OldValues" FullWidth="true" Multiline="true" />
+                    }
+                    @if (!string.IsNullOrEmpty(context.NewValues))
+                    {
+                        <CopyToClipboard Label="NewValues" Text="@context.NewValues" FullWidth="true" Multiline="true" />
+                    }
+                </FluentStack>
+            </RowDetails>
+            <EmptyContent>No matching records found</EmptyContent>
+        </FluentDataGrid>
+    </div>
     <FluentPaginator State="@_pagination" />
 </AreaAccess>
