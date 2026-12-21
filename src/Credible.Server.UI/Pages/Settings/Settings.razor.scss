@@ -1,0 +1,31 @@
+// The page fills the content area (fill-page): the cards scroll in their own region and the action bar is a footer
+// below it, docked to the content area's bottom and sides.
+
+// the cards' shadows need a little room, or the scroll region cuts them off
+$card-room: var(--spacingHorizontalXS);
+
+.settings-cards {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    position: relative;
+    padding: $card-room;
+    margin: calc(-1 * #{$card-room});
+}
+
+.settings-action-bar {
+    // a toolbar, not another card: the panel background (as the navigation), a top border and a shadow
+    background-color: var(--colorNeutralBackground2);
+    border-top: var(--strokeWidthThin) solid var(--colorNeutralStroke2);
+    box-shadow: var(--shadow8);
+    // spans the content area to its edges, past its padding
+    margin: var(--spacingVerticalL) calc(-1 * var(--spacingHorizontalL)) calc(-1 * var(--spacingVerticalL));
+    // the buttons line up with the content of the cards (their border and padding)
+    padding: var(--spacingVerticalM)
+        calc(var(--spacingHorizontalL) + var(--strokeWidthThin) + var(--spacingHorizontalM));
+    // where the content area doesn't scroll on its own (small windows), the page grows and the bar sticks to the
+    // bottom of the window instead
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+}

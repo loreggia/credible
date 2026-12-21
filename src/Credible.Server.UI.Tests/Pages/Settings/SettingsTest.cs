@@ -113,12 +113,15 @@ public class SettingsTest : UiTest
     }
 
     [Test]
-    public async Task ActionBar_StaysInView_AndShowsTheUnsavedChanges()
+    public async Task ActionBar_IsAFooterBelowTheCards_AndShowsTheUnsavedChanges()
     {
         var component = RenderPage();
         var bar = component.Find("[data-action-bar]");
 
-        await Assert.That(bar.GetAttribute("style")).Contains("position: sticky");
+        // a footer below the scrolling cards, not part of them
+        await Assert.That(bar.ClassList).Contains("settings-action-bar");
+        await Assert.That(bar.ParentElement!.QuerySelector(".settings-cards [data-group]")).IsNotNull();
+        await Assert.That(bar.Closest(".settings-cards")).IsNull();
         await Assert
             .That(bar.QuerySelectorAll("fluent-button").Select(b => b.TextContent.Trim()))
             .IsEquivalentTo(["Save", "Discard changes"]);
