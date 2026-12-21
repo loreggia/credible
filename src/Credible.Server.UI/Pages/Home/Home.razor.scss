@@ -1,22 +1,3 @@
-// the count tiles: links around cards
-.home-tiles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.home-tile {
-    border-radius: var(--borderRadiusMedium);
-    color: inherit;
-    text-decoration: none;
-
-    &:focus-visible {
-        outline: var(--strokeWidthThick) solid var(--colorStrokeFocus2);
-        outline-offset: 2px;
-    }
-}
-
 // the CLI example: scrolls sideways instead of wrapping its lines, with the copy button in its corner
 .home-cli {
     position: relative;
@@ -45,8 +26,8 @@
     }
 }
 
-// the recent changes: the name over what happened, then who and when
-.home-changes {
+// the lists in the cards: the name over what it is, then the other columns (who and when, the expiry)
+.home-list {
     width: 100%;
     border-collapse: collapse;
 
@@ -64,7 +45,7 @@
         white-space: nowrap;
     }
 
-    // on a phone, who and when go on a line below the name, instead of columns the card can't fit
+    // on a phone, the other columns go on a line below the name, instead of columns the card can't fit
     @media (max-width: 767.98px) {
         &,
         tbody,
@@ -92,7 +73,7 @@
             overflow-wrap: anywhere;
         }
 
-        td:nth-child(2)::after {
+        td:not(:first-child, :last-child)::after {
             content: " · ";
         }
     }

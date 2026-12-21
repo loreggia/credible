@@ -46,8 +46,11 @@ public static class RecentChangeLinks
         {
             RecentChangeKind.Folder or RecentChangeKind.Permission when change.FolderUid is { } folder =>
                 $"/secrets?folder={folder}",
-            RecentChangeKind.Secret when change is { FolderUid: { } folder, ItemUid: { } item } =>
-                $"/secrets?folder={folder}&item={item}&type={(change.SecretKind == SecretKind.File ? "File" : "Value")}",
+            RecentChangeKind.Secret when change is { FolderUid: { } folder, ItemUid: { } item } => SecretHref(
+                folder,
+                item,
+                change.SecretKind ?? SecretKind.Value
+            ),
             RecentChangeKind.Transform when change is { FolderUid: { } folder, ItemUid: { } item } =>
                 $"/secrets?folder={folder}&item={item}&type=Transform",
             RecentChangeKind.Environment => "/environments",
@@ -59,6 +62,15 @@ public static class RecentChangeLinks
             _ => null,
         };
     }
+
+    /// <summary>
+    /// The link that opens a secret in its folder on the Secrets page.
+    /// </summary>
+    /// <param name="folder">The secret's folder.</param>
+    /// <param name="item">The secret.</param>
+    /// <param name="kind">Whether it's a value or a file.</param>
+    public static string SecretHref(Guid folder, Guid item, SecretKind kind) =>
+        $"/secrets?folder={folder}&item={item}&type={(kind == SecretKind.File ? "File" : "Value")}";
 
     private static string KindName(RecentChange change) =>
         change.Kind switch

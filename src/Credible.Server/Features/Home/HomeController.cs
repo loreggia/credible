@@ -8,12 +8,12 @@ namespace Credible.Server.Features.Home;
 public class HomeController : ApiController
 {
     /// <summary>
-    /// Gets the counts the home page shows.
+    /// Gets whether the server has a secret and a client, for the home page's getting started steps.
     /// </summary>
-    [HttpGet("Summary")]
+    [HttpGet("Setup")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<HomeSummary> GetSummaryAsync(
-        [FromServices] HomeSummaryQuery.Handler handler,
+    public async Task<HomeSetup> GetSetupAsync(
+        [FromServices] HomeSetupQuery.Handler handler,
         CancellationToken cancellationToken
     )
     {

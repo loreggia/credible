@@ -36,7 +36,7 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(FederatedCredentialInfo))]
 [JsonSerializable(typeof(SaveFederatedCredentialRequest))]
 [JsonSerializable(typeof(FederationSettings))]
-[JsonSerializable(typeof(HomeSummary))]
+[JsonSerializable(typeof(HomeSetup))]
 [JsonSerializable(typeof(IReadOnlyList<RecentChange>))]
 [JsonSerializable(typeof(CreateFolderRequest))]
 [JsonSerializable(typeof(CreateFolderResponse))]

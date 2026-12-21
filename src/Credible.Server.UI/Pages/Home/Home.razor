@@ -3,95 +3,71 @@
 
 <PageHeader Title="Home" />
 
-<nav aria-label="Overview" class="home-tiles">
-    @foreach (var tile in _tiles)
-    {
-        @* a real link, so it can be opened in a new tab and is reached with the keyboard *@
-        <a class="home-tile" href="@tile.Href" data-tile="@tile.Label">
-            @* selectable gives the card Fluent's own hover state; the link handles the click *@
-            <FluentCard Width="10rem" selectable="true">
-                <FluentStack Orientation="Orientation.Vertical" VerticalGap="4px">
-                    <FluentStack VerticalAlignment="VerticalAlignment.Center">
-                        <FluentIcon Value="@tile.Icon" Color="Color.Primary" />
-                        <FluentSpacer />
-                        <FluentIcon Value="@(new Icons.Regular.Size16.ChevronRight())" Color="Color.Default" />
-                    </FluentStack>
-                    @if (_summaryLoading)
-                    {
-                        <FluentSkeleton Width="3rem" Height="2rem" />
-                    }
-                    else
-                    {
-                        <FluentText Size="TextSize.Size700" Weight="TextWeight.Semibold">@(tile.Count?.ToString("N0") ?? "–")</FluentText>
-                    }
-                    <FluentText>@tile.Label</FluentText>
-                </FluentStack>
-            </FluentCard>
-        </a>
-    }
-</nav>
-
 <FluentGrid Spacing="4">
-    @if (_expiring is { Count: > 0 } expiring)
+    @if (_setup is { IsSetUp: false })
     {
+        @* a new server: the steps to set it up come first *@
         <FluentGridItem Xs="12">
-            <FluentCard data-testid="expiring">
-                <FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
-                    <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold">Expiring soon</FluentText>
-                    <FluentSpacer />
-                    <FluentLink Href="/search?q=is:expiring" data-testid="expiring-search">Search them</FluentLink>
-                </FluentStack>
-                <table>
-                    <tbody>
-                        @foreach (var item in expiring)
-                        {
-                            <tr data-expiring="@item.Path">
-                                <td><FluentLink Href="@($"/secrets?folder={item.FolderUid}")">@item.Path</FluentLink></td>
-                                <td>@(item.Environment ?? "Default")</td>
-                                <td>
-                                    <FluentBadge Color="@(item.Expiry.IsExpired ? BadgeColor.Danger : BadgeColor.Warning)"
-                                                 Appearance="BadgeAppearance.Tint"
-                                                 Content="@SecretExpiryText.Of(item.Expiry)" />
-                                </td>
-                                <td>@item.Expiry.ExpiresAt.ToLocalTime().ToString("d")</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+            <FluentCard data-testid="getting-started">
+                <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold" Block="true">Getting started</FluentText>
+                @GettingStartedSteps
             </FluentCard>
         </FluentGridItem>
     }
 
     @* full width when there's no recent changes panel next to it *@
     <FluentGridItem Xs="12" Md="@(_showAudit ? 6 : 12)">
-        <FluentCard>
-            <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold" Block="true">Getting started</FluentText>
-            <ol>
-                <li>Create a folder and add secrets to it on the <FluentLink Href="/secrets">Secrets</FluentLink> page.</li>
-                <li>
-                    Create a client for each pipeline on the <FluentLink Href="/clients">Clients</FluentLink> page, and
-                    store its private key, e.g. as a pipeline secret (it's only shown once).
-                </li>
-                <li>Give the client read permission on the folders it needs.</li>
-                <li>
-                    <FluentLink Href="https://credible.lloreggia.ch/cli/installation" Target="LinkTarget.Blank">Install the CLI</FluentLink>
-                    and use the client's ID and private key:
-                </li>
-            </ol>
-            @* scrolls sideways rather than wrapping a URL, with the copy button in the block *@
-            <div class="home-cli" data-testid="cli-example">
-                @* focusable, so it can be scrolled with the keyboard *@
-                <pre role="region" aria-label="CLI example" tabindex="0"><code>@CliExample</code></pre>
-                <div class="home-cli-copy">
-                    <CopyToClipboard Text="@CliExample" ButtonOnly="true" />
-                </div>
-            </div>
-            <FluentText As="TextTag.Paragraph" Size="TextSize.Size200">
-                On your own machine, sign in with <code>credible login</code> instead. See the
-                <FluentLink Href="https://credible.lloreggia.ch/" Target="LinkTarget.Blank">documentation</FluentLink>
-                for the output formats for CI/CD pipelines, a project's <code>credible.json</code>, file downloads and
-                transforms.
-            </FluentText>
+        <FluentCard data-testid="needs-attention">
+            <FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
+                <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold">Needs attention</FluentText>
+                <FluentSpacer />
+                @if (_expiring is { Count: > NeedsAttentionCount } all)
+                {
+                    @* the search lists them across all folders; the Secrets list shows one folder at a time *@
+                    <FluentLink Href="/search?q=is:expiring" data-testid="needs-attention-all">Show all @all.Count</FluentLink>
+                }
+            </FluentStack>
+            @if (_expiringFailed)
+            {
+                <FluentText>The expiring secrets couldn't be loaded.</FluentText>
+            }
+            else if (_expiring == null)
+            {
+                <FluentSkeleton Width="100%" Height="6rem" />
+            }
+            else if (_expiring.Count == 0)
+            {
+                <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" data-testid="nothing-needs-attention">
+                    <FluentIcon Value="@(new Icons.Regular.Size20.CheckmarkCircle())" Color="Color.Success" />
+                    <FluentText>Nothing needs attention: no secret you can read has expired or expires soon.</FluentText>
+                </FluentStack>
+            }
+            else
+            {
+                <table class="home-list">
+                    <tbody>
+                        @foreach (var item in _expiring.Take(NeedsAttentionCount))
+                        {
+                            <tr data-expiring="@item.Path">
+                                <td>
+                                    <FluentLink Href="@RecentChangeLinks.SecretHref(item.FolderUid, item.SecretUid, item.Kind)">@item.Path</FluentLink>
+                                    @if (item.Environment != null)
+                                    {
+                                        <FluentText Block="true" Size="TextSize.Size200">Override for @item.Environment</FluentText>
+                                    }
+                                </td>
+                                <td>
+                                    @* the tooltip has the date, which the relative time leaves out *@
+                                    <FluentBadge Color="@(item.Expiry.IsExpired ? BadgeColor.Danger : BadgeColor.Warning)"
+                                                 Appearance="BadgeAppearance.Tint"
+                                                 Content="@RelativeExpiry(item.Expiry, DateTimeOffset.UtcNow)"
+                                                 title="@item.Expiry.ExpiresAt.ToLocalTime().ToString("g")" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
         </FluentCard>
     </FluentGridItem>
 
@@ -114,7 +90,7 @@
                 }
                 else
                 {
-                    <table class="home-changes">
+                    <table class="home-list">
                         <tbody>
                             @foreach (var change in _recentChanges)
                             {
@@ -141,4 +117,54 @@
             </FluentCard>
         </FluentGridItem>
     }
+
+    @if (_setup is { IsSetUp: true })
+    {
+        @* set up: the steps are there to look up, collapsed *@
+        <FluentGridItem Xs="12">
+            <FluentCard data-testid="getting-started">
+                <FluentAccordion Block="true" MarkerPosition="AccordionItemMarkerPosition.End">
+                    <FluentAccordionItem Header="Getting started">
+                        @GettingStartedSteps
+                    </FluentAccordionItem>
+                </FluentAccordion>
+            </FluentCard>
+        </FluentGridItem>
+    }
 </FluentGrid>
+
+@code
+{
+    /// <summary>
+    /// How to set up a pipeline, with the CLI example.
+    /// </summary>
+    private RenderFragment GettingStartedSteps =>
+        @<text>
+            <ol>
+                <li>Create a folder and add secrets to it on the <FluentLink Href="/secrets">Secrets</FluentLink> page.</li>
+                <li>
+                    Create a client for each pipeline on the <FluentLink Href="/clients">Clients</FluentLink> page, and
+                    store its private key, e.g. as a pipeline secret (it's only shown once).
+                </li>
+                <li>Give the client read permission on the folders it needs.</li>
+                <li>
+                    <FluentLink Href="https://credible.lloreggia.ch/cli/installation" Target="LinkTarget.Blank">Install the CLI</FluentLink>
+                    and use the client's ID and private key:
+                </li>
+            </ol>
+            @* scrolls sideways rather than wrapping a URL, with the copy button in the block *@
+            <div class="home-cli" data-testid="cli-example">
+                @* focusable, so it can be scrolled with the keyboard *@
+                <pre role="region" aria-label="CLI example" tabindex="0"><code>@CliExample</code></pre>
+                <div class="home-cli-copy">
+                    <CopyToClipboard Text="@CliExample" ButtonOnly="true" />
+                </div>
+            </div>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size200">
+                On your own machine, sign in with <code>credible login</code> instead. See the
+                <FluentLink Href="https://credible.lloreggia.ch/" Target="LinkTarget.Blank">documentation</FluentLink>
+                for the output formats for CI/CD pipelines, a project's <code>credible.json</code>, file downloads and
+                transforms.
+            </FluentText>
+        </text>;
+}

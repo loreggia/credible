@@ -4,7 +4,6 @@ using Credible.Shared.Models.Home;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using Microsoft.Extensions.DependencyInjection;
-using TUnit.Assertions.Enums;
 using HomePage = Credible.Server.UI.Pages.Home.Home;
 
 namespace Credible.Server.UI.Tests.Pages.Home;
@@ -15,11 +14,6 @@ public class HomeTest : UiTest
     private static readonly Guid SecretUid = Guid.Parse("7a1c0000-0000-4000-8000-000000000002");
     private static readonly DateTimeOffset Date = new(2026, 3, 4, 5, 6, 7, TimeSpan.Zero);
 
-    /// <summary>
-    /// The secrets count as the tile shows it, in the culture the tests run in.
-    /// </summary>
-    private static readonly string Secrets = 1234.ToString("N0");
-
     private readonly HomeHandler _handler = new();
 
     public HomeTest()
@@ -28,53 +22,125 @@ public class HomeTest : UiTest
     }
 
     [Test]
-    public async Task Tiles_SecretsFirst_EachALinkToItsPage()
+    public async Task NeedsAttention_ListsTheSoonest_LinkingToEach_WithShowAll()
     {
-        var component = Render<HomePage>();
-        await component.WaitForStateAsync(() => component.Markup.Contains(Secrets));
+        var now = DateTimeOffset.UtcNow;
+        _handler.Expiring =
+        [
+            Expiring("App/expired", now.AddDays(-2.5), isExpired: true, environment: "Production"),
+            Expiring("App/cert", now.AddDays(5.5), kind: SecretKind.File),
+            .. Enumerable.Range(1, 5).Select(i => Expiring($"App/s{i}", now.AddDays(10 + i))),
+        ];
 
-        var tiles = component.FindAll("a[data-tile]");
+        var component = Render<HomePage>();
+        await component.WaitForStateAsync(() => component.FindAll("tr[data-expiring]").Count > 0);
+
+        var rows = component.FindAll("tr[data-expiring]");
+        await Assert.That(rows.Count).IsEqualTo(5);
+
+        var expired = component.Find("tr[data-expiring='App/expired']");
+        await Assert.That(expired.TextContent).Contains("Override for Production");
+        var badge = expired.QuerySelector("fluent-badge")!;
+        await Assert.That(badge.TextContent + badge.GetAttribute("content")).Contains("Expired 2 days ago");
+        await Assert.That(badge.GetAttribute("title")).IsEqualTo(now.AddDays(-2.5).ToLocalTime().ToString("g"));
+
+        var file = component.Find("tr[data-expiring='App/cert']");
+        await Assert.That(file.TextContent).DoesNotContain("Override");
         await Assert
-            .That(tiles.Select(t => t.GetAttribute("data-tile")!))
-            .IsEquivalentTo(
-                ["Secrets", "Environments", "Clients", "Folders", "Transforms", "Users", "User groups"],
-                CollectionOrdering.Matching
-            );
-        await Assert
-            .That(tiles.Select(t => t.GetAttribute("href")!))
-            .IsEquivalentTo(
-                ["/secrets", "/environments", "/clients", "/secrets", "/secrets", "/users", "/usergroups"],
-                CollectionOrdering.Matching
-            );
-        await Assert.That(component.Find("a[data-tile='Secrets']").TextContent).Contains(Secrets);
-        await Assert.That(component.Find("a[data-tile='Environments']").TextContent).Contains("3");
-        await Assert.That(_handler.Paths.Count(p => p == "/api/v1/Home/Summary")).IsEqualTo(1);
+            .That(file.QuerySelector("fluent-link, a")!.GetAttribute("href"))
+            .IsEqualTo($"/secrets?folder={FolderUid}&item={SecretUid}&type=File");
+
+        var all = component.Find("[data-testid='needs-attention-all']");
+        await Assert.That(all.TextContent).Contains("Show all 7");
+        await Assert.That(all.GetAttribute("href")).IsEqualTo("/search?q=is:expiring");
     }
 
     [Test]
-    public async Task Tiles_LeaveOutTheAreasTheUserMayNotRead()
+    public async Task NeedsAttention_AFew_NoShowAll()
+    {
+        _handler.Expiring = [Expiring("App/db", DateTimeOffset.UtcNow.AddDays(3))];
+
+        var component = Render<HomePage>();
+        await component.WaitForStateAsync(() => component.FindAll("tr[data-expiring]").Count > 0);
+
+        await Assert.That(component.FindAll("[data-testid='needs-attention-all']")).IsEmpty();
+    }
+
+    [Test]
+    public async Task NeedsAttention_Nothing_SaysSo()
+    {
+        var component = Render<HomePage>();
+        await component.WaitForStateAsync(() => component.FindAll("[data-testid='nothing-needs-attention']").Count > 0);
+
+        await Assert
+            .That(component.Find("[data-testid='needs-attention']").TextContent)
+            .Contains("Nothing needs attention");
+    }
+
+    [Test]
+    public async Task NeedsAttention_Fails_SaysSo_InsteadOfNothing()
+    {
+        _handler.FailExpiring = true;
+
+        var component = Render<HomePage>();
+        await component.WaitForStateAsync(() => component.Markup.Contains("couldn't be loaded"));
+
+        await Assert.That(component.FindAll("[data-testid='nothing-needs-attention']")).IsEmpty();
+    }
+
+    [Test]
+    public async Task GettingStarted_NewServer_FirstAndExpanded()
+    {
+        _handler.Setup = new HomeSetup(true, false);
+
+        var component = Render<HomePage>();
+        await component.WaitForStateAsync(() => component.FindAll("[data-testid='getting-started']").Count > 0);
+
+        var cards = component.FindAll(".fluent-card[data-testid]").Select(c => c.GetAttribute("data-testid")).ToList();
+        await Assert.That(cards[0]).IsEqualTo("getting-started");
+        await Assert.That(component.FindAll("fluent-accordion")).IsEmpty();
+        await Assert.That(component.FindAll("[data-testid='cli-example']")).HasSingleItem();
+        // no count tiles
+        await Assert.That(component.FindAll("[data-tile]")).IsEmpty();
+        await Assert.That(_handler.Paths).DoesNotContain(p => p.Contains("Summary"));
+    }
+
+    [Test]
+    public async Task GettingStarted_SetUp_LastAndCollapsed()
+    {
+        var component = Render<HomePage>();
+        await component.WaitForStateAsync(() => component.FindAll("[data-testid='getting-started']").Count > 0);
+
+        var cards = component.FindAll(".fluent-card[data-testid]").Select(c => c.GetAttribute("data-testid")).ToList();
+        await Assert.That(cards[0]).IsEqualTo("needs-attention");
+        await Assert.That(cards[^1]).IsEqualTo("getting-started");
+        var item = component.Find("[data-testid='getting-started'] fluent-accordion-item");
+        await Assert.That(item.HasAttribute("expanded")).IsFalse();
+    }
+
+    [Test]
+    public async Task WithoutAudit_NoRecentChanges()
     {
         UsePermissions((PermissionArea.Folders, PermissionLevel.Read));
 
         var component = Render<HomePage>();
-        await component.WaitForStateAsync(() => component.Markup.Contains(Secrets));
+        await component.WaitForStateAsync(() => component.FindAll("[data-testid='nothing-needs-attention']").Count > 0);
 
-        await Assert
-            .That(component.FindAll("a[data-tile]").Select(t => t.GetAttribute("data-tile")!))
-            .IsEquivalentTo(["Secrets", "Environments", "Folders", "Transforms"], CollectionOrdering.Matching);
-        // no recent changes without the audit
+        await Assert.That(component.Markup).DoesNotContain("Recent changes");
         await Assert.That(_handler.Paths).DoesNotContain(p => p.Contains("RecentChanges"));
     }
 
     [Test]
-    public async Task Tiles_SummaryFails_ShowNoCount()
+    [Arguments(-0.5, "Expired today")]
+    [Arguments(-1.5, "Expired 1 day ago")]
+    [Arguments(-3.5, "Expired 3 days ago")]
+    [Arguments(5.5, "Expires in 6 days")]
+    public async Task RelativeExpiry_DescribesIt(double days, string expected)
     {
-        _handler.FailSummary = true;
+        var now = DateTimeOffset.UtcNow;
+        var expiry = new SecretExpiry(now.AddDays(days), days < 0, days >= 0);
 
-        var component = Render<HomePage>();
-        await component.WaitForStateAsync(() => component.FindAll("fluent-skeleton").Count == 0);
-
-        await Assert.That(component.Find("a[data-tile='Secrets']").TextContent).Contains("–");
+        await Assert.That(HomePage.RelativeExpiry(expiry, now)).IsEqualTo(expected);
     }
 
     [Test]
@@ -122,9 +188,21 @@ public class HomeTest : UiTest
         await Assert.That(component.FindAll("fluent-textarea")).IsEmpty();
     }
 
+    private static ExpiringSecretListItem Expiring(
+        string path,
+        DateTimeOffset expiresAt,
+        bool isExpired = false,
+        string? environment = null,
+        SecretKind kind = SecretKind.Value
+    ) => new(SecretUid, FolderUid, path, environment, new SecretExpiry(expiresAt, isExpired, !isExpired), kind);
+
     private sealed class HomeHandler : HttpMessageHandler
     {
-        public bool FailSummary { get; set; }
+        public IReadOnlyList<ExpiringSecretListItem> Expiring { get; set; } = [];
+
+        public bool FailExpiring { get; set; }
+
+        public HomeSetup Setup { get; set; } = new(true, true);
 
         public List<string> Paths { get; } = [];
 
@@ -141,10 +219,10 @@ public class HomeTest : UiTest
 
             object? content = path switch
             {
-                "/api/v1/Home/Summary" when FailSummary => null,
-                "/api/v1/Home/Summary" => new HomeSummary(1234, 5, 2, 3, 4, 6, 1),
+                "/api/v1/Home/Setup" => Setup,
                 "/api/v1/Home/RecentChanges" => RecentChanges,
-                "/api/v1/Secrets/Expiring" => new ListResponse<ExpiringSecretListItem>(0, []),
+                "/api/v1/Secrets/Expiring" when FailExpiring => null,
+                "/api/v1/Secrets/Expiring" => new ListResponse<ExpiringSecretListItem>(Expiring.Count, Expiring),
                 _ => null,
             };
 

@@ -61,8 +61,12 @@ release.
   ("Updated secret"), and links to it where it still exists, instead of rows like "Update · Folder". A secret and its
   value, or a folder and its creator's permission, saved together are one change, and on a phone who and when go below the name. The data comes from the new
   `GET api/v1/Home/RecentChanges` (Audit read permission).
-- Admin UI home page: the tiles count Secrets and Environments too, start with Secrets, are links (they can be opened in
-  a new tab) and show the card's hover state. Their counts come from one request, `GET api/v1/Home/Summary`.
+- Admin UI home page: the count tiles are gone (the navigation links to the same pages). A Needs attention card at the
+  top lists the secret values you can read that have expired or expire within `Credible:Secrets:ExpiryWarningDays`,
+  the soonest first, each linking to its secret, with the expiry as relative time ("Expired 2 days ago", the date in
+  its tooltip) and "Show all" to search for the rest; with none it says that nothing needs attention. Getting started
+  comes first while the server has no secret or no client, and is collapsed at the bottom once it has both
+  (`GET api/v1/Home/Setup`). The expiring values (`GET api/v1/Secrets/Expiring`) now include the secret's kind.
 - Admin UI home page: the CLI example is a code block that scrolls sideways instead of wrapping the server's URL, with
   its copy button inside the block.
 
