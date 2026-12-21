@@ -6,11 +6,8 @@
 <PageHeader Title="Audit" />
 
 <AreaAccess Area="@PermissionArea.Audit" Context="permissions">
-    <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
-        <ChildContent>
-            <IconButton Icon="@(new Icons.Regular.Size20.ChevronDown())" Text="Expand all" OnClick="@ExpandAllAsync" />
-            <IconButton Icon="@(new Icons.Regular.Size20.ChevronUp())" Text="Collapse all" OnClick="@CollapseAllAsync" />
-        </ChildContent>
+    @* the filters have labels, so the search box has one too, to line up with them *@
+    <GridToolbar SearchLabel="Search" SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
         @* a dropdown is at least 160px wide inside its field, so the selects are at least 10rem: narrower, they spill
            into the next filter *@
         <Filters>
@@ -27,7 +24,10 @@
                           Value="@_entity" ValueChanged="@EntityChangedAsync" data-testid="filter-entity" />
             @if (HasFilters)
             {
-                <IconButton Icon="@(new Icons.Regular.Size20.Dismiss())" Text="Clear filters" OnClick="@ClearFiltersAsync" />
+                @* level with the inputs, below the labels: a labelled field has 15px below its input *@
+                <div style="align-self: end; margin-bottom: 15px;">
+                    <IconButton Icon="@(new Icons.Regular.Size20.Dismiss())" Text="Clear filters" OnClick="@ClearFiltersAsync" />
+                </div>
             }
         </Filters>
     </GridToolbar>
@@ -36,6 +36,12 @@
     {
         <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false" data-testid="date-range-error">The To date is before the From date.</FluentMessageBar>
     }
+
+    @* they act on the grid's rows, so they're right above it *@
+    <FluentStack HorizontalGap="4px" Margin="@Margin.Bottom2">
+        <IconButton Icon="@(new Icons.Regular.Size20.ChevronDown())" Text="Expand all" OnClick="@ExpandAllAsync" />
+        <IconButton Icon="@(new Icons.Regular.Size20.ChevronUp())" Text="Collapse all" OnClick="@CollapseAllAsync" />
+    </FluentStack>
 
     <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@HasDetails">
         <ChildContent>

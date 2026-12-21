@@ -75,6 +75,20 @@ public class AuditTest : UiTest
     }
 
     [Test]
+    public async Task ExpandAndCollapseAll_AreBelowTheFilters_AndTheSearchBoxHasALabel()
+    {
+        var component = await RenderPageAsync();
+
+        var search = component.Find("[aria-label='Search']");
+        var expand = FindByLabel(component, "Expand all");
+        await Assert
+            .That(search.CompareDocumentPosition(expand) & AngleSharp.Dom.DocumentPositions.Following)
+            .IsNotEqualTo((AngleSharp.Dom.DocumentPositions)0);
+        // like the filters, so that it lines up with them
+        await Assert.That(search.Closest("fluent-field")!.QuerySelector("label")?.TextContent).IsEqualTo("Search");
+    }
+
+    [Test]
     public async Task Filters_ShowAny_WhenNotSet()
     {
         var component = await RenderPageAsync();

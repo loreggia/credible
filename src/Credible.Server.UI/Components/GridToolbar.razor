@@ -16,6 +16,7 @@
                              ValueChanged="@SearchValueChanged"
                              Immediate="true"
                              ImmediateDelay="500"
+                             Label="@SearchLabel"
                              Placeholder="Search"
                              AriaLabel="Search">
                 <StartTemplate>
@@ -39,6 +40,13 @@
     /// </summary>
     [Parameter]
     public RenderFragment? Filters { get; set; }
+
+    /// <summary>
+    /// The label above the search box, when the filters have labels: so it lines up with them, as an unlabelled field
+    /// has no margins.
+    /// </summary>
+    [Parameter]
+    public string? SearchLabel { get; set; }
 
     [Parameter]
     public string? SearchValue { get; set; }
