@@ -80,9 +80,9 @@ Anyone who can read the server's output can sign in as an administrator until it
 ## 3. Create a folder, a secret and an environment
 
 1. On the **Environments** page, create an environment named `development`.
-2. On the **Secrets** page, choose **Create Folder** and name it `Demo`.
-3. In the folder, choose **Create Secret**: name it `Greeting` and give it the value `Hello from Credible`.
-4. Edit the secret again and choose **Add Override**: pick `development` and give it the value
+2. On the **Secrets** page, choose **Create folder** and name it `Demo`.
+3. In the folder, choose **Create secret**: name it `Greeting` and give it the value `Hello from Credible`.
+4. Edit the secret again and choose **Add override**: pick `development` and give it the value
    `Hello from development`.
 
 The secret's path is `Demo/Greeting`. Without an environment the CLI reads its default value; with
@@ -153,7 +153,7 @@ With it, `credible run -- npm start` (or `dotnet run`, `./gradlew bootRun`, …)
 
 A pipeline signs in as a **client** instead of as a user, with a key pair:
 
-1. On the **Clients** page, choose **Create Client** and name it `demo-pipeline`. Credible generates a key pair and
+1. On the **Clients** page, choose **Create client** and name it `demo-pipeline`. Credible generates a key pair and
    shows the private key once: save it as `client-key.pem`. Note the client's **Client ID**.
 2. On the **Secrets** page, edit the `Demo` folder and give `demo-pipeline` the **Read** permission.
 

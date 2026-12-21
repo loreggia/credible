@@ -235,7 +235,7 @@ public class EditSecretDialogTest : UiTest
         var component = await RenderDialogAsync();
         await component.WaitForElementAsync("[data-override='production']");
 
-        await Assert.That(component.Markup).Contains("Add Override");
+        await Assert.That(component.Markup).Contains("Add override");
         await Assert.That(component.FindAll("[data-override]")).Count().IsEqualTo(1);
         await Assert.That(ToastMessages).IsEmpty();
     }
@@ -319,7 +319,7 @@ public class EditSecretDialogTest : UiTest
                 .Services.GetRequiredService<IDialogService>()
                 .ShowDrawerAsync<EditSecretDialog>(options =>
                 {
-                    options.Header.Title = "Upload File";
+                    options.Header.Title = "Upload file";
                     options.Parameters.Add(nameof(EditSecretDialog.FolderUid), FolderUid);
                     options.Parameters.Add(nameof(EditSecretDialog.Kind), SecretKind.File);
                 })

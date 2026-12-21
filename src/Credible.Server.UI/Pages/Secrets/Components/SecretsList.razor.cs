@@ -83,7 +83,7 @@ public partial class SecretsList : IAsyncDisposable
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("Create Secret", null, SecretKind.Value);
+        await ShowEditDialogAsync("Create secret", null, SecretKind.Value);
     }
 
     /// <summary>
@@ -136,7 +136,7 @@ public partial class SecretsList : IAsyncDisposable
     {
         var isTransform = item.Type == FolderItemType.Transform;
         var confirmed = await DialogService.ConfirmAsync(
-            isTransform ? "Delete Transform" : "Delete Secret",
+            isTransform ? "Delete transform" : "Delete secret",
             $"Are you sure you want to delete the {(isTransform ? "transform" : "secret")} '{item.Name}'?",
             "Delete"
         );
@@ -173,13 +173,13 @@ public partial class SecretsList : IAsyncDisposable
         switch (item.Type)
         {
             case FolderItemType.Transform:
-                await ShowTransformDialogAsync("Edit Transform", item.Uid);
+                await ShowTransformDialogAsync("Edit transform", item.Uid);
                 break;
             case FolderItemType.File:
-                await ShowEditDialogAsync("Edit File", item.Uid, SecretKind.File);
+                await ShowEditDialogAsync("Edit file", item.Uid, SecretKind.File);
                 break;
             default:
-                await ShowEditDialogAsync("Edit Secret", item.Uid, SecretKind.Value);
+                await ShowEditDialogAsync("Edit secret", item.Uid, SecretKind.Value);
                 break;
         }
     }
@@ -232,7 +232,7 @@ public partial class SecretsList : IAsyncDisposable
 
     private async Task CreateTransformAsync()
     {
-        await ShowTransformDialogAsync("Create Transform", null);
+        await ShowTransformDialogAsync("Create transform", null);
     }
 
     private async Task<string?> GetEnvironmentNameAsync()
@@ -299,7 +299,7 @@ public partial class SecretsList : IAsyncDisposable
 
     private async Task UploadAsync()
     {
-        await ShowEditDialogAsync("Upload File", null, SecretKind.File);
+        await ShowEditDialogAsync("Upload file", null, SecretKind.File);
     }
 
     private async Task SearchValueChangedAsync(string? value)

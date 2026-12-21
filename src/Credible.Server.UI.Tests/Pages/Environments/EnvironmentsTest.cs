@@ -25,7 +25,7 @@ public class EnvironmentsTest : UiTest
         var component = Render<EnvironmentsPage>();
         await component.WaitForElementAsync("[aria-label='Edit']");
 
-        await Assert.That(component.Markup).Contains("Create Environment");
+        await Assert.That(component.Markup).Contains("Create environment");
         await Assert.That(FindMenuItems(component, "Delete")).Count().IsEqualTo(2);
     }
 
@@ -38,7 +38,7 @@ public class EnvironmentsTest : UiTest
         await component.WaitForStateAsync(() => component.Markup.Contains("production"));
 
         await Assert.That(component.Markup).Contains("staging");
-        await Assert.That(component.Markup).DoesNotContain("Create Environment");
+        await Assert.That(component.Markup).DoesNotContain("Create environment");
         await Assert.That(component.FindAll("[aria-label='Edit']")).IsEmpty();
         await Assert.That(component.FindAll("[aria-label='Delete']")).IsEmpty();
     }

@@ -1,13 +1,13 @@
 @page "/usergroups"
 @using Credible.Shared.Models.Permissions
 
-<PageHeader Title="User Groups" />
+<PageHeader Title="User groups" Subtitle="Group users to give them roles and folder permissions together." />
 
 <AreaAccess Area="@PermissionArea.UserGroups" Context="permissions">
     <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
         @if (permissions.CanWrite(PermissionArea.UserGroups))
         {
-            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create User Group</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create user group</FluentButton>
         }
     </GridToolbar>
 

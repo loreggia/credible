@@ -16,6 +16,15 @@ release.
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
   Delete), instead of a different row of icon buttons per page. On file secrets, Edit and Delete were cut off.
+- Admin UI: labels, titles and buttons use sentence case and "Email" throughout (e.g. "User groups", "Create
+  secret"), and "Log in" / "Log out" as on the login page. Every list page has a one-line description under its title.
+- Admin UI: the navigation has a heading for each group (General, Access, Administration) instead of one heading and a
+  divider, and the account menu and its popover show the same initials.
+- Admin UI: the built-in Admin role shows a "Built-in" badge explaining why it can't be edited or deleted, and the
+  secrets list's environment picker has a visible label.
+- Admin UI: badges follow one rule: tinted for a status (Revoked, Expired, Expiring, Current, Reset on save),
+  outlined for where a value comes from or a neutral attribute (Default, Override, Set by environment, Admin,
+  Built-in).
 
 ### Fixed
 
@@ -23,6 +32,8 @@ release.
   and "Default" badges on the Settings page were white on white.
 - Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a
   tooltip, instead of the UTC time without its zone.
+- The login and registration pages no longer show the ASP.NET template's text about external authentication services
+  when none is configured.
 
 ## [0.5.1] - 2026-12-16
 

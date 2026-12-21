@@ -32,7 +32,7 @@ public class FederatedCredentialsDialogTest : UiTest
     {
         await ShowAsync();
 
-        _ = FindButton("Add Credential")!.ClickAsync(new());
+        _ = FindButton("Add credential")!.ClickAsync(new());
         await Providers.WaitForStateAsync(() => FindInput("Repository") != null);
         await FindInput("Name")!.ChangeAsync("Web deploy");
         await FindInput("Repository")!.ChangeAsync("acme/web");
@@ -86,7 +86,7 @@ public class FederatedCredentialsDialogTest : UiTest
         _api.SaveError = "The issuer isn't one of the server's allowed issuers.";
         await ShowAsync();
 
-        _ = FindButton("Add Credential")!.ClickAsync(new());
+        _ = FindButton("Add credential")!.ClickAsync(new());
         await Providers.WaitForStateAsync(() => FindInput("Repository") != null);
         await FindInput("Name")!.ChangeAsync("Web deploy");
         await FindInput("Repository")!.ChangeAsync("acme/web");

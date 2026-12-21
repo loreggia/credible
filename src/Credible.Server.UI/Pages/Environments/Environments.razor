@@ -5,7 +5,7 @@
 <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
     @if (_canWrite)
     {
-        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create Environment</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create environment</FluentButton>
     }
 </GridToolbar>
 
@@ -14,7 +14,7 @@
         <ChildContent>
             <PropertyColumn Title="Name" Property="@(e => e.Name)" Sortable="false" />
             <PropertyColumn Title="Description" Property="@(e => e.Description)" Sortable="false" />
-            <PropertyColumn Title="Sort Order" Property="@(e => e.SortOrder)" Sortable="false" />
+            <PropertyColumn Title="Sort order" Property="@(e => e.SortOrder)" Sortable="false" />
             <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                 @if (_canWrite)
                 {

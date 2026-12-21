@@ -184,7 +184,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
                 MinimumLength = 6
             )]
             [DataType(DataType.Text)]
-            [Display(Name = "Verification Code")]
+            [Display(Name = "Verification code")]
             public string Code { get; set; }
         }
     }
