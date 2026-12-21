@@ -43,6 +43,31 @@ public class ClientsTest : UiTest
     }
 
     [Test]
+    public async Task Create_OpensASidePanel_WithACreateButton()
+    {
+        var component = Render<ClientsPage>();
+        await component.WaitForStateAsync(() => component.Markup.Contains("Build agent"));
+
+        await OpenCreateDialogAsync(component);
+
+        await Assert.That(Providers.FindAll("fluent-drawer form")).Count().IsEqualTo(1);
+        await Assert.That(SubmitButtonText()).IsEqualTo("Create");
+    }
+
+    [Test]
+    public async Task Edit_OpensASidePanel_WithASaveButton()
+    {
+        var component = Render<ClientsPage>();
+        await component.WaitForStateAsync(() => component.Markup.Contains("Build agent"));
+
+        _ = component.FindAll("[aria-label='Edit']").First().ClickAsync(new());
+        await Providers.WaitForElementAsync("form");
+
+        await Assert.That(Providers.FindAll("fluent-drawer form")).Count().IsEqualTo(1);
+        await Assert.That(SubmitButtonText()).IsEqualTo("Save");
+    }
+
+    [Test]
     public async Task Create_WithAPublicKey_SendsIt_AndShowsNoPrivateKey()
     {
         var component = Render<ClientsPage>();
@@ -82,6 +107,9 @@ public class ClientsTest : UiTest
         await Providers.WaitForElementAsync("form");
         await Assert.That(Providers.FindComponents<ClientKeyInput>()).Count().IsEqualTo(1);
     }
+
+    private string? SubmitButtonText() =>
+        Providers.FindAll("fluent-button[type='submit']").SingleOrDefault()?.TextContent.Trim();
 
     private AngleSharp.Dom.IElement? FindButton(string text) =>
         Providers.FindAll("fluent-button, button").LastOrDefault(b => b.TextContent.Trim() == text);

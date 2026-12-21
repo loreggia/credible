@@ -30,6 +30,24 @@ public class EnvironmentsTest : UiTest
     }
 
     [Test]
+    public async Task Create_OpensASidePanel_WithACreateButton()
+    {
+        var component = Render<EnvironmentsPage>();
+        await component.WaitForElementAsync("[aria-label='Edit']");
+
+        _ = component
+            .FindAll("fluent-button")
+            .Single(b => b.TextContent.Trim() == "Create environment")
+            .ClickAsync(new());
+        await Providers.WaitForElementAsync("form");
+
+        await Assert.That(Providers.FindAll("fluent-drawer form")).Count().IsEqualTo(1);
+        await Assert
+            .That(Providers.FindAll("fluent-button[type='submit']").Single().TextContent.Trim())
+            .IsEqualTo("Create");
+    }
+
+    [Test]
     public async Task WithoutWrite_ListsTheEnvironmentsReadOnly()
     {
         UsePermissions();

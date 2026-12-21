@@ -1,3 +1,4 @@
+using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Clients.Components;
 using Credible.Server.UI.Pages.Clients.Models;
 using Credible.Shared.Models.Clients;
@@ -78,12 +79,12 @@ public class ClientKeysDialogTest : UiTest
         _ = Providers.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDialogAsync<ClientKeysDialog>(options =>
+                .ShowPanelAsync<ClientKeysDialog>("Panel", options =>
                 {
                     options.Parameters.Add(nameof(ClientKeysDialog.Client), client);
                 })
         );
-        await Providers.WaitForElementAsync("fluent-dialog-body");
+        await Providers.WaitForElementAsync("fluent-drawer-body");
     }
 
     private AngleSharp.Dom.IElement? FindButton(string text) =>

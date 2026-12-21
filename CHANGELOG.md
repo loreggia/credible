@@ -29,6 +29,14 @@ release.
 - Admin UI: badges follow one rule: tinted for a status (Revoked, Expired, Expiring, Current, Reset on save),
   outlined for where a value comes from or a neutral attribute (Default, Override, Set by environment, Admin,
   Built-in).
+- Admin UI: every create and edit form (secrets, transforms, folders, clients and their keys and federated
+  credentials, users, user groups, roles, environments) opens in a side panel of the same width, with Cancel and the
+  primary button at the bottom right; centred dialogs are only for confirmations and notifications. Before, some
+  forms opened in a centred dialog and side panels had their buttons at the bottom left. The primary button says
+  "Create" when creating and "Save" when editing.
+- Admin UI: the transform editor shows the preview below the steps, so it fits the side panel.
+- Admin UI: in the Edit secret panel, each environment's override is a card with its value, expiry and buttons, the
+  buttons in its header, so the fields line up with the default value's.
 
 ### Fixed
 
@@ -38,6 +46,11 @@ release.
   tooltip, instead of the UTC time without its zone.
 - The login and registration pages no longer show the ASP.NET template's text about external authentication services
   when none is configured; their form is centered instead.
+
+### Security
+
+- Admin UI: a hidden secret value shows a fixed number of dots instead of one per character, so its length isn't
+  shown until it's revealed. To change a saved value, show it first.
 
 ## [0.5.1] - 2026-12-16
 

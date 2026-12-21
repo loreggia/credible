@@ -1,4 +1,5 @@
 using AngleSharp.Dom;
+using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Clients.Components;
 using Credible.Server.UI.Pages.Clients.Models;
 using Credible.Shared.Models.Clients;
@@ -119,7 +120,7 @@ public class FederatedCredentialsDialogTest : UiTest
         _ = Providers.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDialogAsync<FederatedCredentialsDialog>(options =>
+                .ShowPanelAsync<FederatedCredentialsDialog>("Panel", options =>
                 {
                     options.Parameters.Add(nameof(FederatedCredentialsDialog.Client), client);
                 })

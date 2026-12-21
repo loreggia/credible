@@ -1,4 +1,5 @@
 using System.Net;
+using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Components;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
@@ -241,6 +242,22 @@ public class EditSecretDialogTest : UiTest
     }
 
     [Test]
+    public async Task SavedSecret_HasASaveButton_AndEachOverrideInACard()
+    {
+        Context.JSInterop.SetupModule(Module);
+
+        var component = await RenderDialogAsync();
+
+        await Assert.That(SubmitButtonText(component)).IsEqualTo("Save");
+        var card = component.Find("[data-override='production']");
+        await Assert.That(card.ClassList.Contains("fluent-card")).IsTrue();
+        // the override's buttons and expiry are in its card
+        await Assert.That(card.QuerySelectorAll("[aria-label='Show production value']")).Count().IsEqualTo(1);
+        await Assert.That(card.QuerySelectorAll("[aria-label='Remove production override']")).Count().IsEqualTo(1);
+        await Assert.That(card.QuerySelectorAll("[data-expiry='production']")).Count().IsEqualTo(1);
+    }
+
+    [Test]
     public async Task Override_CanBeShownOnItsOwn()
     {
         Context.JSInterop.SetupModule(Module);
@@ -317,14 +334,14 @@ public class EditSecretDialogTest : UiTest
         _ = provider.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDrawerAsync<EditSecretDialog>(options =>
+                .ShowPanelAsync<EditSecretDialog>("Upload file", options =>
                 {
-                    options.Header.Title = "Upload file";
                     options.Parameters.Add(nameof(EditSecretDialog.FolderUid), FolderUid);
                     options.Parameters.Add(nameof(EditSecretDialog.Kind), SecretKind.File);
                 })
         );
         await provider.WaitForElementAsync("[data-default-file]");
+        await Assert.That(SubmitButtonText(provider)).IsEqualTo("Create");
 
         await provider.Find("input[aria-label='Name'], fluent-text-input").ChangeAsync(new() { Value = "Cert" });
         var input = provider.FindComponents<Microsoft.AspNetCore.Components.Forms.InputFile>().First();
@@ -339,6 +356,9 @@ public class EditSecretDialogTest : UiTest
         await Assert.That(_savedRequest).Contains("name=default").And.Contains("filename=cert.pem");
         await Assert.That(_savedRequest).Contains("file content");
     }
+
+    private static string? SubmitButtonText(IRenderedComponent<FluentProviders> provider) =>
+        provider.FindAll("fluent-button[type='submit']").SingleOrDefault()?.TextContent.Trim();
 
     private HttpContent Save(HttpRequestMessage request)
     {
@@ -355,9 +375,8 @@ public class EditSecretDialogTest : UiTest
         _ = provider.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDrawerAsync<EditSecretDialog>(options =>
+                .ShowPanelAsync<EditSecretDialog>("Edit", options =>
                 {
-                    options.Header.Title = "Edit";
                     options.Parameters.Add(nameof(EditSecretDialog.FolderUid), FolderUid);
                     options.Parameters.Add(nameof(EditSecretDialog.SecretUid), secretUid ?? SecretUid);
                 })

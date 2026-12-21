@@ -153,9 +153,8 @@ public partial class Environments
 
     private async Task ShowEditDialogAsync(EnvironmentModel environment, string title)
     {
-        var result = await DialogService.ShowDialogAsync<EditEnvironmentDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditEnvironmentDialog>(title, options =>
         {
-            options.Header.Title = title;
             options.Parameters.Add(nameof(EditEnvironmentDialog.Environment), environment);
         });
 

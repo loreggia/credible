@@ -141,9 +141,8 @@ public partial class Roles
 
     private async Task ShowEditDialogAsync(Guid? uid, string title)
     {
-        var result = await DialogService.ShowDialogAsync<EditRoleDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditRoleDialog>(title, options =>
         {
-            options.Header.Title = title;
             options.Parameters.Add(nameof(EditRoleDialog.RoleUid), uid);
         });
 
