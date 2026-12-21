@@ -11,7 +11,18 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- Admin UI: the Audit page has filters next to the search, for a date range, the type of change, the user or client
+  and the entity. The audit API (`GET api/v1/Audit`) takes them as the query parameters `From`, `To` (excluded),
+  `Type`, `User` and `Entity`, and `GET api/v1/Audit/Users` lists the users and clients that have entries.
+
 ### Changed
+
+- Admin UI: the Audit page shows the changed entity by name ("User", "Client", "Authorization", …) instead of its
+  database table, which is in the tooltip; the search finds entries by these names too. Changes made by the server
+  itself (on startup, by background jobs) show "System" as their user instead of "Unknown", and the Date column is
+  wide enough for its date.
 
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,

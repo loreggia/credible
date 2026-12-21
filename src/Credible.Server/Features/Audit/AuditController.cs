@@ -19,4 +19,14 @@ public class AuditController : ApiController
     {
         return await handler.HandleAsync(request, cancellationToken);
     }
+
+    [HttpGet("Users")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<List<AuditUser>> GetUsersAsync(
+        [FromServices] AuditUsers.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await handler.HandleAsync(cancellationToken);
+    }
 }

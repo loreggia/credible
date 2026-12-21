@@ -115,7 +115,7 @@ public class AuditInterceptor : SaveChangesInterceptor
                 Id = 0,
                 Type = type.ToString("G"),
                 Date = DateTimeOffset.UtcNow,
-                UserId = userId?.ToString() ?? "Unknown",
+                UserId = userId?.ToString() ?? AuditEntities.SystemUserId,
                 Table = tableName,
                 PrimaryKey = keyValues.Count > 0 ? JsonSerializer.Serialize(keyValues) : null,
                 AffectedColumns = affectedColumns.Count > 0 ? JsonSerializer.Serialize(affectedColumns) : null,

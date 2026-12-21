@@ -24,6 +24,7 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(CreateTransportSessionResponse))]
 [JsonSerializable(typeof(ListResponse<AuditListItem>))]
 [JsonSerializable(typeof(AuditListRequest))]
+[JsonSerializable(typeof(List<AuditUser>))]
 [JsonSerializable(typeof(AddClientKeyRequest))]
 [JsonSerializable(typeof(ClientKeyResponse))]
 [JsonSerializable(typeof(ListResponse<ClientListItem>))]

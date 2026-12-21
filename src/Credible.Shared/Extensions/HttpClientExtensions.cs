@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Reflection;
 using System.Text.Json.Serialization.Metadata;
 
@@ -53,15 +54,32 @@ public static class HttpClientExtensions
             {
                 foreach (var enumerableValue in enumerable)
                 {
-                    parts.Add($"{property.Name}={enumerableValue}");
+                    parts.Add($"{property.Name}={Format(enumerableValue)}");
                 }
             }
             else
             {
-                parts.Add($"{property.Name}={value}");
+                parts.Add($"{property.Name}={Format(value)}");
             }
         }
 
         return string.Join('&', parts);
+    }
+
+    /// <summary>
+    /// Formats <paramref name="value"/> for the query string: escaped, and in the invariant culture (dates in the
+    /// round-trip format) so that the server reads it whatever the client's culture.
+    /// </summary>
+    private static string Format(object? value)
+    {
+        var text = value switch
+        {
+            null => string.Empty,
+            DateTimeOffset date => date.ToString("O", CultureInfo.InvariantCulture),
+            DateTime date => date.ToString("O", CultureInfo.InvariantCulture),
+            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+            _ => value.ToString() ?? string.Empty,
+        };
+        return Uri.EscapeDataString(text);
     }
 }
