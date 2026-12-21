@@ -15,6 +15,6 @@
     </ChildContent>
     <ActionTemplate>
         <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
-        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || (Client.Id == null && _key.IsMissing))">Save</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || (Client.Id == null && _key.IsMissing))">@(Client.Id == null ? "Create" : "Save")</FluentButton>
     </ActionTemplate>
 </FluentDialogBody>

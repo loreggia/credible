@@ -1,10 +1,10 @@
-// The editor has a fixed height so the dialog doesn't scroll as a whole: the dialog may be as tall as the viewport,
-// and its title, actions and padding take about 180px of that. The steps list takes the rest of its column and
+// The editor fills the side panel's height so the panel doesn't scroll as a whole: the panel is as tall as the
+// viewport, and its title and actions take about 140px of that. The steps list takes the rest of its column and
 // scrolls; the preview scrolls on its own when the window is low.
 .transform-editor {
     display: flex;
     flex-direction: column;
-    height: min(900px, calc(100dvh - 200px));
+    height: calc(100dvh - 150px);
     min-height: 400px;
 }
 

@@ -122,3 +122,10 @@ h1:focus-visible {
 .word-break-all {
     word-break: break-all;
 }
+
+// the side panels' buttons at the bottom right, primary last, as in the centred dialogs (Fluent puts them on the
+// left); Fluent's own rules, prefixed with body to outrank them, as they're loaded later
+body fluent-drawer[fuib] fluent-drawer-body[fuib]:not([scrollable]) > div[slot="footer"],
+body fluent-drawer[fuib] fluent-drawer-body[fuib][scrollable] > div[slot="footer"] {
+    justify-content: flex-end;
+}

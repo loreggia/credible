@@ -137,7 +137,7 @@
         else
         {
             <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
-            <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _transform == null)">Save</FluentButton>
+            <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _transform == null)">@(TransformUid == null ? "Create" : "Save")</FluentButton>
         }
     </ActionTemplate>
 </FluentDialogBody>

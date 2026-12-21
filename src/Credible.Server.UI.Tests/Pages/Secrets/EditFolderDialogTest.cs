@@ -26,6 +26,22 @@ public class EditFolderDialogTest : UiTest
     }
 
     [Test]
+    public async Task NewFolder_HasACreateButton()
+    {
+        var provider = await RenderDialogAsync(new Folder());
+
+        await Assert.That(SubmitButtonText(provider)).IsEqualTo("Create");
+    }
+
+    [Test]
+    public async Task SavedFolder_HasASaveButton()
+    {
+        var provider = await RenderDialogAsync(new Folder { Uid = Guid.NewGuid(), Name = "Apps" });
+
+        await Assert.That(SubmitButtonText(provider)).IsEqualTo("Save");
+    }
+
+    [Test]
     public async Task CreateRefused_ShowsTheServersErrorInTheDialog()
     {
         _save.Error = NameTaken;
@@ -70,7 +86,7 @@ public class EditFolderDialogTest : UiTest
         _ = provider.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDrawerAsync<EditFolderDialog>(options =>
+                .ShowDialogAsync<EditFolderDialog>(options =>
                 {
                     options.Header.Title = "Folder";
                     options.Parameters.Add(nameof(EditFolderDialog.Folder), folder);
@@ -79,6 +95,9 @@ public class EditFolderDialogTest : UiTest
         await provider.WaitForElementAsync("form");
         return provider;
     }
+
+    private static string? SubmitButtonText(IRenderedComponent<FluentProviders> provider) =>
+        provider.FindAll("fluent-button[type='submit']").SingleOrDefault()?.TextContent.Trim();
 
     private sealed class SaveAnswer
     {

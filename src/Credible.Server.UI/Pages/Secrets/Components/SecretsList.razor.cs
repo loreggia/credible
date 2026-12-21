@@ -337,10 +337,13 @@ public partial class SecretsList : IAsyncDisposable
         }
 
         var folderUid = FolderUid.Value;
-        await DialogService.ShowDialogAsync<EditTransformDialog>(options =>
+        await DialogService.ShowDrawerAsync<EditTransformDialog>(options =>
         {
             options.Header.Title = title;
-            options.Size = DialogSize.Large;
+            options.Alignment = DialogAlignment.End;
+            // the steps and the preview side by side: as wide as a large dialog (Fluent sizes only medium side panels;
+            // the panel and its body take their width from this variable)
+            options.Style = "--drawer-width: min(940px, calc(100vw - 48px));";
             options.Parameters.Add(nameof(EditTransformDialog.TransformUid), transformUid);
             options.Parameters.Add(nameof(EditTransformDialog.FolderUid), folderUid);
         });

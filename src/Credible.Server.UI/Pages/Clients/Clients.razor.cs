@@ -181,9 +181,11 @@ public partial class Clients
 
     private async Task<CreateClientResponse?> ShowEditDialogAsync(Client client, string title)
     {
-        var result = await DialogService.ShowDialogAsync<EditClientDialog>(options =>
+        var result = await DialogService.ShowDrawerAsync<EditClientDialog>(options =>
         {
             options.Header.Title = title;
+            options.Alignment = DialogAlignment.End;
+            options.Size = DialogSize.Medium;
             options.Parameters.Add(nameof(EditClientDialog.Client), client);
         });
         await _grid.RefreshDataAsync();

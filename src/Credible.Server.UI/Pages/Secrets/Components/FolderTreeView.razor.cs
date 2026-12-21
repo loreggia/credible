@@ -281,11 +281,9 @@ public partial class FolderTreeView
 
     private async Task ShowEditDialogAsync(string title, Folder folder)
     {
-        var result = await DialogService.ShowDrawerAsync<EditFolderDialog>(options =>
+        var result = await DialogService.ShowDialogAsync<EditFolderDialog>(options =>
         {
             options.Header.Title = title;
-            options.Alignment = DialogAlignment.End;
-            options.Size = DialogSize.Medium;
             options.Parameters.Add(nameof(EditFolderDialog.Folder), folder);
         });
 
