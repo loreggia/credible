@@ -1,4 +1,8 @@
-﻿@if (Inline)
+﻿@if (ButtonOnly)
+{
+    @CopyButton
+}
+else if (Inline)
 {
     <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="4px" Width="auto" Class="@Class" Style="@Style">
         <FluentText Style="@ControlStyle">@Text</FluentText>

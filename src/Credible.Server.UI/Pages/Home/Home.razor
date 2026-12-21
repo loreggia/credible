@@ -3,25 +3,33 @@
 
 <PageHeader Title="Home" />
 
-<FluentStack Wrap="true" HorizontalGap="16px" VerticalGap="16px" Margin="@Margin.Bottom4">
+<nav aria-label="Overview" class="home-tiles">
     @foreach (var tile in _tiles)
     {
-        <FluentCard Width="10rem" OnClick="@(() => NavigationManager.NavigateTo(tile.Href))" Role="link" aria-label="@tile.Label" data-tile="@tile.Label">
-            <FluentStack Orientation="Orientation.Vertical" VerticalGap="4px">
-                <FluentIcon Value="@tile.Icon" Color="Color.Primary" />
-                @if (tile.IsLoading)
-                {
-                    <FluentSkeleton Width="3rem" Height="2rem" />
-                }
-                else
-                {
-                    <FluentText Size="TextSize.Size700" Weight="TextWeight.Semibold">@(tile.Failed ? "–" : tile.Count?.ToString("N0"))</FluentText>
-                }
-                <FluentText>@tile.Label</FluentText>
-            </FluentStack>
-        </FluentCard>
+        @* a real link, so it can be opened in a new tab and is reached with the keyboard *@
+        <a class="home-tile" href="@tile.Href" data-tile="@tile.Label">
+            @* selectable gives the card Fluent's own hover state; the link handles the click *@
+            <FluentCard Width="10rem" selectable="true">
+                <FluentStack Orientation="Orientation.Vertical" VerticalGap="4px">
+                    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                        <FluentIcon Value="@tile.Icon" Color="Color.Primary" />
+                        <FluentSpacer />
+                        <FluentIcon Value="@(new Icons.Regular.Size16.ChevronRight())" Color="Color.Default" />
+                    </FluentStack>
+                    @if (_summaryLoading)
+                    {
+                        <FluentSkeleton Width="3rem" Height="2rem" />
+                    }
+                    else
+                    {
+                        <FluentText Size="TextSize.Size700" Weight="TextWeight.Semibold">@(tile.Count?.ToString("N0") ?? "–")</FluentText>
+                    }
+                    <FluentText>@tile.Label</FluentText>
+                </FluentStack>
+            </FluentCard>
+        </a>
     }
-</FluentStack>
+</nav>
 
 <FluentGrid Spacing="4">
     @if (_expiring is { Count: > 0 } expiring)
@@ -70,7 +78,14 @@
                     and use the client's ID and private key:
                 </li>
             </ol>
-            <CopyToClipboard Text="@CliExample" Label="CLI" FullWidth="true" Multiline="true" Monospace="true" />
+            @* scrolls sideways rather than wrapping a URL, with the copy button in the block *@
+            <div class="home-cli" data-testid="cli-example">
+                @* focusable, so it can be scrolled with the keyboard *@
+                <pre role="region" aria-label="CLI example" tabindex="0"><code>@CliExample</code></pre>
+                <div class="home-cli-copy">
+                    <CopyToClipboard Text="@CliExample" ButtonOnly="true" />
+                </div>
+            </div>
             <FluentText As="TextTag.Paragraph" Size="TextSize.Size200">
                 On your own machine, sign in with <code>credible login</code> instead. See the
                 <FluentLink Href="https://credible.lloreggia.ch/" Target="LinkTarget.Blank">documentation</FluentLink>
@@ -89,25 +104,35 @@
                     <FluentSpacer />
                     <FluentLink Href="/audit">All</FluentLink>
                 </FluentStack>
-                @if (_recentAudit == null)
+                @if (_recentChanges == null)
                 {
                     <FluentSkeleton Width="100%" Height="10rem" />
                 }
-                else if (_recentAudit.Count == 0)
+                else if (_recentChanges.Count == 0)
                 {
                     <FluentText>No changes yet.</FluentText>
                 }
                 else
                 {
-                    <table>
+                    <table class="home-changes">
                         <tbody>
-                            @foreach (var entry in _recentAudit)
+                            @foreach (var change in _recentChanges)
                             {
-                                <tr>
-                                    <td>@entry.Date.ToLocalTime().ToString("g")</td>
-                                    <td>@entry.Type</td>
-                                    <td>@entry.Table</td>
-                                    <td title="@entry.UserId">@(entry.UserName ?? entry.UserId)</td>
+                                var href = RecentChangeLinks.Href(change);
+                                <tr data-change="@change.Name">
+                                    <td>
+                                        @if (href != null)
+                                        {
+                                            <FluentLink Href="@href">@RecentChangeLinks.Title(change)</FluentLink>
+                                        }
+                                        else
+                                        {
+                                            <FluentText>@RecentChangeLinks.Title(change)</FluentText>
+                                        }
+                                        <FluentText Block="true" Size="TextSize.Size200">@RecentChangeLinks.Description(change)</FluentText>
+                                    </td>
+                                    <td title="@change.UserId">@(change.UserName ?? change.UserId)</td>
+                                    <td title="@change.Date.ToUniversalTime().ToString("u")">@change.Date.ToLocalTime().ToString("g")</td>
                                 </tr>
                             }
                         </tbody>

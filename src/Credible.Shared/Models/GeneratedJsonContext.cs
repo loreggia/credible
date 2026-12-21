@@ -6,6 +6,7 @@ using Credible.Shared.Models.Clients;
 using Credible.Shared.Models.Connection;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
+using Credible.Shared.Models.Home;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Roles;
 using Credible.Shared.Models.Search;
@@ -34,6 +35,8 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(FederatedCredentialInfo))]
 [JsonSerializable(typeof(SaveFederatedCredentialRequest))]
 [JsonSerializable(typeof(FederationSettings))]
+[JsonSerializable(typeof(HomeSummary))]
+[JsonSerializable(typeof(IReadOnlyList<RecentChange>))]
 [JsonSerializable(typeof(CreateFolderRequest))]
 [JsonSerializable(typeof(CreateFolderResponse))]
 [JsonSerializable(typeof(UpdateFolderRequest))]

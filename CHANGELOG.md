@@ -16,6 +16,14 @@ release.
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
   Delete), instead of a different row of icon buttons per page. On file secrets, Edit and Delete were cut off.
+- Admin UI home page: Recent changes names what was changed (a secret's path, a client's name, ...) with what happened
+  ("Updated secret"), and links to it where it still exists, instead of rows like "Update · Folder". A secret and its
+  value, or a folder and its creator's permission, saved together are one change. The data comes from the new
+  `GET api/v1/Home/RecentChanges` (Audit read permission).
+- Admin UI home page: the tiles count Secrets and Environments too, start with Secrets, are links (they can be opened in
+  a new tab) and show the card's hover state. Their counts come from one request, `GET api/v1/Home/Summary`.
+- Admin UI home page: the CLI example is a code block that scrolls sideways instead of wrapping the server's URL, with
+  its copy button inside the block.
 
 ### Fixed
 

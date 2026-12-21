@@ -1,7 +1,6 @@
-using System.Text.Json.Serialization.Metadata;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
-using Credible.Shared.Models.Audit;
+using Credible.Shared.Models.Home;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
@@ -10,21 +9,11 @@ namespace Credible.Server.UI.Pages.Home;
 
 public partial class Home
 {
-    private const int AuditPageSize = 50;
-    private const int RecentAuditCount = 5;
-
-    /// <summary>
-    /// The audit's user for changes without a signed-in user, e.g. registering the UI's client on startup.
-    /// </summary>
-    private const string SystemAuditUser = "Unknown";
-
-    /// <summary>
-    /// The table that gets an entry on every sign-in.
-    /// </summary>
-    private const string SignInAuditTable = "OpenIddictAuthorizations";
+    private const int RecentChangesCount = 5;
 
     private bool _showAudit;
-    private IReadOnlyList<AuditListItem>? _recentAudit;
+    private bool _summaryLoading = true;
+    private IReadOnlyList<RecentChange>? _recentChanges;
     private IReadOnlyList<ExpiringSecretListItem>? _expiring;
     private List<CountTile> _tiles = [];
 
@@ -54,67 +43,49 @@ public partial class Home
         var permissions = await PermissionsService.GetAsync();
         _showAudit = permissions.CanRead(PermissionArea.Audit);
 
+        // what's used most first; the areas the user may not read are left out
         _tiles =
         [
-            new("Folders", new Icons.Regular.Size24.Folder(), "/secrets", () =>
-                CountAsync("Folders", GeneratedJsonContext.Default.ListResponseFolderListItem)
-            ),
-            // transforms are stored in folders, so they're counted in the folders the user may read
-            new("Transforms", new Icons.Regular.Size24.ArrowSwap(), "/secrets", () =>
-                CountAsync("Transforms", GeneratedJsonContext.Default.ListResponseTransformListItem)
-            ),
+            new("Secrets", new Icons.Regular.Size24.Key(), "/secrets", s => s.Secrets),
+            new("Environments", new Icons.Regular.Size24.Layer(), "/environments", s => s.Environments),
         ];
-
         if (permissions.CanRead(PermissionArea.Clients))
         {
-            _tiles.Add(
-                new("Clients", new Icons.Regular.Size24.PlugConnected(), "/clients", () =>
-                    CountAsync("Clients", GeneratedJsonContext.Default.ListResponseClientListItem)
-                )
-            );
+            _tiles.Add(new("Clients", new Icons.Regular.Size24.PlugConnected(), "/clients", s => s.Clients));
         }
 
+        _tiles.Add(new("Folders", new Icons.Regular.Size24.Folder(), "/secrets", s => s.Folders));
+        // transforms are stored in folders, so they're counted in the folders the user may read
+        _tiles.Add(new("Transforms", new Icons.Regular.Size24.ArrowSwap(), "/secrets", s => s.Transforms));
         if (permissions.CanRead(PermissionArea.Users))
         {
-            _tiles.Add(
-                new("Users", new Icons.Regular.Size24.Person(), "/users", () =>
-                    CountAsync("Users", GeneratedJsonContext.Default.ListResponseUserListItem)
-                )
-            );
+            _tiles.Add(new("Users", new Icons.Regular.Size24.Person(), "/users", s => s.Users));
         }
 
         if (permissions.CanRead(PermissionArea.UserGroups))
         {
-            _tiles.Add(
-                new("User Groups", new Icons.Regular.Size24.People(), "/usergroups", () =>
-                    CountAsync("UserGroups", GeneratedJsonContext.Default.ListResponseUserGroupListItem)
-                )
-            );
+            _tiles.Add(new("User Groups", new Icons.Regular.Size24.People(), "/usergroups", s => s.UserGroups));
         }
 
-        // the tiles and the audit list load independently, so one failing request doesn't hide the others
-        var loads = _tiles.Select(LoadTileAsync).ToList();
-        loads.Add(LoadExpiringAsync());
+        // the counts and the lists load independently, so one failing request doesn't hide the others
+        var loads = new List<Task> { LoadSummaryAsync(), LoadExpiringAsync() };
         if (_showAudit)
         {
-            loads.Add(LoadRecentAuditAsync());
+            loads.Add(LoadRecentChangesAsync());
         }
 
         await Task.WhenAll(loads);
     }
 
-    private async Task<long?> CountAsync<T>(string path, JsonTypeInfo<ListResponse<T>> typeInfo)
-    {
-        // one item is enough: the response has the total count
-        var response = await HttpClient.GetFromJsonAsync(path, new { PageIndex = 0, PageSize = 1 }, typeInfo);
-        return response?.TotalCount;
-    }
-
-    private async Task LoadTileAsync(CountTile tile)
+    private async Task LoadSummaryAsync()
     {
         try
         {
-            tile.Count = await tile.Load();
+            var summary = await HttpClient.GetFromJsonAsync("Home/Summary", GeneratedJsonContext.Default.HomeSummary);
+            foreach (var tile in _tiles)
+            {
+                tile.Count = summary == null ? null : tile.Select(summary);
+            }
         }
         catch (AccessTokenNotAvailableException exception)
         {
@@ -122,11 +93,11 @@ public partial class Home
         }
         catch (HttpRequestException)
         {
-            tile.Failed = true;
+            // the tiles show no count
         }
         finally
         {
-            tile.IsLoading = false;
+            _summaryLoading = false;
             StateHasChanged();
         }
     }
@@ -156,20 +127,15 @@ public partial class Home
         }
     }
 
-    private async Task LoadRecentAuditAsync()
+    private async Task LoadRecentChangesAsync()
     {
         try
         {
-            // the latest page, without the entries that every sign-in and server start writes
-            var response = await HttpClient.GetFromJsonAsync(
-                "Audit",
-                new AuditListRequest { PageIndex = 0, PageSize = AuditPageSize },
-                GeneratedJsonContext.Default.ListResponseAuditListItem
-            );
-            _recentAudit = (response?.Items ?? [])
-                .Where(a => a.Table != SignInAuditTable && a.UserId != SystemAuditUser)
-                .Take(RecentAuditCount)
-                .ToList();
+            // without the entries every sign-in and server start writes, and with the names of what changed
+            _recentChanges = await HttpClient.GetFromJsonAsync(
+                $"Home/RecentChanges?count={RecentChangesCount}",
+                GeneratedJsonContext.Default.IReadOnlyListRecentChange
+            ) ?? [];
         }
         catch (AccessTokenNotAvailableException exception)
         {
@@ -177,18 +143,16 @@ public partial class Home
         }
         catch (HttpRequestException)
         {
-            _recentAudit = [];
+            _recentChanges = [];
         }
     }
 
-    private sealed class CountTile(string label, Icon icon, string href, Func<Task<long?>> load)
+    private sealed class CountTile(string label, Icon icon, string href, Func<HomeSummary, long?> select)
     {
         public long? Count { get; set; }
-        public bool Failed { get; set; }
         public string Href { get; } = href;
         public Icon Icon { get; } = icon;
-        public bool IsLoading { get; set; } = true;
         public string Label { get; } = label;
-        public Func<Task<long?>> Load { get; } = load;
+        public Func<HomeSummary, long?> Select { get; } = select;
     }
 }
