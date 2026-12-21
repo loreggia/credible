@@ -2,14 +2,22 @@
 @model RegisterModel
 @{
     ViewData["Title"] = "Register";
+    // without external providers, the form is the only column: centered, with the title above it
+    var hasExternalLogins = Model.ExternalLogins.Count > 0;
 }
 
-<h1>@ViewData["Title"]</h1>
-
-<div class="row">
+@if (hasExternalLogins)
+{
+    <h1>@ViewData["Title"]</h1>
+}
+<div class="row@(hasExternalLogins ? "" : " row-centered")">
     <div class="col-md-4">
+        @if (!hasExternalLogins)
+        {
+            <h1>@ViewData["Title"]</h1>
+        }
         <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            @if (Model.ExternalLogins.Count > 0)
+            @if (hasExternalLogins)
             {
                 <h3>Create a new account.</h3>
                 <hr />
@@ -33,7 +41,7 @@
             <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
         </form>
     </div>
-    @if (Model.ExternalLogins.Count > 0)
+    @if (hasExternalLogins)
     {
         <div class="col-md-6 col-md-offset-2">
             <section>

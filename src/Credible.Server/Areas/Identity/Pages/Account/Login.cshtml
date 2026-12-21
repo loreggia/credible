@@ -4,14 +4,23 @@
 
 @{
     ViewData["Title"] = "Log in";
+    // without external providers, the form is the only column: centered, with the title above it
+    var hasExternalLogins = Model.ExternalLogins.Count > 0;
 }
 
-<h1>@ViewData["Title"]</h1>
-<div class="row">
+@if (hasExternalLogins)
+{
+    <h1>@ViewData["Title"]</h1>
+}
+<div class="row@(hasExternalLogins ? "" : " row-centered")">
     <div class="col-md-4">
+        @if (!hasExternalLogins)
+        {
+            <h1>@ViewData["Title"]</h1>
+        }
         <section>
             <form id="account" method="post">
-                @if (Model.ExternalLogins.Count > 0)
+                @if (hasExternalLogins)
                 {
                     <h3>Use a local account.</h3>
                     <hr />
@@ -55,7 +64,7 @@
             </form>
         </section>
     </div>
-    @if (Model.ExternalLogins.Count > 0)
+    @if (hasExternalLogins)
     {
         <div class="col-md-6 col-md-offset-2">
             <section>

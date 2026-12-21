@@ -33,7 +33,7 @@ release.
 - Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a
   tooltip, instead of the UTC time without its zone.
 - The login and registration pages no longer show the ASP.NET template's text about external authentication services
-  when none is configured.
+  when none is configured; their form is centered instead.
 
 ## [0.5.1] - 2026-12-16
 

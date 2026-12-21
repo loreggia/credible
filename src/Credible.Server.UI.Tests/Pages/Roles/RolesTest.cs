@@ -1,7 +1,8 @@
-using System.Net;
+﻿using System.Net;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Roles;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.FluentUI.AspNetCore.Components;
 using RolesPage = Credible.Server.UI.Pages.Roles.Roles;
 
 namespace Credible.Server.UI.Tests.Pages.Roles;
@@ -30,11 +31,14 @@ public class RolesTest : UiTest
     }
 
     [Test]
-    public async Task HasASubtitle()
+    public async Task HasASubtitle_WithRoomAboveAndBelow()
     {
         var component = Render<RolesPage>();
 
-        await Assert.That(component.Find("p").TextContent).Contains("Roles grant access");
+        var subtitle = component.Find("[data-testid='page-subtitle']");
+        await Assert.That(subtitle.TextContent).Contains("Roles grant access");
+        await Assert.That(subtitle.ClassList).Contains(Margin.Top2.Trim());
+        await Assert.That(subtitle.ClassList).Contains(Margin.Bottom4.Trim());
     }
 
     private sealed class ListHandler : HttpMessageHandler
