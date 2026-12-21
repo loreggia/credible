@@ -27,6 +27,14 @@ public class ClientsTest : UiTest
     }
 
     [Test]
+    [Arguments("client-1", "client-1")]
+    [Arguments("0d6f6c2e-9c1a-4d55-8a9e-2f1d3c4b5a69", "0d6f6c2e…")]
+    public async Task ShortId_ShortensOnlyLongIds(string id, string expected)
+    {
+        await Assert.That(ClientsPage.ShortId(id)).IsEqualTo(expected);
+    }
+
+    [Test]
     public async Task Create_GeneratesAKey_AndShowsThePrivateKeyOnce()
     {
         var component = Render<ClientsPage>();

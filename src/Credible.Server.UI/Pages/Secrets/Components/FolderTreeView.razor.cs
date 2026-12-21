@@ -37,11 +37,11 @@ public partial class FolderTreeView
     public EventCallback<Guid?> SelectedFolderIdChanged { get; set; }
 
     /// <summary>
-    /// Called with whether the selected folder's contents can be shown: false for a folder that's listed only as
-    /// the parent of one the user has a permission on.
+    /// Called with the folders each time they're loaded, e.g. after one is renamed or moved. Each has its parent, so
+    /// the page can show the selected folder's path and whether its contents can be shown.
     /// </summary>
     [Parameter]
-    public EventCallback<bool> SelectedFolderAccessibleChanged { get; set; }
+    public EventCallback<IReadOnlyList<Folder>> FoldersChanged { get; set; }
 
     private IEnumerable<Folder> RootFolders => _items.Where(f => f.Parent == null);
 
@@ -105,30 +105,14 @@ public partial class FolderTreeView
         }
 
         SelectedFolderId = uid;
-        var accessible = IsSelectedAccessible();
-        if (!accessible)
+        if (_items.FirstOrDefault(f => f.Uid == uid) is { IsAccessible: false } folder)
         {
             // there's nothing to show but its subfolders
-            _items.First(f => f.Uid == uid).IsExpanded = true;
-        }
-
-        // a folder without access is reported before it's selected and one with access after, so the contents of
-        // neither are loaded while the selection and its access don't match
-        if (!accessible)
-        {
-            await SelectedFolderAccessibleChanged.InvokeAsync(false);
+            folder.IsExpanded = true;
         }
 
         await SelectedFolderIdChanged.InvokeAsync(uid);
-
-        if (accessible)
-        {
-            await SelectedFolderAccessibleChanged.InvokeAsync(true);
-        }
     }
-
-    private bool IsSelectedAccessible() =>
-        _items.FirstOrDefault(f => f.Uid == SelectedFolderId) is not { IsAccessible: false };
 
     private void CollapseAll()
     {
@@ -202,7 +186,7 @@ public partial class FolderTreeView
 
                 // the selected folder is shown, e.g. when it's opened from a link
                 ExpandSelected();
-                await SelectedFolderAccessibleChanged.InvokeAsync(IsSelectedAccessible());
+                await FoldersChanged.InvokeAsync(_items.ToList());
             }
         }
         catch (AccessTokenNotAvailableException ex)

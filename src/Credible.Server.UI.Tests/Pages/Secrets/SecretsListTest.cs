@@ -5,6 +5,7 @@ using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace Credible.Server.UI.Tests.Pages.Secrets;
 
@@ -43,9 +44,52 @@ public class SecretsListTest : UiTest
             p.Add(x => x.FolderUid, Guid.NewGuid()).Add(x => x.IsAccessible, false)
         );
 
+        await Assert
+            .That(component.Find("[data-testid='empty-state']").TextContent)
+            .Contains("No access to this folder");
         await Assert.That(component.Markup).Contains("You don't have access to this folder's secrets and transforms.");
-        await Assert.That(component.FindAll("fluent-data-grid")).IsEmpty();
+        await Assert.That(component.FindAll(".fluent-data-grid")).IsEmpty();
+        // nothing can be created or filtered there
+        await Assert.That(component.Markup).DoesNotContain("Create secret");
         await Assert.That(_handler.Paths).DoesNotContain(p => p.Contains("/Folders/"));
+    }
+
+    [Test]
+    public async Task NoFolder_GuidesToTheTree_WithoutTheToolbar()
+    {
+        var component = Render<SecretsList>();
+
+        await Assert.That(component.Find("[data-testid='empty-state']").TextContent).Contains("Select a folder");
+        // the guidance can't be dismissed, and there's no disabled toolbar
+        await Assert.That(component.FindAll("fluent-message-bar")).IsEmpty();
+        await Assert.That(component.Markup).DoesNotContain("Create secret");
+        await Assert.That(component.FindAll("[data-testid='expiring-only']")).IsEmpty();
+        await Assert.That(_handler.Paths).DoesNotContain(p => p.Contains("/Folders/"));
+    }
+
+    [Test]
+    public async Task EmptyFolder_ShowsTheEmptyState_WithACreateButton_InsteadOfTheTable()
+    {
+        _handler.Empty = true;
+
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+        await component.WaitForElementAsync("[data-testid='empty-state']");
+
+        var state = component.Find("[data-testid='empty-state']");
+        await Assert.That(state.TextContent).Contains("No secrets yet");
+        await Assert.That(state.QuerySelector("fluent-button")!.TextContent).Contains("Create secret");
+        await Assert.That(component.Find(".fluent-data-grid").Closest("[hidden]")).IsNotNull();
+        await Assert.That(component.FindComponents<FluentPaginator>()).IsEmpty();
+    }
+
+    [Test]
+    public async Task OnePage_HidesThePaginator()
+    {
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+        await component.WaitForElementAsync("[data-kind='transform']");
+
+        await Assert.That(component.FindAll("[data-testid='empty-state']")).IsEmpty();
+        await Assert.That(component.FindComponents<FluentPaginator>()).IsEmpty();
     }
 
     [Test]
@@ -128,6 +172,11 @@ public class SecretsListTest : UiTest
 
         public List<string> Queries { get; } = [];
 
+        /// <summary>
+        /// Whether the folder has no items.
+        /// </summary>
+        public bool Empty { get; set; }
+
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
@@ -142,6 +191,13 @@ public class SecretsListTest : UiTest
             return Task.FromResult(
                 request.RequestUri!.AbsolutePath switch
                 {
+                    "/api/v1/Folders/Items" when Empty => new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = JsonContent.Create(
+                            new ListResponse<FolderItem>(0, []),
+                            GeneratedJsonContext.Default.ListResponseFolderItem
+                        ),
+                    },
                     "/api/v1/Folders/Items" => new HttpResponseMessage(HttpStatusCode.OK)
                     {
                         Content = JsonContent.Create(

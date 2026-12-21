@@ -1,0 +1,78 @@
+@implements IDisposable
+@* A data grid with its loading overlay and paginator. Once the grid has loaded and has no rows, it's hidden (it stays
+   rendered, so it can be refreshed) and the empty state is shown instead. The paginator is shown only when there's more
+   than one page. *@
+
+<div style="position: relative; @(Scrollable ? "overflow-x: auto;" : "")" hidden="@IsEmpty">
+    @ChildContent
+    <Loader IsLoading="@IsLoading" />
+</div>
+
+@if (IsEmpty)
+{
+    @Empty
+}
+
+@if (HasPages)
+{
+    <FluentPaginator State="@Pagination" />
+}
+
+@code
+{
+    private PaginationState? _subscribed;
+
+    /// <summary>
+    /// The data grid.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Shown instead of the grid when it has no rows, usually an <see cref="EmptyState" />.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Empty { get; set; }
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    /// <summary>
+    /// The grid's pagination.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public PaginationState Pagination { get; set; } = null!;
+
+    /// <summary>
+    /// Scrolls the grid sideways when it's narrower than its columns, e.g. in a pane beside a tree.
+    /// </summary>
+    [Parameter]
+    public bool Scrollable { get; set; }
+
+    private bool HasPages => Pagination.TotalItemCount > Pagination.ItemsPerPage;
+
+    private bool IsEmpty => Pagination.TotalItemCount == 0;
+
+    protected override void OnParametersSet()
+    {
+        if (_subscribed != Pagination)
+        {
+            Unsubscribe();
+            _subscribed = Pagination;
+            _subscribed.TotalItemCountChanged += OnTotalItemCountChanged;
+        }
+    }
+
+    public void Dispose() => Unsubscribe();
+
+    private void OnTotalItemCountChanged(object? sender, TotalItemCountChangedEventArgs e) =>
+        _ = InvokeAsync(StateHasChanged);
+
+    private void Unsubscribe()
+    {
+        if (_subscribed != null)
+        {
+            _subscribed.TotalItemCountChanged -= OnTotalItemCountChanged;
+        }
+    }
+}

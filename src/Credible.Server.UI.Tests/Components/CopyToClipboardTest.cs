@@ -62,6 +62,24 @@ public class CopyToClipboardTest : UiTest
     }
 
     [Test]
+    public async Task Inline_WithDisplayText_ShowsIt_WithTheWholeTextAsTooltip_AndCopiesTheWholeText()
+    {
+        const string id = "0d6f6c2e-9c1a-4d55-8a9e-2f1d3c4b5a69";
+        var module = Context.JSInterop.SetupModule(Module);
+        var copy = module.SetupVoid("copyToClipboard", id);
+        copy.SetVoidResult();
+
+        var component = Render<CopyToClipboard>(p =>
+            p.Add(c => c.Text, id).Add(c => c.DisplayText, "0d6f6c2e…").Add(c => c.Inline, true)
+        );
+        await FindByLabel(component, "Copy to clipboard").ClickAsync(new());
+
+        var text = component.Find($"[title='{id}']");
+        await Assert.That(text.TextContent).IsEqualTo("0d6f6c2e…");
+        await Assert.That(copy.Invocations).HasSingleItem();
+    }
+
+    [Test]
     public async Task Copy_WithoutText_DoesNothing()
     {
         var module = Context.JSInterop.SetupModule(Module);

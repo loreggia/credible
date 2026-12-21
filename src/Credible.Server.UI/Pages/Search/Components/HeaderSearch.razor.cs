@@ -20,6 +20,8 @@ public partial class HeaderSearch : IAsyncDisposable
     public const string ModulePath = "./js/components/HeaderSearch.js";
 
     private int _active = -1;
+    private bool _expanded;
+    private bool _focusOnRender;
     private IReadOnlyList<string>? _environments;
     private string? _error;
     private bool _isLoading;
@@ -67,6 +69,13 @@ public partial class HeaderSearch : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_focusOnRender)
+        {
+            // the box is shown now that it's expanded
+            _focusOnRender = false;
+            await FocusAsync();
+        }
+
         if (!firstRender)
         {
             return;
@@ -89,6 +98,16 @@ public partial class HeaderSearch : IAsyncDisposable
     {
         _open = false;
         _active = -1;
+        _expanded = false;
+    }
+
+    /// <summary>
+    /// Opens the box over the header from the button that stands in for it on a phone, and focuses it.
+    /// </summary>
+    private void Expand()
+    {
+        _expanded = true;
+        _focusOnRender = true;
     }
 
     private async Task FocusAsync()

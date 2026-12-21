@@ -55,7 +55,45 @@
         vertical-align: top;
     }
 
+    // long names (a secret's path, an email) break anywhere rather than widening the card
+    td:first-child {
+        overflow-wrap: anywhere;
+    }
+
     td:not(:first-child) {
         white-space: nowrap;
+    }
+
+    // on a phone, who and when go on a line below the name, instead of columns the card can't fit
+    @media (max-width: 767.98px) {
+        &,
+        tbody,
+        tr {
+            display: block;
+        }
+
+        tr {
+            padding-block: 4px;
+        }
+
+        td {
+            display: inline;
+            padding: 0;
+            font-size: var(--fontSizeBase200);
+        }
+
+        td:first-child {
+            display: block;
+            font-size: inherit;
+        }
+
+        td:not(:first-child) {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        td:nth-child(2)::after {
+            content: " · ";
+        }
     }
 }

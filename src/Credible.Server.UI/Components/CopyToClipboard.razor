@@ -5,7 +5,7 @@
 else if (Inline)
 {
     <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="4px" Width="auto" Class="@Class" Style="@Style">
-        <FluentText Style="@ControlStyle">@Text</FluentText>
+        <FluentText Style="@ControlStyle" title="@(DisplayText != null ? Text : null)">@(DisplayText ?? Text)</FluentText>
         @CopyButton
     </FluentStack>
 }

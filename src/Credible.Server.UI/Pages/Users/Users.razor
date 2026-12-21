@@ -11,31 +11,44 @@
         }
     </GridToolbar>
 
-    <div style="position: relative;">
-        <FluentDataGrid @ref="@_grid" TGridItem="User" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(u => u.Uid!)">
-            <ChildContent>
-                <PropertyColumn Title="Email" Property="@(u => u.Email)" Sortable="false" />
-                <PropertyColumn Title="ID" Property="@(u => u.Uid)" Sortable="false" />
-                <TemplateColumn Title="Admin">
-                    @if (context.IsAdmin)
+    <PagedList Pagination="@_pagination" IsLoading="@_isLoading">
+        <ChildContent>
+            <FluentDataGrid @ref="@_grid" TGridItem="User" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(u => u.Uid!)" GridTemplateColumns="1fr auto auto">
+                <ChildContent>
+                    <PropertyColumn Title="Email" Property="@(u => u.Email)" Sortable="false" />
+                    <TemplateColumn Title="Admin">
+                        @if (context.IsAdmin)
+                        {
+                            <FluentBadge Color="BadgeColor.Brand" Appearance="BadgeAppearance.Outline" Content="Admin" />
+                        }
+                    </TemplateColumn>
+                    <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                        @if (permissions.CanWrite(PermissionArea.Users) && (permissions.IsAdmin || !context.IsAdmin))
+                        {
+                            <RowActions OnEdit="@(() => EditAsync(context))">
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Password())" OnClick="@(_ => ResetPasswordAsync(context))">Reset password</FluentMenuItem>
+                                <FluentDivider />
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
+                            </RowActions>
+                        }
+                    </TemplateColumn>
+                </ChildContent>
+            </FluentDataGrid>
+        </ChildContent>
+        <Empty>
+            @if (!string.IsNullOrEmpty(_searchValue))
+            {
+                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching users" Description="Try a different search." />
+            }
+            else
+            {
+                <EmptyState Icon="@(new Icons.Regular.Size24.Person())" Title="No users yet">
+                    @if (permissions.CanWrite(PermissionArea.Users))
                     {
-                        <FluentBadge Color="BadgeColor.Brand" Appearance="BadgeAppearance.Outline" Content="Admin" />
+                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create user</FluentButton>
                     }
-                </TemplateColumn>
-                <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
-                    @if (permissions.CanWrite(PermissionArea.Users) && (permissions.IsAdmin || !context.IsAdmin))
-                    {
-                        <RowActions OnEdit="@(() => EditAsync(context))">
-                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Password())" OnClick="@(_ => ResetPasswordAsync(context))">Reset password</FluentMenuItem>
-                            <FluentDivider />
-                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
-                        </RowActions>
-                    }
-                </TemplateColumn>
-            </ChildContent>
-            <EmptyContent>No matching records found</EmptyContent>
-        </FluentDataGrid>
-        <Loader IsLoading="@_isLoading" />
-    </div>
-    <FluentPaginator State="@_pagination" />
+                </EmptyState>
+            }
+        </Empty>
+    </PagedList>
 </AreaAccess>

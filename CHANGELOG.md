@@ -48,9 +48,18 @@ release.
 - Admin UI: the transform editor shows the preview below the steps, so it fits the side panel.
 - Admin UI: in the Edit secret panel, each environment's override is a card with its value, expiry and buttons, the
   buttons in its header, so the fields line up with the default value's.
+- Admin UI: an empty list shows what's missing and how to add it (e.g. "No secrets yet" with a Create secret button)
+  instead of an empty table, and the paginator is shown only when there's more than one page. On the Secrets page,
+  a hint to pick a folder replaces the disabled toolbar until one is selected, and the selected folder's path is shown
+  above its list, with its parent folders as links. On a phone, the folder tree is shown above the list instead of
+  beside it, the header's search box becomes a button that opens it over the header, so the page no longer runs past
+  the screen's edge (the Audit list scrolls sideways instead of cutting off its columns), and a list's filters and search box share the lines they wrap to evenly. In the folder tree, a
+  folder's edit button is shown on hover or selection, like its drag handle.
+- Admin UI: the Clients list gives the name the width and shows the start of the client ID (the whole ID is its
+  tooltip and is still copied); the Users and User Groups lists no longer show the ID column.
 - Admin UI home page: Recent changes names what was changed (a secret's path, a client's name, ...) with what happened
   ("Updated secret"), and links to it where it still exists, instead of rows like "Update · Folder". A secret and its
-  value, or a folder and its creator's permission, saved together are one change. The data comes from the new
+  value, or a folder and its creator's permission, saved together are one change, and on a phone who and when go below the name. The data comes from the new
   `GET api/v1/Home/RecentChanges` (Audit read permission).
 - Admin UI home page: the tiles count Secrets and Environments too, start with Secrets, are links (they can be opened in
   a new tab) and show the card's hover state. Their counts come from one request, `GET api/v1/Home/Summary`.

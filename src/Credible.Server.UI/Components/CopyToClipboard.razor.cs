@@ -20,6 +20,13 @@ public partial class CopyToClipboard : IAsyncDisposable
     [Parameter]
     public string? Class { get; set; }
 
+    /// <summary>
+    /// The text shown in place of <see cref="Text" /> with <see cref="Inline" />, e.g. the start of a long ID; the
+    /// whole text is its tooltip and is what's copied.
+    /// </summary>
+    [Parameter]
+    public string? DisplayText { get; set; }
+
     [Parameter]
     public bool FullWidth { get; set; }
 

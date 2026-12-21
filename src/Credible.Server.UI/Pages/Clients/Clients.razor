@@ -11,32 +11,49 @@
         }
     </GridToolbar>
 
-    <FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="1fr auto auto auto auto">
+    <PagedList Pagination="@_pagination">
         <ChildContent>
-            <PropertyColumn Title="Name" Property="@(c => c.Name)" Sortable="false" />
-            <TemplateColumn Title="Client ID">
-                <CopyToClipboard Text="@context.Id" Monospace="true" Inline="true" />
-            </TemplateColumn>
-            <TemplateColumn Title="Keys">
-                <FluentText title="@string.Join(", ", context.Keys.Select(k => k.Id))">@KeysText(context)</FluentText>
-            </TemplateColumn>
-            <TemplateColumn Title="Federated">
-                <FluentText>@(context.FederatedCredentialCount == 0 ? "-" : context.FederatedCredentialCount.ToString())</FluentText>
-            </TemplateColumn>
-            <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
-                @if (permissions.CanWrite(PermissionArea.Clients))
-                {
-                    <RowActions OnEdit="@(() => OnEdit(context))">
-                        <FluentMenuItem IconStart="@(new Icons.Regular.Size20.KeyMultiple())" OnClick="@(_ => OnManageKeys(context))">Manage keys</FluentMenuItem>
-                        <FluentMenuItem IconStart="@(new Icons.Regular.Size20.CloudLink())" OnClick="@(_ => OnManageFederatedCredentials(context))">Federated credentials</FluentMenuItem>
-                        <FluentMenuItem IconStart="@(new Icons.Regular.Size20.KeyReset())" OnClick="@(_ => OnRegenerateKey(context))">Regenerate key</FluentMenuItem>
-                        <FluentDivider />
-                        <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => OnDelete(context))">Delete</FluentMenuItem>
-                    </RowActions>
-                }
-            </TemplateColumn>
+            <FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="minmax(10rem, 1fr) auto auto auto auto">
+                <ChildContent>
+                    <PropertyColumn Title="Name" Property="@(c => c.Name)" Sortable="false" />
+                    <TemplateColumn Title="Client ID">
+                        <CopyToClipboard Text="@context.Id" DisplayText="@ShortId(context.Id)" Monospace="true" Inline="true" />
+                    </TemplateColumn>
+                    <TemplateColumn Title="Keys">
+                        <FluentText title="@string.Join(", ", context.Keys.Select(k => k.Id))">@KeysText(context)</FluentText>
+                    </TemplateColumn>
+                    <TemplateColumn Title="Federated">
+                        <FluentText>@(context.FederatedCredentialCount == 0 ? "-" : context.FederatedCredentialCount.ToString())</FluentText>
+                    </TemplateColumn>
+                    <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                        @if (permissions.CanWrite(PermissionArea.Clients))
+                        {
+                            <RowActions OnEdit="@(() => OnEdit(context))">
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.KeyMultiple())" OnClick="@(_ => OnManageKeys(context))">Manage keys</FluentMenuItem>
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.CloudLink())" OnClick="@(_ => OnManageFederatedCredentials(context))">Federated credentials</FluentMenuItem>
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.KeyReset())" OnClick="@(_ => OnRegenerateKey(context))">Regenerate key</FluentMenuItem>
+                                <FluentDivider />
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => OnDelete(context))">Delete</FluentMenuItem>
+                            </RowActions>
+                        }
+                    </TemplateColumn>
+                </ChildContent>
+            </FluentDataGrid>
         </ChildContent>
-        <EmptyContent>No matching records found</EmptyContent>
-    </FluentDataGrid>
-    <FluentPaginator State="@_pagination" />
+        <Empty>
+            @if (!string.IsNullOrEmpty(_searchValue))
+            {
+                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching clients" Description="Try a different search." />
+            }
+            else
+            {
+                <EmptyState Icon="@(new Icons.Regular.Size24.Bot())" Title="No clients yet" Description="Clients let pipelines read secrets with a key pair or their CI system's identity.">
+                    @if (permissions.CanWrite(PermissionArea.Clients))
+                    {
+                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@OnAdd">Create client</FluentButton>
+                    }
+                </EmptyState>
+            }
+        </Empty>
+    </PagedList>
 </AreaAccess>
