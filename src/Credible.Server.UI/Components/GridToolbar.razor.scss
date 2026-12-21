@@ -1,0 +1,12 @@
+// on a phone the filters and the search box wrap unevenly at their own widths: the end group takes the whole line and
+// its items grow to fill each line they wrap to
+@media (max-width: 767.98px) {
+    .grid-toolbar ::deep .grid-toolbar-end {
+        width: 100%;
+    }
+
+    .grid-toolbar ::deep .grid-toolbar-end > * {
+        flex: 1 1 10rem;
+        min-width: 0;
+    }
+}

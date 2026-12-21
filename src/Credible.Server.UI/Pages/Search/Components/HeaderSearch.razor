@@ -1,5 +1,15 @@
-@* The search box in the header: the results as you type, grouped by type, with ↑/↓, Enter and Esc. *@
-<div class="header-search" @onkeydown="@OnKeyDownAsync" @onfocusin="@Open" @onfocusout="@Close" data-testid="header-search">
+@* The search box in the header: the results as you type, grouped by type, with ↑/↓, Enter and Esc. On a phone it's
+   a button that opens the box over the header, see HeaderSearch.razor.scss. *@
+<div class="header-search-toggle">
+    <FluentButton Appearance="ButtonAppearance.Transparent"
+                  IconOnly="true"
+                  IconStart="@(new Icons.Regular.Size20.Search().WithColor(SystemColors.Neutral.ForegroundOnBrand))"
+                  Title="Search"
+                  aria-label="Search"
+                  Class="fluent-header-hover"
+                  OnClick="@Expand" />
+</div>
+<div class="@CssClass.Create("header-search").Add("expanded", _expanded)" @onkeydown="@OnKeyDownAsync" @onfocusin="@Open" @onfocusout="@Close" data-testid="header-search">
     <FluentTextInput Id="@InputId"
                      Value="@_text"
                      ValueChanged="@TextChangedAsync"

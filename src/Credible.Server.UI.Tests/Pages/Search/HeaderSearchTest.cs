@@ -111,6 +111,27 @@ public class HeaderSearchTest : UiTest
     }
 
     [Test]
+    public async Task SearchButton_OpensTheBoxOverTheHeader_AndFocusesIt_UntilItLosesTheFocus()
+    {
+        var module = Context.JSInterop.SetupModule(HeaderSearch.ModulePath);
+        var focus = module.SetupVoid("focus", HeaderSearch.InputId);
+        focus.SetVoidResult();
+        var component = Render<HeaderSearch>();
+        var box = () => component.Find("[data-testid='header-search']");
+        await Assert.That(box().ClassList).DoesNotContain("expanded");
+
+        // the button is shown instead of the box on a phone
+        await component.Find(".header-search-toggle [aria-label='Search']").ClickAsync(new());
+
+        await Assert.That(box().ClassList).Contains("expanded");
+        await Assert.That(focus.Invocations).Count().IsEqualTo(1);
+
+        await box().FocusOutAsync(new FocusEventArgs());
+
+        await Assert.That(box().ClassList).DoesNotContain("expanded");
+    }
+
+    [Test]
     public async Task Escape_ClosesTheList()
     {
         var component = Render<HeaderSearch>();
