@@ -1,0 +1,47 @@
+@* What a list shows instead of an empty table: an icon, a message and what to do next, e.g. a button that creates the
+   first item. *@
+<FluentStack Orientation="Orientation.Vertical"
+             HorizontalAlignment="HorizontalAlignment.Center"
+             VerticalGap="8px"
+             Padding="@Padding.All6"
+             Style="text-align: center;"
+             role="status"
+             data-testid="empty-state">
+    <FluentIcon Value="@Icon" Color="Color.Disabled" Width="40px" />
+    <FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true">@Title</FluentText>
+    @if (!string.IsNullOrEmpty(Description))
+    {
+        <FluentText Block="true">@Description</FluentText>
+    }
+    @if (ChildContent != null)
+    {
+        <div style="margin-top: 8px;">@ChildContent</div>
+    }
+</FluentStack>
+
+@code
+{
+    /// <summary>
+    /// The call to action, e.g. a button that creates the first item.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// A sentence below the title, e.g. what the items are for.
+    /// </summary>
+    [Parameter]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// A large icon of the kind of items, shown above the title.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Icon Icon { get; set; } = null!;
+
+    /// <summary>
+    /// The message, e.g. "No secrets yet".
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = null!;
+}

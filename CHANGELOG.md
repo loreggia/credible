@@ -16,6 +16,13 @@ release.
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
   Delete), instead of a different row of icon buttons per page. On file secrets, Edit and Delete were cut off.
+- Admin UI: an empty list shows what's missing and how to add it (e.g. "No secrets yet" with a Create Secret button)
+  instead of an empty table, and the paginator is shown only when there's more than one page. On the Secrets page,
+  a hint to pick a folder replaces the disabled toolbar until one is selected, and the selected folder's path is shown
+  above its list, with its parent folders as links. On a phone, the folder tree is shown above the list instead of
+  beside it. In the folder tree, a folder's edit button is shown on hover or selection, like its drag handle.
+- Admin UI: the Clients list gives the name the width and shows the start of the client ID (the whole ID is its
+  tooltip and is still copied); the Users and User Groups lists no longer show the ID column.
 
 ### Fixed
 

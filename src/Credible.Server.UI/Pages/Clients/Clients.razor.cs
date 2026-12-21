@@ -47,6 +47,12 @@ public partial class Clients
         }
     }
 
+    /// <summary>
+    /// The start of a client ID, so the grid leaves the width to the name; the whole ID is the tooltip and is copied.
+    /// </summary>
+    /// <param name="id">The client ID.</param>
+    public static string? ShortId(string? id) => id is { Length: > 12 } ? id[..8] + "…" : id;
+
     private async ValueTask<GridItemsProviderResult<Client>> GetDataAsync(GridItemsProviderRequest<Client> request)
     {
         try

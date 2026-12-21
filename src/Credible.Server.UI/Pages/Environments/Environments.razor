@@ -9,23 +9,37 @@
     }
 </GridToolbar>
 
-<div style="position: relative;">
-    <FluentDataGrid @ref="@_grid" TGridItem="EnvironmentListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(e => e.Uid)" GridTemplateColumns="1fr 2fr auto auto">
-        <ChildContent>
-            <PropertyColumn Title="Name" Property="@(e => e.Name)" Sortable="false" />
-            <PropertyColumn Title="Description" Property="@(e => e.Description)" Sortable="false" />
-            <PropertyColumn Title="Sort Order" Property="@(e => e.SortOrder)" Sortable="false" />
-            <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+<PagedList Pagination="@_pagination" IsLoading="@_isLoading">
+    <ChildContent>
+        <FluentDataGrid @ref="@_grid" TGridItem="EnvironmentListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(e => e.Uid)" GridTemplateColumns="1fr 2fr auto auto">
+            <ChildContent>
+                <PropertyColumn Title="Name" Property="@(e => e.Name)" Sortable="false" />
+                <PropertyColumn Title="Description" Property="@(e => e.Description)" Sortable="false" />
+                <PropertyColumn Title="Sort Order" Property="@(e => e.SortOrder)" Sortable="false" />
+                <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                    @if (_canWrite)
+                    {
+                        <RowActions OnEdit="@(() => EditAsync(context))">
+                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
+                        </RowActions>
+                    }
+                </TemplateColumn>
+            </ChildContent>
+        </FluentDataGrid>
+    </ChildContent>
+    <Empty>
+        @if (!string.IsNullOrEmpty(_searchValue))
+        {
+            <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching environments" Description="Try a different search." />
+        }
+        else
+        {
+            <EmptyState Icon="@(new Icons.Regular.Size24.Server())" Title="No environments yet" Description="Secrets use their default values until you add an environment.">
                 @if (_canWrite)
                 {
-                    <RowActions OnEdit="@(() => EditAsync(context))">
-                        <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
-                    </RowActions>
+                    <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create Environment</FluentButton>
                 }
-            </TemplateColumn>
-        </ChildContent>
-        <EmptyContent>No matching records found</EmptyContent>
-    </FluentDataGrid>
-    <Loader IsLoading="@_isLoading" />
-</div>
-<FluentPaginator State="@_pagination" />
+            </EmptyState>
+        }
+    </Empty>
+</PagedList>
