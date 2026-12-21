@@ -4,7 +4,8 @@
 
 @if (!string.IsNullOrEmpty(Subtitle))
 {
-    <FluentText As="TextTag.Paragraph" Block="true">@Subtitle</FluentText>
+    @* the spacing tokens' utility classes: room above, below the title, and below, before the divider or content *@
+    <FluentText As="TextTag.Paragraph" Block="true" Class="@($"{Margin.Top2} {Margin.Bottom4}")" data-testid="page-subtitle">@Subtitle</FluentText>
 }
 
 @if (ShowDivider)

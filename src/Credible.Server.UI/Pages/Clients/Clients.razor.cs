@@ -88,7 +88,7 @@ public partial class Clients
     private async Task OnAdd()
     {
         var client = new Client();
-        var result = await ShowEditDialogAsync(client, "Create Client");
+        var result = await ShowEditDialogAsync(client, "Create client");
         if (result?.PrivateKey != null)
         {
             await ShowPrivateKeyDialogAsync(result.Name, result.Id, result.PrivateKey);
@@ -98,7 +98,7 @@ public partial class Clients
     private async Task OnDelete(Client client)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete Client",
+            "Delete client",
             $"Are you sure you want to delete the client {client.Name}?",
             "Delete"
         );
@@ -113,7 +113,7 @@ public partial class Clients
 
     private async Task OnEdit(Client client)
     {
-        await ShowEditDialogAsync(client, "Edit Client");
+        await ShowEditDialogAsync(client, "Edit client");
     }
 
     private async Task OnManageKeys(Client client)
@@ -145,7 +145,7 @@ public partial class Clients
         }
 
         var confirmed = await DialogService.ConfirmAsync(
-            "Regenerate Key",
+            "Regenerate key",
             "Are you sure you want to regenerate the key? All of the client's keys are replaced by a new one, and "
                 + "applications using the current keys will no longer be able to authenticate.",
             "Regenerate"

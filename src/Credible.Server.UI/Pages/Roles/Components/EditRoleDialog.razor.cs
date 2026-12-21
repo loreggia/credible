@@ -80,7 +80,7 @@ public partial class EditRoleDialog
     private static string GetLabel(PermissionArea area) =>
         area switch
         {
-            PermissionArea.UserGroups => "User Groups",
+            PermissionArea.UserGroups => "User groups",
             _ => area.ToString(),
         };
 

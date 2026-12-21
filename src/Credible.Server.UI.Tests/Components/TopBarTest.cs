@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Credible.Server.UI.Components;
 using Credible.Shared.Models.Settings;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,6 +53,26 @@ public class TopBarTest : UiTest
 
         await Assert.That(_requests).Count().IsEqualTo(1);
         await Assert.That(component.FindAll("[href='/authentication/register']")).IsEmpty();
+    }
+
+    [Test]
+    public async Task SignedOut_OffersToLogIn()
+    {
+        var component = Render<TopBar>();
+
+        await Assert.That(component.Find("[href='/authentication/login']").TextContent.Trim()).IsEqualTo("Log in");
+    }
+
+    [Test]
+    public async Task SignedIn_TheMenuAndItsPopoverShowTheSameInitials()
+    {
+        Context.AddAuthorization().SetAuthorized("lucas.loreggia@example.com");
+
+        var component = Render<TopBar>();
+
+        var initials = component.FindAll("[initials]").Select(e => e.GetAttribute("initials")!).ToList();
+        await Assert.That(initials).Count().IsGreaterThanOrEqualTo(2);
+        await Assert.That(initials.Distinct()).IsEquivalentTo(["LL"]);
     }
 
     private void RespondWith(ServerSettingsResponse settings) =>

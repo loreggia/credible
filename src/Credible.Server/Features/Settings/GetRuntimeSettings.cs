@@ -132,6 +132,7 @@ internal sealed class RuntimeSettingValues
             definition.Type
         )
         {
+            AppliesWhen = definition.AppliesWhen,
             Choices = definition.Choices,
             DefaultValue = sensitive ? null : Normalize(definition, GetDefault(definition)),
             HasValue = !string.IsNullOrEmpty(value),

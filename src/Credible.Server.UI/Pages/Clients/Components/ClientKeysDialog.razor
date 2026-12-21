@@ -29,7 +29,7 @@
 
             <FluentText As="TextTag.H3" Size="TextSize.Size400" Weight="TextWeight.Semibold">Add a key</FluentText>
             <ClientKeyInput Key="@_newKey" />
-            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@AddAsync" Disabled="@(_isLoading || _newKey.IsMissing)">Add Key</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@AddAsync" Disabled="@(_isLoading || _newKey.IsMissing)">Add key</FluentButton>
 
             @if (_privateKey != null)
             {

@@ -103,7 +103,7 @@ public class ClientsTest : UiTest
 
     private async Task OpenCreateDialogAsync(IRenderedComponent<ClientsPage> component)
     {
-        _ = component.FindAll("fluent-button").Single(b => b.TextContent.Trim() == "Create Client").ClickAsync(new());
+        _ = component.FindAll("fluent-button").Single(b => b.TextContent.Trim() == "Create client").ClickAsync(new());
         await Providers.WaitForElementAsync("form");
         await Assert.That(Providers.FindComponents<ClientKeyInput>()).Count().IsEqualTo(1);
     }
