@@ -1,4 +1,5 @@
 using System.Net;
+using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Components;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Server.UI.Utilities;
@@ -86,9 +87,8 @@ public class EditFolderDialogTest : UiTest
         _ = provider.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDialogAsync<EditFolderDialog>(options =>
+                .ShowPanelAsync<EditFolderDialog>("Folder", options =>
                 {
-                    options.Header.Title = "Folder";
                     options.Parameters.Add(nameof(EditFolderDialog.Folder), folder);
                 })
         );

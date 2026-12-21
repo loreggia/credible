@@ -215,9 +215,8 @@ public partial class UserGroups
             }
         }
 
-        var result = await DialogService.ShowDialogAsync<EditUserGroupDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditUserGroupDialog>(title, options =>
         {
-            options.Header.Title = title;
             options.Parameters.Add(nameof(EditUserGroupDialog.UserGroup), userGroup);
             options.Parameters.Add(nameof(EditUserGroupDialog.Users), _users);
             options.Parameters.Add(nameof(EditUserGroupDialog.Roles), _roles);

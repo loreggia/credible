@@ -2,7 +2,7 @@
 
 <FluentDialogBody>
     <ChildContent>
-        @* the editor fills the dialog's height: the steps and the preview scroll inside their columns *@
+        @* the steps, then the preview below them, so the editor fits a side panel of the standard width *@
         <div class="transform-editor">
         <FormError Error="@_error" />
         <Loader IsLoading="@_isLoading" />
@@ -109,7 +109,8 @@
                     </fieldset>
                 }
             </div>
-            <div class="transform-column transform-preview">
+            <FluentDivider />
+            <div class="transform-column">
                 <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
                     <FluentText Weight="TextWeight.Semibold">Preview</FluentText>
                     <FluentTextArea Label="Input" @bind-Value="@_previewInput" Width="100%" Height="160px" />

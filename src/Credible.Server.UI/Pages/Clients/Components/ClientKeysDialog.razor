@@ -34,7 +34,7 @@
             @if (_privateKey != null)
             {
                 <FluentMessageBar Intent="MessageBarIntent.Warning" Layout="MessageBarLayout.MultiLine">
-                    Store the private key somewhere safe now: it can't be viewed after closing this dialog.
+                    Store the private key somewhere safe now: it can't be viewed after closing this panel.
                 </FluentMessageBar>
                 <CopyToClipboard Label="Private key" Text="@_privateKey" FullWidth="true" Monospace="true" Multiline="true" />
             }

@@ -46,7 +46,7 @@ the issuer and subject from what you know about the pipeline:
 | Bitbucket Pipelines | `https://api.bitbucket.org/2.0/workspaces/{workspace}/pipelines-config/identity/oidc`                     | `{repository UUID}:*` (or `{repository UUID}:{environment UUID}:*`), and the `branchName` claim        | the step's `oidc: audiences`                              |
 | TeamCity            | `https://{server}/app/oidc-jwt` (or the plugin's issuer URL)                                              | `*:{build configuration ID}` or `*:{project ID}:*` (internal IDs), and the `branch_display_name` claim | the build feature's audience                              |
 
-The default audience is the server's issuer, e.g. `https://credible.example.com/` (the dialog shows it); the CLI asks
+The default audience is the server's issuer, e.g. `https://credible.example.com/` (the federated credential form shows it); the CLI asks
 GitHub for it unless `--federated-audience` says otherwise. **Other** takes any allowed issuer, audience, subject and
 claim conditions, e.g. for a self-hosted CI system. The guides show the pipeline side:
 [GitHub Actions](../ci-cd/github-actions#keyless), [GitLab CI](../ci-cd/gitlab#keyless) and

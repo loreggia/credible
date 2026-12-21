@@ -118,9 +118,8 @@ public partial class Clients
 
     private async Task OnManageKeys(Client client)
     {
-        await DialogService.ShowDialogAsync<ClientKeysDialog>(options =>
+        await DialogService.ShowPanelAsync<ClientKeysDialog>($"Keys of {client.Name}", options =>
         {
-            options.Header.Title = $"Keys of {client.Name}";
             options.Parameters.Add(nameof(ClientKeysDialog.Client), client);
         });
         await _grid.RefreshDataAsync();
@@ -128,11 +127,13 @@ public partial class Clients
 
     private async Task OnManageFederatedCredentials(Client client)
     {
-        await DialogService.ShowDialogAsync<FederatedCredentialsDialog>(options =>
-        {
-            options.Header.Title = $"Federated credentials of {client.Name}";
-            options.Parameters.Add(nameof(FederatedCredentialsDialog.Client), client);
-        });
+        await DialogService.ShowPanelAsync<FederatedCredentialsDialog>(
+            $"Federated credentials of {client.Name}",
+            options =>
+            {
+                options.Parameters.Add(nameof(FederatedCredentialsDialog.Client), client);
+            }
+        );
         await _grid.RefreshDataAsync();
     }
 
@@ -181,11 +182,8 @@ public partial class Clients
 
     private async Task<CreateClientResponse?> ShowEditDialogAsync(Client client, string title)
     {
-        var result = await DialogService.ShowDrawerAsync<EditClientDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditClientDialog>(title, options =>
         {
-            options.Header.Title = title;
-            options.Alignment = DialogAlignment.End;
-            options.Size = DialogSize.Medium;
             options.Parameters.Add(nameof(EditClientDialog.Client), client);
         });
         await _grid.RefreshDataAsync();

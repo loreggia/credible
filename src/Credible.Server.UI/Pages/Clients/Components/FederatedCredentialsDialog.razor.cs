@@ -101,9 +101,8 @@ public partial class FederatedCredentialsDialog
 
     private async Task<FederatedCredentialInfo?> ShowEditDialogAsync(string title, FederatedCredentialInfo? credential)
     {
-        var result = await DialogService.ShowDialogAsync<EditFederatedCredentialDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditFederatedCredentialDialog>(title, options =>
         {
-            options.Header.Title = title;
             options.Parameters.Add(nameof(EditFederatedCredentialDialog.ClientId), Client.Id!);
             options.Parameters.Add(nameof(EditFederatedCredentialDialog.Credential), credential);
             options.Parameters.Add(nameof(EditFederatedCredentialDialog.Settings), _settings);

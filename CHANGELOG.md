@@ -16,10 +16,12 @@ release.
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
   Delete), instead of a different row of icon buttons per page. On file secrets, Edit and Delete were cut off.
-- Admin UI: secrets, transforms and clients are edited in a side panel, users, roles, environments, user groups and
-  folders in a centred dialog (transforms opened in a dialog although they're in the same list as secrets, folders in
-  a side panel). The buttons of side panels are at the bottom right, as in dialogs, and the primary button says
+- Admin UI: every create and edit form (secrets, transforms, folders, clients and their keys and federated
+  credentials, users, user groups, roles, environments) opens in a side panel of the same width, with Cancel and the
+  primary button at the bottom right; centred dialogs are only for confirmations and notifications. Before, some
+  forms opened in a centred dialog and side panels had their buttons at the bottom left. The primary button says
   "Create" when creating and "Save" when editing.
+- Admin UI: the transform editor shows the preview below the steps, so it fits the side panel.
 - Admin UI: in the Edit secret panel, each environment's override is a card with its value, expiry and buttons, the
   buttons in its header, so the fields line up with the default value's.
 

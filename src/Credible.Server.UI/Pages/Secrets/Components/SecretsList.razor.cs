@@ -317,11 +317,8 @@ public partial class SecretsList : IAsyncDisposable
         }
 
         var folderUid = FolderUid.Value;
-        await DialogService.ShowDrawerAsync<EditSecretDialog>(options =>
+        await DialogService.ShowPanelAsync<EditSecretDialog>(title, options =>
         {
-            options.Header.Title = title;
-            options.Alignment = DialogAlignment.End;
-            options.Size = DialogSize.Medium;
             options.Parameters.Add(nameof(EditSecretDialog.SecretUid), secretUid);
             options.Parameters.Add(nameof(EditSecretDialog.FolderUid), folderUid);
             options.Parameters.Add(nameof(EditSecretDialog.Kind), kind);
@@ -337,12 +334,8 @@ public partial class SecretsList : IAsyncDisposable
         }
 
         var folderUid = FolderUid.Value;
-        await DialogService.ShowDrawerAsync<EditTransformDialog>(options =>
+        await DialogService.ShowPanelAsync<EditTransformDialog>(title, options =>
         {
-            options.Header.Title = title;
-            options.Alignment = DialogAlignment.End;
-            // the steps and the preview side by side: as wide as a large dialog (Fluent sizes only medium side panels;
-            // the panel and its body take their width from this variable)
             options.Style = "--drawer-width: min(940px, calc(100vw - 48px));";
             options.Parameters.Add(nameof(EditTransformDialog.TransformUid), transformUid);
             options.Parameters.Add(nameof(EditTransformDialog.FolderUid), folderUid);

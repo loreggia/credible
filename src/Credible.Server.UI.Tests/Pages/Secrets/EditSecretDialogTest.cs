@@ -1,4 +1,5 @@
 using System.Net;
+using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Components;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
@@ -333,9 +334,8 @@ public class EditSecretDialogTest : UiTest
         _ = provider.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDrawerAsync<EditSecretDialog>(options =>
+                .ShowPanelAsync<EditSecretDialog>("Upload File", options =>
                 {
-                    options.Header.Title = "Upload File";
                     options.Parameters.Add(nameof(EditSecretDialog.FolderUid), FolderUid);
                     options.Parameters.Add(nameof(EditSecretDialog.Kind), SecretKind.File);
                 })
@@ -375,9 +375,8 @@ public class EditSecretDialogTest : UiTest
         _ = provider.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDrawerAsync<EditSecretDialog>(options =>
+                .ShowPanelAsync<EditSecretDialog>("Edit", options =>
                 {
-                    options.Header.Title = "Edit";
                     options.Parameters.Add(nameof(EditSecretDialog.FolderUid), FolderUid);
                     options.Parameters.Add(nameof(EditSecretDialog.SecretUid), secretUid ?? SecretUid);
                 })
