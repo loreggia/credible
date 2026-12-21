@@ -11,17 +11,49 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- Admin UI: the Audit page has filters next to the search, for a date range, the type of change, the user or client
+  and the entity. The audit API (`GET api/v1/Audit`) takes them as the query parameters `From`, `To` (excluded),
+  `Type`, `User` and `Entity`, and `GET api/v1/Audit/Users` lists the users and clients that have entries.
+
 ### Changed
+
+- Admin UI: the Audit page shows the changed entity by name ("User", "Client", "Authorization", …) instead of its
+  database table, which is in the tooltip; the search finds entries by these names too. Changes made by the server
+  itself (on startup, by background jobs) show "System" as their user instead of "Unknown", and the Date column is
+  wide enough for its date.
 
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
   Delete), instead of a different row of icon buttons per page. On file secrets, Edit and Delete were cut off.
-- Admin UI: an empty list shows what's missing and how to add it (e.g. "No secrets yet" with a Create Secret button)
+- Admin UI: on the Settings page, Save and Discard stay at the bottom of the window with the number of unsaved changes,
+  the Email section shows only the selected provider's settings (the other provider's keep their values), and the
+  timeout and the maximum file size are entered as a number with a unit (e.g. 10 seconds, 5 MB) instead of `00:00:10`
+  and `5242880`.
+- Admin UI: labels, titles and buttons use sentence case and "Email" throughout (e.g. "User groups", "Create
+  secret"), and "Log in" / "Log out" as on the login page. Every list page has a one-line description under its title.
+- Admin UI: the navigation has a heading for each group (General, Access, Administration) instead of one heading and a
+  divider, and the account menu and its popover show the same initials.
+- Admin UI: the built-in Admin role shows a "Built-in" badge explaining why it can't be edited or deleted, and the
+  secrets list's environment picker has a visible label.
+- Admin UI: badges follow one rule: tinted for a status (Revoked, Expired, Expiring, Current, Reset on save),
+  outlined for where a value comes from or a neutral attribute (Default, Override, Set by environment, Admin,
+  Built-in).
+- Admin UI: every create and edit form (secrets, transforms, folders, clients and their keys and federated
+  credentials, users, user groups, roles, environments) opens in a side panel of the same width, with Cancel and the
+  primary button at the bottom right; centred dialogs are only for confirmations and notifications. Before, some
+  forms opened in a centred dialog and side panels had their buttons at the bottom left. The primary button says
+  "Create" when creating and "Save" when editing.
+- Admin UI: the transform editor shows the preview below the steps, so it fits the side panel.
+- Admin UI: in the Edit secret panel, each environment's override is a card with its value, expiry and buttons, the
+  buttons in its header, so the fields line up with the default value's.
+- Admin UI: an empty list shows what's missing and how to add it (e.g. "No secrets yet" with a Create secret button)
   instead of an empty table, and the paginator is shown only when there's more than one page. On the Secrets page,
   a hint to pick a folder replaces the disabled toolbar until one is selected, and the selected folder's path is shown
   above its list, with its parent folders as links. On a phone, the folder tree is shown above the list instead of
   beside it, the header's search box becomes a button that opens it over the header, so the page no longer runs past
-  the screen's edge, and a list's filters and search box share the lines they wrap to evenly. In the folder tree, a
+  the screen's edge (the Audit list scrolls sideways instead of cutting off its columns), and a list's filters and search box share the lines they wrap to evenly. In the folder tree, a
   folder's edit button is shown on hover or selection, like its drag handle.
 - Admin UI: the Clients list gives the name the width and shows the start of the client ID (the whole ID is its
   tooltip and is still copied); the Users and User Groups lists no longer show the ID column.
@@ -32,6 +64,13 @@ release.
   and "Default" badges on the Settings page were white on white.
 - Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a
   tooltip, instead of the UTC time without its zone.
+- The login and registration pages no longer show the ASP.NET template's text about external authentication services
+  when none is configured; their form is centered instead.
+
+### Security
+
+- Admin UI: a hidden secret value shows a fixed number of dots instead of one per character, so its length isn't
+  shown until it's revealed. To change a saved value, show it first.
 
 ## [0.5.1] - 2026-12-16
 

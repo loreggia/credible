@@ -25,7 +25,20 @@ public partial class Settings
     [Inject]
     public IPermissionsService PermissionsService { get; set; } = null!;
 
-    private bool HasChanges => _settings?.Any(s => s.IsChanged) == true;
+    // whether it can be saved: something changed, and every number with a unit is valid
+    private bool CanSave =>
+        ChangeCount > 0 && !_isSaving && _settings?.Where(Applies).All(s => s.AmountError == null) == true;
+
+    // the changes that are saved: those of the settings that apply, so the hidden ones keep their values
+    private int ChangeCount => _settings?.Where(Applies).Count(s => s.IsChanged) ?? 0;
+
+    private string UnsavedText =>
+        ChangeCount switch
+        {
+            0 => "No unsaved changes",
+            1 => "1 unsaved change",
+            var count => $"{count} unsaved changes",
+        };
 
     protected override async Task OnInitializedAsync()
     {
@@ -53,6 +66,19 @@ public partial class Settings
         }
     }
 
+    // whether a setting applies with the values entered, e.g. the SendGrid settings only for the SendGrid provider
+    private bool Applies(RuntimeSettingModel model)
+    {
+        var condition = model.Setting.AppliesWhen;
+        if (condition == null)
+        {
+            return true;
+        }
+
+        var other = _settings?.FirstOrDefault(s => s.Setting.Key == condition.Key);
+        return other == null || string.Equals(other.Draft, condition.Value, StringComparison.OrdinalIgnoreCase);
+    }
+
     // the description, what a reset goes back to, and whether a restart is needed
     private static string Description(RuntimeSettingModel model)
     {
@@ -75,7 +101,7 @@ public partial class Settings
 
         return string.IsNullOrEmpty(setting.DefaultValue)
             ? "Resetting removes the value."
-            : $"Resetting goes back to {setting.DefaultValue}.";
+            : $"Resetting goes back to {SettingUnits.Describe(setting.Type, setting.DefaultValue)}.";
     }
 
     private static TextInputType InputType(RuntimeSetting setting) =>
@@ -93,7 +119,7 @@ public partial class Settings
                 : "Not set";
         }
 
-        return setting.Type == RuntimeSettingType.Duration ? "hh:mm:ss" : null;
+        return null;
     }
 
     private void Discard()
@@ -104,7 +130,7 @@ public partial class Settings
 
     private async Task SaveAsync()
     {
-        if (_settings == null)
+        if (_settings == null || !CanSave)
         {
             return;
         }
@@ -113,7 +139,7 @@ public partial class Settings
         _isSaving = true;
         try
         {
-            var changes = _settings.Select(s => s.ToChange()).OfType<RuntimeSettingChange>().ToList();
+            var changes = _settings.Where(Applies).Select(s => s.ToChange()).OfType<RuntimeSettingChange>().ToList();
             using var response = await HttpClient.PutAsJsonAsync(
                 "Settings/Runtime",
                 new UpdateRuntimeSettingsRequest(changes),

@@ -75,7 +75,7 @@ public partial class ClientKeysDialog
     private async Task RemoveAsync(ClientKeyInfo key)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Remove Key",
+            "Remove key",
             "Are you sure you want to remove the key? Applications using it will no longer be able to authenticate.",
             "Remove"
         );

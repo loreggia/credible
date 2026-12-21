@@ -60,7 +60,7 @@ public class PagedListTest : UiTest
             p.Add(x => x.Icon, new Icons.Regular.Size24.Key())
                 .Add(x => x.Title, "No secrets yet")
                 .Add(x => x.Description, "Add one.")
-                .AddChildContent("<button id='create'>Create Secret</button>")
+                .AddChildContent("<button id='create'>Create secret</button>")
         );
 
         var state = component.Find("[data-testid='empty-state']");

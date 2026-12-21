@@ -30,6 +30,11 @@ public sealed record RuntimeSettingDefinition(
     public IReadOnlyList<string> Choices { get; init; } = [];
 
     /// <summary>
+    /// When it applies, e.g. only for one email provider; null if it always does.
+    /// </summary>
+    public RuntimeSettingCondition? AppliesWhen { get; init; }
+
+    /// <summary>
     /// Whether the value is secret: stored encrypted, left out of the audit log and never returned.
     /// </summary>
     public bool IsSensitive { get; init; }
@@ -80,6 +85,14 @@ public sealed record RuntimeSettingDefinition(
                 return true;
             case RuntimeSettingType.Integer:
                 error = $"{Name} must be a whole number.";
+                return false;
+
+            case RuntimeSettingType.ByteSize
+                when long.TryParse(value.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var size):
+                normalized = size.ToString(CultureInfo.InvariantCulture);
+                return true;
+            case RuntimeSettingType.ByteSize:
+                error = $"{Name} must be a number of bytes.";
                 return false;
 
             case RuntimeSettingType.Duration
@@ -285,7 +298,13 @@ public static class RuntimeSettingCatalog
             "SMTP: use SSL",
             "Whether the connection to the SMTP server is encrypted.",
             RuntimeSettingType.Boolean
-        ),
+        )
+        {
+            AppliesWhen = new RuntimeSettingCondition(
+                ConfigurationPath.Combine(EmailOptions.Section, nameof(EmailOptions.Provider)),
+                nameof(EmailProviderType.Smtp)
+            ),
+        },
         new(
             Email,
             "SendGrid:ApiKey",
@@ -294,14 +313,18 @@ public static class RuntimeSettingCatalog
             RuntimeSettingType.Text
         )
         {
+            AppliesWhen = new RuntimeSettingCondition(
+                ConfigurationPath.Combine(EmailOptions.Section, nameof(EmailOptions.Provider)),
+                nameof(EmailProviderType.SendGrid)
+            ),
             IsSensitive = true,
         },
         new(
             Secrets,
             nameof(SecretsOptions.MaxFileSize),
             "Maximum file size",
-            "The largest file a file secret can hold, per environment, in bytes.",
-            RuntimeSettingType.Integer
+            "The largest file a file secret can hold, per environment.",
+            RuntimeSettingType.ByteSize
         ),
         new(
             Secrets,

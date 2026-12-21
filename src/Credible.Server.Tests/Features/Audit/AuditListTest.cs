@@ -98,6 +98,150 @@ public class AuditListTest : FeatureTest<AuditList.Handler>
         await Assert.That(response.Items.Single().UserId).IsEqualTo(filter == "pipeline" ? clientId : user.ToString());
     }
 
+    [Test]
+    public async Task List_ShowsTheEntityName_OrTheTableIfItHasNone()
+    {
+        await AddAuditAsync(1, "OpenIddictAuthorizations", "Create", "alice", Now.AddMinutes(-2));
+        await AddAuditAsync(2, "AspNetUsers", "Update", "alice", Now.AddMinutes(-1));
+        await AddAuditAsync(3, "SomethingNew", "Delete", "alice", Now);
+
+        var response = await Handler.HandleAsync(new AuditListRequest(), CancellationToken.None);
+
+        await Assert
+            .That(response.Items.Select(a => a.Entity!))
+            .IsEquivalentTo(["SomethingNew", "User", "Authorization"], CollectionOrdering.Matching);
+        await Assert.That(response.Items[2].Table).IsEqualTo("OpenIddictAuthorizations");
+    }
+
+    [Test]
+    public async Task List_ShowsSystem_ForChangesOfTheServer()
+    {
+        await AddAuditAsync(1, "OpenIddictApplications", "Update", AuditEntities.SystemUserId, Now);
+
+        var response = await Handler.HandleAsync(new AuditListRequest(), CancellationToken.None);
+
+        await Assert.That(response.Items.Single().UserName).IsEqualTo("System");
+    }
+
+    [Test]
+    [Arguments("authoriz", "OpenIddictAuthorizations")]
+    [Arguments("CLIENT", "OpenIddictApplications")]
+    [Arguments("system", "Folder")]
+    public async Task List_FindsEntries_ByEntityNameOrSystem(string filter, string expectedTable)
+    {
+        await AddAuditAsync(1, "OpenIddictAuthorizations", "Create", "alice", Now);
+        await AddAuditAsync(2, "OpenIddictApplications", "Create", "alice", Now);
+        await AddAuditAsync(3, "Folder", "Create", AuditEntities.SystemUserId, Now);
+
+        var response = await Handler.HandleAsync(new AuditListRequest { Filter = filter }, CancellationToken.None);
+
+        await Assert.That(response.Items.Select(a => a.Table!)).IsEquivalentTo([expectedTable]);
+    }
+
+    [Test]
+    public async Task List_FilteredByDate_FromIncluded_ToExcluded()
+    {
+        await AddAuditAsync(1, "Table1", "Create", "alice", Now.AddHours(-2));
+        await AddAuditAsync(2, "Table2", "Create", "alice", Now.AddHours(-1));
+        await AddAuditAsync(3, "Table3", "Create", "alice", Now);
+
+        // the bounds may be in any time zone
+        var response = await Handler.HandleAsync(
+            new AuditListRequest { From = Now.AddHours(-1).ToOffset(TimeSpan.FromHours(2)), To = Now },
+            CancellationToken.None
+        );
+
+        await Assert.That(response.TotalCount).IsEqualTo(1);
+        await Assert.That(response.Items.Single().Table).IsEqualTo("Table2");
+    }
+
+    [Test]
+    public async Task List_FilteredByType()
+    {
+        await AddAuditAsync(1, "Secret", "Create", "alice", Now);
+        await AddAuditAsync(2, "Secret", "Update", "alice", Now);
+        await AddAuditAsync(3, "Secret", "Delete", "alice", Now);
+
+        var response = await Handler.HandleAsync(
+            new AuditListRequest { Type = AuditType.Update },
+            CancellationToken.None
+        );
+
+        await Assert.That(response.Items.Select(a => a.Type)).IsEquivalentTo(["Update"]);
+    }
+
+    [Test]
+    public async Task List_FilteredByUser()
+    {
+        await AddAuditAsync(1, "Secret", "Create", "alice", Now);
+        await AddAuditAsync(2, "Secret", "Create", "alice2", Now);
+        await AddAuditAsync(3, "Secret", "Create", AuditEntities.SystemUserId, Now);
+
+        var response = await Handler.HandleAsync(new AuditListRequest { User = "alice" }, CancellationToken.None);
+
+        await Assert.That(response.Items.Select(a => a.UserId)).IsEquivalentTo(["alice"]);
+    }
+
+    [Test]
+    [Arguments("Client", "OpenIddictApplications")]
+    [Arguments("secret value", "SecretValue")]
+    [Arguments("Folder", "Folder")]
+    public async Task List_FilteredByEntity_ByNameOrTable(string entity, string expectedTable)
+    {
+        await AddAuditAsync(1, "OpenIddictApplications", "Create", "alice", Now);
+        await AddAuditAsync(2, "SecretValue", "Create", "alice", Now);
+        await AddAuditAsync(3, "Folder", "Create", "alice", Now);
+        await AddAuditAsync(4, "Secret", "Create", "alice", Now);
+
+        var response = await Handler.HandleAsync(new AuditListRequest { Entity = entity }, CancellationToken.None);
+
+        await Assert.That(response.Items.Select(a => a.Table!)).IsEquivalentTo([expectedTable]);
+    }
+
+    [Test]
+    public async Task List_FiltersAndSearchCombine_WithPaging()
+    {
+        for (var i = 1; i <= 4; i++)
+        {
+            await AddAuditAsync(i, "Secret", "Create", "alice", Now.AddMinutes(i));
+        }
+
+        await AddAuditAsync(5, "Folder", "Create", "alice", Now);
+        await AddAuditAsync(6, "Secret", "Create", "bob", Now);
+
+        var response = await Handler.HandleAsync(
+            new AuditListRequest
+            {
+                Entity = "Secret",
+                Type = AuditType.Create,
+                Filter = "ali",
+                PageIndex = 1,
+                PageSize = 3,
+            },
+            CancellationToken.None
+        );
+
+        await Assert.That(response.TotalCount).IsEqualTo(4);
+        await Assert.That(response.Items.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task List_RefusesInvalidFilters()
+    {
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new AuditListRequest { From = Now, To = Now }, CancellationToken.None)
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new AuditListRequest { Type = AuditType.None }, CancellationToken.None)
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new AuditListRequest { Type = (AuditType)99 }, CancellationToken.None)
+        );
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            Handler.HandleAsync(new AuditListRequest { Entity = new string('a', 257) }, CancellationToken.None)
+        );
+    }
+
     private async Task<Guid> AddUserAsync(string email)
     {
         var user = new UserEntity { UserName = email, Email = email };

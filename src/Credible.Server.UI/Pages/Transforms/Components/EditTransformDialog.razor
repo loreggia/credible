@@ -2,7 +2,7 @@
 
 <FluentDialogBody>
     <ChildContent>
-        @* the editor fills the dialog's height: the steps and the preview scroll inside their columns *@
+        @* the steps, then the preview below them, so the editor fits a side panel of the standard width *@
         <div class="transform-editor">
         <FormError Error="@_error" />
         <Loader IsLoading="@_isLoading" />
@@ -24,7 +24,7 @@
                     <FluentSpacer />
                     @if (!ReadOnly)
                     {
-                        <FluentButton IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@HandleAddStep">Add Step</FluentButton>
+                        <FluentButton IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@HandleAddStep">Add step</FluentButton>
                     }
                 </FluentStack>
 
@@ -52,7 +52,7 @@
                                         <FluentSpacer />
                                         @if (!ReadOnly)
                                         {
-                                            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Remove Step" OnClick="@(() => HandleRemoveStep(step))" />
+                                            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Remove step" OnClick="@(() => HandleRemoveStep(step))" />
                                         }
                                     </FluentStack>
 
@@ -109,7 +109,8 @@
                     </fieldset>
                 }
             </div>
-            <div class="transform-column transform-preview">
+            <FluentDivider />
+            <div class="transform-column">
                 <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
                     <FluentText Weight="TextWeight.Semibold">Preview</FluentText>
                     <FluentTextArea Label="Input" @bind-Value="@_previewInput" Width="100%" Height="160px" />
@@ -118,7 +119,7 @@
                     {
                         <EnvironmentSelection Width="100%" @bind-Value="@_previewEnvironmentUid" />
                     }
-                    <FluentButton IconStart="@(new Icons.Regular.Size20.ArrowSync())" OnClick="@UpdatePreviewAsync">Refresh Preview</FluentButton>
+                    <FluentButton IconStart="@(new Icons.Regular.Size20.ArrowSync())" OnClick="@UpdatePreviewAsync">Refresh preview</FluentButton>
                     @if (_previewError != null)
                     {
                         <FluentMessageBar Intent="MessageBarIntent.Error" Layout="MessageBarLayout.MultiLine">@_previewError</FluentMessageBar>
@@ -137,7 +138,7 @@
         else
         {
             <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
-            <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _transform == null)">Save</FluentButton>
+            <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _transform == null)">@(TransformUid == null ? "Create" : "Save")</FluentButton>
         }
     </ActionTemplate>
 </FluentDialogBody>

@@ -6,7 +6,6 @@ using Credible.Shared.Models.Audit;
 using Credible.Shared.Models.Permissions;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Credible.Server.Features.Audit;
 
@@ -38,17 +37,48 @@ public static class AuditList
 
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            // the search also finds the entries of the users and clients whose name matches
-            var matchingIds = await FindIdsByNameAsync(request.Filter, cancellationToken);
-            var query = _dbContext
-                .Audit.Where(a => a.Table != "OpenIddictTokens")
-                .Filtered(request, f =>
-                    x =>
-                        x.UserId.ToLower().Contains(f)
-                        || matchingIds.Contains(x.UserId)
-                        || (x.Table != null && x.Table.ToLower().Contains(f))
-                        || x.Type.ToLower().Contains(f)
-                );
+            var query = _dbContext.Audit.Where(a => a.Table != AuditUserNames.TokenTable);
+
+            if (request.From is { } from)
+            {
+                var value = from.ToUniversalTime();
+                query = query.Where(a => a.Date >= value);
+            }
+
+            if (request.To is { } to)
+            {
+                var value = to.ToUniversalTime();
+                query = query.Where(a => a.Date < value);
+            }
+
+            if (request.Type is { } type)
+            {
+                var value = type.ToString("G");
+                query = query.Where(a => a.Type == value);
+            }
+
+            if (!string.IsNullOrEmpty(request.User))
+            {
+                query = query.Where(a => a.UserId == request.User);
+            }
+
+            if (!string.IsNullOrEmpty(request.Entity))
+            {
+                var tables = AuditEntities.GetTables(request.Entity);
+                query = query.Where(a => a.Table != null && tables.Contains(a.Table));
+            }
+
+            // the search also finds the entries of the users and clients whose name matches, and of the entities
+            // whose name matches
+            var matchingIds = await AuditUserNames.FindIdsAsync(_dbContext, request.Filter, cancellationToken);
+            var matchingTables = string.IsNullOrEmpty(request.Filter) ? [] : AuditEntities.FindTables(request.Filter);
+            query = query.Filtered(request, f =>
+                x =>
+                    x.UserId.ToLower().Contains(f)
+                    || matchingIds.Contains(x.UserId)
+                    || (x.Table != null && (x.Table.ToLower().Contains(f) || matchingTables.Contains(x.Table)))
+                    || x.Type.ToLower().Contains(f)
+            );
 
             var totalCount = await query.CountAsync(cancellationToken);
 
@@ -63,73 +93,28 @@ public static class AuditList
                     x.PrimaryKey,
                     x.AffectedColumns,
                     x.OldValues,
-                    x.NewValues
+                    x.NewValues,
+                    null,
+                    null
                 ))
                 .ToListAsync(cancellationToken);
 
-            var names = await GetNamesAsync(items.Select(i => i.UserId).Distinct().ToList(), cancellationToken);
-            items = items.Select(i => i with { UserName = names.GetValueOrDefault(i.UserId) }).ToList();
+            var names = await AuditUserNames.GetNamesAsync(
+                _dbContext,
+                items.Select(i => i.UserId).Distinct().ToList(),
+                cancellationToken
+            );
+            items = items
+                .Select(i =>
+                    i with
+                    {
+                        UserName = names.GetValueOrDefault(i.UserId),
+                        Entity = AuditEntities.GetName(i.Table),
+                    }
+                )
+                .ToList();
 
             return new ListResponse<AuditListItem>(totalCount, items);
-        }
-
-        /// <summary>
-        /// Gets the IDs, as the audit log stores them, of the users whose email and the clients whose name contain
-        /// <paramref name="filter" />.
-        /// </summary>
-        private async Task<List<string>> FindIdsByNameAsync(string? filter, CancellationToken cancellationToken)
-        {
-            if (string.IsNullOrEmpty(filter))
-            {
-                return [];
-            }
-
-            var value = filter.ToLower();
-            var userIds = await _dbContext
-                .Users.Where(u => u.Email != null && u.Email.ToLower().Contains(value))
-                .Select(u => u.Uid)
-                .ToListAsync(cancellationToken);
-            var clientIds = await _dbContext
-                .Set<OpenIddictEntityFrameworkCoreApplication>()
-                .Where(a => a.ClientId != null && a.DisplayName != null && a.DisplayName.ToLower().Contains(value))
-                .Select(a => a.ClientId!)
-                .ToListAsync(cancellationToken);
-
-            return [.. userIds.Select(u => u.ToString()), .. clientIds];
-        }
-
-        /// <summary>
-        /// Gets the email of each user and the name of each client among <paramref name="ids" />, by their ID as the
-        /// audit log stores it. IDs of users and clients that no longer exist are left out.
-        /// </summary>
-        private async Task<Dictionary<string, string>> GetNamesAsync(
-            List<string> ids,
-            CancellationToken cancellationToken
-        )
-        {
-            var uids = ids.Select(id => Guid.TryParse(id, out var uid) ? uid : (Guid?)null).OfType<Guid>().ToList();
-            var users = await _dbContext
-                .Users.Where(u => uids.Contains(u.Uid) && u.Email != null)
-                .Select(u => new { u.Uid, u.Email })
-                .ToListAsync(cancellationToken);
-            var clients = await _dbContext
-                .Set<OpenIddictEntityFrameworkCoreApplication>()
-                .Where(a => a.ClientId != null && ids.Contains(a.ClientId) && a.DisplayName != null)
-                .Select(a => new { a.ClientId, a.DisplayName })
-                .ToListAsync(cancellationToken);
-
-            var names = new Dictionary<string, string>();
-            foreach (var client in clients)
-            {
-                names[client.ClientId!] = client.DisplayName!;
-            }
-
-            foreach (var user in users)
-            {
-                names[user.Uid.ToString()] = user.Email!;
-            }
-
-            return names;
         }
     }
 
@@ -138,6 +123,13 @@ public static class AuditList
         public RequestValidator()
         {
             Include(new ListRequestValidator());
+            RuleFor(r => r.To)
+                .GreaterThan(r => r.From)
+                .When(r => r.From != null && r.To != null)
+                .WithMessage("'To' must be after 'From'.");
+            RuleFor(r => r.Type).IsInEnum().NotEqual(AuditType.None);
+            RuleFor(r => r.User).MaximumLength(256);
+            RuleFor(r => r.Entity).MaximumLength(256);
         }
     }
 }

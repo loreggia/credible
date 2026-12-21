@@ -1,4 +1,5 @@
 using System.Net;
+using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Secrets.Components;
 using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Server.UI.Utilities;
@@ -23,6 +24,22 @@ public class EditFolderDialogTest : UiTest
         Context.Services.AddSingleton(
             new HttpClient(new FakeApi(this)) { BaseAddress = new Uri("https://server/api/v1/") }
         );
+    }
+
+    [Test]
+    public async Task NewFolder_HasACreateButton()
+    {
+        var provider = await RenderDialogAsync(new Folder());
+
+        await Assert.That(SubmitButtonText(provider)).IsEqualTo("Create");
+    }
+
+    [Test]
+    public async Task SavedFolder_HasASaveButton()
+    {
+        var provider = await RenderDialogAsync(new Folder { Uid = Guid.NewGuid(), Name = "Apps" });
+
+        await Assert.That(SubmitButtonText(provider)).IsEqualTo("Save");
     }
 
     [Test]
@@ -70,15 +87,17 @@ public class EditFolderDialogTest : UiTest
         _ = provider.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDrawerAsync<EditFolderDialog>(options =>
+                .ShowPanelAsync<EditFolderDialog>("Folder", options =>
                 {
-                    options.Header.Title = "Folder";
                     options.Parameters.Add(nameof(EditFolderDialog.Folder), folder);
                 })
         );
         await provider.WaitForElementAsync("form");
         return provider;
     }
+
+    private static string? SubmitButtonText(IRenderedComponent<FluentProviders> provider) =>
+        provider.FindAll("fluent-button[type='submit']").SingleOrDefault()?.TextContent.Trim();
 
     private sealed class SaveAnswer
     {

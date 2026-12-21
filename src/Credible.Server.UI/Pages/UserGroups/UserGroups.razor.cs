@@ -99,13 +99,13 @@ public partial class UserGroups
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("Create User Group", new UserGroup());
+        await ShowEditDialogAsync("Create user group", new UserGroup());
     }
 
     private async Task DeleteAsync(UserGroup group)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete User Group",
+            "Delete user group",
             $"Are you sure you want to delete the user group '{group.Name}'?",
             "Delete"
         );
@@ -136,7 +136,7 @@ public partial class UserGroups
 
     private async Task EditAsync(UserGroup group)
     {
-        await ShowEditDialogAsync("Edit User Group", group);
+        await ShowEditDialogAsync("Edit user group", group);
     }
 
     private async ValueTask<GridItemsProviderResult<UserGroup>> GetDataAsync(
@@ -215,9 +215,8 @@ public partial class UserGroups
             }
         }
 
-        var result = await DialogService.ShowDialogAsync<EditUserGroupDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditUserGroupDialog>(title, options =>
         {
-            options.Header.Title = title;
             options.Parameters.Add(nameof(EditUserGroupDialog.UserGroup), userGroup);
             options.Parameters.Add(nameof(EditUserGroupDialog.Users), _users);
             options.Parameters.Add(nameof(EditUserGroupDialog.Roles), _roles);

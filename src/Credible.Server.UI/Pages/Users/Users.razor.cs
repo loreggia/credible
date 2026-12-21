@@ -77,13 +77,13 @@ public partial class Users
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("Create User", new User());
+        await ShowEditDialogAsync("Create user", new User());
     }
 
     private async Task DeleteAsync(User user)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete User",
+            "Delete user",
             $"Are you sure you want to delete the user '{user.Email}'?",
             "Delete"
         );
@@ -115,7 +115,7 @@ public partial class Users
 
     private async Task EditAsync(User user)
     {
-        await ShowEditDialogAsync("Edit User", user);
+        await ShowEditDialogAsync("Edit user", user);
     }
 
     private async ValueTask<GridItemsProviderResult<User>> GetDataAsync(GridItemsProviderRequest<User> gridRequest)
@@ -309,9 +309,8 @@ public partial class Users
             }
         }
 
-        var result = await DialogService.ShowDialogAsync<EditUserDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditUserDialog>(title, options =>
         {
-            options.Header.Title = title;
             options.Parameters.Add(nameof(EditUserDialog.User), user);
             options.Parameters.Add(nameof(EditUserDialog.UserGroups), _userGroups);
             options.Parameters.Add(nameof(EditUserDialog.Roles), _roles);

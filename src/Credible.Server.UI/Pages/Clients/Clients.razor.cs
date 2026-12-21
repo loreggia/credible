@@ -94,7 +94,7 @@ public partial class Clients
     private async Task OnAdd()
     {
         var client = new Client();
-        var result = await ShowEditDialogAsync(client, "Create Client");
+        var result = await ShowEditDialogAsync(client, "Create client");
         if (result?.PrivateKey != null)
         {
             await ShowPrivateKeyDialogAsync(result.Name, result.Id, result.PrivateKey);
@@ -104,7 +104,7 @@ public partial class Clients
     private async Task OnDelete(Client client)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete Client",
+            "Delete client",
             $"Are you sure you want to delete the client {client.Name}?",
             "Delete"
         );
@@ -119,14 +119,13 @@ public partial class Clients
 
     private async Task OnEdit(Client client)
     {
-        await ShowEditDialogAsync(client, "Edit Client");
+        await ShowEditDialogAsync(client, "Edit client");
     }
 
     private async Task OnManageKeys(Client client)
     {
-        await DialogService.ShowDialogAsync<ClientKeysDialog>(options =>
+        await DialogService.ShowPanelAsync<ClientKeysDialog>($"Keys of {client.Name}", options =>
         {
-            options.Header.Title = $"Keys of {client.Name}";
             options.Parameters.Add(nameof(ClientKeysDialog.Client), client);
         });
         await _grid.RefreshDataAsync();
@@ -134,11 +133,13 @@ public partial class Clients
 
     private async Task OnManageFederatedCredentials(Client client)
     {
-        await DialogService.ShowDialogAsync<FederatedCredentialsDialog>(options =>
-        {
-            options.Header.Title = $"Federated credentials of {client.Name}";
-            options.Parameters.Add(nameof(FederatedCredentialsDialog.Client), client);
-        });
+        await DialogService.ShowPanelAsync<FederatedCredentialsDialog>(
+            $"Federated credentials of {client.Name}",
+            options =>
+            {
+                options.Parameters.Add(nameof(FederatedCredentialsDialog.Client), client);
+            }
+        );
         await _grid.RefreshDataAsync();
     }
 
@@ -150,7 +151,7 @@ public partial class Clients
         }
 
         var confirmed = await DialogService.ConfirmAsync(
-            "Regenerate Key",
+            "Regenerate key",
             "Are you sure you want to regenerate the key? All of the client's keys are replaced by a new one, and "
                 + "applications using the current keys will no longer be able to authenticate.",
             "Regenerate"
@@ -187,9 +188,8 @@ public partial class Clients
 
     private async Task<CreateClientResponse?> ShowEditDialogAsync(Client client, string title)
     {
-        var result = await DialogService.ShowDialogAsync<EditClientDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditClientDialog>(title, options =>
         {
-            options.Header.Title = title;
             options.Parameters.Add(nameof(EditClientDialog.Client), client);
         });
         await _grid.RefreshDataAsync();

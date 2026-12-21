@@ -96,7 +96,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             [BindProperty]
             [Required]
             [DataType(DataType.Text)]
-            [Display(Name = "Recovery Code")]
+            [Display(Name = "Recovery code")]
             public string RecoveryCode { get; set; }
         }
     }

@@ -33,7 +33,7 @@ public class SecretsPageTest : UiTest
         await component.WaitForElementAsync("[data-testid='folder-breadcrumb']");
         await Assert.That(component.Find("[data-testid='folder-name']").TextContent.Trim()).IsEqualTo("Child");
         await Assert.That(component.Find("[data-parent]").TextContent.Trim()).IsEqualTo("Parent");
-        await Assert.That(component.Markup).Contains("Create Secret");
+        await Assert.That(component.Markup).Contains("Create secret");
     }
 
     [Test]
@@ -50,7 +50,7 @@ public class SecretsPageTest : UiTest
         await Assert
             .That(component.Find("[data-testid='empty-state']").TextContent)
             .Contains("No access to this folder");
-        await Assert.That(component.Markup).DoesNotContain("Create Secret");
+        await Assert.That(component.Markup).DoesNotContain("Create secret");
     }
 
     private sealed class Api : HttpMessageHandler

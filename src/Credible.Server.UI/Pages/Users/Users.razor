@@ -1,13 +1,13 @@
-@page "/users"
+﻿@page "/users"
 @using Credible.Shared.Models.Permissions
 
-<PageHeader Title="Users" />
+<PageHeader Title="Users" Subtitle="People who log in to this UI and the CLI. Their roles and user groups decide what they can see and change." />
 
 <AreaAccess Area="@PermissionArea.Users" Context="permissions">
     <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
         @if (permissions.CanWrite(PermissionArea.Users))
         {
-            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create User</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create user</FluentButton>
         }
     </GridToolbar>
 
@@ -15,11 +15,11 @@
         <ChildContent>
             <FluentDataGrid @ref="@_grid" TGridItem="User" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(u => u.Uid!)" GridTemplateColumns="1fr auto auto">
                 <ChildContent>
-                    <PropertyColumn Title="E-Mail" Property="@(u => u.Email)" Sortable="false" />
+                    <PropertyColumn Title="Email" Property="@(u => u.Email)" Sortable="false" />
                     <TemplateColumn Title="Admin">
                         @if (context.IsAdmin)
                         {
-                            <FluentBadge Color="BadgeColor.Brand">Admin</FluentBadge>
+                            <FluentBadge Color="BadgeColor.Brand" Appearance="BadgeAppearance.Outline" Content="Admin" />
                         }
                     </TemplateColumn>
                     <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
@@ -45,7 +45,7 @@
                 <EmptyState Icon="@(new Icons.Regular.Size24.Person())" Title="No users yet">
                     @if (permissions.CanWrite(PermissionArea.Users))
                     {
-                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create User</FluentButton>
+                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create user</FluentButton>
                     }
                 </EmptyState>
             }

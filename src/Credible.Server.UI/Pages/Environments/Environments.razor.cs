@@ -41,13 +41,13 @@ public partial class Environments
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync(new EnvironmentModel(), "Create Environment");
+        await ShowEditDialogAsync(new EnvironmentModel(), "Create environment");
     }
 
     private async Task DeleteAsync(EnvironmentListItem environment)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete Environment",
+            "Delete environment",
             $"Are you sure you want to delete the environment '{environment.Name}'?",
             "Delete"
         );
@@ -71,7 +71,7 @@ public partial class Environments
                 _isLoading = false;
 
                 var deleteOverrides = await DialogService.ConfirmAsync(
-                    "Delete Overridden Values",
+                    "Delete overridden values",
                     $"Secrets have values overridden for '{environment.Name}'. Deleting the environment deletes these "
                         + "values too; the secrets keep their default values.",
                     "Delete"
@@ -105,7 +105,7 @@ public partial class Environments
 
     private async Task EditAsync(EnvironmentListItem environment)
     {
-        await ShowEditDialogAsync(EnvironmentModel.From(environment), "Edit Environment");
+        await ShowEditDialogAsync(EnvironmentModel.From(environment), "Edit environment");
     }
 
     private async ValueTask<GridItemsProviderResult<EnvironmentListItem>> GetDataAsync(
@@ -153,9 +153,8 @@ public partial class Environments
 
     private async Task ShowEditDialogAsync(EnvironmentModel environment, string title)
     {
-        var result = await DialogService.ShowDialogAsync<EditEnvironmentDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditEnvironmentDialog>(title, options =>
         {
-            options.Header.Title = title;
             options.Parameters.Add(nameof(EditEnvironmentDialog.Environment), environment);
         });
 

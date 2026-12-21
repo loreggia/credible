@@ -20,6 +20,7 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
     private const string ExpiryWarningDays = "Credible:Secrets:ExpiryWarningDays";
     private const string FromAddress = "Credible:Email:FromAddress";
     private const string FromName = "Credible:Email:FromName";
+    private const string MaxFileSize = "Credible:Secrets:MaxFileSize";
     private const string MaxVersions = "Credible:Secrets:MaxVersions";
     private const string Provider = "Credible:Email:Provider";
 
@@ -88,6 +89,19 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
 
         await Assert.That(Find(response, Provider).Choices).IsEquivalentTo(["Smtp", "SendGrid"]);
         await Assert.That(Find(response, "Credible:Email:Timeout").Value).IsEqualTo("00:00:10");
+
+        var maxFileSize = Find(response, MaxFileSize);
+        await Assert.That(maxFileSize.Type).IsEqualTo(RuntimeSettingType.ByteSize);
+        await Assert.That(maxFileSize.Value).IsEqualTo("5242880");
+
+        // the provider's own settings apply only to it
+        await Assert.That(Find(response, FromAddress).AppliesWhen).IsNull();
+        await Assert
+            .That(Find(response, ApiKey).AppliesWhen)
+            .IsEqualTo(new RuntimeSettingCondition(Provider, "SendGrid"));
+        await Assert
+            .That(Find(response, "Credible:Email:Smtp:EnableSsl").AppliesWhen)
+            .IsEqualTo(new RuntimeSettingCondition(Provider, "Smtp"));
     }
 
     [Test]
@@ -149,6 +163,8 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
     [Arguments(Provider, "Pigeon")]
     [Arguments(FromAddress, "not an address")]
     [Arguments("Credible:Email:Timeout", "00:00:00")]
+    [Arguments(MaxFileSize, "-1")]
+    [Arguments(MaxFileSize, "5 MB")]
     public async Task Update_WithAnInvalidValue_IsRefused_AndNothingIsSaved(string key, string value)
     {
         var ex = await Assert.ThrowsAsync<ApiException>(() =>

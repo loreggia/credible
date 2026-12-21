@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Credible.Server.UI.Pages.Secrets.Components;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
@@ -30,6 +30,14 @@ public class SecretsListTest : UiTest
     }
 
     [Test]
+    public async Task EnvironmentPicker_HasAVisibleLabel()
+    {
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+
+        await Assert.That(component.FindAll("label").Select(l => l.TextContent.Trim())).Contains("Environment");
+    }
+
+    [Test]
     public async Task NotAccessible_ShowsAMessage_WithoutLoadingTheFolder()
     {
         var component = Render<SecretsList>(p =>
@@ -42,7 +50,7 @@ public class SecretsListTest : UiTest
         await Assert.That(component.Markup).Contains("You don't have access to this folder's secrets and transforms.");
         await Assert.That(component.FindAll(".fluent-data-grid")).IsEmpty();
         // nothing can be created or filtered there
-        await Assert.That(component.Markup).DoesNotContain("Create Secret");
+        await Assert.That(component.Markup).DoesNotContain("Create secret");
         await Assert.That(_handler.Paths).DoesNotContain(p => p.Contains("/Folders/"));
     }
 
@@ -54,7 +62,7 @@ public class SecretsListTest : UiTest
         await Assert.That(component.Find("[data-testid='empty-state']").TextContent).Contains("Select a folder");
         // the guidance can't be dismissed, and there's no disabled toolbar
         await Assert.That(component.FindAll("fluent-message-bar")).IsEmpty();
-        await Assert.That(component.Markup).DoesNotContain("Create Secret");
+        await Assert.That(component.Markup).DoesNotContain("Create secret");
         await Assert.That(component.FindAll("[data-testid='expiring-only']")).IsEmpty();
         await Assert.That(_handler.Paths).DoesNotContain(p => p.Contains("/Folders/"));
     }
@@ -69,7 +77,7 @@ public class SecretsListTest : UiTest
 
         var state = component.Find("[data-testid='empty-state']");
         await Assert.That(state.TextContent).Contains("No secrets yet");
-        await Assert.That(state.QuerySelector("fluent-button")!.TextContent).Contains("Create Secret");
+        await Assert.That(state.QuerySelector("fluent-button")!.TextContent).Contains("Create secret");
         await Assert.That(component.Find(".fluent-data-grid").Closest("[hidden]")).IsNotNull();
         await Assert.That(component.FindComponents<FluentPaginator>()).IsEmpty();
     }
@@ -106,7 +114,7 @@ public class SecretsListTest : UiTest
         await Assert.That(component.Find("[data-kind='file']").TextContent).IsEqualTo("File · 4.2 KB");
         await Assert.That(component.FindAll("[data-kind='value']")).Count().IsEqualTo(3);
         await Assert.That(FindMenuItems(component, "Download")).Count().IsEqualTo(1);
-        await Assert.That(component.Markup).Contains("Upload File");
+        await Assert.That(component.Markup).Contains("Upload file");
     }
 
     [Test]
@@ -118,7 +126,7 @@ public class SecretsListTest : UiTest
         await Assert.That(component.FindAll("[data-kind='transform']")).Count().IsEqualTo(1);
         // the four secrets have a value badge, the transform doesn't
         await Assert.That(component.FindAll("[data-source]")).Count().IsEqualTo(4);
-        await Assert.That(component.Markup).Contains("Create Transform");
+        await Assert.That(component.Markup).Contains("Create transform");
     }
 
     [Test]

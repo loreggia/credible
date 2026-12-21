@@ -124,12 +124,12 @@ public partial class FolderTreeView
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("New Folder", new Folder());
+        await ShowEditDialogAsync("New folder", new Folder());
     }
 
     private async Task EditAsync(Folder folder)
     {
-        await ShowEditDialogAsync("Edit Folder", folder);
+        await ShowEditDialogAsync("Edit folder", folder);
     }
 
     private void ExpandAll()
@@ -265,11 +265,8 @@ public partial class FolderTreeView
 
     private async Task ShowEditDialogAsync(string title, Folder folder)
     {
-        var result = await DialogService.ShowDrawerAsync<EditFolderDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditFolderDialog>(title, options =>
         {
-            options.Header.Title = title;
-            options.Alignment = DialogAlignment.End;
-            options.Size = DialogSize.Medium;
             options.Parameters.Add(nameof(EditFolderDialog.Folder), folder);
         });
 
