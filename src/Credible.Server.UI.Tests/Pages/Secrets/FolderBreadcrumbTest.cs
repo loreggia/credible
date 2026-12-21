@@ -17,6 +17,20 @@ public class FolderBreadcrumbTest : UiTest
     }
 
     [Test]
+    public async Task Parents_AreCompactButtons_WithTheirFullNameAsTooltip()
+    {
+        var component = Render<FolderBreadcrumb>(p => p.Add(x => x.Folder, CreatePath().Sub));
+
+        var parent = component.Find("[data-parent='Test 2']");
+        await Assert.That(parent.ClassList).Contains("folder-breadcrumb-parent");
+        await Assert.That(parent.GetAttribute("title")).IsEqualTo("Test 2");
+        await Assert.That(component.FindAll(".folder-breadcrumb-separator").Count).IsEqualTo(2);
+        await Assert
+            .That(component.Find("[data-testid='folder-name']").ClassList)
+            .Contains("folder-breadcrumb-current");
+    }
+
+    [Test]
     public async Task ClickingAParent_SelectsIt()
     {
         var (top, sub) = CreatePath();
