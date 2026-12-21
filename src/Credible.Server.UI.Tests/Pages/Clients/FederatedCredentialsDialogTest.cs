@@ -1,4 +1,5 @@
 using AngleSharp.Dom;
+using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Clients.Components;
 using Credible.Server.UI.Pages.Clients.Models;
 using Credible.Shared.Models.Clients;
@@ -32,7 +33,7 @@ public class FederatedCredentialsDialogTest : UiTest
     {
         await ShowAsync();
 
-        _ = FindButton("Add Credential")!.ClickAsync(new());
+        _ = FindButton("Add credential")!.ClickAsync(new());
         await Providers.WaitForStateAsync(() => FindInput("Repository") != null);
         await FindInput("Name")!.ChangeAsync("Web deploy");
         await FindInput("Repository")!.ChangeAsync("acme/web");
@@ -86,7 +87,7 @@ public class FederatedCredentialsDialogTest : UiTest
         _api.SaveError = "The issuer isn't one of the server's allowed issuers.";
         await ShowAsync();
 
-        _ = FindButton("Add Credential")!.ClickAsync(new());
+        _ = FindButton("Add credential")!.ClickAsync(new());
         await Providers.WaitForStateAsync(() => FindInput("Repository") != null);
         await FindInput("Name")!.ChangeAsync("Web deploy");
         await FindInput("Repository")!.ChangeAsync("acme/web");
@@ -119,7 +120,7 @@ public class FederatedCredentialsDialogTest : UiTest
         _ = Providers.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDialogAsync<FederatedCredentialsDialog>(options =>
+                .ShowPanelAsync<FederatedCredentialsDialog>("Panel", options =>
                 {
                     options.Parameters.Add(nameof(FederatedCredentialsDialog.Client), client);
                 })

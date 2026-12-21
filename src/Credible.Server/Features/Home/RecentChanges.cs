@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Credible.Server.DataAccess;
+using Credible.Server.Features.Audit;
 using Credible.Server.Infrastructure;
 using Credible.Server.Models;
 using Credible.Server.Services;
@@ -21,11 +22,6 @@ namespace Credible.Server.Features.Home;
 public static class RecentChanges
 {
     public const int MaxCount = 50;
-
-    /// <summary>
-    /// The audit's user for changes without a signed-in user, e.g. registering the UI's client on startup.
-    /// </summary>
-    private const string SystemUser = "Unknown";
 
     /// <summary>
     /// How many more entries than requested are read, so that entries merged into one still fill the list.
@@ -92,7 +88,7 @@ public static class RecentChanges
 
             var tables = Tables.Keys.ToList();
             var rows = await _dbContext
-                .Audit.Where(a => a.Table != null && tables.Contains(a.Table) && a.UserId != SystemUser)
+                .Audit.Where(a => a.Table != null && tables.Contains(a.Table) && a.UserId != AuditEntities.SystemUserId)
                 .OrderByDescending(a => a.Date)
                 .ThenByDescending(a => a.Id)
                 .Take(request.Count * ReadFactor)
@@ -123,7 +119,8 @@ public static class RecentChanges
             var names = new NameResolver(_dbContext, root);
             var entries = await names.WithKeysAsync(parsed, cancellationToken);
             await names.LoadAsync(entries, cancellationToken);
-            var userNames = await GetUserNamesAsync(
+            var userNames = await AuditUserNames.GetNamesAsync(
+                _dbContext,
                 entries.Select(e => e.UserId).Distinct().ToList(),
                 cancellationToken
             );
@@ -179,35 +176,6 @@ public static class RecentChanges
 
         private static RecentChangeKind Owner(RecentChangeKind kind) =>
             kind == RecentChangeKind.Permission ? RecentChangeKind.Folder : kind;
-
-        /// <summary>
-        /// Gets the email of each user and the name of each client among <paramref name="ids" />, by their ID as the
-        /// audit log stores it. IDs of users and clients that no longer exist are left out.
-        /// </summary>
-        private async Task<Dictionary<string, string>> GetUserNamesAsync(
-            List<string> ids,
-            CancellationToken cancellationToken
-        )
-        {
-            var uids = ids.Select(id => Guid.TryParse(id, out var uid) ? uid : (Guid?)null).OfType<Guid>().ToList();
-            var users = await _dbContext
-                .Users.Where(u => uids.Contains(u.Uid) && u.Email != null)
-                .Select(u => new { u.Uid, u.Email })
-                .ToListAsync(cancellationToken);
-            var clients = await _dbContext
-                .Set<OpenIddictEntityFrameworkCoreApplication>()
-                .Where(a => a.ClientId != null && ids.Contains(a.ClientId) && a.DisplayName != null)
-                .Select(a => new { a.ClientId, a.DisplayName })
-                .ToListAsync(cancellationToken);
-
-            var names = clients.ToDictionary(c => c.ClientId!, c => c.DisplayName!);
-            foreach (var user in users)
-            {
-                names[user.Uid.ToString()] = user.Email!;
-            }
-
-            return names;
-        }
 
         /// <summary>
         /// Gets the row's key, the <c>Id</c> of the audit's primary key.

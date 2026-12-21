@@ -124,6 +124,11 @@ settings (except `ConnectionStrings:Smtp`) and the `Credible:Secrets` settings, 
 recipients. The changes are stored in the database and take effect right away; other instances pick them up within a
 minute. They're validated like the configuration on startup, so an invalid value is refused instead of saved.
 
+The page shows only the settings of the selected email provider: the SMTP settings for `Smtp`, the SendGrid API key for
+`SendGrid`; the other provider's settings keep their values. Durations and sizes are entered as a number with a unit
+(seconds to days, bytes to GB, where 1 MB is 1024 KB) and stored as in the configuration, e.g. `00:00:10` and
+`5242880`. Save and Discard stay at the bottom of the window with the number of unsaved changes.
+
 A value from the database wins over `appsettings.json`, but environment variables and command-line arguments win over
 the database: a setting set that way is shown as locked. `Credible:Database:*` and `ConnectionStrings:*` are never read
 from the database. The SendGrid API key is never shown again once it's saved and is left out of the audit log; like

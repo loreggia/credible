@@ -64,7 +64,7 @@ public partial class Home
 
         if (permissions.CanRead(PermissionArea.UserGroups))
         {
-            _tiles.Add(new("User Groups", new Icons.Regular.Size24.People(), "/usergroups", s => s.UserGroups));
+            _tiles.Add(new("User groups", new Icons.Regular.Size24.People(), "/usergroups", s => s.UserGroups));
         }
 
         // the counts and the lists load independently, so one failing request doesn't hide the others

@@ -30,6 +30,6 @@
     </ChildContent>
     <ActionTemplate>
         <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
-        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _role == null)">Save</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _role == null)">@(RoleUid == null ? "Create" : "Save")</FluentButton>
     </ActionTemplate>
 </FluentDialogBody>

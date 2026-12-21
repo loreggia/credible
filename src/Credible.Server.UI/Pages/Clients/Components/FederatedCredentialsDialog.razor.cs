@@ -79,7 +79,7 @@ public partial class FederatedCredentialsDialog
 
     private async Task AddAsync()
     {
-        var result = await ShowEditDialogAsync("Add Federated Credential", null);
+        var result = await ShowEditDialogAsync("Add federated credential", null);
         if (result != null)
         {
             _credentials.Add(result);
@@ -101,9 +101,8 @@ public partial class FederatedCredentialsDialog
 
     private async Task<FederatedCredentialInfo?> ShowEditDialogAsync(string title, FederatedCredentialInfo? credential)
     {
-        var result = await DialogService.ShowDialogAsync<EditFederatedCredentialDialog>(options =>
+        var result = await DialogService.ShowPanelAsync<EditFederatedCredentialDialog>(title, options =>
         {
-            options.Header.Title = title;
             options.Parameters.Add(nameof(EditFederatedCredentialDialog.ClientId), Client.Id!);
             options.Parameters.Add(nameof(EditFederatedCredentialDialog.Credential), credential);
             options.Parameters.Add(nameof(EditFederatedCredentialDialog.Settings), _settings);
@@ -114,7 +113,7 @@ public partial class FederatedCredentialsDialog
     private async Task RemoveAsync(FederatedCredentialInfo credential)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Remove Federated Credential",
+            "Remove federated credential",
             $"Are you sure you want to remove {credential.Name}? Pipelines using it will no longer be able to authenticate.",
             "Remove"
         );

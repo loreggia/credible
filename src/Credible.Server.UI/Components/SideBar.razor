@@ -1,6 +1,10 @@
 ﻿@using Credible.Shared.Models.Permissions
 
 <FluentNav Style="height: 100%;" UseIcons="true">
+    @* every group has a heading; signed out, Home is the only item and needs none *@
+    <AuthorizeView>
+        <FluentNavSectionHeader Title="General" />
+    </AuthorizeView>
     <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Regular.Size20.Home())" IconActive="@(new Icons.Filled.Size20.Home())">
         Home
     </FluentNavItem>
@@ -11,9 +15,9 @@
         <FluentNavItem Href="/environments" IconRest="@(new Icons.Regular.Size20.Layer())" IconActive="@(new Icons.Filled.Size20.Layer())">
             Environments
         </FluentNavItem>
-        @if (HasSecurityItems)
+        @if (HasAccessItems)
         {
-            <FluentNavSectionHeader Title="Security" />
+            <FluentNavSectionHeader Title="Access" />
         }
         @if (_permissions.CanRead(PermissionArea.Clients))
         {
@@ -30,7 +34,7 @@
         @if (_permissions.CanRead(PermissionArea.UserGroups))
         {
             <FluentNavItem Href="/usergroups" IconRest="@(new Icons.Regular.Size20.People())" IconActive="@(new Icons.Filled.Size20.People())">
-                User Groups
+                User groups
             </FluentNavItem>
         }
         @if (_permissions.IsAdmin)
@@ -38,6 +42,10 @@
             <FluentNavItem Href="/roles" IconRest="@(new Icons.Regular.Size20.PersonKey())" IconActive="@(new Icons.Filled.Size20.PersonKey())">
                 Roles
             </FluentNavItem>
+        }
+        @if (HasAdministrationItems)
+        {
+            <FluentNavSectionHeader Title="Administration" />
         }
         @if (_permissions.CanRead(PermissionArea.Audit))
         {
@@ -47,8 +55,6 @@
         }
         @if (_permissions.IsAdmin)
         {
-            @* ends the Security section *@
-            <FluentDivider />
             <FluentNavItem Href="/settings" IconRest="@(new Icons.Regular.Size20.Settings())" IconActive="@(new Icons.Filled.Size20.Settings())">
                 Settings
             </FluentNavItem>
@@ -66,11 +72,11 @@
     [Inject]
     public IPermissionsService PermissionsService { get; set; } = null!;
 
-    private bool HasSecurityItems =>
+    private bool HasAccessItems =>
         _permissions.IsAdmin
-        || new[] { PermissionArea.Clients, PermissionArea.Users, PermissionArea.UserGroups, PermissionArea.Audit }.Any(
-            _permissions.CanRead
-        );
+        || new[] { PermissionArea.Clients, PermissionArea.Users, PermissionArea.UserGroups }.Any(_permissions.CanRead);
+
+    private bool HasAdministrationItems => _permissions.IsAdmin || _permissions.CanRead(PermissionArea.Audit);
 
     protected override async Task OnParametersSetAsync()
     {

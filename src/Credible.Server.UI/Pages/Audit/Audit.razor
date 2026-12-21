@@ -1,27 +1,64 @@
 @page "/audit"
 @using Credible.Shared.Models.Permissions
 @using Credible.Shared.Models.Audit
+@using Credible.Server.UI.Pages.Audit.Models
 
-<PageHeader Title="Audit" />
+<PageHeader Title="Audit" Subtitle="A record of every change: who made it, when and what changed." />
 
 <AreaAccess Area="@PermissionArea.Audit" Context="permissions">
-    <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
+    @* the filters have labels, so the search box has one too, to line up with them *@
+    <GridToolbar SearchLabel="Search" SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
+        @* a dropdown is at least 160px wide inside its field, so the selects are at least 10rem: narrower, they spill
+           into the next filter *@
+        <Filters>
+            <FluentDatePicker TValue="DateOnly?" Label="From" Width="9rem" Value="@_from" ValueChanged="@FromChangedAsync" data-testid="filter-from" />
+            <FluentDatePicker TValue="DateOnly?" Label="To" Width="9rem" Value="@_to" ValueChanged="@ToChangedAsync" data-testid="filter-to" />
+            <FluentSelect TOption="AuditFilterOption" TValue="string" Label="Type" Width="10rem" Placeholder="Any" Items="@TypeOptions"
+                          OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
+                          Value="@_type" ValueChanged="@TypeChangedAsync" data-testid="filter-type" />
+            <FluentSelect TOption="AuditFilterOption" TValue="string" Label="User" Width="14rem" Placeholder="Any" Items="@_userOptions"
+                          OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
+                          Value="@_user" ValueChanged="@UserChangedAsync" data-testid="filter-user" />
+            <FluentSelect TOption="AuditFilterOption" TValue="string" Label="Entity" Width="12rem" Placeholder="Any" Items="@EntityOptions"
+                          OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
+                          Value="@_entity" ValueChanged="@EntityChangedAsync" data-testid="filter-entity" />
+            @if (HasFilters)
+            {
+                @* level with the inputs, below the labels: a labelled field has 15px below its input *@
+                <div style="align-self: end; margin-bottom: 15px;">
+                    <IconButton Icon="@(new Icons.Regular.Size20.Dismiss())" Text="Clear filters" OnClick="@ClearFiltersAsync" />
+                </div>
+            }
+        </Filters>
+    </GridToolbar>
+
+    @if (IsDateRangeInvalid)
+    {
+        <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false" data-testid="date-range-error">The To date is before the From date.</FluentMessageBar>
+    }
+
+    @* they act on the grid's rows, so they're right above it *@
+    <FluentStack HorizontalGap="4px" Margin="@Margin.Bottom2">
         <IconButton Icon="@(new Icons.Regular.Size20.ChevronDown())" Text="Expand all" OnClick="@ExpandAllAsync" />
         <IconButton Icon="@(new Icons.Regular.Size20.ChevronUp())" Text="Collapse all" OnClick="@CollapseAllAsync" />
-    </GridToolbar>
+    </FluentStack>
 
     <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@HasDetails">
         <ChildContent>
             @* in the browser's time zone and format; the exact time in UTC is in the tooltip *@
-            <TemplateColumn Title="Date">
+            <TemplateColumn Title="Date" Width="14rem" MinWidth="14rem">
                 <span title="@context.Date.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff 'UTC'")">@context.Date.ToLocalTime().ToString("G")</span>
             </TemplateColumn>
             <PropertyColumn Title="Type" Property="@(a => a.Type)" Sortable="false" />
-            @* the name of the user or client, or its ID if it no longer exists; the ID is in the tooltip *@
+            @* the name of the user or client, System for the server itself, or its ID if it no longer exists; the ID is in
+               the tooltip *@
             <TemplateColumn Title="User">
                 <span title="@context.UserId">@(context.UserName ?? context.UserId)</span>
             </TemplateColumn>
-            <PropertyColumn Title="Table" Property="@(a => a.Table)" Sortable="false" />
+            @* the name of the entity; its table is in the tooltip *@
+            <TemplateColumn Title="Entity">
+                <span title="@context.Table">@(context.Entity ?? context.Table)</span>
+            </TemplateColumn>
         </ChildContent>
         <RowDetails>
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px" Padding="@Padding.All3">

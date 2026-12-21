@@ -1,3 +1,4 @@
+using Credible.Shared.Models.Audit;
 using Credible.Shared.Models.Home;
 using Credible.Shared.Models.Secrets;
 
@@ -63,7 +64,7 @@ public static class RecentChangeLinks
         change.Kind switch
         {
             RecentChangeKind.UserGroup => "User group",
-            RecentChangeKind.Other => change.Table ?? "Change",
+            RecentChangeKind.Other => AuditEntities.GetName(change.Table) ?? "Change",
             _ => change.Kind.ToString(),
         };
 

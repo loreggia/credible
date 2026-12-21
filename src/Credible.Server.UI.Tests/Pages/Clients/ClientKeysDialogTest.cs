@@ -1,3 +1,4 @@
+using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Clients.Components;
 using Credible.Server.UI.Pages.Clients.Models;
 using Credible.Shared.Models.Clients;
@@ -45,7 +46,7 @@ public class ClientKeysDialogTest : UiTest
     {
         await ShowAsync(ClientsApi.Key1);
 
-        _ = FindButton("Add Key")!.ClickAsync(new());
+        _ = FindButton("Add key")!.ClickAsync(new());
 
         await Providers.WaitForStateAsync(() => Providers.Markup.Contains("key-3"));
         await Assert.That(_api.Added).IsEqualTo(new AddClientKeyRequest("client-1"));
@@ -60,7 +61,7 @@ public class ClientKeysDialogTest : UiTest
 
         await ClientKeyInputTest.ChoosePasteAsync(Providers);
         await Providers.Find("fluent-textarea").ChangeAsync("-----BEGIN PUBLIC KEY-----");
-        _ = FindButton("Add Key")!.ClickAsync(new());
+        _ = FindButton("Add key")!.ClickAsync(new());
 
         await Providers.WaitForStateAsync(() => Providers.Markup.Contains("key-3"));
         await Assert.That(_api.Added!.PublicKey).IsEqualTo("-----BEGIN PUBLIC KEY-----");
@@ -78,12 +79,12 @@ public class ClientKeysDialogTest : UiTest
         _ = Providers.InvokeAsync(() =>
             Context
                 .Services.GetRequiredService<IDialogService>()
-                .ShowDialogAsync<ClientKeysDialog>(options =>
+                .ShowPanelAsync<ClientKeysDialog>("Panel", options =>
                 {
                     options.Parameters.Add(nameof(ClientKeysDialog.Client), client);
                 })
         );
-        await Providers.WaitForElementAsync("fluent-dialog-body");
+        await Providers.WaitForElementAsync("fluent-drawer-body");
     }
 
     private AngleSharp.Dom.IElement? FindButton(string text) =>

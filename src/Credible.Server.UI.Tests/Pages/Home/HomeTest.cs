@@ -37,7 +37,7 @@ public class HomeTest : UiTest
         await Assert
             .That(tiles.Select(t => t.GetAttribute("data-tile")!))
             .IsEquivalentTo(
-                ["Secrets", "Environments", "Clients", "Folders", "Transforms", "Users", "User Groups"],
+                ["Secrets", "Environments", "Clients", "Folders", "Transforms", "Users", "User groups"],
                 CollectionOrdering.Matching
             );
         await Assert

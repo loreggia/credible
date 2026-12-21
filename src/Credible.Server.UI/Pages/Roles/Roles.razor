@@ -1,10 +1,10 @@
-@page "/roles"
+﻿@page "/roles"
 
 <PageHeader Title="Roles" Subtitle="Roles grant access to the areas of this UI. Assign them to users and user groups; folders and secrets keep their own permissions." />
 
 <AreaAccess Context="permissions">
     <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
-        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create Role</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create role</FluentButton>
     </GridToolbar>
 
     <div style="position: relative;">
@@ -22,7 +22,13 @@
                     }
                 </TemplateColumn>
                 <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
-                    @if (!context.IsBuiltIn)
+                    @if (context.IsBuiltIn)
+                    {
+                        <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="Built-in"
+                                     IconStart="@(new Icons.Regular.Size12.LockClosed())"
+                                     title="@BuiltInTooltip" data-built-in="" />
+                    }
+                    else
                     {
                         <RowActions OnEdit="@(() => EditAsync(context))">
                             <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
