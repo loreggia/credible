@@ -20,6 +20,15 @@ release.
   the Email section shows only the selected provider's settings (the other provider's keep their values), and the
   timeout and the maximum file size are entered as a number with a unit (e.g. 10 seconds, 5 MB) instead of `00:00:10`
   and `5242880`.
+- Admin UI: labels, titles and buttons use sentence case and "Email" throughout (e.g. "User groups", "Create
+  secret"), and "Log in" / "Log out" as on the login page. Every list page has a one-line description under its title.
+- Admin UI: the navigation has a heading for each group (General, Access, Administration) instead of one heading and a
+  divider, and the account menu and its popover show the same initials.
+- Admin UI: the built-in Admin role shows a "Built-in" badge explaining why it can't be edited or deleted, and the
+  secrets list's environment picker has a visible label.
+- Admin UI: badges follow one rule: tinted for a status (Revoked, Expired, Expiring, Current, Reset on save),
+  outlined for where a value comes from or a neutral attribute (Default, Override, Set by environment, Admin,
+  Built-in).
 
 ### Fixed
 
@@ -27,6 +36,8 @@ release.
   and "Default" badges on the Settings page were white on white.
 - Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a
   tooltip, instead of the UTC time without its zone.
+- The login and registration pages no longer show the ASP.NET template's text about external authentication services
+  when none is configured; their form is centered instead.
 
 ## [0.5.1] - 2026-12-16
 

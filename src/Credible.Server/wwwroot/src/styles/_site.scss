@@ -1,4 +1,4 @@
-// The static Identity pages (login, register, account management) in the Fluent UI look of the admin UI.
+﻿// The static Identity pages (login, register, account management) in the Fluent UI look of the admin UI.
 // The pages keep the markup of the ASP.NET Identity templates; the classes they use are styled here with the Fluent
 // design tokens, which theme.ts sets for the light or dark theme.
 
@@ -155,6 +155,16 @@ kbd {
         @media (min-width: 768px) {
             flex: 0 1 calc(#{$columns} / 12 * 100% - var(--spacingHorizontalXXL));
         }
+    }
+}
+
+// a single form, e.g. the login page without external providers: centered, as wide as a dialog
+.row-centered {
+    justify-content: center;
+
+    > * {
+        flex: 1 1 100%;
+        max-width: 28rem;
     }
 }
 

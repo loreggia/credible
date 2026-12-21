@@ -34,7 +34,7 @@ public class DeleteEnvironmentTest : UiTest
         // not awaited: the click's handler waits for the confirmations
         _ = ClickMenuItemAsync(FindMenuItems(component, "Delete").Single());
         Confirm("Are you sure");
-        Confirm("Delete Overridden Values");
+        Confirm("Delete overridden values");
 
         component.WaitForState(() => _api.Deletes.Count == 2);
         await Assert
@@ -53,7 +53,7 @@ public class DeleteEnvironmentTest : UiTest
 
         component.WaitForState(() => _api.Deletes.Count == 1);
         await Assert.That(_api.Deletes).IsEquivalentTo([$"/api/v1/Environments/{Uid}"]);
-        await Assert.That(Providers.Markup).DoesNotContain("Delete Overridden Values");
+        await Assert.That(Providers.Markup).DoesNotContain("Delete overridden values");
     }
 
     /// <summary>

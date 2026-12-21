@@ -1,8 +1,8 @@
-@* Picks an environment, or the default value (no environment). *@
+﻿@* Picks an environment, or the default value (no environment). *@
 <FluentSelect TOption="EnvironmentOption"
               TValue="Guid?"
               Label="@Label"
-              AriaLabel="@(AriaLabel ?? Label)"
+              LabelPosition="@LabelPosition"
               Width="@Width"
               Items="@_options"
               OptionText="@(o => o!.Name)"
@@ -19,7 +19,7 @@
     private List<EnvironmentOption> _options = [];
 
     /// <summary>
-    /// Attributes for the select, e.g. an <c>aria-label</c> where there's no label.
+    /// Attributes for the select, e.g. a <c>data-testid</c>.
     /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
@@ -27,14 +27,15 @@
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
 
-    /// <summary>
-    /// The accessible name where there's no <see cref="Label"/>.
-    /// </summary>
-    [Parameter]
-    public string? AriaLabel { get; set; }
-
     [Parameter]
     public string? Label { get; set; } = "Environment";
+
+    /// <summary>
+    /// Where the label goes, e.g. <see cref="Microsoft.FluentUI.AspNetCore.Components.LabelPosition.Before"/> in a
+    /// toolbar. Above the select by default.
+    /// </summary>
+    [Parameter]
+    public LabelPosition? LabelPosition { get; set; }
 
     [Inject]
     public INotificationService Notifications { get; set; } = null!;

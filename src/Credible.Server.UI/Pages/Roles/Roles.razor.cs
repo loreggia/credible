@@ -1,4 +1,4 @@
-using Credible.Server.UI.Extensions;
+﻿using Credible.Server.UI.Extensions;
 using Credible.Server.UI.Pages.Roles.Components;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
@@ -9,6 +9,12 @@ namespace Credible.Server.UI.Pages.Roles;
 
 public partial class Roles
 {
+    /// <summary>
+    /// Explains why the built-in Admin role has no actions.
+    /// </summary>
+    public const string BuiltInTooltip =
+        "Built in to Credible: it always has full access and can't be edited or deleted.";
+
     private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
     private FluentDataGrid<RoleListItem> _grid = null!;
     private bool _isLoading;
@@ -49,13 +55,13 @@ public partial class Roles
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync(null, "Create Role");
+        await ShowEditDialogAsync(null, "Create role");
     }
 
     private async Task DeleteAsync(RoleListItem role)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete Role",
+            "Delete role",
             $"Are you sure you want to delete the role '{role.Name}'? Its users and groups lose what it grants.",
             "Delete"
         );
@@ -87,7 +93,7 @@ public partial class Roles
 
     private async Task EditAsync(RoleListItem role)
     {
-        await ShowEditDialogAsync(role.Uid, "Edit Role");
+        await ShowEditDialogAsync(role.Uid, "Edit role");
     }
 
     private async ValueTask<GridItemsProviderResult<RoleListItem>> GetDataAsync(

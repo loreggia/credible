@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Credible.Server.UI.Pages.Secrets.Components;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
@@ -26,6 +26,14 @@ public class SecretsListTest : UiTest
         await Assert.That(component.FindAll("[data-source='override']")).Count().IsEqualTo(1);
         await Assert.That(component.FindAll("[data-source='default']")).Count().IsEqualTo(2);
         await Assert.That(component.FindAll("[data-source='none']")).Count().IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task EnvironmentPicker_HasAVisibleLabel()
+    {
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+
+        await Assert.That(component.FindAll("label").Select(l => l.TextContent.Trim())).Contains("Environment");
     }
 
     [Test]
@@ -62,7 +70,7 @@ public class SecretsListTest : UiTest
         await Assert.That(component.Find("[data-kind='file']").TextContent).IsEqualTo("File · 4.2 KB");
         await Assert.That(component.FindAll("[data-kind='value']")).Count().IsEqualTo(3);
         await Assert.That(FindMenuItems(component, "Download")).Count().IsEqualTo(1);
-        await Assert.That(component.Markup).Contains("Upload File");
+        await Assert.That(component.Markup).Contains("Upload file");
     }
 
     [Test]
@@ -74,7 +82,7 @@ public class SecretsListTest : UiTest
         await Assert.That(component.FindAll("[data-kind='transform']")).Count().IsEqualTo(1);
         // the four secrets have a value badge, the transform doesn't
         await Assert.That(component.FindAll("[data-source]")).Count().IsEqualTo(4);
-        await Assert.That(component.Markup).Contains("Create Transform");
+        await Assert.That(component.Markup).Contains("Create transform");
     }
 
     [Test]

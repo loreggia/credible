@@ -86,7 +86,7 @@ public partial class Home
         if (permissions.CanRead(PermissionArea.UserGroups))
         {
             _tiles.Add(
-                new("User Groups", new Icons.Regular.Size24.People(), "/usergroups", () =>
+                new("User groups", new Icons.Regular.Size24.People(), "/usergroups", () =>
                     CountAsync("UserGroups", GeneratedJsonContext.Default.ListResponseUserGroupListItem)
                 )
             );

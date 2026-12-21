@@ -2,7 +2,7 @@
 @using Credible.Shared.Models.Permissions
 @using Credible.Shared.Models.Audit
 
-<PageHeader Title="Audit" />
+<PageHeader Title="Audit" Subtitle="A record of every change: who made it, when and what changed." />
 
 <AreaAccess Area="@PermissionArea.Audit" Context="permissions">
     <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">

@@ -5,8 +5,10 @@
 <AuthorizeView>
     <Authorized>
         <FluentProfileMenu Title="@context.User.Identity?.Name" ImageInitials="@GetInitials(context.User.Identity?.Name)">
+            @* the popover works out its own initials from the full name unless it's given the menu's *@
             <FluentProfilePopover FullName="@context.User.Identity?.Name"
-                                  HeaderLinkLabel="Sign out"
+                                  ImageInitials="@GetInitials(context.User.Identity?.Name)"
+                                  HeaderLinkLabel="Log out"
                                   OnHeaderLinkClick="@SignOut"
                                   FooterLinkLabel="Manage account"
                                   OnFooterLinkClick="@ManageAccount"
@@ -21,7 +23,7 @@
             </FluentAnchorButton>
         }
         <FluentAnchorButton Href="/authentication/login" Appearance="ButtonAppearance.Transparent" Class="fluent-header-hover" Color="var(--colorNeutralForegroundOnBrand)">
-            Sign in
+            Log in
         </FluentAnchorButton>
     </NotAuthorized>
 </AuthorizeView>
