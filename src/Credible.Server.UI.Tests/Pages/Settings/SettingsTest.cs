@@ -26,13 +26,13 @@ public class SettingsTest : UiTest
 
         await Assert
             .That(component.FindAll("[data-group]").Select(g => g.GetAttribute("data-group") ?? ""))
-            .IsEquivalentTo(["Authentication", "Email"]);
+            .IsEquivalentTo(["Authentication", "Email", "Secrets"]);
         await Assert.That(Source(component, "A:AllowRegistration")).IsEqualTo("default");
         await Assert.That(Source(component, "E:FromAddress")).IsEqualTo("database");
-        await Assert.That(Source(component, "E:Provider")).IsEqualTo("environment");
+        await Assert.That(Source(component, "E:FromName")).IsEqualTo("environment");
 
         // pinned by the environment: can't be changed
-        await Assert.That(Select(component, "Provider").Instance.Disabled).IsTrue();
+        await Assert.That(Input(component, "From name").Instance.Disabled).IsTrue();
         await Assert.That(component.Markup).Contains("Resetting goes back to file@example.com.");
     }
 
@@ -113,6 +113,128 @@ public class SettingsTest : UiTest
     }
 
     [Test]
+    public async Task ActionBar_StaysInView_AndShowsTheUnsavedChanges()
+    {
+        var component = RenderPage();
+        var bar = component.Find("[data-action-bar]");
+
+        await Assert.That(bar.GetAttribute("style")).Contains("position: sticky");
+        await Assert
+            .That(bar.QuerySelectorAll("fluent-button").Select(b => b.TextContent.Trim()))
+            .IsEquivalentTo(["Save", "Discard changes"]);
+        await Assert.That(Unsaved(component)).IsEqualTo("No unsaved changes");
+
+        await component.InvokeAsync(() =>
+            Input(component, "From address").Instance.ValueChanged.InvokeAsync("new@example.com")
+        );
+        await Assert.That(Unsaved(component)).IsEqualTo("1 unsaved change");
+
+        await component.InvokeAsync(() =>
+            Switch(component, "Allow registration").Instance.ValueChanged.InvokeAsync(true)
+        );
+        await Assert.That(Unsaved(component)).IsEqualTo("2 unsaved changes");
+
+        _ = component.FindAll("fluent-button").Single(b => b.TextContent.Trim() == "Discard changes").ClickAsync(new());
+        await component.WaitForStateAsync(() => Unsaved(component) == "No unsaved changes");
+        await Assert.That(Input(component, "From address").Instance.Value).IsEqualTo("db@example.com");
+    }
+
+    [Test]
+    public async Task EmailProvider_ShowsOnlyItsOwnSettings_AndTheOthersKeepTheirValues()
+    {
+        var component = RenderPage();
+
+        // SendGrid: its API key, not the SMTP settings
+        await Assert.That(component.FindAll("[data-key='E:ApiKey']")).Count().IsEqualTo(1);
+        await Assert.That(component.FindAll("[data-key='E:EnableSsl']")).IsEmpty();
+
+        await component.InvokeAsync(() => Input(component, "API key").Instance.ValueChanged.InvokeAsync("SG.new"));
+        await component.InvokeAsync(() => Select(component, "Provider").Instance.ValueChanged.InvokeAsync("Smtp"));
+
+        await Assert.That(component.FindAll("[data-key='E:ApiKey']")).IsEmpty();
+        await Assert.That(component.FindAll("[data-key='E:EnableSsl']")).Count().IsEqualTo(1);
+        // the key entered isn't saved while it doesn't apply
+        await Assert.That(Unsaved(component)).IsEqualTo("1 unsaved change");
+
+        _ = SaveButton(component).ClickAsync(new());
+
+        await component.WaitForStateAsync(() => _api.Puts.Count == 1);
+        await Assert.That(_api.Puts.Single().Changes).IsEquivalentTo([new RuntimeSettingChange("E:Provider", "Smtp")]);
+    }
+
+    [Test]
+    public async Task Duration_IsANumberWithAUnit()
+    {
+        var component = RenderPage();
+        var timeout = Input(component, "Timeout");
+
+        await Assert.That(timeout.Instance.Value).IsEqualTo("10");
+        await Assert.That(timeout.Instance.TextInputType).IsEqualTo(TextInputType.Number);
+        await Assert.That(Select(component, "Timeout unit").Instance.Value).IsEqualTo("seconds");
+
+        await component.InvokeAsync(() => timeout.Instance.ValueChanged.InvokeAsync("1.5"));
+        await component.InvokeAsync(() =>
+            Select(component, "Timeout unit").Instance.ValueChanged.InvokeAsync("minutes")
+        );
+        _ = SaveButton(component).ClickAsync(new());
+
+        await component.WaitForStateAsync(() => _api.Puts.Count == 1);
+        await Assert
+            .That(_api.Puts.Single().Changes)
+            .IsEquivalentTo([new RuntimeSettingChange("E:Timeout", "00:01:30")]);
+    }
+
+    [Test]
+    public async Task ByteSize_IsShownInTheLargestWholeUnit()
+    {
+        var component = RenderPage();
+
+        await Assert.That(Input(component, "Maximum file size").Instance.Value).IsEqualTo("10");
+        await Assert.That(Select(component, "Maximum file size unit").Instance.Value).IsEqualTo("MB");
+        await Assert.That(component.Markup).Contains("Resetting goes back to 5 MB.");
+
+        await component.InvokeAsync(() =>
+            Input(component, "Maximum file size").Instance.ValueChanged.InvokeAsync("512")
+        );
+        await component.InvokeAsync(() =>
+            Select(component, "Maximum file size unit").Instance.ValueChanged.InvokeAsync("KB")
+        );
+        _ = SaveButton(component).ClickAsync(new());
+
+        await component.WaitForStateAsync(() => _api.Puts.Count == 1);
+        await Assert
+            .That(_api.Puts.Single().Changes)
+            .IsEquivalentTo([new RuntimeSettingChange("S:MaxFileSize", "524288")]);
+    }
+
+    [Test]
+    public async Task ByteSize_Reset_ShowsTheDefaultInItsUnit()
+    {
+        var component = RenderPage();
+
+        _ = FindByLabel(component, "Reset Maximum file size").ClickAsync(new());
+
+        await component.WaitForStateAsync(() => Source(component, "S:MaxFileSize") == "reset");
+        await Assert.That(Input(component, "Maximum file size").Instance.Value).IsEqualTo("5");
+        await Assert.That(Select(component, "Maximum file size unit").Instance.Value).IsEqualTo("MB");
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("-1")]
+    [Arguments("ten")]
+    public async Task InvalidAmount_ShowsAnError_AndCantBeSaved(string amount)
+    {
+        var component = RenderPage();
+
+        await component.InvokeAsync(() => Input(component, "Timeout").Instance.ValueChanged.InvokeAsync(amount));
+
+        await Assert.That(Input(component, "Timeout").Instance.Message).IsEqualTo("Enter a number of 0 or more.");
+        await Assert.That(Unsaved(component)).IsEqualTo("1 unsaved change");
+        await Assert.That(SaveButton(component).HasAttribute("disabled")).IsTrue();
+    }
+
+    [Test]
     public async Task NonAdministrators_DontSeeTheSettings()
     {
         UsePermissions((PermissionArea.Users, PermissionLevel.Write));
@@ -132,6 +254,9 @@ public class SettingsTest : UiTest
 
     private static IElement SaveButton(IRenderedComponent<SettingsPage> component) =>
         component.FindAll("fluent-button").Single(b => b.TextContent.Trim() == "Save");
+
+    private static string Unsaved(IRenderedComponent<SettingsPage> component) =>
+        component.Find("[data-unsaved]").TextContent.Trim();
 
     private static string? Source(IRenderedComponent<SettingsPage> component, string key) =>
         component.Find($"[data-key='{key}'] [data-source]").GetAttribute("data-source");
@@ -168,9 +293,10 @@ public class SettingsTest : UiTest
             new RuntimeSetting("E:Provider", "Email", "Provider", "How mails are sent.", RuntimeSettingType.Choice)
             {
                 Choices = ["Smtp", "SendGrid"],
-                Value = "Smtp",
+                Value = "SendGrid",
+                DefaultValue = "Smtp",
                 HasValue = true,
-                Source = RuntimeSettingSource.Environment,
+                Source = RuntimeSettingSource.Database,
             },
             new RuntimeSetting("E:FromAddress", "Email", "From address", "The sender.", RuntimeSettingType.Text)
             {
@@ -179,9 +305,50 @@ public class SettingsTest : UiTest
                 HasValue = true,
                 Source = RuntimeSettingSource.Database,
             },
+            new RuntimeSetting("E:FromName", "Email", "From name", "The sender's name.", RuntimeSettingType.Text)
+            {
+                Value = "Credible",
+                HasValue = true,
+                Source = RuntimeSettingSource.Environment,
+            },
+            new RuntimeSetting(
+                "E:Timeout",
+                "Email",
+                "Timeout",
+                "How long sending may take.",
+                RuntimeSettingType.Duration
+            )
+            {
+                Value = "00:00:10",
+                DefaultValue = "00:00:10",
+                HasValue = true,
+                Source = RuntimeSettingSource.Default,
+            },
+            new RuntimeSetting("E:EnableSsl", "Email", "SMTP: use SSL", "Encrypted.", RuntimeSettingType.Boolean)
+            {
+                AppliesWhen = new RuntimeSettingCondition("E:Provider", "Smtp"),
+                Value = "true",
+                DefaultValue = "true",
+                HasValue = true,
+                Source = RuntimeSettingSource.Default,
+            },
             new RuntimeSetting("E:ApiKey", "Email", "SendGrid: API key", "The key.", RuntimeSettingType.Text)
             {
+                AppliesWhen = new RuntimeSettingCondition("E:Provider", "SendGrid"),
                 IsSensitive = true,
+                HasValue = true,
+                Source = RuntimeSettingSource.Database,
+            },
+            new RuntimeSetting(
+                "S:MaxFileSize",
+                "Secrets",
+                "Maximum file size",
+                "The largest file.",
+                RuntimeSettingType.ByteSize
+            )
+            {
+                Value = "10485760",
+                DefaultValue = "5242880",
                 HasValue = true,
                 Source = RuntimeSettingSource.Database,
             },

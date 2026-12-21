@@ -13,7 +13,7 @@
         else
         {
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
-                @foreach (var group in _settings.GroupBy(s => s.Setting.Group))
+                @foreach (var group in _settings.Where(Applies).GroupBy(s => s.Setting.Group))
                 {
                     var title = group.Key;
                     <FluentCard Width="100%" data-group="@title">
@@ -39,6 +39,18 @@
                                             <FluentSwitch AriaLabel="@setting.Name" Value="@model.IsOn" Disabled="@setting.IsLocked"
                                                           ValueChanged="@(v => model.SetDraft(v ? "true" : "false"))" />
                                             break;
+                                        case RuntimeSettingType.Duration or RuntimeSettingType.ByteSize when model.Units != null:
+                                            <FluentStack HorizontalGap="8px" VerticalAlignment="VerticalAlignment.Top">
+                                                <FluentTextInput AriaLabel="@setting.Name" Width="10rem" Value="@model.Amount" Immediate="true"
+                                                                 ValueChanged="@(v => model.SetAmount(v))" Disabled="@setting.IsLocked"
+                                                                 TextInputType="TextInputType.Number" InputMode="TextInputMode.Decimal" AutoComplete="off"
+                                                                 Message="@model.AmountError" MessageState="MessageState.Error"
+                                                                 MessageCondition="@(_ => model.AmountError != null)" />
+                                                <FluentSelect TOption="string" TValue="string" AriaLabel="@($"{setting.Name} unit")" Width="8rem"
+                                                              Items="@model.Units.Select(u => u.Name)" Value="@model.Unit?.Name"
+                                                              ValueChanged="@(v => model.SetUnit(v))" Disabled="@setting.IsLocked" />
+                                            </FluentStack>
+                                            break;
                                         case RuntimeSettingType.Choice:
                                             <FluentSelect TOption="string" TValue="string" AriaLabel="@setting.Name" Width="16rem" Items="@setting.Choices"
                                                           Value="@model.Draft" ValueChanged="@(v => model.SetDraft(v))" Disabled="@setting.IsLocked" />
@@ -59,10 +71,16 @@
                     </FluentCard>
                 }
 
-                <FluentStack HorizontalGap="8px">
-                    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@SaveAsync" Disabled="@(!HasChanges || _isSaving)" Loading="@_isSaving">Save</FluentButton>
-                    <FluentButton OnClick="@Discard" Disabled="@(!HasChanges || _isSaving)">Discard changes</FluentButton>
-                </FluentStack>
+                @* sticky, so the actions and whether anything is unsaved are always in view on the long page *@
+                <FluentCard Width="100%" Style="position: sticky; bottom: 0; z-index: 1;" data-action-bar>
+                    <FluentStack HorizontalGap="8px" VerticalAlignment="VerticalAlignment.Center">
+                        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@SaveAsync" Disabled="@(!CanSave)" Loading="@_isSaving">Save</FluentButton>
+                        <FluentButton OnClick="@Discard" Disabled="@(ChangeCount == 0 || _isSaving)">Discard changes</FluentButton>
+                        <FluentText Weight="@(ChangeCount == 0 ? TextWeight.Regular : TextWeight.Semibold)" data-unsaved="@ChangeCount">
+                            @UnsavedText
+                        </FluentText>
+                    </FluentStack>
+                </FluentCard>
             </FluentStack>
         }
     </div>

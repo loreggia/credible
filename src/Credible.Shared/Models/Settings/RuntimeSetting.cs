@@ -31,6 +31,11 @@ public enum RuntimeSettingType
     /// One of the setting's <see cref="RuntimeSetting.Choices"/>.
     /// </summary>
     Choice,
+
+    /// <summary>
+    /// A size in bytes, a whole number, e.g. <c>5242880</c> for 5 MB.
+    /// </summary>
+    ByteSize,
 }
 
 /// <summary>
@@ -61,6 +66,14 @@ public enum RuntimeSettingSource
 }
 
 /// <summary>
+/// The value another setting must have for a runtime setting to apply, e.g. the SendGrid settings only when the email
+/// provider is SendGrid.
+/// </summary>
+/// <param name="Key">The other setting's <see cref="RuntimeSetting.Key"/>.</param>
+/// <param name="Value">The value it must have, ignoring case.</param>
+public sealed record RuntimeSettingCondition(string Key, string Value);
+
+/// <summary>
 /// A setting that administrators can change at runtime, with its current value.
 /// </summary>
 /// <param name="Key">The configuration path, e.g. <c>Credible:Authentication:AllowRegistration</c>.</param>
@@ -74,6 +87,11 @@ public sealed record RuntimeSetting(string Key, string Group, string Name, strin
     /// The values a <see cref="RuntimeSettingType.Choice"/> can have; empty for the other types.
     /// </summary>
     public IReadOnlyList<string> Choices { get; init; } = [];
+
+    /// <summary>
+    /// When it applies, e.g. only for one email provider; null if it always does. The UI hides it while it doesn't.
+    /// </summary>
+    public RuntimeSettingCondition? AppliesWhen { get; init; }
 
     /// <summary>
     /// The value it has without a database value: from the configuration files, or the built-in default. Resetting
