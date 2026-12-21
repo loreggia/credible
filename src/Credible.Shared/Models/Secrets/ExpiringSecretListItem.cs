@@ -8,10 +8,12 @@ namespace Credible.Shared.Models.Secrets;
 /// <param name="Path">The secret's path, its folder's path and its name.</param>
 /// <param name="Environment">The environment of the override that expires, or null for the default value.</param>
 /// <param name="Expiry">When it expires.</param>
+/// <param name="Kind">Whether the secret is a value or a file.</param>
 public sealed record ExpiringSecretListItem(
     Guid SecretUid,
     Guid FolderUid,
     string Path,
     string? Environment,
-    SecretExpiry Expiry
+    SecretExpiry Expiry,
+    SecretKind Kind
 );

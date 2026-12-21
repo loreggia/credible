@@ -1,7 +1,7 @@
-using System.Text.Json.Serialization.Metadata;
+using Credible.Server.UI.Pages.Secrets.Models;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
-using Credible.Shared.Models.Audit;
+using Credible.Shared.Models.Home;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
@@ -10,23 +10,18 @@ namespace Credible.Server.UI.Pages.Home;
 
 public partial class Home
 {
-    private const int AuditPageSize = 50;
-    private const int RecentAuditCount = 5;
+    private const int RecentChangesCount = 5;
 
     /// <summary>
-    /// The audit's user for changes without a signed-in user, e.g. registering the UI's client on startup.
+    /// How many expiring secrets the Needs attention card lists; a link opens all of them.
     /// </summary>
-    private const string SystemAuditUser = "Unknown";
-
-    /// <summary>
-    /// The table that gets an entry on every sign-in.
-    /// </summary>
-    private const string SignInAuditTable = "OpenIddictAuthorizations";
+    private const int NeedsAttentionCount = 5;
 
     private bool _showAudit;
-    private IReadOnlyList<AuditListItem>? _recentAudit;
+    private HomeSetup? _setup;
+    private IReadOnlyList<RecentChange>? _recentChanges;
     private IReadOnlyList<ExpiringSecretListItem>? _expiring;
-    private List<CountTile> _tiles = [];
+    private bool _expiringFailed;
 
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
@@ -54,67 +49,21 @@ public partial class Home
         var permissions = await PermissionsService.GetAsync();
         _showAudit = permissions.CanRead(PermissionArea.Audit);
 
-        _tiles =
-        [
-            new("Folders", new Icons.Regular.Size24.Folder(), "/secrets", () =>
-                CountAsync("Folders", GeneratedJsonContext.Default.ListResponseFolderListItem)
-            ),
-            // transforms are stored in folders, so they're counted in the folders the user may read
-            new("Transforms", new Icons.Regular.Size24.ArrowSwap(), "/secrets", () =>
-                CountAsync("Transforms", GeneratedJsonContext.Default.ListResponseTransformListItem)
-            ),
-        ];
-
-        if (permissions.CanRead(PermissionArea.Clients))
-        {
-            _tiles.Add(
-                new("Clients", new Icons.Regular.Size24.PlugConnected(), "/clients", () =>
-                    CountAsync("Clients", GeneratedJsonContext.Default.ListResponseClientListItem)
-                )
-            );
-        }
-
-        if (permissions.CanRead(PermissionArea.Users))
-        {
-            _tiles.Add(
-                new("Users", new Icons.Regular.Size24.Person(), "/users", () =>
-                    CountAsync("Users", GeneratedJsonContext.Default.ListResponseUserListItem)
-                )
-            );
-        }
-
-        if (permissions.CanRead(PermissionArea.UserGroups))
-        {
-            _tiles.Add(
-                new("User groups", new Icons.Regular.Size24.People(), "/usergroups", () =>
-                    CountAsync("UserGroups", GeneratedJsonContext.Default.ListResponseUserGroupListItem)
-                )
-            );
-        }
-
-        // the tiles and the audit list load independently, so one failing request doesn't hide the others
-        var loads = _tiles.Select(LoadTileAsync).ToList();
-        loads.Add(LoadExpiringAsync());
+        // the cards load independently, so one failing request doesn't hide the others
+        var loads = new List<Task> { LoadSetupAsync(), LoadExpiringAsync() };
         if (_showAudit)
         {
-            loads.Add(LoadRecentAuditAsync());
+            loads.Add(LoadRecentChangesAsync());
         }
 
         await Task.WhenAll(loads);
     }
 
-    private async Task<long?> CountAsync<T>(string path, JsonTypeInfo<ListResponse<T>> typeInfo)
-    {
-        // one item is enough: the response has the total count
-        var response = await HttpClient.GetFromJsonAsync(path, new { PageIndex = 0, PageSize = 1 }, typeInfo);
-        return response?.TotalCount;
-    }
-
-    private async Task LoadTileAsync(CountTile tile)
+    private async Task LoadSetupAsync()
     {
         try
         {
-            tile.Count = await tile.Load();
+            _setup = await HttpClient.GetFromJsonAsync("Home/Setup", GeneratedJsonContext.Default.HomeSetup);
         }
         catch (AccessTokenNotAvailableException exception)
         {
@@ -122,11 +71,11 @@ public partial class Home
         }
         catch (HttpRequestException)
         {
-            tile.Failed = true;
+            // the steps are shown, collapsed
+            _setup = new HomeSetup(true, true);
         }
         finally
         {
-            tile.IsLoading = false;
             StateHasChanged();
         }
     }
@@ -147,8 +96,7 @@ public partial class Home
         }
         catch (HttpRequestException)
         {
-            // the card isn't shown
-            _expiring = [];
+            _expiringFailed = true;
         }
         finally
         {
@@ -156,20 +104,15 @@ public partial class Home
         }
     }
 
-    private async Task LoadRecentAuditAsync()
+    private async Task LoadRecentChangesAsync()
     {
         try
         {
-            // the latest page, without the entries that every sign-in and server start writes
-            var response = await HttpClient.GetFromJsonAsync(
-                "Audit",
-                new AuditListRequest { PageIndex = 0, PageSize = AuditPageSize },
-                GeneratedJsonContext.Default.ListResponseAuditListItem
-            );
-            _recentAudit = (response?.Items ?? [])
-                .Where(a => a.Table != SignInAuditTable && a.UserId != SystemAuditUser)
-                .Take(RecentAuditCount)
-                .ToList();
+            // without the entries every sign-in and server start writes, and with the names of what changed
+            _recentChanges = await HttpClient.GetFromJsonAsync(
+                $"Home/RecentChanges?count={RecentChangesCount}",
+                GeneratedJsonContext.Default.IReadOnlyListRecentChange
+            ) ?? [];
         }
         catch (AccessTokenNotAvailableException exception)
         {
@@ -177,18 +120,27 @@ public partial class Home
         }
         catch (HttpRequestException)
         {
-            _recentAudit = [];
+            _recentChanges = [];
         }
     }
 
-    private sealed class CountTile(string label, Icon icon, string href, Func<Task<long?>> load)
+    /// <summary>
+    /// The expiry relative to <paramref name="now"/>, e.g. "Expires in 6 days" or "Expired 2 days ago".
+    /// </summary>
+    /// <param name="expiry">The expiry.</param>
+    /// <param name="now">The current time.</param>
+    public static string RelativeExpiry(SecretExpiry expiry, DateTimeOffset now)
     {
-        public long? Count { get; set; }
-        public bool Failed { get; set; }
-        public string Href { get; } = href;
-        public Icon Icon { get; } = icon;
-        public bool IsLoading { get; set; } = true;
-        public string Label { get; } = label;
-        public Func<Task<long?>> Load { get; } = load;
+        if (!expiry.IsExpired && expiry.ExpiresAt > now)
+        {
+            return SecretExpiryText.Of(expiry);
+        }
+
+        return (int)(now - expiry.ExpiresAt).TotalDays switch
+        {
+            0 => "Expired today",
+            1 => "Expired 1 day ago",
+            var days => $"Expired {days} days ago",
+        };
     }
 }

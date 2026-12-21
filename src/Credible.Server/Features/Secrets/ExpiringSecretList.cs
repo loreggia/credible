@@ -47,6 +47,7 @@ public static class ExpiringSecretList
                     ExpiresAt = v.ExpiresAt!.Value,
                     SecretUid = v.Secret.Uid,
                     v.Secret.Name,
+                    v.Secret.Kind,
                     FolderUid = v.Secret.Folder.Uid,
                     EnvironmentUid = v.Environment == null ? (Guid?)null : v.Environment.Uid,
                     Environment = v.Environment == null ? null : v.Environment.Name,
@@ -79,7 +80,8 @@ public static class ExpiringSecretList
                             value.FolderUid,
                             folder.GetItemPath(value.Name),
                             value.Environment,
-                            _expiries.Of(value.ExpiresAt)!
+                            _expiries.Of(value.ExpiresAt)!,
+                            value.Kind
                         )
                     );
                 }

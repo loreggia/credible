@@ -48,6 +48,20 @@ public class CopyToClipboardTest : UiTest
     }
 
     [Test]
+    public async Task ButtonOnly_ShowsOnlyTheButtonAndCopiesTheText()
+    {
+        var module = Context.JSInterop.SetupModule(Module);
+        var copy = module.SetupVoid("copyToClipboard", "some command");
+        copy.SetVoidResult();
+
+        var component = Render<CopyToClipboard>(p => p.Add(c => c.Text, "some command").Add(c => c.ButtonOnly, true));
+        await FindByLabel(component, "Copy to clipboard").ClickAsync(new());
+
+        await Assert.That(component.Markup).DoesNotContain("some command");
+        await Assert.That(copy.Invocations).HasSingleItem();
+    }
+
+    [Test]
     public async Task Inline_WithDisplayText_ShowsIt_WithTheWholeTextAsTooltip_AndCopiesTheWholeText()
     {
         const string id = "0d6f6c2e-9c1a-4d55-8a9e-2f1d3c4b5a69";

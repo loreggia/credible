@@ -11,6 +11,12 @@ public partial class CopyToClipboard : IAsyncDisposable
     private bool _copied;
     private IJSObjectReference? _jsModule;
 
+    /// <summary>
+    /// Shows only the copy button, e.g. in a code block that shows the text itself.
+    /// </summary>
+    [Parameter]
+    public bool ButtonOnly { get; set; }
+
     [Parameter]
     public string? Class { get; set; }
 
