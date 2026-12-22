@@ -24,6 +24,10 @@ release.
 
 ### Changed
 
+- The audit log no longer records sign-ins as changes: OpenIddict's ad-hoc authorizations and its tokens, created and
+  redeemed on every sign-in, token request and refresh, are left out (revoking one is still recorded), as are updates
+  that change only a row's concurrency token, such as the clients saved unchanged on startup. Federated logins are
+  still recorded as `Login`.
 - Admin UI: the Audit page shows the changed entity by name ("User", "Client", "Authorization", …) instead of its
   database table, which is in the tooltip; the search finds entries by these names too. Changes made by the server
   itself (on startup, by background jobs) show "System" as their user instead of "Unknown", and the Date column is
