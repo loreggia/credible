@@ -1,6 +1,7 @@
 @* The toolbar above a data grid: actions at the start, filters and a search box at the end. When it's too narrow, the
    end group wraps to its own line, still at the end, and then its items wrap too. On a phone, the end group takes the
-   whole line and its items share it evenly, see GridToolbar.razor.scss. *@
+   whole line, the filters keep at least their own width and the search box fills the rest, see
+   GridToolbar.razor.scss. *@
 <div class="grid-toolbar">
     <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12px" VerticalGap="8px" Wrap="true" Margin="@Margin.Bottom2">
         @ChildContent
@@ -21,6 +22,7 @@
                                  ImmediateDelay="500"
                                  Label="@SearchLabel"
                                  Placeholder="Search"
+                                 Class="grid-toolbar-search"
                                  AriaLabel="Search">
                     <StartTemplate>
                         <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />

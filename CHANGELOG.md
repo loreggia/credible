@@ -72,6 +72,8 @@ release.
 
 ### Fixed
 
+- Admin UI: on a phone, the filters above a list keep their width instead of covering each other (the secrets list's
+  Environment picker covered the Expiring soon switch); the search box fills the rest of the line.
 - Admin UI: in the light theme, the "Default" and "No value" badges of the secrets list and the "Configuration file"
   and "Default" badges on the Settings page were white on white.
 - Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a
