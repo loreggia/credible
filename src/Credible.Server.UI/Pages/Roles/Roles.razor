@@ -17,6 +17,10 @@
                         {
                             <FluentText>Full access to everything.</FluentText>
                         }
+                        else if (string.IsNullOrWhiteSpace(context.Description))
+                        {
+                            <EmptyValue />
+                        }
                         else
                         {
                             <FluentText>@context.Description</FluentText>

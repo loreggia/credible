@@ -14,7 +14,16 @@
         <FluentDataGrid @ref="@_grid" TGridItem="EnvironmentListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(e => e.Uid)" GridTemplateColumns="minmax(8rem, 1fr) minmax(12rem, 2fr) max-content max-content">
             <ChildContent>
                 <PropertyColumn Title="Name" Property="@(e => e.Name)" Sortable="false" />
-                <PropertyColumn Title="Description" Property="@(e => e.Description)" Sortable="false" />
+                <TemplateColumn Title="Description">
+                    @if (string.IsNullOrWhiteSpace(context.Description))
+                    {
+                        <EmptyValue />
+                    }
+                    else
+                    {
+                        <FluentText>@context.Description</FluentText>
+                    }
+                </TemplateColumn>
                 <PropertyColumn Title="Sort order" Property="@(e => e.SortOrder)" Sortable="false" />
                 <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                     @if (_canWrite)

@@ -31,6 +31,20 @@ public class SecretsListTest : UiTest
     }
 
     [Test]
+    public async Task ASecretWithoutAValue_SaysSo_InMutedText_WithoutAVersion()
+    {
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+        await component.WaitForElementAsync("[data-source='none']");
+
+        var none = component.Find("[data-source='none']");
+        await Assert.That(none.TagName).IsNotEqualTo("FLUENT-BADGE");
+        await Assert.That(none.TextContent.Trim()).IsEqualTo("No value");
+        var row = none.Closest("tr")!;
+        await Assert.That(row.QuerySelector("[data-version]")).IsNull();
+        await Assert.That(row.QuerySelector("[aria-label='None']")!.TextContent).IsEqualTo("–");
+    }
+
+    [Test]
     public async Task EnvironmentPicker_HasAVisibleLabel()
     {
         var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));

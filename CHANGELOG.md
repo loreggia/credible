@@ -41,7 +41,9 @@ release.
   secrets list's environment picker has a visible label.
 - Admin UI: badges follow one rule: tinted for a status (Revoked, Expired, Expiring, Current, Reset on save),
   outlined for where a value comes from or a neutral attribute (Default, Override, Set by environment, Admin,
-  Built-in).
+  Built-in). A missing value isn't a badge: a secret without one says "No value" in muted text, and the lists show a
+  muted dash for other missing values (a version, a description, a client without federated credentials), where they
+  showed a hyphen or nothing.
 - Admin UI: every create and edit form (secrets, transforms, folders, clients and their keys and federated
   credentials, users, user groups, roles, environments) opens in a side panel of the same width, with Cancel and the
   primary button at the bottom right; centred dialogs are only for confirmations and notifications. Before, some
@@ -79,7 +81,7 @@ release.
 - Admin UI: on a phone, lists scroll sideways instead of cutting off short values such as the secrets list's "Default"
   badge and file size, or a client's keys; the Audit list gives the date and type the width they need and the user and
   entity the rest.
-- Admin UI: in the light theme, the "Default" and "No value" badges of the secrets list and the "Configuration file"
+- Admin UI: in the light theme, the "Default" badge of the secrets list and the "Configuration file"
   and "Default" badges on the Settings page were white on white.
 - Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a
   tooltip, instead of the UTC time without its zone.

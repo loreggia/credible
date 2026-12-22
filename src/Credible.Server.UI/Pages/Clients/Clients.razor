@@ -25,7 +25,14 @@
                         <FluentText title="@string.Join(", ", context.Keys.Select(k => k.Id))">@KeysText(context)</FluentText>
                     </TemplateColumn>
                     <TemplateColumn Title="Federated">
-                        <FluentText>@(context.FederatedCredentialCount == 0 ? "-" : context.FederatedCredentialCount.ToString())</FluentText>
+                        @if (context.FederatedCredentialCount == 0)
+                        {
+                            <EmptyValue />
+                        }
+                        else
+                        {
+                            <FluentText>@context.FederatedCredentialCount</FluentText>
+                        }
                     </TemplateColumn>
                     <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                         @if (permissions.CanWrite(PermissionArea.Clients))

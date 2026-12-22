@@ -16,7 +16,14 @@
                     </TemplateColumn>
                     <PropertyColumn Title="Algorithm" Property="@(k => k.Algorithm)" Sortable="false" />
                     <TemplateColumn Title="Added">
-                        <FluentText>@(context.AddedAt?.ToLocalTime().ToString("g") ?? "-")</FluentText>
+                        @if (context.AddedAt is { } addedAt)
+                        {
+                            <FluentText>@addedAt.ToLocalTime().ToString("g")</FluentText>
+                        }
+                        else
+                        {
+                            <EmptyValue />
+                        }
                     </TemplateColumn>
                     <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                         @if (_keys.Count > 1)
