@@ -146,6 +146,36 @@ public static class FolderItemList
                 })
                 .ToDictionaryAsync(s => s.Id, cancellationToken);
 
+            // the values that expire of the other environments, of which the soonest is picked below (SQLite can't
+            // order by DateTimeOffset); the default is one of them only when the environment has an override
+            var otherExpiries = (
+                await _dbContext
+                    .SecretValues.Where(v =>
+                        secretIds.Contains(v.SecretId)
+                        && v.ExpiresAt != null
+                        && v.RevokedAt == null
+                        && v.EnvironmentId != environmentId
+                    )
+                    .Select(v => new
+                    {
+                        v.SecretId,
+                        IsDefault = v.EnvironmentId == null,
+                        EnvironmentName = (string?)v.Environment!.Name,
+                        ExpiresAt = v.ExpiresAt!.Value,
+                    })
+                    .ToListAsync(cancellationToken)
+            )
+                .Where(v => !v.IsDefault || details[v.SecretId].Source == SecretValueSource.Override)
+                .GroupBy(v => v.SecretId)
+                .ToDictionary(
+                    g => g.Key,
+                    g =>
+                    {
+                        var soonest = g.MinBy(v => v.ExpiresAt)!;
+                        return new EnvironmentExpiry(soonest.EnvironmentName, _expiries.Of(soonest.ExpiresAt)!);
+                    }
+                );
+
             var items = page.Select(i =>
                     i.SecretId is { } id
                         ? new FolderItem(
@@ -156,7 +186,8 @@ public static class FolderItemList
                             details[id].File,
                             details[id].Version,
                             details[id].IsRevoked,
-                            _expiries.Of(details[id].ExpiresAt)
+                            _expiries.Of(details[id].ExpiresAt),
+                            otherExpiries.GetValueOrDefault(id)
                         )
                         : new FolderItem(i.Uid, i.Name, FolderItemType.Transform)
                 )

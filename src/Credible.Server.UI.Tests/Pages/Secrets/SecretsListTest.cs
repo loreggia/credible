@@ -31,6 +31,18 @@ public class SecretsListTest : UiTest
     }
 
     [Test]
+    public async Task AnotherEnvironmentsExpiringValue_IsFlagged_WithItsEnvironment()
+    {
+        var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
+        await component.WaitForElementAsync("[data-other-expiry]");
+
+        var flag = component.Find("[data-other-expiry]");
+        await Assert.That(flag.GetAttribute("aria-label")).IsEqualTo("Production value expires in 4 days");
+        await Assert.That(flag.GetAttribute("title")).IsEqualTo("Production value expires in 4 days");
+        await Assert.That(component.FindAll("[data-other-expiry]")).HasSingleItem();
+    }
+
+    [Test]
     public async Task ASecretWithoutAValue_SaysSo_InMutedText_WithoutAVersion()
     {
         var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
@@ -297,7 +309,16 @@ public class SecretsListTest : UiTest
                                         SecretValueSource.Default,
                                         IsRevoked: true
                                     ),
-                                    new FolderItem(Guid.NewGuid(), "C", FolderItemType.Value, SecretValueSource.None),
+                                    new FolderItem(
+                                        Guid.NewGuid(),
+                                        "C",
+                                        FolderItemType.Value,
+                                        SecretValueSource.None,
+                                        OtherExpiry: new EnvironmentExpiry(
+                                            "Production",
+                                            new SecretExpiry(DateTimeOffset.UtcNow.AddDays(3.5), false, true)
+                                        )
+                                    ),
                                     new FolderItem(
                                         Guid.NewGuid(),
                                         "D",

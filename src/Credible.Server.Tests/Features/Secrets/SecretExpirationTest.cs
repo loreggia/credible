@@ -199,6 +199,64 @@ public class SecretExpirationTest : SecretExpirationTestBase
     }
 
     [Test]
+    public async Task FolderItems_ShowTheSoonestExpiryOfTheOtherEnvironments()
+    {
+        var production = (
+            await ServiceProvider
+                .GetRequiredService<CreateEnvironment.Handler>()
+                .HandleAsync(new CreateEnvironmentRequest("production", null, 2))
+        ).Uid;
+        var request = new CreateSecretRequest(
+            FolderUid,
+            "Db",
+            "default",
+            [
+                new SecretValueOverride(Staging, "staging", InDays(3)),
+                new SecretValueOverride(production, "production", InDays(-1)),
+            ]
+        )
+        {
+            ExpiresAt = InDays(20),
+        };
+        var secret = (await ServiceProvider.GetRequiredService<CreateSecret.Handler>().HandleAsync(request)).Uid;
+        var list = ServiceProvider.GetRequiredService<FolderItemList.Handler>();
+
+        var defaults = (await list.HandleAsync(new FolderItemListRequest(FolderUid))).Items.Single();
+        var staging = (
+            await list.HandleAsync(new FolderItemListRequest(FolderUid) { EnvironmentUid = Staging })
+        ).Items.Single();
+
+        // the overrides, but not the default shown itself
+        await Assert.That(defaults.OtherExpiry!.EnvironmentName).IsEqualTo("production");
+        await Assert.That(defaults.OtherExpiry.Expiry.IsExpired).IsTrue();
+        // the other override, and the default, which the environments without an override use
+        await Assert.That(staging.OtherExpiry!.EnvironmentName).IsEqualTo("production");
+
+        await ServiceProvider
+            .GetRequiredService<RevokeSecretValue.Handler>()
+            .HandleAsync(new RevokeSecretValueRequest(secret, "production"));
+        staging = (
+            await list.HandleAsync(new FolderItemListRequest(FolderUid) { EnvironmentUid = Staging })
+        ).Items.Single();
+
+        await Assert.That(staging.OtherExpiry!.EnvironmentName).IsNull();
+        await Assert.That(staging.OtherExpiry.Expiry.IsExpiring).IsFalse();
+    }
+
+    [Test]
+    public async Task FolderItems_WithoutOtherExpiries_HaveNoOtherExpiry()
+    {
+        await CreateAsync("default", null, new SecretValueOverride(Staging, "staging", InDays(3)));
+        var list = ServiceProvider.GetRequiredService<FolderItemList.Handler>();
+
+        var staging = (
+            await list.HandleAsync(new FolderItemListRequest(FolderUid) { EnvironmentUid = Staging })
+        ).Items.Single();
+
+        await Assert.That(staging.OtherExpiry).IsNull();
+    }
+
+    [Test]
     public async Task ExpiringList_HasTheSoonOnes_SoonestFirst_WithoutRevokedOrReadless()
     {
         await CreateAsync("a", InDays(10), new SecretValueOverride(Staging, "s", InDays(-2)), name: "A");

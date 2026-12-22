@@ -13,6 +13,9 @@ release.
 
 ### Added
 
+- Admin UI: the secrets list flags a secret whose value for another environment expires soon or has expired with a
+  warning icon in its Status column, naming the environment in its tooltip; the folder items of the API carry it as
+  `otherExpiry`.
 - Admin UI: the Secrets page keeps the selected folder and the open secret or transform in its address, so a reload
   and a copied link show the same place, and the back button goes to the previous folder (closing an open editor).
 - Admin UI: the Audit page has filters next to the search, for a date range, the type of change, the user or client
