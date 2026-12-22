@@ -45,10 +45,11 @@
 
     @* on a phone the columns are wider than the screen, so the grid scrolls sideways instead of being cut off *@
     <div style="overflow-x: auto;">
-        <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@HasDetails">
+        @* the date and type take the width they need, and the user and entity share the rest *@
+        <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@HasDetails" GridTemplateColumns="max-content max-content minmax(8rem, 1fr) minmax(8rem, 1fr)">
             <ChildContent>
                 @* in the browser's time zone and format; the exact time in UTC is in the tooltip *@
-                <TemplateColumn Title="Date" Width="14rem" MinWidth="14rem">
+                <TemplateColumn Title="Date">
                     <span title="@context.Date.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff 'UTC'")">@context.Date.ToLocalTime().ToString("G")</span>
                 </TemplateColumn>
                 <PropertyColumn Title="Type" Property="@(a => a.Type)" Sortable="false" />

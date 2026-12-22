@@ -20,13 +20,6 @@ public partial class CopyToClipboard : IAsyncDisposable
     [Parameter]
     public string? Class { get; set; }
 
-    /// <summary>
-    /// The text shown in place of <see cref="Text" /> with <see cref="Inline" />, e.g. the start of a long ID; the
-    /// whole text is its tooltip and is what's copied.
-    /// </summary>
-    [Parameter]
-    public string? DisplayText { get; set; }
-
     [Parameter]
     public bool FullWidth { get; set; }
 
@@ -35,6 +28,8 @@ public partial class CopyToClipboard : IAsyncDisposable
 
     /// <summary>
     /// Shows the text as plain text followed by the copy button instead of in a read-only field, e.g. in a grid cell.
+    /// When there isn't room for it, e.g. a long ID in a narrow column, it ends in an ellipsis; the whole text is its
+    /// tooltip.
     /// </summary>
     [Parameter]
     public bool Inline { get; set; }

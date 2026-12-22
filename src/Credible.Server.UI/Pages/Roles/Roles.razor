@@ -9,7 +9,7 @@
 
     <PagedList Pagination="@_pagination" IsLoading="@_isLoading">
         <ChildContent>
-            <FluentDataGrid @ref="@_grid" TGridItem="RoleListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(r => r.Uid)" GridTemplateColumns="1fr 2fr auto">
+            <FluentDataGrid @ref="@_grid" TGridItem="RoleListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(r => r.Uid)" GridTemplateColumns="minmax(8rem, 1fr) minmax(12rem, 2fr) max-content">
                 <ChildContent>
                     <PropertyColumn Title="Name" Property="@(r => r.Name)" Sortable="false" />
                     <TemplateColumn Title="Description">

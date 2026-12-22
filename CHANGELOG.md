@@ -53,10 +53,12 @@ release.
   a hint to pick a folder replaces the disabled toolbar until one is selected, and the selected folder's path is shown
   above its list, with its parent folders as links. On a phone, the folder tree is shown above the list instead of
   beside it, the header's search box becomes a button that opens it over the header, so the page no longer runs past
-  the screen's edge (the Audit list scrolls sideways instead of cutting off its columns), and a list's filters and search box share the lines they wrap to evenly. In the folder tree, a
+  the screen's edge (the Audit list scrolls sideways instead of cutting off its columns), and a list's filters keep at
+  least their own width when they wrap, with the search box filling the rest of its line. In the folder tree, a
   folder's edit button is shown on hover or selection, like its drag handle.
-- Admin UI: the Clients list gives the name the width and shows the start of the client ID (the whole ID is its
-  tooltip and is still copied); the Users and User Groups lists no longer show the ID column.
+- Admin UI: the Clients list gives the name the width it needs and the client ID what's left, ending the ID in an
+  ellipsis only when it doesn't fit (the whole ID is its tooltip and is still copied); the Users and User Groups lists
+  no longer show the ID column.
 - Admin UI home page: Recent changes names what was changed (a secret's path, a client's name, ...) with what happened
   ("Updated secret"), and links to it where it still exists, instead of rows like "Update · Folder". A secret and its
   value, or a folder and its creator's permission, saved together are one change, and on a phone who and when go below the name. The data comes from the new
@@ -72,8 +74,9 @@ release.
 
 ### Fixed
 
-- Admin UI: on a phone, the filters above a list keep their width instead of covering each other (the secrets list's
-  Environment picker covered the Expiring soon switch); the search box fills the rest of the line.
+- Admin UI: on a phone, lists scroll sideways instead of cutting off short values such as the secrets list's "Default"
+  badge and file size, or a client's keys; the Audit list gives the date and type the width they need and the user and
+  entity the rest.
 - Admin UI: in the light theme, the "Default" and "No value" badges of the secrets list and the "Configuration file"
   and "Default" badges on the Settings page were white on white.
 - Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a

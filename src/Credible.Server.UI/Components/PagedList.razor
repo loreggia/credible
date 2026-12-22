@@ -1,9 +1,11 @@
 @implements IDisposable
 @* A data grid with its loading overlay and paginator. Once the grid has loaded and has no rows, it's hidden (it stays
    rendered, so it can be refreshed) and the empty state is shown instead. The paginator is shown only when there's more
-   than one page. *@
+   than one page. The grid scrolls sideways when it's narrower than its columns, e.g. on a phone or in the pane beside
+   the folder tree: give columns with short values a max-content width and text columns a minimum, so that they don't
+   shrink below their content (a cell hides what doesn't fit). *@
 
-<div style="position: relative; @(Scrollable ? "overflow-x: auto;" : "")" hidden="@IsEmpty">
+<div style="position: relative; overflow-x: auto;" hidden="@IsEmpty">
     @ChildContent
     <Loader IsLoading="@IsLoading" />
 </div>
@@ -42,12 +44,6 @@
     /// </summary>
     [Parameter, EditorRequired]
     public PaginationState Pagination { get; set; } = null!;
-
-    /// <summary>
-    /// Scrolls the grid sideways when it's narrower than its columns, e.g. in a pane beside a tree.
-    /// </summary>
-    [Parameter]
-    public bool Scrollable { get; set; }
 
     private bool HasPages => Pagination.TotalItemCount > Pagination.ItemsPerPage;
 

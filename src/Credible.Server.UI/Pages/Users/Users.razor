@@ -13,7 +13,7 @@
 
     <PagedList Pagination="@_pagination" IsLoading="@_isLoading">
         <ChildContent>
-            <FluentDataGrid @ref="@_grid" TGridItem="User" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(u => u.Uid!)" GridTemplateColumns="1fr auto auto">
+            <FluentDataGrid @ref="@_grid" TGridItem="User" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(u => u.Uid!)" GridTemplateColumns="minmax(12rem, 1fr) max-content max-content">
                 <ChildContent>
                     <PropertyColumn Title="Email" Property="@(u => u.Email)" Sortable="false" />
                     <TemplateColumn Title="Admin">
