@@ -4,6 +4,7 @@ using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Secrets;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.FluentUI.AspNetCore.Components;
 
@@ -106,6 +107,60 @@ public class SecretsListTest : UiTest
     }
 
     [Test]
+    public async Task EditingARow_ReportsItsItem_AndNullOnceClosed_WithoutOpeningItAgain()
+    {
+        var reported = new List<FolderItem?>();
+        var component = Render<SecretsList>(p =>
+            p.Add(x => x.FolderUid, Guid.NewGuid())
+                .Add(x => x.OpenItemChanged, (FolderItem? item) => reported.Add(item))
+        );
+        await component.WaitForElementAsync("[data-kind='file']");
+
+        var edit = component.Find("[data-kind='file']").Closest("tr")!.QuerySelector("[aria-label='Edit']")!;
+        await edit.ClickAsync(new MouseEventArgs());
+        // the editor closes itself, as this API has no secret to load
+        await component.WaitForStateAsync(() => reported.Count == 2);
+        var opened = reported[0]!;
+        // the page passes the item back from its query, as a new object, until it has handled the null
+        component.Render(p => p.Add(x => x.OpenItem, opened with { Name = "" }));
+
+        await Assert.That(opened.Type).IsEqualTo(FolderItemType.File);
+        await Assert.That(reported[1]).IsNull();
+        await Assert.That(_handler.Paths.Count(p => p == $"/api/v1/Secrets/{opened.Uid}")).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task OpenItem_ClosesItsEditor_WhenItIsNoLongerAskedFor()
+    {
+        _handler.HoldSecrets = true;
+        var item = new FolderItem(Guid.NewGuid(), "", FolderItemType.Value);
+        var reported = new List<FolderItem?>();
+        var component = Render<SecretsList>(p =>
+            p.Add(x => x.FolderUid, Guid.NewGuid())
+                .Add(x => x.OpenItem, item)
+                .Add(x => x.OpenItemChanged, (FolderItem? i) => reported.Add(i))
+        );
+        var drawer = await Providers.WaitForElementAsync("fluent-drawer");
+        // raised by the drawer's script in a browser, which tells the list the editor's dialog instance
+        await drawer.TriggerEventAsync(
+            "ondialogtoggle",
+            new DialogToggleEventArgs
+            {
+                Id = drawer.Id,
+                Type = "toggle",
+                OldState = "closed",
+                NewState = "open",
+            }
+        );
+
+        // e.g. the back button
+        component.Render(p => p.Add(x => x.OpenItem, null));
+
+        await Providers.WaitForStateAsync(() => !Providers.Markup.Contains("Edit secret"));
+        await Assert.That(reported.Last()).IsNull();
+    }
+
+    [Test]
     public async Task FileSecrets_ShowTheirSize_AndCanBeDownloaded()
     {
         var component = Render<SecretsList>(p => p.Add(x => x.FolderUid, Guid.NewGuid()));
@@ -177,12 +232,22 @@ public class SecretsListTest : UiTest
         /// </summary>
         public bool Empty { get; set; }
 
+        /// <summary>
+        /// Whether a secret's request never completes, so its editor stays open (loading) instead of closing itself
+        /// on the not found response.
+        /// </summary>
+        public bool HoldSecrets { get; set; }
+
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
         )
         {
             Paths.Add(request.RequestUri!.AbsolutePath);
+            if (HoldSecrets && request.RequestUri.AbsolutePath.StartsWith("/api/v1/Secrets/"))
+            {
+                return new TaskCompletionSource<HttpResponseMessage>().Task;
+            }
             if (request.RequestUri!.AbsolutePath == "/api/v1/Folders/Items")
             {
                 Queries.Add(request.RequestUri.Query);

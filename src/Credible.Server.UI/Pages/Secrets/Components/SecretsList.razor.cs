@@ -20,7 +20,9 @@ public partial class SecretsList : IAsyncDisposable
     private bool _expiringOnly;
     private FluentDataGrid<FolderItem>? _grid;
     private bool _isLoading;
-    private FolderItem? _openedItem;
+    private IDialogInstance? _editor;
+    private Guid? _openItemUid;
+    private Guid? _requestedItemUid;
     private Guid? _prevFolderId;
     private string? _searchValue;
 
@@ -52,6 +54,12 @@ public partial class SecretsList : IAsyncDisposable
     [Parameter]
     public FolderItem? OpenItem { get; set; }
 
+    /// <summary>
+    /// Called with the item whose editor is opened from the list, and with null when an item's editor is closed.
+    /// </summary>
+    [Parameter]
+    public EventCallback<FolderItem?> OpenItemChanged { get; set; }
+
     protected override async Task OnParametersSetAsync()
     {
         if (FolderUid != _prevFolderId)
@@ -61,11 +69,23 @@ public partial class SecretsList : IAsyncDisposable
             await RefreshAsync();
         }
 
-        if (OpenItem != null && OpenItem != _openedItem)
+        // opened when the requested item changes, compared by uid (the page creates a new item from its query whenever
+        // its parameters are set), not whenever it's set: it stays set until the page has heard the editor was closed
+        if (OpenItem?.Uid != _requestedItemUid)
         {
-            _openedItem = OpenItem;
-            // the dialog's task ends when it's closed, so the list renders meanwhile
-            _ = InvokeAsync(() => EditAsync(OpenItem));
+            _requestedItemUid = OpenItem?.Uid;
+
+            // the page no longer asks for the open item, e.g. after the back button: its editor is closed
+            if (_openItemUid != null && _openItemUid != OpenItem?.Uid && _editor is { } editor)
+            {
+                _ = InvokeAsync(editor.CancelAsync);
+            }
+
+            if (OpenItem is { } item)
+            {
+                // the dialog's task ends when it's closed, so the list renders meanwhile
+                _ = InvokeAsync(() => EditAsync(item));
+            }
         }
 
         await base.OnParametersSetAsync();
@@ -170,6 +190,10 @@ public partial class SecretsList : IAsyncDisposable
 
     private async Task EditAsync(FolderItem item)
     {
+        _requestedItemUid = item.Uid;
+        _openItemUid = item.Uid;
+        await OpenItemChanged.InvokeAsync(item);
+
         switch (item.Type)
         {
             case FolderItemType.Transform:
@@ -181,6 +205,13 @@ public partial class SecretsList : IAsyncDisposable
             default:
                 await ShowEditDialogAsync("Edit secret", item.Uid, SecretKind.Value);
                 break;
+        }
+
+        // unless another item's editor was opened meanwhile, e.g. from the header's search
+        if (_openItemUid == item.Uid)
+        {
+            _openItemUid = null;
+            await OpenItemChanged.InvokeAsync(null);
         }
     }
 
@@ -319,6 +350,7 @@ public partial class SecretsList : IAsyncDisposable
         var folderUid = FolderUid.Value;
         await DialogService.ShowPanelAsync<EditSecretDialog>(title, options =>
         {
+            options.OnStateChange = e => _editor = e.Instance;
             options.Parameters.Add(nameof(EditSecretDialog.SecretUid), secretUid);
             options.Parameters.Add(nameof(EditSecretDialog.FolderUid), folderUid);
             options.Parameters.Add(nameof(EditSecretDialog.Kind), kind);
@@ -337,6 +369,7 @@ public partial class SecretsList : IAsyncDisposable
         await DialogService.ShowPanelAsync<EditTransformDialog>(title, options =>
         {
             options.Style = "--drawer-width: min(940px, calc(100vw - 48px));";
+            options.OnStateChange = e => _editor = e.Instance;
             options.Parameters.Add(nameof(EditTransformDialog.TransformUid), transformUid);
             options.Parameters.Add(nameof(EditTransformDialog.FolderUid), folderUid);
         });
