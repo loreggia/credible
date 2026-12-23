@@ -47,7 +47,7 @@ public static class UpdateRole
 
             if (role.Name == SharedGlobals.Roles.Admin)
             {
-                throw ApiException.BadRequest("The administrator role can't be changed.");
+                throw ApiException.BadRequest("The built-in Admin role can't be changed.");
             }
 
             role.Name = request.Name;

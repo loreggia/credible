@@ -29,7 +29,7 @@
                               SelectedItemsChanged="@OnSelectedRolesChanged" />
                 @if (CanChangeAdmin)
                 {
-                    <FluentSwitch Label="Administrator" @bind-Value="@User.IsAdmin" />
+                    <FluentSwitch Label="Administrator" @bind-Value="@User.IsAdmin" Message="Gives the built-in Admin role: full access to everything." />
                 }
             </FluentStack>
         </EditForm>

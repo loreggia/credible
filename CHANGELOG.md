@@ -43,6 +43,8 @@ release.
 - Environments are ordered with "Move up" and "Move down" in their "More actions" menu instead of a sort order number,
   and a new environment comes last. In the API, `POST api/v1/Environments/{uid}/Move` moves one by an `Offset` of places,
   and `SortOrder` is no longer part of creating, updating and listing environments: the list is in their order.
+- Admin UI: administrators are called that throughout: the Users list shows an "Administrator" badge next to the email
+  instead of an "Admin" column, and the switch in the user panel says that it gives the built-in Admin role.
 - Admin UI: a changed setting in the home page's recent changes shows which one it is, and links to the settings.
 
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
@@ -59,7 +61,7 @@ release.
 - Admin UI: the built-in Admin role shows a "Built-in" badge explaining why it can't be edited or deleted, and the
   secrets list's environment picker has a visible label.
 - Admin UI: badges follow one rule: tinted for a status (Revoked, Expired, Expiring, Current, Reset on save),
-  outlined for where a value comes from or a neutral attribute (Default, Override, Set by environment, Admin,
+  outlined for where a value comes from or a neutral attribute (Default, Override, Set by environment, Administrator,
   Built-in). A missing value isn't a badge: a secret without one says "No value" in muted text, and the lists show a
   muted dash for other missing values (a version, a description, a client without federated credentials), where they
   showed a hyphen or nothing.

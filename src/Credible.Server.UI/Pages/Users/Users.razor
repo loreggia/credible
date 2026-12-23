@@ -13,14 +13,18 @@
 
     <PagedList Pagination="@_pagination" IsLoading="@_isLoading">
         <ChildContent>
-            <FluentDataGrid @ref="@_grid" TGridItem="User" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(u => u.Uid!)" GridTemplateColumns="minmax(12rem, 1fr) max-content max-content">
+            <FluentDataGrid @ref="@_grid" TGridItem="User" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(u => u.Uid!)" GridTemplateColumns="minmax(8rem, 1fr) max-content">
                 <ChildContent>
-                    <PropertyColumn Title="Email" Property="@(u => u.Email)" Sortable="false" />
-                    <TemplateColumn Title="Admin">
-                        @if (context.IsAdmin)
-                        {
-                            <FluentBadge Color="BadgeColor.Brand" Appearance="BadgeAppearance.Outline" Content="Admin" />
-                        }
+                    @* only a few users are administrators, so the badge is next to the email rather than in a mostly empty
+                       column; on a phone the email makes room for it *@
+                    <TemplateColumn Title="Email">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span title="@context.Email" style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">@context.Email</span>
+                            @if (context.IsAdmin)
+                            {
+                                <FluentBadge Color="BadgeColor.Brand" Appearance="BadgeAppearance.Outline" Content="Administrator" Style="flex-shrink: 0;" />
+                            }
+                        </div>
                     </TemplateColumn>
                     <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                         @if (permissions.CanWrite(PermissionArea.Users) && (permissions.IsAdmin || !context.IsAdmin))
