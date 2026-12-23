@@ -16,7 +16,7 @@
             <FluentDataGrid @ref="@_grid" TGridItem="User" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(u => u.Uid!)" GridTemplateColumns="minmax(8rem, 1fr) max-content">
                 <ChildContent>
                     @* only a few users are administrators, so the badge is next to the email rather than in a mostly empty
-                       column; on a phone the email makes room for it *@
+                       column; on a phone the email wraps to make room for it *@
                     <TemplateColumn Title="Email">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <span title="@context.Email" style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">@context.Email</span>

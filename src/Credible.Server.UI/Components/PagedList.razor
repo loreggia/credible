@@ -3,7 +3,8 @@
    rendered, so it can be refreshed) and the empty state is shown instead. The paginator is shown only when there's more
    than one page. The grid scrolls sideways when it's narrower than its columns, e.g. on a phone or in the pane beside
    the folder tree: give columns with short values a max-content width and text columns a minimum, so that they don't
-   shrink below their content (a cell hides what doesn't fit). *@
+   shrink below their content (a cell hides what doesn't fit; on a phone or without a mouse its text wraps, see
+   Global.scss). *@
 
 <div style="position: relative; overflow-x: auto;" hidden="@IsEmpty">
     @ChildContent

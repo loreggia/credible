@@ -9,30 +9,33 @@
     <ChildContent>
         <FormError Error="@_error" />
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px" Width="100%">
-            <FluentDataGrid TGridItem="ClientKeyInfo" Items="@_keys.AsQueryable()" ItemKey="@(k => k.Id)" GridTemplateColumns="minmax(0, 1fr) auto auto auto">
-                <ChildContent>
-                    <TemplateColumn Title="Key ID">
-                        <CopyToClipboard Text="@context.Id" Monospace="true" Inline="true" />
-                    </TemplateColumn>
-                    <PropertyColumn Title="Algorithm" Property="@(k => k.Algorithm)" Sortable="false" />
-                    <TemplateColumn Title="Added">
-                        @if (context.AddedAt is { } addedAt)
-                        {
-                            <FluentText>@addedAt.ToLocalTime().ToString("g")</FluentText>
-                        }
-                        else
-                        {
-                            <EmptyValue />
-                        }
-                    </TemplateColumn>
-                    <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
-                        @if (_keys.Count > 1)
-                        {
-                            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="@($"Remove key {context.Id}")" OnClick="@(() => RemoveAsync(context))" />
-                        }
-                    </TemplateColumn>
-                </ChildContent>
-            </FluentDataGrid>
+            @* scrolls sideways when it's narrower than its columns, see PagedList *@
+            <div style="width: 100%; overflow-x: auto;">
+                <FluentDataGrid TGridItem="ClientKeyInfo" Items="@_keys.AsQueryable()" ItemKey="@(k => k.Id)" GridTemplateColumns="minmax(8rem, 1fr) max-content max-content max-content">
+                    <ChildContent>
+                        <TemplateColumn Title="Key ID">
+                            <CopyToClipboard Text="@context.Id" Monospace="true" Inline="true" />
+                        </TemplateColumn>
+                        <PropertyColumn Title="Algorithm" Property="@(k => k.Algorithm)" Sortable="false" />
+                        <TemplateColumn Title="Added">
+                            @if (context.AddedAt is { } addedAt)
+                            {
+                                <FluentText>@addedAt.ToLocalTime().ToString("g")</FluentText>
+                            }
+                            else
+                            {
+                                <EmptyValue />
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                            @if (_keys.Count > 1)
+                            {
+                                <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="@($"Remove key {context.Id}")" OnClick="@(() => RemoveAsync(context))" />
+                            }
+                        </TemplateColumn>
+                    </ChildContent>
+                </FluentDataGrid>
+            </div>
 
             <FluentText As="TextTag.H3" Size="TextSize.Size400" Weight="TextWeight.Semibold">Add a key</FluentText>
             <ClientKeyInput Key="@_newKey" />

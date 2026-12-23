@@ -112,6 +112,8 @@ release.
 - Admin UI: on a phone, lists scroll sideways instead of cutting off short values such as the secrets list's "Default"
   badge and file size, or a client's keys; the Audit list gives the date and type the width they need and the user and
   entity the rest. The descriptions of environments and roles make room for the row's actions.
+- Admin UI: on a phone or tablet, where there are no tooltips, the lists wrap long names, emails and descriptions instead
+  of cutting them off, and the columns of a client's keys and federated credentials no longer overlap.
 - Admin UI: in the light theme, the "Default" badge of the secrets list and the "Configuration file"
   and "Default" badges on the Settings page were white on white.
 - Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a
