@@ -117,6 +117,10 @@ public class HomeTest : UiTest
         await Assert.That(cards[^1]).IsEqualTo("getting-started");
         var item = component.Find("[data-testid='getting-started'] fluent-accordion-item");
         await Assert.That(item.HasAttribute("expanded")).IsFalse();
+        // the same style as the other cards' headings
+        var heading = component.FindComponents<FluentText>().Single(t => t.Markup.Contains("Getting started")).Instance;
+        await Assert.That(heading.Size).IsEqualTo(TextSize.Size500);
+        await Assert.That(heading.Weight).IsEqualTo(TextWeight.Semibold);
     }
 
     [Test]

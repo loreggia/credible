@@ -93,7 +93,7 @@ release.
   the soonest first, each linking to its secret, with the expiry as relative time ("Expired 2 days ago", the date in
   its tooltip) and "Show all" to search for the rest; with none it says that nothing needs attention. Getting started
   comes first while the server has no secret or no client, and is collapsed at the bottom once it has both
-  (`GET api/v1/Home/Setup`). The expiring values (`GET api/v1/Secrets/Expiring`) now include the secret's kind.
+  (`GET api/v1/Home/Setup`), with the same heading as the other cards. The expiring values (`GET api/v1/Secrets/Expiring`) now include the secret's kind.
 - Admin UI home page: the CLI example is a code block that scrolls sideways instead of wrapping the server's URL, with
   its copy button inside the block.
 

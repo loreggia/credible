@@ -123,9 +123,16 @@
         @* set up: the steps are there to look up, collapsed *@
         <FluentGridItem Xs="12">
             <FluentCard data-testid="getting-started">
-                <FluentAccordion Block="true" MarkerPosition="AccordionItemMarkerPosition.End">
-                    <FluentAccordionItem Header="Getting started">
-                        @GettingStartedSteps
+                @* the item's own inset is taken back, so its heading and steps line up with those of the other cards *@
+                <FluentAccordion Block="true" MarkerPosition="AccordionItemMarkerPosition.End" Style="margin-inline: calc(-1 * var(--spacingHorizontalM)); width: calc(100% + 2 * var(--spacingHorizontalM));">
+                    <FluentAccordionItem HeadingLevel="2">
+                        <HeaderTemplate>
+                            @* looks like the other cards' headings; the item itself is the heading for screen readers *@
+                            <FluentText As="TextTag.Span" Size="TextSize.Size500" Weight="TextWeight.Semibold" Style="font-family: var(--credibleFontFamilyDisplay);">Getting started</FluentText>
+                        </HeaderTemplate>
+                        <ChildContent>
+                            @GettingStartedSteps
+                        </ChildContent>
                     </FluentAccordionItem>
                 </FluentAccordion>
             </FluentCard>
