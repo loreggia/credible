@@ -45,6 +45,8 @@ release.
   and `SortOrder` is no longer part of creating, updating and listing environments: the list is in their order.
 - Admin UI: administrators are called that throughout: the Users list shows an "Administrator" badge next to the email
   instead of an "Admin" column, and the switch in the user panel says that it gives the built-in Admin role.
+- Admin UI: the bar between the folder tree and the secrets list is a thin line, which shows its handle when the mouse is
+  over it.
 - Admin UI: a changed setting in the home page's recent changes shows which one it is, and links to the settings.
 
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
