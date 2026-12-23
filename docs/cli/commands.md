@@ -191,7 +191,7 @@ With a [scope](./manifest#scope), they list the scope's folder and its subfolder
 
 ## `environment list`
 
-Writes the names of the [environments](../concepts/environments), one per line, in their sort order.
+Writes the names of the [environments](../concepts/environments), one per line, in the order of the Environments page.
 
 ## `transform`
 

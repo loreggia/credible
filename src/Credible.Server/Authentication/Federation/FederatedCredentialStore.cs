@@ -83,14 +83,16 @@ public sealed class FederatedCredentialStore : IFederatedCredentialStore
                 Type = AuditType.Login.ToString("G"),
                 Date = usedAt,
                 UserId = clientId,
-                Table = "FederatedCredential",
-                PrimaryKey = JsonSerializer.Serialize(new Dictionary<string, object?> { ["Id"] = credential.Id }),
+                Table = AuditModel.GetTable<FederatedCredentialEntity>(_dbContext.Model),
+                PrimaryKey = JsonSerializer.Serialize(
+                    new Dictionary<string, object?> { [nameof(credential.Id)] = credential.Id }
+                ),
                 NewValues = JsonSerializer.Serialize(
                     new Dictionary<string, object?>
                     {
-                        ["Name"] = credential.Name,
-                        ["Issuer"] = credential.Issuer,
-                        ["Subject"] = subject,
+                        [nameof(credential.Name)] = credential.Name,
+                        [nameof(credential.Issuer)] = credential.Issuer,
+                        [nameof(credential.Subject)] = subject,
                     }
                 ),
             }

@@ -71,5 +71,6 @@ public class SecretValueEntity : Entity, ISecretValueData
     /// changes.
     /// </summary>
     [ExcludeFromAudit]
+    [HideInAudit]
     public SecretExpiryNotice ExpiryNotice { get; set; }
 }

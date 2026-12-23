@@ -16,6 +16,7 @@ public class EnvironmentEntity : Entity
     /// <summary>
     /// The upper-case <see cref="Name"/>, which is unique: names are unique ignoring case on every database provider.
     /// </summary>
+    [HideInAudit]
     [MaxLength(EnvironmentNames.MaxLength)]
     public string NormalizedName { get; set; } = null!;
 
@@ -26,6 +27,9 @@ public class EnvironmentEntity : Entity
 
     public List<SecretValueVersionEntity> SecretValueVersions { get; set; } = [];
 
+    /// <summary>
+    /// Where the environment is listed: lower comes first, ties are sorted by name.
+    /// </summary>
     public int SortOrder { get; set; }
 
     public static string Normalize(string name) => name.ToUpperInvariant();

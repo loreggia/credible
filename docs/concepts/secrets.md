@@ -35,5 +35,6 @@ values like revoked ones.
 
 Once a day the server mails the folder's writers (or `Credible:Secrets:ExpiryNotificationRecipients`) when a value
 starts to expire soon and when it has expired, once each; changing the expiry starts over. The admin UI shows the
-expiry in the folder view, can list only the values that expire soon, and the home page lists them across the folders
-you can read under Needs attention. To find them from a pipeline, [search](./search) for `is:expiring`.
+expiry of the chosen environment's value in the folder view, with a warning icon when another environment's value
+expires soon or has expired (its tooltip names the environment), can list only the values that expire soon, and the
+home page lists them across the folders you can read under Needs attention. To find them from a pipeline, [search](./search) for `is:expiring`.

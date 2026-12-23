@@ -627,8 +627,8 @@ public class CommandTests
     [Test]
     public async Task EnvironmentList_WritesNamesInTheServersOrder()
     {
-        _host.Api.Environments.Add(new EnvironmentListItem(Guid.NewGuid(), "staging", null, 1));
-        _host.Api.Environments.Add(new EnvironmentListItem(Guid.NewGuid(), "production", null, 2));
+        _host.Api.Environments.Add(new EnvironmentListItem(Guid.NewGuid(), "staging", null));
+        _host.Api.Environments.Add(new EnvironmentListItem(Guid.NewGuid(), "production", null));
 
         var exitCode = await _host.RunAsync("env", "ls");
 

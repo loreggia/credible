@@ -16,6 +16,9 @@ namespace Credible.Shared.Models.Folders;
 /// <param name="IsRevoked">Whether the secret's value for the environment of the request is revoked.</param>
 /// <param name="Expiry">When the secret's value for the environment of the request expires, or null if it
 /// doesn't.</param>
+/// <param name="OtherExpiry">The soonest expiry of the secret's other values that other environments use (their
+/// overrides, and the default when the environment of the request has an override), leaving out revoked ones; null if
+/// none of them expires.</param>
 public sealed record FolderItem(
     Guid Uid,
     string Name,
@@ -24,5 +27,6 @@ public sealed record FolderItem(
     SecretFileInfo? File = null,
     int? Version = null,
     bool IsRevoked = false,
-    SecretExpiry? Expiry = null
+    SecretExpiry? Expiry = null,
+    EnvironmentExpiry? OtherExpiry = null
 );

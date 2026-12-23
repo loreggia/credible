@@ -47,7 +47,7 @@ public class GlobalSearchTest : FeatureTest<GlobalSearch.Handler>
         _production = (
             await ServiceProvider
                 .GetRequiredService<CreateEnvironment.Handler>()
-                .HandleAsync(new CreateEnvironmentRequest("production", null, 1))
+                .HandleAsync(new CreateEnvironmentRequest("production", null))
         ).Uid;
 
         var createFolder = ServiceProvider.GetRequiredService<CreateFolder.Handler>();

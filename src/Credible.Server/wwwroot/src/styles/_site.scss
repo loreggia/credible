@@ -254,12 +254,67 @@ kbd {
     color: transparent;
 }
 
-.checkbox label,
-.form-check-input {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacingHorizontalS);
-    accent-color: var(--colorCompoundBrandBackground);
+// a checkbox in its label, as a Fluent UI checkbox
+.checkbox {
+    label {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacingHorizontalS);
+        font-weight: var(--fontWeightRegular);
+        cursor: pointer;
+    }
+
+    input {
+        appearance: none;
+        flex-shrink: 0;
+        display: grid;
+        place-content: center;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border: var(--strokeWidthThin) solid var(--colorNeutralStrokeAccessible);
+        border-radius: var(--borderRadiusSmall);
+        cursor: inherit;
+
+        &:hover {
+            border-color: var(--colorNeutralStrokeAccessibleHover);
+        }
+
+        &:focus-visible {
+            outline: var(--strokeWidthThick) solid var(--colorStrokeFocus2);
+            outline-offset: 2px;
+        }
+
+        &:checked {
+            border-color: var(--colorCompoundBrandBackground);
+            background-color: var(--colorCompoundBrandBackground);
+
+            &:hover {
+                border-color: var(--colorCompoundBrandBackgroundHover);
+                background-color: var(--colorCompoundBrandBackgroundHover);
+            }
+
+            // the check mark: two sides of a rotated box
+            &::before {
+                content: "";
+                width: 4px;
+                height: 8px;
+                margin-top: -2px;
+                border: solid var(--colorNeutralForegroundInverted);
+                border-width: 0 1.5px 1.5px 0;
+                transform: rotate(45deg);
+            }
+        }
+
+        // high contrast themes replace the colors, so the browser draws it
+        @media (forced-colors: active) {
+            appearance: auto;
+
+            &::before {
+                display: none;
+            }
+        }
+    }
 }
 
 .input-group {

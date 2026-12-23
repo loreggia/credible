@@ -44,6 +44,23 @@ public class EnvironmentsController : ApiController
         return await handler.HandleAsync(request, cancellationToken);
     }
 
+    [HttpPost("{uid:guid}/Move")]
+    [Authorize(ServerGlobals.Policies.AdminScope)]
+    public async Task MoveAsync(
+        [FromRoute] Guid uid,
+        [FromBody] MoveEnvironmentRequest request,
+        [FromServices] MoveEnvironment.Handler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        if (uid != request.Uid)
+        {
+            throw ApiException.BadRequest();
+        }
+
+        await handler.HandleAsync(request, cancellationToken);
+    }
+
     [HttpPut("{uid:guid}")]
     [Authorize(ServerGlobals.Policies.AdminScope)]
     public async Task UpdateAsync(

@@ -24,6 +24,10 @@ updates:
     schedule:
       interval: "weekly"
     target-branch: "main"
+    ignore:
+      # jquery-validation-unobtrusive 4.0.0 (the latest) needs jQuery 3: it calls functions that jQuery 4 removed
+      - dependency-name: "jquery"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         patterns: ["*"]

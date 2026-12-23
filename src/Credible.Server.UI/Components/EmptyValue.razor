@@ -1,0 +1,25 @@
+@* A missing value in a list's cell, e.g. a secret without a version or a client without federated credentials: muted,
+   so it reads as an absence rather than a value. Columns of statuses and flags stay empty instead, when nothing applies.
+   A dash is announced as "None" by screen readers. *@
+@if (Text == null)
+{
+    <FluentText Style="@MutedStyle" role="img" aria-label="None" data-empty="" @attributes="@AdditionalAttributes">–</FluentText>
+}
+else
+{
+    <FluentText Style="@MutedStyle" data-empty="" @attributes="@AdditionalAttributes">@Text</FluentText>
+}
+
+@code
+{
+    private const string MutedStyle = "color: var(--colorNeutralForeground3);";
+
+    /// <summary>
+    /// The words to show instead of a dash, when they say more, e.g. "No value" for a secret without one.
+    /// </summary>
+    [Parameter]
+    public string? Text { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

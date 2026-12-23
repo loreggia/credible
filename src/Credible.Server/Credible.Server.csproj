@@ -25,6 +25,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Credible.Server.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="data/**" />
   </ItemGroup>
 

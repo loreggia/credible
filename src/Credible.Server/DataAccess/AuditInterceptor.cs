@@ -4,7 +4,9 @@ using Credible.Server.Authorization;
 using Credible.Server.DataAccess.Entities;
 using Credible.Shared.Models.Audit;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using OpenIddict.Abstractions;
 using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Credible.Server.DataAccess;
@@ -53,9 +55,7 @@ public class AuditInterceptor : SaveChangesInterceptor
                 e.Entity is not AuditEntity
                 && e.State is not (EntityState.Detached or EntityState.Unchanged)
                 && !Attribute.IsDefined(e.Entity.GetType(), typeof(ExcludeFromAuditAttribute))
-                // a used client assertion is recorded on every client login, only to refuse replays
-                && e.Entity
-                    is not OpenIddictEntityFrameworkCoreToken { Type: ClientKeyAuthentication.UsedAssertionTokenType }
+                && !IsSignInRecord(e)
             )
             .ToList();
 
@@ -87,7 +87,7 @@ public class AuditInterceptor : SaveChangesInterceptor
                 // value), changed rows with the values that changed
                 if (
                     type is AuditType.Create or AuditType.Delete
-                    || !Equals(property.OriginalValue, property.CurrentValue)
+                    || !property.Metadata.GetValueComparer().Equals(property.OriginalValue, property.CurrentValue)
                 )
                 {
                     var isRedacted = AuditRedaction.IsRedacted(property.Metadata);
@@ -110,6 +110,12 @@ public class AuditInterceptor : SaveChangesInterceptor
                 }
             }
 
+            // e.g. a client's row that's saved unchanged on startup: only its concurrency token is new
+            if (type == AuditType.Update && affectedColumns.All(c => entry.Property(c).Metadata.IsConcurrencyToken))
+            {
+                continue;
+            }
+
             var auditEntity = new AuditEntity
             {
                 Id = 0,
@@ -125,4 +131,25 @@ public class AuditInterceptor : SaveChangesInterceptor
             yield return auditEntity;
         }
     }
+
+    /// <summary>
+    /// Whether a row is one of the records of OpenIddict's sign-ins, which aren't changes of the server's data: its
+    /// ad-hoc authorizations and its tokens are created and redeemed on every sign-in, token request and refresh (and a
+    /// used client assertion only to refuse replays). Revoking one is still recorded.
+    /// </summary>
+    /// <param name="entry">The changed row.</param>
+    private static bool IsSignInRecord(EntityEntry entry) =>
+        entry.Entity switch
+        {
+            OpenIddictEntityFrameworkCoreAuthorization authorization => authorization.Type
+                == OpenIddictConstants.AuthorizationTypes.AdHoc
+                && !IsRevocation(entry, authorization.Status),
+            OpenIddictEntityFrameworkCoreToken token => !IsRevocation(entry, token.Status),
+            _ => false,
+        };
+
+    private static bool IsRevocation(EntityEntry entry, string? status) =>
+        entry.State == EntityState.Modified
+        && status == OpenIddictConstants.Statuses.Revoked
+        && entry.Property(nameof(OpenIddictEntityFrameworkCoreToken.Status)).IsModified;
 }

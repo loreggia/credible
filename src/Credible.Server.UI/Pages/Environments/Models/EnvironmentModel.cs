@@ -15,8 +15,6 @@ public class EnvironmentModel
     [RegularExpression("^[A-Za-z0-9][A-Za-z0-9._-]*$", ErrorMessage = EnvironmentNames.Rule)]
     public string? Name { get; set; }
 
-    public int SortOrder { get; set; }
-
     /// <summary>
     /// The environment's uid, or null for a new one.
     /// </summary>
@@ -28,6 +26,5 @@ public class EnvironmentModel
             Uid = item.Uid,
             Name = item.Name,
             Description = item.Description,
-            SortOrder = item.SortOrder,
         };
 }

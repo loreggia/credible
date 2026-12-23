@@ -5,6 +5,7 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Permissions;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 
 namespace Credible.Server.Features.Environments;
 
@@ -38,12 +39,14 @@ public static class CreateEnvironment
 
             await UpdateEnvironment.EnsureNameIsFreeAsync(_dbContext, request.Name, null, cancellationToken);
 
+            var lastSortOrder = await _dbContext.Environments.MaxAsync(e => (int?)e.SortOrder, cancellationToken) ?? -1;
+
             var entity = new EnvironmentEntity
             {
                 Name = request.Name,
                 NormalizedName = EnvironmentEntity.Normalize(request.Name),
                 Description = request.Description,
-                SortOrder = request.SortOrder,
+                SortOrder = lastSortOrder + 1,
             };
 
             await _dbContext.Environments.AddAsync(entity, cancellationToken);

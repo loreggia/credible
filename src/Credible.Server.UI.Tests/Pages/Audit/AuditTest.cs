@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Web;
+using AngleSharp.Dom;
 using Credible.Server.UI.Pages.Audit.Models;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Audit;
@@ -65,25 +66,55 @@ public class AuditTest : UiTest
     }
 
     [Test]
-    public async Task ShowsTheEntityName_WithTheTableInTheTooltip()
+    public async Task ShowsTheEntityAndItsName_WithTheTableInTheTooltip()
     {
         var component = await RenderPageAsync();
 
-        await Assert.That(component.Find("[title='OpenIddictAuthorizations']").TextContent).IsEqualTo("Authorization");
-        // an entry without a name shows its table
-        await Assert.That(component.Find("[title='Folder']").TextContent).IsEqualTo("Folder");
+        await Assert
+            .That(component.Find("[title='Setting · Credible:Email:Smtp:Host (Setting)']").TextContent)
+            .IsEqualTo("Setting · Credible:Email:Smtp:Host");
+        // an entry without a name shows the entity alone, or its table if it has none
+        await Assert
+            .That(component.Find("[title='Authorization (OpenIddictAuthorizations)']").TextContent)
+            .IsEqualTo("Authorization");
+        await Assert.That(component.Find("[title='Folder (Folder)']").TextContent).IsEqualTo("Folder");
     }
 
     [Test]
-    public async Task ExpandAndCollapseAll_AreBelowTheFilters_AndTheSearchBoxHasALabel()
+    public async Task OnlyEntriesWithDetails_CanBeExpanded()
+    {
+        var component = await RenderPageAsync();
+
+        await component.InvokeAsync(() => FindButton(component, "Expand all").Click());
+
+        // only the setting has fields
+        var details = component.FindAll("[data-testid='audit-fields']");
+        await Assert.That(details.Count).IsEqualTo(1);
+        await Assert.That(details[0].TextContent).Contains("smtp.example.com");
+    }
+
+    [Test]
+    public async Task SearchComesFirst_ThenTheFilters_ThenExpandAndCollapseAll()
     {
         var component = await RenderPageAsync();
 
         var search = component.Find("[aria-label='Search']");
-        var expand = FindByLabel(component, "Expand all");
-        await Assert
-            .That(search.CompareDocumentPosition(expand) & AngleSharp.Dom.DocumentPositions.Following)
-            .IsNotEqualTo((AngleSharp.Dom.DocumentPositions)0);
+        IElement[] inOrder =
+        [
+            search,
+            component.Find("[data-testid='filter-from']"),
+            component.Find("[data-testid='filter-entity']"),
+            FindButton(component, "Expand all"),
+            FindButton(component, "Collapse all"),
+        ];
+        foreach (var (first, second) in inOrder.Zip(inOrder.Skip(1)))
+        {
+            await Assert
+                .That(first.CompareDocumentPosition(second).HasFlag(DocumentPositions.Following))
+                .IsTrue()
+                .Because($"{first.OuterHtml} comes before {second.OuterHtml}");
+        }
+
         // like the filters, so that it lines up with them
         await Assert.That(search.Closest("fluent-field")!.QuerySelector("label")?.TextContent).IsEqualTo("Search");
     }
@@ -150,15 +181,15 @@ public class AuditTest : UiTest
     public async Task ClearFilters_SendsNoFilters()
     {
         var component = await RenderPageAsync();
-        await Assert.That(component.FindAll("[aria-label='Clear filters']")).IsEmpty();
+        await Assert.That(component.Markup).DoesNotContain("Clear filters");
 
         await component.InvokeAsync(() => Select(component, "Type").Instance.ValueChanged.InvokeAsync("Delete"));
-        await FindByLabel(component, "Clear filters").ClickAsync(new());
+        await FindButton(component, "Clear filters").ClickAsync(new());
 
         var query = LastListQuery();
         await Assert.That(query["Type"]).IsEmpty();
         await Assert.That(Select(component, "Type").Instance.Value).IsEqualTo("");
-        await Assert.That(component.FindAll("[aria-label='Clear filters']")).IsEmpty();
+        await Assert.That(component.Markup).DoesNotContain("Clear filters");
     }
 
     [Test]
@@ -177,6 +208,9 @@ public class AuditTest : UiTest
         await Assert.That(component.FindAll("[data-testid='date-range-error']")).Count().IsEqualTo(1);
         await Assert.That(_handler.ListRequests.Count).IsEqualTo(count);
     }
+
+    private static IElement FindButton(IRenderedComponent<AuditPage> component, string text) =>
+        component.FindAll("fluent-button").Single(b => b.TextContent.Trim() == text);
 
     private sealed class AuditHandler : HttpMessageHandler
     {
@@ -208,24 +242,21 @@ public class AuditTest : UiTest
                             "user-1",
                             "OpenIddictAuthorizations",
                             null,
-                            null,
-                            null,
-                            null,
+                            [],
                             "alice@example.com",
                             "Authorization"
                         ),
-                        new AuditListItem(Date, "Delete", DeletedUserId, "Folder", null, null, null, null),
+                        new AuditListItem(Date, "Delete", DeletedUserId, "Folder", null, []),
                         new AuditListItem(
                             Date,
                             "Update",
                             "Unknown",
                             "Setting",
-                            null,
-                            null,
-                            null,
-                            null,
+                            "6",
+                            [new AuditField("Value", "smtp.example.com", "localhost", Changed: true)],
                             "System",
-                            "Setting"
+                            "Setting",
+                            "Credible:Email:Smtp:Host"
                         ),
                     ]
                 )

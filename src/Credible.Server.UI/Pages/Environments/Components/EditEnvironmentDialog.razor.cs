@@ -39,17 +39,12 @@ public partial class EditEnvironmentDialog
             using var response = Environment.Uid is { } uid
                 ? await HttpClient.PutAsJsonAsync(
                     $"Environments/{uid}",
-                    new UpdateEnvironmentRequest(
-                        uid,
-                        Environment.Name!,
-                        Environment.Description,
-                        Environment.SortOrder
-                    ),
+                    new UpdateEnvironmentRequest(uid, Environment.Name!, Environment.Description),
                     GeneratedJsonContext.Default.UpdateEnvironmentRequest
                 )
                 : await HttpClient.PostAsJsonAsync(
                     "Environments",
-                    new CreateEnvironmentRequest(Environment.Name!, Environment.Description, Environment.SortOrder),
+                    new CreateEnvironmentRequest(Environment.Name!, Environment.Description),
                     GeneratedJsonContext.Default.CreateEnvironmentRequest
                 );
 

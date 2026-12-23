@@ -1,4 +1,5 @@
 using System.Net;
+using Bunit.TestDoubles;
 using Credible.Server.UI.Utilities;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
@@ -14,6 +15,8 @@ public class SecretsPageTest : UiTest
 {
     private static readonly Guid ParentUid = Guid.NewGuid();
     private static readonly Guid ChildUid = Guid.NewGuid();
+
+    private BunitNavigationManager Navigation => Context.Services.GetRequiredService<BunitNavigationManager>();
 
     public SecretsPageTest()
     {
@@ -34,6 +37,30 @@ public class SecretsPageTest : UiTest
         await Assert.That(component.Find("[data-testid='folder-name']").TextContent.Trim()).IsEqualTo("Child");
         await Assert.That(component.Find("[data-parent]").TextContent.Trim()).IsEqualTo("Parent");
         await Assert.That(component.Markup).Contains("Create secret");
+    }
+
+    [Test]
+    public async Task SelectingAFolder_AddsItToTheUrl_AsANewHistoryEntry()
+    {
+        Navigation.NavigateTo($"/secrets?item={Guid.NewGuid()}&type=Value");
+        var component = Render<SecretsPage>();
+        await component.WaitForElementAsync("[data-folder='Child']");
+
+        await component.Find("[data-folder='Child']").ClickAsync(new MouseEventArgs());
+
+        await Assert.That(Navigation.Uri).IsEqualTo($"http://localhost/secrets?folder={ChildUid}");
+        await Assert.That(Navigation.History.First().Options.ReplaceHistoryEntry).IsFalse();
+    }
+
+    [Test]
+    public async Task TheFolderInTheUrl_IsSelected()
+    {
+        Navigation.NavigateTo($"/secrets?folder={ChildUid}");
+
+        var component = Render<SecretsPage>();
+
+        await component.WaitForElementAsync("[data-testid='folder-breadcrumb']");
+        await Assert.That(component.Find("[data-testid='folder-name']").TextContent.Trim()).IsEqualTo("Child");
     }
 
     [Test]

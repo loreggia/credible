@@ -60,7 +60,7 @@ public static class UpdateUser
             {
                 if (!_permissionService.IsAdmin)
                 {
-                    throw ApiException.Forbidden("Only administrators can change the administrator role.");
+                    throw ApiException.Forbidden("Only administrators can change who is an administrator.");
                 }
 
                 if (!request.IsAdmin)

@@ -13,7 +13,7 @@
 
     <PagedList Pagination="@_pagination" IsLoading="@_isLoading">
         <ChildContent>
-            <FluentDataGrid @ref="@_grid" TGridItem="UserGroup" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(g => g.Uid!)" GridTemplateColumns="1fr auto">
+            <FluentDataGrid @ref="@_grid" TGridItem="UserGroup" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(g => g.Uid!)" GridTemplateColumns="minmax(8rem, 1fr) max-content">
                 <ChildContent>
                     <PropertyColumn Title="Name" Property="@(g => g.Name)" Sortable="false" />
                     <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">

@@ -100,6 +100,7 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(CreateEnvironmentRequest))]
 [JsonSerializable(typeof(CreateEnvironmentResponse))]
 [JsonSerializable(typeof(UpdateEnvironmentRequest))]
+[JsonSerializable(typeof(MoveEnvironmentRequest))]
 [JsonSerializable(typeof(ListResponse<RoleListItem>))]
 [JsonSerializable(typeof(RoleDetailResponse))]
 [JsonSerializable(typeof(CreateRoleRequest))]

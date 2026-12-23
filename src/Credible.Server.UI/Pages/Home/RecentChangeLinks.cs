@@ -21,9 +21,9 @@ public static class RecentChangeLinks
     {
         var verb = change.Type switch
         {
-            "Create" => "Created",
-            "Update" => "Updated",
-            "Delete" => "Deleted",
+            nameof(AuditType.Create) => "Created",
+            nameof(AuditType.Update) => "Updated",
+            nameof(AuditType.Delete) => "Deleted",
             _ => change.Type,
         };
         var kind = KindName(change);
@@ -58,7 +58,7 @@ public static class RecentChangeLinks
             RecentChangeKind.User => Search("/users", change.Name),
             RecentChangeKind.UserGroup => Search("/usergroups", change.Name),
             RecentChangeKind.Role => Search("/roles", change.Name),
-            RecentChangeKind.Other when change.Table == "Setting" => "/settings",
+            RecentChangeKind.Setting => "/settings",
             _ => null,
         };
     }

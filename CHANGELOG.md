@@ -13,16 +13,41 @@ release.
 
 ### Added
 
-- Admin UI: the Audit page has filters next to the search, for a date range, the type of change, the user or client
+- Admin UI: the secrets list flags a secret whose value for another environment expires soon or has expired with a
+  warning icon in its Status column, naming the environment in its tooltip; the folder items of the API carry it as
+  `otherExpiry`.
+- Admin UI: the Secrets page keeps the selected folder and the open secret or transform in its address, so a reload
+  and a copied link show the same place, and the back button goes to the previous folder (closing an open editor).
+- Admin UI: the Audit page has filters after the search box, for a date range, the type of change, the user or client
   and the entity. The audit API (`GET api/v1/Audit`) takes them as the query parameters `From`, `To` (excluded),
   `Type`, `User` and `Entity`, and `GET api/v1/Audit/Users` lists the users and clients that have entries.
 
 ### Changed
 
+- The audit log no longer records sign-ins as changes: OpenIddict's ad-hoc authorizations and its tokens, created and
+  redeemed on every sign-in, token request and refresh, are left out (revoking one is still recorded), as are updates
+  that change only a row's concurrency token, such as the clients saved unchanged on startup. Federated logins are
+  still recorded as `Login`.
 - Admin UI: the Audit page shows the changed entity by name ("User", "Client", "Authorization", …) instead of its
   database table, which is in the tooltip; the search finds entries by these names too. Changes made by the server
   itself (on startup, by background jobs) show "System" as their user instead of "Unknown", and the Date column is
   wide enough for its date.
+- Admin UI: the Audit page names what an entry changed next to its entity ("Client · Build pipeline", a secret's value by
+  its path and environment, a permission by its folder and whom it's granted to), and an expanded entry lists its values
+  as fields with readable names instead of raw JSON: the old and new value of each changed one, what they refer to
+  (folders, environments, roles, users, …) by name, dates in the browser's time zone, and hidden values (e.g. a
+  password) as "Hidden". Values that say nothing to a reader, such as concurrency tokens, are left out. The row's key can
+  still be copied; a created row shows its real key while it exists, where the log recorded a temporary one. In the
+  audit API (`GET api/v1/Audit`) an entry's `Key`, `Fields` and `Name` replace `PrimaryKey`, `AffectedColumns`,
+  `OldValues` and `NewValues`.
+- Environments are ordered with "Move up" and "Move down" in their "More actions" menu instead of a sort order number,
+  and a new environment comes last. In the API, `POST api/v1/Environments/{uid}/Move` moves one by an `Offset` of places,
+  and `SortOrder` is no longer part of creating, updating and listing environments: the list is in their order.
+- Admin UI: administrators are called that throughout: the Users list shows an "Administrator" badge next to the email
+  instead of an "Admin" column, and the switch in the user panel says that it gives the built-in Admin role.
+- Admin UI: the bar between the folder tree and the secrets list is a thin line, which shows its handle when the mouse is
+  over it.
+- Admin UI: a changed setting in the home page's recent changes shows which one it is, and links to the settings.
 
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
@@ -38,8 +63,10 @@ release.
 - Admin UI: the built-in Admin role shows a "Built-in" badge explaining why it can't be edited or deleted, and the
   secrets list's environment picker has a visible label.
 - Admin UI: badges follow one rule: tinted for a status (Revoked, Expired, Expiring, Current, Reset on save),
-  outlined for where a value comes from or a neutral attribute (Default, Override, Set by environment, Admin,
-  Built-in).
+  outlined for where a value comes from or a neutral attribute (Default, Override, Set by environment, Administrator,
+  Built-in). A missing value isn't a badge: a secret without one says "No value" in muted text, and the lists show a
+  muted dash for other missing values (a version, a description, a client without federated credentials), where they
+  showed a hyphen or nothing.
 - Admin UI: every create and edit form (secrets, transforms, folders, clients and their keys and federated
   credentials, users, user groups, roles, environments) opens in a side panel of the same width, with Cancel and the
   primary button at the bottom right; centred dialogs are only for confirmations and notifications. Before, some
@@ -53,10 +80,12 @@ release.
   a hint to pick a folder replaces the disabled toolbar until one is selected, and the selected folder's path is shown
   above its list, with its parent folders as links. On a phone, the folder tree is shown above the list instead of
   beside it, the header's search box becomes a button that opens it over the header, so the page no longer runs past
-  the screen's edge (the Audit list scrolls sideways instead of cutting off its columns), and a list's filters and search box share the lines they wrap to evenly. In the folder tree, a
+  the screen's edge (the Audit list scrolls sideways instead of cutting off its columns), and a list's filters keep at
+  least their own width when they wrap, with the search box filling the rest of its line. In the folder tree, a
   folder's edit button is shown on hover or selection, like its drag handle.
-- Admin UI: the Clients list gives the name the width and shows the start of the client ID (the whole ID is its
-  tooltip and is still copied); the Users and User Groups lists no longer show the ID column.
+- Admin UI: the Clients list gives the name the width it needs and the client ID what's left, ending the ID in an
+  ellipsis only when it doesn't fit (the whole ID is its tooltip and is still copied); the Users and User Groups lists
+  no longer show the ID column.
 - Admin UI home page: Recent changes names what was changed (a secret's path, a client's name, ...) with what happened
   ("Updated secret"), and links to it where it still exists, instead of rows like "Update · Folder". A secret and its
   value, or a folder and its creator's permission, saved together are one change, and on a phone who and when go below the name. The data comes from the new
@@ -66,13 +95,26 @@ release.
   the soonest first, each linking to its secret, with the expiry as relative time ("Expired 2 days ago", the date in
   its tooltip) and "Show all" to search for the rest; with none it says that nothing needs attention. Getting started
   comes first while the server has no secret or no client, and is collapsed at the bottom once it has both
-  (`GET api/v1/Home/Setup`). The expiring values (`GET api/v1/Secrets/Expiring`) now include the secret's kind.
+  (`GET api/v1/Home/Setup`), with the same heading as the other cards. The expiring values (`GET api/v1/Secrets/Expiring`) now include the secret's kind.
 - Admin UI home page: the CLI example is a code block that scrolls sideways instead of wrapping the server's URL, with
   its copy button inside the block.
 
 ### Fixed
 
-- Admin UI: in the light theme, the "Default" and "No value" badges of the secrets list and the "Configuration file"
+- The audit log no longer lists a federated credential's claim conditions as changed when only another of its values was,
+  and the home page's recent changes no longer load the content of the secrets they name.
+- The login page and the other account pages check their forms in the browser again, before sending them: the
+  validation script failed with jQuery 4, so the server uses jQuery 3.8, which that script supports.
+- The "Remember me" checkbox of the login page looks like the admin UI's checkboxes, in the light and dark theme.
+- Admin UI: the email provider is written "SMTP" on the Settings page, the Environments page shows `--environment` as
+  code, and the links within the home page's sentences are underlined.
+- Admin UI: a row's "More actions" menu still opens after the row changed its place in the list, e.g. after a rename.
+- Admin UI: on a phone, lists scroll sideways instead of cutting off short values such as the secrets list's "Default"
+  badge and file size, or a client's keys; the Audit list gives the date and type the width they need and the user and
+  entity the rest. The descriptions of environments and roles make room for the row's actions.
+- Admin UI: on a phone or tablet, where there are no tooltips, the lists wrap long names, emails and descriptions instead
+  of cutting them off, and the columns of a client's keys and federated credentials no longer overlap.
+- Admin UI: in the light theme, the "Default" badge of the secrets list and the "Configuration file"
   and "Default" badges on the Settings page were white on white.
 - Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a
   tooltip, instead of the UTC time without its zone.

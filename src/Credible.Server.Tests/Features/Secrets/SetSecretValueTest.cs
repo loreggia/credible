@@ -31,8 +31,8 @@ public class SetSecretValueTest : FeatureTest
         await base.InitializeAsync();
 
         var createEnvironment = ServiceProvider.GetRequiredService<CreateEnvironment.Handler>();
-        _production = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("production", null, 0))).Uid;
-        _staging = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null, 1))).Uid;
+        _production = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("production", null))).Uid;
+        _staging = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null))).Uid;
         _folderUid = (await ServiceProvider.CreateFolderAsync("Apps")).Uid;
     }
 

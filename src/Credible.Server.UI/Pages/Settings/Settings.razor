@@ -55,6 +55,7 @@
                                                 break;
                                             case RuntimeSettingType.Choice:
                                                 <FluentSelect TOption="string" TValue="string" AriaLabel="@setting.Name" Width="16rem" Items="@setting.Choices"
+                                                              OptionText="@(c => SettingUnits.Describe(setting.Type, c))"
                                                               Value="@model.Draft" ValueChanged="@(v => model.SetDraft(v))" Disabled="@setting.IsLocked" />
                                                 break;
                                             default:

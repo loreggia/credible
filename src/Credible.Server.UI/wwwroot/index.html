@@ -49,6 +49,10 @@
     </div>
 
     <script src="_content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js"></script>
+    <!-- An import rather than a src, so that the import map applies -->
+    <script type="module">
+      import "./js/FluentMenu.js";
+    </script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
   </body>
 </html>

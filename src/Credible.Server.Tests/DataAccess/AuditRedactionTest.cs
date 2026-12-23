@@ -6,6 +6,7 @@ using Credible.Server.Tests.Features;
 using Credible.Shared.Models.Secrets;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using OpenIddict.Abstractions;
 using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Credible.Server.Tests.DataAccess;
@@ -151,21 +152,76 @@ public class AuditRedactionTest : FeatureTest
     }
 
     [Test]
-    public async Task UsedClientAssertions_AreNotAudited_OtherTokensAre()
+    public async Task SignInRecords_AreNotAudited_TheirRevocationsAre()
     {
-        DbContext.Add(
+        var token = new OpenIddictEntityFrameworkCoreToken
+        {
+            Type = "refresh_token",
+            ReferenceId = "r",
+            Status = OpenIddictConstants.Statuses.Valid,
+        };
+        var authorization = new OpenIddictEntityFrameworkCoreAuthorization
+        {
+            Type = OpenIddictConstants.AuthorizationTypes.AdHoc,
+            Status = OpenIddictConstants.Statuses.Valid,
+        };
+        DbContext.AddRange(
+            token,
+            authorization,
             new OpenIddictEntityFrameworkCoreToken
             {
                 Type = ClientKeyAuthentication.UsedAssertionTokenType,
                 ReferenceId = "client_assertion:client:1",
             }
         );
-        DbContext.Add(new OpenIddictEntityFrameworkCoreToken { Type = "refresh_token", ReferenceId = "r" });
+        await DbContext.SaveChangesAsync();
+        // e.g. a redeemed token
+        token.RedemptionDate = DateTime.UtcNow;
+        await DbContext.SaveChangesAsync();
+        await Assert.That(await DbContext.Audit.CountAsync()).IsEqualTo(0);
+
+        token.Status = OpenIddictConstants.Statuses.Revoked;
+        authorization.Status = OpenIddictConstants.Statuses.Revoked;
         await DbContext.SaveChangesAsync();
 
-        var entries = await DbContext.Audit.Where(a => a.Table == "OpenIddictTokens").ToListAsync();
-        await Assert.That(entries).Count().IsEqualTo(1);
-        await Assert.That(entries[0].NewValues).Contains("refresh_token");
+        var entries = await DbContext.Audit.OrderBy(a => a.Table).ToListAsync();
+        await Assert
+            .That(entries.Select(e => (e.Table ?? "", e.Type)))
+            .IsEquivalentTo([("OpenIddictAuthorizations", "Update"), ("OpenIddictTokens", "Update")]);
+        await Assert.That(entries[0].NewValues).Contains(OpenIddictConstants.Statuses.Revoked);
+    }
+
+    [Test]
+    public async Task PermanentAuthorizations_AreAudited()
+    {
+        DbContext.Add(
+            new OpenIddictEntityFrameworkCoreAuthorization
+            {
+                Type = OpenIddictConstants.AuthorizationTypes.Permanent,
+                Status = OpenIddictConstants.Statuses.Valid,
+            }
+        );
+        await DbContext.SaveChangesAsync();
+
+        var entry = await DbContext.Audit.SingleAsync();
+        await Assert.That((entry.Table ?? "", entry.Type)).IsEqualTo(("OpenIddictAuthorizations", "Create"));
+    }
+
+    [Test]
+    public async Task Updates_OfOnlyTheConcurrencyToken_AreNotAudited()
+    {
+        var application = new OpenIddictEntityFrameworkCoreApplication { ClientId = "client" };
+        DbContext.Add(application);
+        await DbContext.SaveChangesAsync();
+
+        application.ConcurrencyToken = Guid.NewGuid().ToString();
+        await DbContext.SaveChangesAsync();
+        application.DisplayName = "Client";
+        application.ConcurrencyToken = Guid.NewGuid().ToString();
+        await DbContext.SaveChangesAsync();
+
+        var update = await DbContext.Audit.SingleAsync(a => a.Type == "Update");
+        await Assert.That(update.AffectedColumns).Contains("DisplayName");
     }
 
     private static JsonObject Values(string? json) => JsonNode.Parse(json!)!.AsObject();

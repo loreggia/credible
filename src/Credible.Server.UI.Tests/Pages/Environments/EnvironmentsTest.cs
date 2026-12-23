@@ -4,17 +4,28 @@ using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Permissions;
 using Microsoft.Extensions.DependencyInjection;
+using TUnit.Assertions.Enums;
 using EnvironmentsPage = Credible.Server.UI.Pages.Environments.Environments;
 
 namespace Credible.Server.UI.Tests.Pages.Environments;
 
 public class EnvironmentsTest : UiTest
 {
+    private static readonly Guid Staging = Guid.NewGuid();
+    private static readonly Guid Production = Guid.NewGuid();
+    private readonly ApiHandler _api = new();
+
     public EnvironmentsTest()
     {
-        Context.Services.AddSingleton(
-            new HttpClient(new ListHandler()) { BaseAddress = new Uri("https://server/api/v1/") }
-        );
+        Context.Services.AddSingleton(new HttpClient(_api) { BaseAddress = new Uri("https://server/api/v1/") });
+    }
+
+    [Test]
+    public async Task Subtitle_ShowsTheOptionAsCode()
+    {
+        var component = Render<EnvironmentsPage>();
+
+        await Assert.That(component.Find("[data-testid='page-subtitle'] code").TextContent).IsEqualTo("--environment");
     }
 
     [Test]
@@ -62,6 +73,54 @@ public class EnvironmentsTest : UiTest
     }
 
     [Test]
+    public async Task Move_SendsTheOffset_AndRefreshesTheList()
+    {
+        var component = Render<EnvironmentsPage>();
+        await component.WaitForElementAsync("[aria-label='More actions']");
+        var listCount = _api.ListCount;
+
+        await ClickMenuItemAsync(FindMenuItems(component, "Move down")[0]);
+        await ClickMenuItemAsync(FindMenuItems(component, "Move up")[1]);
+
+        await Assert
+            .That(_api.Moves)
+            .IsEquivalentTo([new MoveEnvironmentRequest(Staging, 1), new MoveEnvironmentRequest(Production, -1)]);
+        await Assert.That(_api.ListCount).IsEqualTo(listCount + 2);
+        // the list shows the result
+        await Assert.That(ToastMessages).IsEmpty();
+    }
+
+    [Test]
+    public async Task Move_ThatFails_ShowsAnError()
+    {
+        _api.MoveStatus = HttpStatusCode.NotFound;
+        var component = Render<EnvironmentsPage>();
+        await component.WaitForElementAsync("[aria-label='More actions']");
+
+        await ClickMenuItemAsync(FindMenuItems(component, "Move down")[0]);
+
+        await Assert.That(ToastMessages).Count().IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Move_IsDisabledAtTheEnds_AndWhileSearching()
+    {
+        var component = Render<EnvironmentsPage>();
+        await component.WaitForElementAsync("[aria-label='More actions']");
+
+        bool[] Disabled(string text) =>
+            FindMenuItems(component, text).Select(i => i.HasAttribute("disabled")).ToArray();
+
+        await Assert.That(Disabled("Move up")).IsEquivalentTo(new[] { true, false }, CollectionOrdering.Matching);
+        await Assert.That(Disabled("Move down")).IsEquivalentTo(new[] { false, true }, CollectionOrdering.Matching);
+
+        var search = component.FindComponent<GridToolbar>();
+        await component.InvokeAsync(() => search.Instance.SearchValueChanged.InvokeAsync("o"));
+
+        await Assert.That(Disabled("Move up").Concat(Disabled("Move down")).All(d => d)).IsTrue();
+    }
+
+    [Test]
     public async Task Selection_OffersTheDefaultAndEachEnvironment()
     {
         var component = Render<EnvironmentSelection>();
@@ -71,13 +130,31 @@ public class EnvironmentsTest : UiTest
         await Assert.That(component.Markup).Contains("staging");
     }
 
-    private sealed class ListHandler : HttpMessageHandler
+    private sealed class ApiHandler : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(
+        public List<MoveEnvironmentRequest> Moves { get; } = [];
+
+        public HttpStatusCode MoveStatus { get; set; } = HttpStatusCode.OK;
+
+        public int ListCount { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
-        ) =>
-            Task.FromResult(
+        )
+        {
+            if (request.RequestUri!.AbsolutePath.EndsWith("/Move"))
+            {
+                var move = await request.Content!.ReadFromJsonAsync(
+                    GeneratedJsonContext.Default.MoveEnvironmentRequest,
+                    cancellationToken
+                );
+                Moves.Add(move!);
+                return new HttpResponseMessage(MoveStatus);
+            }
+
+            ListCount++;
+            return (
                 request.RequestUri!.AbsolutePath == "/api/v1/Environments"
                     ? new HttpResponseMessage(HttpStatusCode.OK)
                     {
@@ -85,8 +162,8 @@ public class EnvironmentsTest : UiTest
                             new ListResponse<EnvironmentListItem>(
                                 2,
                                 [
-                                    new EnvironmentListItem(Guid.NewGuid(), "staging", null, 1),
-                                    new EnvironmentListItem(Guid.NewGuid(), "production", "Live", 2),
+                                    new EnvironmentListItem(Staging, "staging", null),
+                                    new EnvironmentListItem(Production, "production", "Live"),
                                 ]
                             ),
                             GeneratedJsonContext.Default.ListResponseEnvironmentListItem
@@ -94,5 +171,6 @@ public class EnvironmentsTest : UiTest
                     }
                     : new HttpResponseMessage(HttpStatusCode.NotFound)
             );
+        }
     }
 }

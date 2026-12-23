@@ -29,8 +29,8 @@ public class GetSecretFileTest : FeatureTest<GetSecretFile.Handler>
     public async Task GetFile_ResolvesTheEnvironmentsFile_ThenTheDefault()
     {
         var createEnvironment = ServiceProvider.GetRequiredService<CreateEnvironment.Handler>();
-        var production = await createEnvironment.HandleAsync(new CreateEnvironmentRequest("production", null, 0));
-        await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null, 0));
+        var production = await createEnvironment.HandleAsync(new CreateEnvironmentRequest("production", null));
+        await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null));
         var folder = await ServiceProvider.CreateFolderAsync("Folder");
         var created = await ServiceProvider
             .GetRequiredService<CreateSecret.Handler>()

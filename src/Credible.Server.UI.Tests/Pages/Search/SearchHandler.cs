@@ -60,7 +60,7 @@ internal sealed class SearchHandler : HttpMessageHandler
                     Content = JsonContent.Create(
                         new ListResponse<EnvironmentListItem>(
                             1,
-                            [new EnvironmentListItem(Guid.NewGuid(), "production", null, 1)]
+                            [new EnvironmentListItem(Guid.NewGuid(), "production", null)]
                         )
                     ),
                 }

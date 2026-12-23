@@ -11,19 +11,28 @@
         }
     </GridToolbar>
 
+    @* the name takes the width it needs first, and the client ID what's left: when that isn't all of it, the ID ends in an
+       ellipsis (the whole ID is its tooltip and is what's copied) *@
     <PagedList Pagination="@_pagination">
         <ChildContent>
-            <FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="minmax(10rem, 1fr) auto auto auto auto">
+            <FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="minmax(10rem, max-content) minmax(8rem, 1fr) max-content max-content max-content">
                 <ChildContent>
                     <PropertyColumn Title="Name" Property="@(c => c.Name)" Sortable="false" />
                     <TemplateColumn Title="Client ID">
-                        <CopyToClipboard Text="@context.Id" DisplayText="@ShortId(context.Id)" Monospace="true" Inline="true" />
+                        <CopyToClipboard Text="@context.Id" Monospace="true" Inline="true" />
                     </TemplateColumn>
                     <TemplateColumn Title="Keys">
                         <FluentText title="@string.Join(", ", context.Keys.Select(k => k.Id))">@KeysText(context)</FluentText>
                     </TemplateColumn>
                     <TemplateColumn Title="Federated">
-                        <FluentText>@(context.FederatedCredentialCount == 0 ? "-" : context.FederatedCredentialCount.ToString())</FluentText>
+                        @if (context.FederatedCredentialCount == 0)
+                        {
+                            <EmptyValue />
+                        }
+                        else
+                        {
+                            <FluentText>@context.FederatedCredentialCount</FluentText>
+                        }
                     </TemplateColumn>
                     <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                         @if (permissions.CanWrite(PermissionArea.Clients))

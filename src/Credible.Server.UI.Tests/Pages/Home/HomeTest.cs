@@ -4,6 +4,7 @@ using Credible.Shared.Models.Home;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.FluentUI.AspNetCore.Components;
 using HomePage = Credible.Server.UI.Pages.Home.Home;
 
 namespace Credible.Server.UI.Tests.Pages.Home;
@@ -116,6 +117,10 @@ public class HomeTest : UiTest
         await Assert.That(cards[^1]).IsEqualTo("getting-started");
         var item = component.Find("[data-testid='getting-started'] fluent-accordion-item");
         await Assert.That(item.HasAttribute("expanded")).IsFalse();
+        // the same style as the other cards' headings
+        var heading = component.FindComponents<FluentText>().Single(t => t.Markup.Contains("Getting started")).Instance;
+        await Assert.That(heading.Size).IsEqualTo(TextSize.Size500);
+        await Assert.That(heading.Weight).IsEqualTo(TextWeight.Semibold);
     }
 
     [Test]
@@ -172,6 +177,24 @@ public class HomeTest : UiTest
         await Assert
             .That(permission.QuerySelector("fluent-link, a")!.GetAttribute("href"))
             .IsEqualTo($"/secrets?folder={FolderUid}");
+    }
+
+    [Test]
+    public async Task LinksInSentences_AreInline_LinksOnTheirOwnArent()
+    {
+        var component = Render<HomePage>();
+        await component.WaitForElementAsync("tr[data-change]");
+
+        var links = component.FindComponents<FluentLink>();
+        await Assert
+            .That(links.Where(l => l.Instance.Inline).Select(l => l.Instance.Href!))
+            .IsEquivalentTo([
+                "/secrets",
+                "/clients",
+                "https://credible.lloreggia.ch/cli/installation",
+                "https://credible.lloreggia.ch/",
+            ]);
+        await Assert.That(links.Single(l => l.Instance.Href == "/audit").Instance.Inline).IsFalse();
     }
 
     [Test]

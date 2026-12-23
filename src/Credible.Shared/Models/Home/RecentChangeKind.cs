@@ -6,7 +6,7 @@ namespace Credible.Shared.Models.Home;
 public enum RecentChangeKind
 {
     /// <summary>
-    /// Something without a page of its own, e.g. a setting.
+    /// Something without a page of its own.
     /// </summary>
     Other = 0,
     Folder = 1,
@@ -26,4 +26,5 @@ public enum RecentChangeKind
     /// A permission on a folder.
     /// </summary>
     Permission = 9,
+    Setting = 10,
 }

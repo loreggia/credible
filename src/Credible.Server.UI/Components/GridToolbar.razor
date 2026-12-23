@@ -1,18 +1,23 @@
 @* The toolbar above a data grid: actions at the start, filters and a search box at the end. When it's too narrow, the
    end group wraps to its own line, still at the end, and then its items wrap too. On a phone, the end group takes the
-   whole line and its items share it evenly, see GridToolbar.razor.scss. *@
+   whole line, the filters keep at least their own width and the search box fills the rest, see
+   GridToolbar.razor.scss.
+   With SearchFirst it's a filter bar: the search box, then the filters, all from the start. *@
 <div class="grid-toolbar">
     <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12px" VerticalGap="8px" Wrap="true" Margin="@Margin.Bottom2">
         @ChildContent
         <FluentStack VerticalAlignment="VerticalAlignment.Center"
-                     HorizontalAlignment="HorizontalAlignment.End"
+                     HorizontalAlignment="@(SearchFirst ? HorizontalAlignment.Start : HorizontalAlignment.End)"
                      HorizontalGap="12px"
                      VerticalGap="8px"
                      Wrap="true"
-                     Width="auto"
-                     Class="grid-toolbar-end"
-                     Style="margin-inline-start: auto;">
-            @Filters
+                     Width="@(SearchFirst ? "100%" : "auto")"
+                     Class="@(SearchFirst ? "grid-toolbar-group grid-toolbar-search-first" : "grid-toolbar-group")"
+                     Style="@(SearchFirst ? null : "margin-inline-start: auto;")">
+            @if (!SearchFirst)
+            {
+                @Filters
+            }
             @if (SearchValueChanged.HasDelegate)
             {
                 <FluentTextInput Value="@SearchValue"
@@ -21,11 +26,16 @@
                                  ImmediateDelay="500"
                                  Label="@SearchLabel"
                                  Placeholder="Search"
+                                 Class="grid-toolbar-search"
                                  AriaLabel="Search">
                     <StartTemplate>
                         <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />
                     </StartTemplate>
                 </FluentTextInput>
+            }
+            @if (SearchFirst)
+            {
+                @Filters
             }
         </FluentStack>
     </FluentStack>
@@ -40,7 +50,7 @@
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
-    /// The filters, shown at the end before the search box.
+    /// The filters, shown at the end before the search box, or after it with <see cref="SearchFirst"/>.
     /// </summary>
     [Parameter]
     public RenderFragment? Filters { get; set; }
@@ -51,6 +61,12 @@
     /// </summary>
     [Parameter]
     public string? SearchLabel { get; set; }
+
+    /// <summary>
+    /// Whether the search box and then the filters begin at the start: for a page with several filters and no actions.
+    /// </summary>
+    [Parameter]
+    public bool SearchFirst { get; set; }
 
     [Parameter]
     public string? SearchValue { get; set; }

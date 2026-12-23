@@ -74,6 +74,42 @@ h1:focus-visible {
     height: 100%;
 }
 
+// A list cuts off text that doesn't fit its column, and shows it in a tooltip. On a phone the columns are narrow, and
+// without a mouse there are no tooltips, so there the text wraps instead. Columns with a max-content width still get
+// their one line, and an ID with a copy button (CopyToClipboard) is cut off, since it's copied rather than read.
+@media (max-width: 767.98px), (hover: none) {
+    .fluent-data-grid .fluent-data-grid-row > td:not([col-select="true"], [cell-type="rowdetails"]) {
+        // the row's height is an inline style of each cell; the cells are as high as the highest one, so that their
+        // borders are one line
+        height: auto !important;
+        min-height: 32px;
+        box-sizing: border-box;
+        align-self: stretch;
+        padding-block: var(--spacingVerticalXS);
+        white-space: normal;
+        overflow-wrap: anywhere;
+
+        // the actions' buttons are as high as a row
+        &[col-justify="end"] {
+            padding-block: 0;
+        }
+
+        // a text that can be long, e.g. a description: the edit panel has all of it
+        .clamp-lines {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 4;
+            overflow: hidden;
+        }
+    }
+
+    // a grid in a side panel with more columns than fit on a phone: it scrolls sideways, so its text columns keep a
+    // readable width
+    .fluent-data-grid.wide-grid {
+        min-width: 42rem;
+    }
+}
+
 // Blazor shows this banner (display: block) when an unhandled error occurs.
 #blazor-error-ui {
     display: none;

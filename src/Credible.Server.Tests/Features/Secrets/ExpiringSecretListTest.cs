@@ -51,7 +51,7 @@ public class ExpiringSecretListTest : SecretExpirationTestBase
         var production = (
             await ServiceProvider
                 .GetRequiredService<CreateEnvironment.Handler>()
-                .HandleAsync(new CreateEnvironmentRequest("production", null, 2))
+                .HandleAsync(new CreateEnvironmentRequest("production", null))
         ).Uid;
         await ServiceProvider
             .GetRequiredService<CreateSecret.Handler>()

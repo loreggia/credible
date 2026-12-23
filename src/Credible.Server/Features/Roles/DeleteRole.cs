@@ -34,7 +34,7 @@ public static class DeleteRole
 
             if (role.Name == SharedGlobals.Roles.Admin)
             {
-                throw ApiException.BadRequest("The administrator role can't be deleted.");
+                throw ApiException.BadRequest("The built-in Admin role can't be deleted.");
             }
 
             _dbContext.Roles.Remove(role);

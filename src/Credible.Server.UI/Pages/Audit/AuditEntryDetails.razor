@@ -1,0 +1,79 @@
+@using System.Globalization
+@using Credible.Shared.Models.Audit
+
+@* An audit entry's values as a list of fields, with the old and new value of each changed one, and the row's key to
+   copy. Nothing for an entry without either: "Expand all" opens every row, whether it has details or not. *@
+@if (HasDetails(Entry))
+{
+    <dl class="audit-fields" data-testid="audit-fields">
+        @foreach (var field in Entry.Fields)
+        {
+            <dt>@field.Label</dt>
+            <dd data-value="@field.Label">
+                @if (field is { Changed: true, Format: AuditFieldFormat.Hidden, OldValue: not null, Value: not null })
+                {
+                    @* the audit log doesn't keep a hidden value, only that it changed *@
+                    <EmptyValue Text="Changed" />
+                }
+                else if (field.Changed)
+                {
+                    <span data-old="">@Value(field, field.OldValue, muted: true)</span>
+                    <span aria-label="changed to" role="img" style="padding: 0 4px;">→</span>
+                    <span data-new="">@Value(field, field.Value, muted: false)</span>
+                }
+                else
+                {
+                    @Value(field, field.Value, muted: false)
+                }
+            </dd>
+        }
+        @if (Entry.Fields.Count == 0 && Entry.Type == nameof(AuditType.Update))
+        {
+            @* e.g. only a concurrency token changed *@
+            <dt>Changes</dt>
+            <dd data-value="Changes"><EmptyValue Text="Only internal values" /></dd>
+        }
+        @if (Entry.Key != null)
+        {
+            @* not just "Key": a setting has a value of that name *@
+            <dt>Row key</dt>
+            <dd data-testid="audit-key">
+                <CopyToClipboard Text="@Entry.Key" Inline="true" Monospace="true" />
+            </dd>
+        }
+    </dl>
+}
+
+@code
+{
+    private const string MutedStyle = "color: var(--colorNeutralForeground3);";
+
+    [Parameter, EditorRequired]
+    public AuditListItem Entry { get; set; } = null!;
+
+    /// <summary>
+    /// Whether the entry has anything to show.
+    /// </summary>
+    public static bool HasDetails(AuditListItem entry) => entry.Fields.Count > 0 || entry.Key != null;
+
+    private static RenderFragment Value(AuditField field, string? value, bool muted) => __builder =>
+    {
+        if (value == null)
+        {
+            <EmptyValue />
+        }
+        else if (field.Format == AuditFieldFormat.Hidden)
+        {
+            <EmptyValue Text="Hidden" />
+        }
+        else if (field.Format == AuditFieldFormat.Date && DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date))
+        {
+            @* in the browser's time zone, like the entry's date; the exact time in UTC is in the tooltip *@
+            <FluentText Style="@(muted ? MutedStyle : null)" title="@date.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")">@date.ToLocalTime().ToString("G")</FluentText>
+        }
+        else
+        {
+            <FluentText Style="@(muted ? MutedStyle : null)">@value</FluentText>
+        }
+    };
+}

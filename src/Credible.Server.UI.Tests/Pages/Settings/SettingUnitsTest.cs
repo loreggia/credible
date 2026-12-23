@@ -17,6 +17,8 @@ public class SettingUnitsTest
     [Arguments(RuntimeSettingType.ByteSize, "0", "0 bytes")]
     [Arguments(RuntimeSettingType.ByteSize, "lots", "lots")]
     [Arguments(RuntimeSettingType.Integer, "5242880", "5242880")]
+    [Arguments(RuntimeSettingType.Choice, "Smtp", "SMTP")]
+    [Arguments(RuntimeSettingType.Choice, "SendGrid", "SendGrid")]
     public async Task Describe_UsesTheLargestWholeUnit(RuntimeSettingType type, string value, string expected)
     {
         await Assert.That(SettingUnits.Describe(type, value)).IsEqualTo(expected);
