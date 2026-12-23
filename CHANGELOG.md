@@ -18,7 +18,7 @@ release.
   `otherExpiry`.
 - Admin UI: the Secrets page keeps the selected folder and the open secret or transform in its address, so a reload
   and a copied link show the same place, and the back button goes to the previous folder (closing an open editor).
-- Admin UI: the Audit page has filters next to the search, for a date range, the type of change, the user or client
+- Admin UI: the Audit page has filters after the search box, for a date range, the type of change, the user or client
   and the entity. The audit API (`GET api/v1/Audit`) takes them as the query parameters `From`, `To` (excluded),
   `Type`, `User` and `Entity`, and `GET api/v1/Audit/Users` lists the users and clients that have entries.
 

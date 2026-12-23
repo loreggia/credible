@@ -1,18 +1,31 @@
-// on a phone the end group takes the whole line: the filters wrap at their own width and grow to fill each line they
+// in a filter bar the search box takes what the filters leave of the line, within reason
+.grid-toolbar ::deep .grid-toolbar-search-first > .grid-toolbar-search {
+    flex: 1 1 10rem;
+    max-width: 20rem;
+}
+
+// on a phone the group takes the whole line: the filters wrap at their own width and grow to fill each line they
 // wrap to, but never get narrower than their content (an even share of the line can be narrower than a labelled picker,
 // which then covers its neighbour); the search box fills what's left of its line
 @media (max-width: 767.98px) {
-    .grid-toolbar ::deep .grid-toolbar-end {
-        width: 100%;
+    // not width, which the stack sets inline
+    .grid-toolbar ::deep .grid-toolbar-group {
+        min-width: 100%;
     }
 
-    .grid-toolbar ::deep .grid-toolbar-end > * {
+    .grid-toolbar ::deep .grid-toolbar-group > * {
         flex: 1 0 auto;
         max-width: 100%;
     }
 
-    .grid-toolbar ::deep .grid-toolbar-end > .grid-toolbar-search {
+    .grid-toolbar ::deep .grid-toolbar-group > .grid-toolbar-search {
         flex: 1 1 10rem;
         min-width: 0;
+        max-width: 100%;
+    }
+
+    // on its own line, so that the filters that belong together (From and To) share the next one
+    .grid-toolbar ::deep .grid-toolbar-search-first > .grid-toolbar-search {
+        flex-basis: 100%;
     }
 }

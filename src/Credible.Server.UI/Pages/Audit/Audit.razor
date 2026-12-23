@@ -7,7 +7,7 @@
 
 <AreaAccess Area="@PermissionArea.Audit" Context="permissions">
     @* the filters have labels, so the search box has one too, to line up with them *@
-    <GridToolbar SearchLabel="Search" SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
+    <GridToolbar SearchFirst="true" SearchLabel="Search" SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
         @* a dropdown is at least 160px wide inside its field, so the selects are at least 10rem: narrower, they spill
            into the next filter *@
         <Filters>
@@ -22,13 +22,6 @@
             <FluentSelect TOption="AuditFilterOption" TValue="string" Label="Entity" Width="12rem" Placeholder="Any" Items="@EntityOptions"
                           OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
                           Value="@_entity" ValueChanged="@EntityChangedAsync" data-testid="filter-entity" />
-            @if (HasFilters)
-            {
-                @* level with the inputs, below the labels: a labelled field has 15px below its input *@
-                <div style="align-self: end; margin-bottom: 15px;">
-                    <IconButton Icon="@(new Icons.Regular.Size20.Dismiss())" Text="Clear filters" OnClick="@ClearFiltersAsync" />
-                </div>
-            }
         </Filters>
     </GridToolbar>
 
@@ -37,11 +30,17 @@
         <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false" data-testid="date-range-error">The To date is before the From date.</FluentMessageBar>
     }
 
-    @* they act on the grid's rows, so they're right above it *@
-    <FluentStack HorizontalGap="4px" Margin="@Margin.Bottom2">
-        <IconButton Icon="@(new Icons.Regular.Size20.ChevronDown())" Text="Expand all" OnClick="@ExpandAllAsync" />
-        <IconButton Icon="@(new Icons.Regular.Size20.ChevronUp())" Text="Collapse all" OnClick="@CollapseAllAsync" />
-    </FluentStack>
+    @* expand and collapse act on the grid's rows, so they're right above it; clearing the filters is at the other end,
+       below them all, since next to the last one it looks like a part of it. Where they don't fit side by side, it wraps
+       to the line above, towards the filters. *@
+    <div style="display: flex; flex-wrap: wrap-reverse; gap: 4px; margin-bottom: 8px;" data-testid="grid-actions">
+        <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Icons.Regular.Size20.ChevronDown())" OnClick="@ExpandAllAsync">Expand all</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Icons.Regular.Size20.ChevronUp())" OnClick="@CollapseAllAsync">Collapse all</FluentButton>
+        @if (HasFilters)
+        {
+            <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Icons.Regular.Size20.FilterDismiss())" OnClick="@ClearFiltersAsync" Style="margin-inline-start: auto;">Clear filters</FluentButton>
+        }
+    </div>
 
     @* on a phone the columns are wider than the screen, so the grid scrolls sideways instead of being cut off *@
     <div style="overflow-x: auto;">
