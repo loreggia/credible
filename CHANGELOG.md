@@ -40,6 +40,9 @@ release.
   still be copied; a created row shows its real key while it exists, where the log recorded a temporary one. In the
   audit API (`GET api/v1/Audit`) an entry's `Key`, `Fields` and `Name` replace `PrimaryKey`, `AffectedColumns`,
   `OldValues` and `NewValues`.
+- Environments are ordered with "Move up" and "Move down" in their "More actions" menu instead of a sort order number,
+  and a new environment comes last. In the API, `POST api/v1/Environments/{uid}/Move` moves one by an `Offset` of places,
+  and `SortOrder` is no longer part of creating, updating and listing environments: the list is in their order.
 - Admin UI: a changed setting in the home page's recent changes shows which one it is, and links to the settings.
 
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
@@ -96,9 +99,10 @@ release.
 
 - The audit log no longer lists a federated credential's claim conditions as changed when only another of its values was,
   and the home page's recent changes no longer load the content of the secrets they name.
+- Admin UI: a row's "More actions" menu still opens after the row changed its place in the list, e.g. after a rename.
 - Admin UI: on a phone, lists scroll sideways instead of cutting off short values such as the secrets list's "Default"
   badge and file size, or a client's keys; the Audit list gives the date and type the width they need and the user and
-  entity the rest.
+  entity the rest. The descriptions of environments and roles make room for the row's actions.
 - Admin UI: in the light theme, the "Default" badge of the secrets list and the "Configuration file"
   and "Default" badges on the Settings page were white on white.
 - Admin UI: the Audit page shows dates in the browser's time zone and date format, with the exact time in UTC as a

@@ -35,8 +35,8 @@ public class SecretEnvironmentValuesTest : FeatureTest
         await base.InitializeAsync();
 
         var createEnvironment = ServiceProvider.GetRequiredService<CreateEnvironment.Handler>();
-        _production = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("production", null, 2))).Uid;
-        _staging = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null, 1))).Uid;
+        _staging = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null))).Uid;
+        _production = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("production", null))).Uid;
 
         var createFolder = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
         _folderUid = (await createFolder.HandleAsync(new CreateFolderRequest("Apps", null, null))).Uid;

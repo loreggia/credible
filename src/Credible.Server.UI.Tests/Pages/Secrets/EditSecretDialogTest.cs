@@ -75,8 +75,8 @@ public class EditSecretDialogTest : UiTest
                         new ListResponse<EnvironmentListItem>(
                             2,
                             [
-                                new EnvironmentListItem(Staging, "staging", null, 1),
-                                new EnvironmentListItem(Production, "production", null, 2),
+                                new EnvironmentListItem(Staging, "staging", null),
+                                new EnvironmentListItem(Production, "production", null),
                             ]
                         ),
                         GeneratedJsonContext.Default.ListResponseEnvironmentListItem

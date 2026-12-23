@@ -33,7 +33,7 @@ public class GetSecretValuesTest : FeatureTest<GetSecretValues.Handler>
         await base.InitializeAsync();
 
         var createEnvironment = ServiceProvider.GetRequiredService<CreateEnvironment.Handler>();
-        _staging = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null, 1))).Uid;
+        _staging = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null))).Uid;
 
         var createFolder = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
         _apps = (await createFolder.HandleAsync(new CreateFolderRequest("Apps", null, null))).Uid;

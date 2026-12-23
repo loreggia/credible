@@ -55,7 +55,7 @@ public class ExecuteTransformPreviewTest : FeatureTest<ExecuteTransformPreview.H
         await GrantAreaAsync(PermissionArea.Environments, PermissionLevel.Write);
         var environment = await ServiceProvider
             .GetRequiredService<CreateEnvironment.Handler>()
-            .HandleAsync(new CreateEnvironmentRequest("Staging", null, 0));
+            .HandleAsync(new CreateEnvironmentRequest("Staging", null));
         await ServiceProvider
             .GetRequiredService<CreateSecret.Handler>()
             .HandleAsync(

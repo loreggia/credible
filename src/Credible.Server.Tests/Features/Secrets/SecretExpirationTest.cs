@@ -46,7 +46,7 @@ public abstract class SecretExpirationTestBase : FeatureTest
         await base.InitializeAsync();
 
         var createEnvironment = ServiceProvider.GetRequiredService<CreateEnvironment.Handler>();
-        Staging = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null, 1))).Uid;
+        Staging = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null))).Uid;
 
         var createFolder = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
         FolderUid = (await createFolder.HandleAsync(new CreateFolderRequest("Apps", null, null))).Uid;
@@ -204,7 +204,7 @@ public class SecretExpirationTest : SecretExpirationTestBase
         var production = (
             await ServiceProvider
                 .GetRequiredService<CreateEnvironment.Handler>()
-                .HandleAsync(new CreateEnvironmentRequest("production", null, 2))
+                .HandleAsync(new CreateEnvironmentRequest("production", null))
         ).Uid;
         var request = new CreateSecretRequest(
             FolderUid,

@@ -91,7 +91,7 @@ public class DeleteEnvironmentTest : UiTest
                 new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = JsonContent.Create(
-                        new ListResponse<EnvironmentListItem>(1, [new EnvironmentListItem(Uid, "staging", null, 1)]),
+                        new ListResponse<EnvironmentListItem>(1, [new EnvironmentListItem(Uid, "staging", null)]),
                         GeneratedJsonContext.Default.ListResponseEnvironmentListItem
                     ),
                 }

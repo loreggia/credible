@@ -48,8 +48,8 @@ public class EnvironmentPermissionsTest : FeatureTest
         await base.InitializeAsync();
 
         var createEnvironment = ServiceProvider.GetRequiredService<CreateEnvironment.Handler>();
-        _staging = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null, 1))).Uid;
-        _production = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("production", null, 2))).Uid;
+        _staging = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("staging", null))).Uid;
+        _production = (await createEnvironment.HandleAsync(new CreateEnvironmentRequest("production", null))).Uid;
 
         var createFolder = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
         _folderUid = (await createFolder.HandleAsync(new CreateFolderRequest("Apps", null, null))).Uid;
@@ -101,7 +101,7 @@ public class EnvironmentPermissionsTest : FeatureTest
     public async Task Value_OtherEnvironmentWithoutOverride_IsForbidden()
     {
         var createEnvironment = ServiceProvider.GetRequiredService<CreateEnvironment.Handler>();
-        await createEnvironment.HandleAsync(new CreateEnvironmentRequest("qa", null, 3));
+        await createEnvironment.HandleAsync(new CreateEnvironmentRequest("qa", null));
         await SetPermissionsAsync(Client(PermissionLevel.Read, _staging));
 
         // the default value isn't handed out for an environment the client may not read

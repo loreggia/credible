@@ -31,7 +31,7 @@ public class FileSecretsTest : FeatureTest
         _production = (
             await ServiceProvider
                 .GetRequiredService<CreateEnvironment.Handler>()
-                .HandleAsync(new CreateEnvironmentRequest("production", null, 0))
+                .HandleAsync(new CreateEnvironmentRequest("production", null))
         ).Uid;
         _folderUid = (await ServiceProvider.CreateFolderAsync("Apps")).Uid;
     }

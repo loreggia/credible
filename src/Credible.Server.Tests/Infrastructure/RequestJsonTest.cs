@@ -94,7 +94,7 @@ public class RequestJsonTest
     [Test]
     public async Task OptionalProperties_AcceptNull()
     {
-        var response = await PostAsync("environments", """{"name":"Test","description":null,"sortOrder":1}""");
+        var response = await PostAsync("environments", """{"name":"Test","description":null}""");
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
         await Assert.That(await response.Content.ReadAsStringAsync()).IsEqualTo("Test: no description");
@@ -192,5 +192,5 @@ public class RequestJsonTestController : ControllerBase
     public string Secrets([FromMultipartJson] CreateSecretRequest request) => request.Name;
 
     [HttpGet("response")]
-    public CreateEnvironmentRequest NullName() => new(null!, null, 0);
+    public CreateEnvironmentRequest NullName() => new(null!, null);
 }

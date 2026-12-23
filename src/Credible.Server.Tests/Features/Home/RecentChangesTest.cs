@@ -102,7 +102,7 @@ public class RecentChangesTest : FeatureTest<RecentChanges.Handler>
         var user = await EnsureUserAsync();
         await ServiceProvider
             .GetRequiredService<CreateEnvironment.Handler>()
-            .HandleAsync(new CreateEnvironmentRequest("staging", null, 0));
+            .HandleAsync(new CreateEnvironmentRequest("staging", null));
         await FederatedCredentialTestData.CreateClientAsync(ServiceProvider, "Pipeline");
 
         var changes = await Handler.HandleAsync(new RecentChangesRequest { Count = 2 });

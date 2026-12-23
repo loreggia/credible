@@ -43,7 +43,6 @@ public static class UpdateEnvironment
             entity.Name = request.Name;
             entity.NormalizedName = EnvironmentEntity.Normalize(request.Name);
             entity.Description = request.Description;
-            entity.SortOrder = request.SortOrder;
 
             await _dbContext.SaveChangesAsync(CancellationToken.None);
         }

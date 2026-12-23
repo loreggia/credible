@@ -27,6 +27,9 @@ public class EnvironmentEntity : Entity
 
     public List<SecretValueVersionEntity> SecretValueVersions { get; set; } = [];
 
+    /// <summary>
+    /// Where the environment is listed: lower comes first, ties are sorted by name.
+    /// </summary>
     public int SortOrder { get; set; }
 
     public static string Normalize(string name) => name.ToUpperInvariant();

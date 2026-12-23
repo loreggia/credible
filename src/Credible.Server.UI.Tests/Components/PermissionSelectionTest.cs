@@ -12,8 +12,8 @@ public class PermissionSelectionTest : UiTest
 {
     private static readonly Guid ClientUid = Guid.NewGuid();
     private static readonly Guid FolderUid = Guid.NewGuid();
-    private static readonly EnvironmentListItem Production = new(Guid.NewGuid(), "production", null, 2);
-    private static readonly EnvironmentListItem Staging = new(Guid.NewGuid(), "staging", null, 1);
+    private static readonly EnvironmentListItem Production = new(Guid.NewGuid(), "production", null);
+    private static readonly EnvironmentListItem Staging = new(Guid.NewGuid(), "staging", null);
 
     private readonly ApiHandler _api = new();
     private IEnumerable<Permission>? _permissions;

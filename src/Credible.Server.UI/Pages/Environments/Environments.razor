@@ -11,7 +11,8 @@
 
 <PagedList Pagination="@_pagination" IsLoading="@_isLoading">
     <ChildContent>
-        <FluentDataGrid @ref="@_grid" TGridItem="EnvironmentListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(e => e.Uid)" GridTemplateColumns="minmax(8rem, 1fr) minmax(12rem, 2fr) max-content max-content">
+        @* the description shrinks to its header, so that the actions fit on a phone; one that's cut off is in its tooltip *@
+        <FluentDataGrid @ref="@_grid" TGridItem="EnvironmentListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(e => e.Uid)" GridTemplateColumns="minmax(8rem, 1fr) minmax(7rem, 2fr) max-content">
             <ChildContent>
                 <PropertyColumn Title="Name" Property="@(e => e.Name)" Sortable="false" />
                 <TemplateColumn Title="Description">
@@ -21,14 +22,17 @@
                     }
                     else
                     {
-                        <FluentText>@context.Description</FluentText>
+                        <FluentText title="@context.Description">@context.Description</FluentText>
                     }
                 </TemplateColumn>
-                <PropertyColumn Title="Sort order" Property="@(e => e.SortOrder)" Sortable="false" />
                 <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
                     @if (_canWrite)
                     {
                         <RowActions OnEdit="@(() => EditAsync(context))">
+                            @* a search leaves out the environments it would move past *@
+                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.ArrowUp())" Disabled="@(IsSearching || context.Uid == _firstUid)" OnClick="@(_ => MoveAsync(context, -1))">Move up</FluentMenuItem>
+                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.ArrowDown())" Disabled="@(IsSearching || context.Uid == _lastUid)" OnClick="@(_ => MoveAsync(context, 1))">Move down</FluentMenuItem>
+                            <FluentDivider />
                             <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
                         </RowActions>
                     }
@@ -37,7 +41,7 @@
         </FluentDataGrid>
     </ChildContent>
     <Empty>
-        @if (!string.IsNullOrEmpty(_searchValue))
+        @if (IsSearching)
         {
             <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching environments" Description="Try a different search." />
         }
