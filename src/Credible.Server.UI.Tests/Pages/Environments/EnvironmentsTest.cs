@@ -21,6 +21,14 @@ public class EnvironmentsTest : UiTest
     }
 
     [Test]
+    public async Task Subtitle_ShowsTheOptionAsCode()
+    {
+        var component = Render<EnvironmentsPage>();
+
+        await Assert.That(component.Find("[data-testid='page-subtitle'] code").TextContent).IsEqualTo("--environment");
+    }
+
+    [Test]
     public async Task Write_ShowsTheButtonsThatChangeEnvironments()
     {
         UsePermissions((PermissionArea.Environments, PermissionLevel.Write));

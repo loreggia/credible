@@ -101,6 +101,11 @@ release.
 
 - The audit log no longer lists a federated credential's claim conditions as changed when only another of its values was,
   and the home page's recent changes no longer load the content of the secrets they name.
+- The login page and the other account pages check their forms in the browser again, before sending them: the
+  validation script failed with jQuery 4, so the server uses jQuery 3.8, which that script supports.
+- The "Remember me" checkbox of the login page looks like the admin UI's checkboxes, in the light and dark theme.
+- Admin UI: the email provider is written "SMTP" on the Settings page, the Environments page shows `--environment` as
+  code, and the links within the home page's sentences are underlined.
 - Admin UI: a row's "More actions" menu still opens after the row changed its place in the list, e.g. after a rename.
 - Admin UI: on a phone, lists scroll sideways instead of cutting off short values such as the secrets list's "Default"
   badge and file size, or a client's keys; the Audit list gives the date and type the width they need and the user and

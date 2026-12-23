@@ -1,6 +1,8 @@
 @page "/environments"
 
-<PageHeader Title="Environments" Subtitle="Secret values can be overridden per environment. Pipelines pick one with --environment." />
+<PageHeader Title="Environments">
+    <SubtitleContent>Secret values can be overridden per environment. Pipelines pick one with <code>--environment</code>.</SubtitleContent>
+</PageHeader>
 
 <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
     @if (_canWrite)

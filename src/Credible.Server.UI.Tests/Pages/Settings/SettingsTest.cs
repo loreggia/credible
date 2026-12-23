@@ -166,6 +166,17 @@ public class SettingsTest : UiTest
     }
 
     [Test]
+    public async Task Choice_ShowsNames_NotTheStoredValues()
+    {
+        var component = RenderPage();
+
+        await Assert
+            .That(component.FindAll("[data-key='E:Provider'] fluent-option").Select(o => o.TextContent.Trim()))
+            .IsEquivalentTo(["SMTP", "SendGrid"]);
+        await Assert.That(component.Markup).Contains("Resetting goes back to SMTP.");
+    }
+
+    [Test]
     public async Task Duration_IsANumberWithAUnit()
     {
         var component = RenderPage();

@@ -2,10 +2,10 @@
 
 <FluentText As="TextTag.H1" Size="TextSize.Size800" Weight="TextWeight.Semibold" Block="true">@Title</FluentText>
 
-@if (!string.IsNullOrEmpty(Subtitle))
+@if (SubtitleContent != null || !string.IsNullOrEmpty(Subtitle))
 {
     @* the spacing tokens' utility classes: room above, below the title, and below, before the divider or content *@
-    <FluentText As="TextTag.Paragraph" Block="true" Class="@($"{Margin.Top2} {Margin.Bottom4}")" data-testid="page-subtitle">@Subtitle</FluentText>
+    <FluentText As="TextTag.Paragraph" Block="true" Class="@($"{Margin.Top2} {Margin.Bottom4}")" data-testid="page-subtitle">@if (SubtitleContent != null) { @SubtitleContent } else { @Subtitle }</FluentText>
 }
 
 @if (ShowDivider)
@@ -20,6 +20,12 @@
 
     [Parameter]
     public string? Subtitle { get; set; }
+
+    /// <summary>
+    /// The subtitle when it isn't plain text, e.g. with an option formatted as code; replaces <see cref="Subtitle" />.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? SubtitleContent { get; set; }
 
     [Parameter]
     public bool ShowDivider { get; set; } = true;

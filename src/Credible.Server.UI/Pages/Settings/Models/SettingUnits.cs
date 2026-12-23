@@ -16,6 +16,12 @@ public sealed record SettingUnit(string Name, decimal Factor);
 /// </summary>
 public static class SettingUnits
 {
+    // the choices whose stored value (an enum's name) isn't how it's written
+    private static readonly Dictionary<string, string> ChoiceNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Smtp"] = "SMTP",
+    };
+
     private static readonly IReadOnlyList<SettingUnit> Durations =
     [
         new("seconds", 1),
@@ -61,13 +67,18 @@ public static class SettingUnits
         (value / unit.Factor).ToString("0.############", CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// A stored value for people, e.g. <c>10 seconds</c> for <c>00:00:10</c>, or the value as is if the type has no
-    /// units or it isn't valid.
+    /// A stored value for people, e.g. <c>10 seconds</c> for <c>00:00:10</c> or <c>SMTP</c> for <c>Smtp</c>, or the
+    /// value as is if there's no other way to write it or it isn't valid.
     /// </summary>
     /// <param name="type">The setting type.</param>
     /// <param name="value">The stored value.</param>
     public static string? Describe(RuntimeSettingType type, string? value)
     {
+        if (type == RuntimeSettingType.Choice && value != null)
+        {
+            return ChoiceNames.GetValueOrDefault(value, value);
+        }
+
         var units = For(type);
         if (units == null || Parse(type, value) is not { } number)
         {

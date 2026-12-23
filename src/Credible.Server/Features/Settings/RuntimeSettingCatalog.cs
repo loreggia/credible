@@ -265,7 +265,7 @@ public static class RuntimeSettingCatalog
             Email,
             nameof(EmailOptions.Provider),
             "Provider",
-            "How mails are sent: through the SMTP server of the Smtp connection string, or through SendGrid.",
+            "How mails are sent: through an SMTP server (the connection string ConnectionStrings:Smtp) or through SendGrid.",
             RuntimeSettingType.Choice
         )
         {
