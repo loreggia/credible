@@ -46,7 +46,7 @@
     @* on a phone the columns are wider than the screen, so the grid scrolls sideways instead of being cut off *@
     <div style="overflow-x: auto;">
         @* the date and type take the width they need, and the user and entity share the rest *@
-        <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@HasDetails" GridTemplateColumns="max-content max-content minmax(8rem, 1fr) minmax(8rem, 1fr)">
+        <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@AuditEntryDetails.HasDetails" GridTemplateColumns="max-content max-content minmax(8rem, 1fr) minmax(8rem, 1fr)">
             <ChildContent>
                 @* in the browser's time zone and format; the exact time in UTC is in the tooltip *@
                 <TemplateColumn Title="Date">
@@ -58,30 +58,13 @@
                 <TemplateColumn Title="User">
                     <span title="@context.UserId">@(context.UserName ?? context.UserId)</span>
                 </TemplateColumn>
-                @* the name of the entity; its table is in the tooltip *@
+                @* the kind of entity and its name, e.g. "Client · Build pipeline"; its table is in the tooltip *@
                 <TemplateColumn Title="Entity">
-                    <span title="@context.Table">@(context.Entity ?? context.Table)</span>
+                    <span title="@($"{EntityText(context)} ({context.Table})")">@EntityText(context)</span>
                 </TemplateColumn>
             </ChildContent>
             <RowDetails>
-                <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px" Padding="@Padding.All3">
-                    @if (!string.IsNullOrEmpty(context.PrimaryKey))
-                    {
-                        <CopyToClipboard Label="PrimaryKey" Text="@context.PrimaryKey" FullWidth="true" />
-                    }
-                    @if (HasAffectedColumns(context))
-                    {
-                        <CopyToClipboard Label="AffectedColumns" Text="@context.AffectedColumns" FullWidth="true" />
-                    }
-                    @if (!string.IsNullOrEmpty(context.OldValues))
-                    {
-                        <CopyToClipboard Label="OldValues" Text="@context.OldValues" FullWidth="true" Multiline="true" />
-                    }
-                    @if (!string.IsNullOrEmpty(context.NewValues))
-                    {
-                        <CopyToClipboard Label="NewValues" Text="@context.NewValues" FullWidth="true" Multiline="true" />
-                    }
-                </FluentStack>
+                <AuditEntryDetails Entry="@context" />
             </RowDetails>
             <EmptyContent>No matching records found</EmptyContent>
         </FluentDataGrid>

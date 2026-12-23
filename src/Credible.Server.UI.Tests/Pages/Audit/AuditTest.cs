@@ -65,13 +65,31 @@ public class AuditTest : UiTest
     }
 
     [Test]
-    public async Task ShowsTheEntityName_WithTheTableInTheTooltip()
+    public async Task ShowsTheEntityAndItsName_WithTheTableInTheTooltip()
     {
         var component = await RenderPageAsync();
 
-        await Assert.That(component.Find("[title='OpenIddictAuthorizations']").TextContent).IsEqualTo("Authorization");
-        // an entry without a name shows its table
-        await Assert.That(component.Find("[title='Folder']").TextContent).IsEqualTo("Folder");
+        await Assert
+            .That(component.Find("[title='Setting · Credible:Email:Smtp:Host (Setting)']").TextContent)
+            .IsEqualTo("Setting · Credible:Email:Smtp:Host");
+        // an entry without a name shows the entity alone, or its table if it has none
+        await Assert
+            .That(component.Find("[title='Authorization (OpenIddictAuthorizations)']").TextContent)
+            .IsEqualTo("Authorization");
+        await Assert.That(component.Find("[title='Folder (Folder)']").TextContent).IsEqualTo("Folder");
+    }
+
+    [Test]
+    public async Task OnlyEntriesWithDetails_CanBeExpanded()
+    {
+        var component = await RenderPageAsync();
+
+        await component.InvokeAsync(() => FindByLabel(component, "Expand all").Click());
+
+        // only the setting has fields
+        var details = component.FindAll("[data-testid='audit-fields']");
+        await Assert.That(details.Count).IsEqualTo(1);
+        await Assert.That(details[0].TextContent).Contains("smtp.example.com");
     }
 
     [Test]
@@ -208,24 +226,21 @@ public class AuditTest : UiTest
                             "user-1",
                             "OpenIddictAuthorizations",
                             null,
-                            null,
-                            null,
-                            null,
+                            [],
                             "alice@example.com",
                             "Authorization"
                         ),
-                        new AuditListItem(Date, "Delete", DeletedUserId, "Folder", null, null, null, null),
+                        new AuditListItem(Date, "Delete", DeletedUserId, "Folder", null, []),
                         new AuditListItem(
                             Date,
                             "Update",
                             "Unknown",
                             "Setting",
-                            null,
-                            null,
-                            null,
-                            null,
+                            "6",
+                            [new AuditField("Value", "smtp.example.com", "localhost", Changed: true)],
                             "System",
-                            "Setting"
+                            "Setting",
+                            "Credible:Email:Smtp:Host"
                         ),
                     ]
                 )

@@ -47,6 +47,9 @@ Users, User groups and the audit log. A user has the highest level of their own 
 administrator role has Write on everything, including every folder. A user can only assign roles that grant no more
 than they have.
 
+The audit log covers every folder: whoever may read it sees the names of all folders, secrets and transforms, also of
+those they can't open, but never a secret's value.
+
 ::: warning Write on Clients means access to every client's secrets
 Whoever can add a key to a client can authenticate as it. See [Clients](./clients#keys).
 :::

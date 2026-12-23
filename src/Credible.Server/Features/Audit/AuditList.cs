@@ -6,6 +6,7 @@ using Credible.Shared.Models.Audit;
 using Credible.Shared.Models.Permissions;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Credible.Server.Features.Audit;
 
@@ -15,12 +16,19 @@ public static class AuditList
     {
         private readonly IPermissionService _permissionService;
         private readonly ApplicationDbContext _dbContext;
+        private readonly IFolderService _folderService;
         private readonly RequestValidator _validator;
 
-        public Handler(IPermissionService permissionService, ApplicationDbContext dbContext, RequestValidator validator)
+        public Handler(
+            IPermissionService permissionService,
+            ApplicationDbContext dbContext,
+            IFolderService folderService,
+            RequestValidator validator
+        )
         {
             _permissionService = permissionService;
             _dbContext = dbContext;
+            _folderService = folderService;
             _validator = validator;
         }
 
@@ -37,7 +45,9 @@ public static class AuditList
 
             await _validator.ValidateAndThrowAsync(request, cancellationToken);
 
-            var query = _dbContext.Audit.Where(a => a.Table != AuditUserNames.TokenTable);
+            // tokens are left out: they were recorded on every login
+            var tokenTable = AuditModel.GetTable<OpenIddictEntityFrameworkCoreToken>(_dbContext.Model);
+            var query = _dbContext.Audit.AsNoTracking().Where(a => a.Table != tokenTable);
 
             if (request.From is { } from)
             {
@@ -82,36 +92,38 @@ public static class AuditList
 
             var totalCount = await query.CountAsync(cancellationToken);
 
-            var items = await query
-                .OrderByDescending(x => x.Date)
-                .Paged(request)
-                .Select(x => new AuditListItem(
-                    x.Date,
-                    x.Type,
-                    x.UserId,
-                    x.Table,
-                    x.PrimaryKey,
-                    x.AffectedColumns,
-                    x.OldValues,
-                    x.NewValues,
-                    null,
-                    null
-                ))
-                .ToListAsync(cancellationToken);
+            var rows = await query.OrderByDescending(x => x.Date).Paged(request).ToListAsync(cancellationToken);
 
-            var names = await AuditUserNames.GetNamesAsync(
+            // the names of what was changed, and of what its values refer to
+            var model = new AuditModel(_dbContext.Model);
+            var entries = rows.Select(r => new AuditEntry(r, model)).ToList();
+            var root = await _folderService.GetFolderTreeAsync(Guid.Empty, cancellationToken);
+            var names = new AuditNameResolver(_dbContext, root);
+            await names.LoadAsync(entries, cancellationToken);
+
+            var userNames = await AuditUserNames.GetNamesAsync(
                 _dbContext,
-                items.Select(i => i.UserId).Distinct().ToList(),
+                rows.Select(r => r.UserId).Distinct().ToList(),
                 cancellationToken
             );
-            items = items
-                .Select(i =>
-                    i with
-                    {
-                        UserName = names.GetValueOrDefault(i.UserId),
-                        Entity = AuditEntities.GetName(i.Table),
-                    }
-                )
+            var items = entries
+                .Select(e =>
+                {
+                    var name = names.Resolve(e);
+                    return new AuditListItem(
+                        e.Row.Date,
+                        e.Row.Type,
+                        e.Row.UserId,
+                        e.Row.Table,
+                        e.Key,
+                        AuditFields.Get(e, names),
+                        userNames.GetValueOrDefault(e.Row.UserId),
+                        AuditEntities.GetName(e.Row.Table),
+                        name is { Name: not null, Detail: not null }
+                            ? string.Concat(name.Name, AuditNameResolver.Separator, name.Detail)
+                            : name.Name
+                    );
+                })
                 .ToList();
 
             return new ListResponse<AuditListItem>(totalCount, items);

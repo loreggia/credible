@@ -32,6 +32,15 @@ release.
   database table, which is in the tooltip; the search finds entries by these names too. Changes made by the server
   itself (on startup, by background jobs) show "System" as their user instead of "Unknown", and the Date column is
   wide enough for its date.
+- Admin UI: the Audit page names what an entry changed next to its entity ("Client · Build pipeline", a secret's value by
+  its path and environment, a permission by its folder and whom it's granted to), and an expanded entry lists its values
+  as fields with readable names instead of raw JSON: the old and new value of each changed one, what they refer to
+  (folders, environments, roles, users, …) by name, dates in the browser's time zone, and hidden values (e.g. a
+  password) as "Hidden". Values that say nothing to a reader, such as concurrency tokens, are left out. The row's key can
+  still be copied; a created row shows its real key while it exists, where the log recorded a temporary one. In the
+  audit API (`GET api/v1/Audit`) an entry's `Key`, `Fields` and `Name` replace `PrimaryKey`, `AffectedColumns`,
+  `OldValues` and `NewValues`.
+- Admin UI: a changed setting in the home page's recent changes shows which one it is, and links to the settings.
 
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
@@ -85,6 +94,8 @@ release.
 
 ### Fixed
 
+- The audit log no longer lists a federated credential's claim conditions as changed when only another of its values was,
+  and the home page's recent changes no longer load the content of the secrets they name.
 - Admin UI: on a phone, lists scroll sideways instead of cutting off short values such as the secrets list's "Default"
   badge and file size, or a client's keys; the Audit list gives the date and type the width they need and the user and
   entity the rest.

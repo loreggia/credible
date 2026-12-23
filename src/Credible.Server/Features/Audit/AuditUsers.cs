@@ -4,6 +4,7 @@ using Credible.Server.Services;
 using Credible.Shared.Models.Audit;
 using Credible.Shared.Models.Permissions;
 using Microsoft.EntityFrameworkCore;
+using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Credible.Server.Features.Audit;
 
@@ -32,8 +33,10 @@ public static class AuditUsers
                 cancellationToken
             );
 
+            // tokens are left out: they were recorded on every login
+            var tokenTable = AuditModel.GetTable<OpenIddictEntityFrameworkCoreToken>(_dbContext.Model);
             var ids = await _dbContext
-                .Audit.Where(a => a.Table != AuditUserNames.TokenTable)
+                .Audit.Where(a => a.Table != tokenTable)
                 .Select(a => a.UserId)
                 .Distinct()
                 .ToListAsync(cancellationToken);

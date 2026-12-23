@@ -97,14 +97,16 @@ internal static class SecretVersions
                 Type = AuditType.Read.ToString("G"),
                 Date = DateTimeOffset.UtcNow,
                 UserId = claimsPrincipalAccessor.ClaimsPrincipal.GetUid()?.ToString() ?? AuditEntities.SystemUserId,
-                Table = "SecretValueVersion",
-                PrimaryKey = JsonSerializer.Serialize(new Dictionary<string, object?> { ["Id"] = version.Id }),
+                Table = AuditModel.GetTable<SecretValueVersionEntity>(dbContext.Model),
+                PrimaryKey = JsonSerializer.Serialize(
+                    new Dictionary<string, object?> { [nameof(version.Id)] = version.Id }
+                ),
                 NewValues = JsonSerializer.Serialize(
                     new Dictionary<string, object?>
                     {
-                        ["SecretId"] = version.SecretId,
-                        ["EnvironmentId"] = version.EnvironmentId,
-                        ["Version"] = version.Version,
+                        [nameof(version.SecretId)] = version.SecretId,
+                        [nameof(version.EnvironmentId)] = version.EnvironmentId,
+                        [nameof(version.Version)] = version.Version,
                     }
                 ),
             }

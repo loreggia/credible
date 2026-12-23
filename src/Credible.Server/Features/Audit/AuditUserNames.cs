@@ -12,11 +12,6 @@ namespace Credible.Server.Features.Audit;
 internal static class AuditUserNames
 {
     /// <summary>
-    /// The table of the tokens, whose entries the audit log leaves out: one is recorded on every login.
-    /// </summary>
-    public const string TokenTable = "OpenIddictTokens";
-
-    /// <summary>
     /// Gets the IDs of the users whose email and the clients whose name contain <paramref name="filter" />, and the
     /// ID of the server itself if <c>System</c> contains it.
     /// </summary>

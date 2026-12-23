@@ -87,7 +87,7 @@ public class AuditInterceptor : SaveChangesInterceptor
                 // value), changed rows with the values that changed
                 if (
                     type is AuditType.Create or AuditType.Delete
-                    || !Equals(property.OriginalValue, property.CurrentValue)
+                    || !property.Metadata.GetValueComparer().Equals(property.OriginalValue, property.CurrentValue)
                 )
                 {
                     var isRedacted = AuditRedaction.IsRedacted(property.Metadata);
@@ -151,5 +151,5 @@ public class AuditInterceptor : SaveChangesInterceptor
     private static bool IsRevocation(EntityEntry entry, string? status) =>
         entry.State == EntityState.Modified
         && status == OpenIddictConstants.Statuses.Revoked
-        && entry.Property("Status").IsModified;
+        && entry.Property(nameof(OpenIddictEntityFrameworkCoreToken.Status)).IsModified;
 }

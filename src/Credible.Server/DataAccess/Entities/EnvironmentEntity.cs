@@ -16,6 +16,7 @@ public class EnvironmentEntity : Entity
     /// <summary>
     /// The upper-case <see cref="Name"/>, which is unique: names are unique ignoring case on every database provider.
     /// </summary>
+    [HideInAudit]
     [MaxLength(EnvironmentNames.MaxLength)]
     public string NormalizedName { get; set; } = null!;
 

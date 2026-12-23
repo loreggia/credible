@@ -1,0 +1,19 @@
+/* labels in a column as wide as the longest one, values in the rest; long values (e.g. a key set) wrap anywhere */
+.audit-fields {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 16px;
+    align-items: baseline;
+    margin: 0;
+    padding: 12px;
+
+    dt {
+        color: var(--colorNeutralForeground3);
+    }
+
+    dd {
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}

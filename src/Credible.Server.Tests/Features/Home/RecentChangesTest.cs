@@ -42,6 +42,23 @@ public class RecentChangesTest : FeatureTest<RecentChanges.Handler>
     }
 
     [Test]
+    public async Task RecentChanges_NameAChangedSetting()
+    {
+        var setting = new SettingEntity { Key = "Credible:Test", Value = "a" };
+        DbContext.Settings.Add(setting);
+        await DbContext.SaveChangesAsync();
+        setting.Value = "b";
+        await DbContext.SaveChangesAsync();
+
+        var changes = await Handler.HandleAsync(new RecentChangesRequest { Count = 1 });
+
+        await Assert
+            .That((changes[0].Type, changes[0].Kind, changes[0].Name))
+            .IsEqualTo(("Update", RecentChangeKind.Setting, "Credible:Test"));
+        await Assert.That(changes[0].Exists).IsTrue();
+    }
+
+    [Test]
     public async Task RecentChanges_SettingAValue_IsAnUpdateOfTheSecret()
     {
         var folder = await ServiceProvider.CreateFolderAsync("App");

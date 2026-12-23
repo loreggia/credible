@@ -47,17 +47,10 @@ public partial class Audit
 
     private bool IsDateRangeInvalid => _from != null && _to != null && _to < _from;
 
-    private static bool HasAffectedColumns(AuditListItem item)
+    private static string? EntityText(AuditListItem item)
     {
-        return !string.IsNullOrEmpty(item.AffectedColumns) && item.AffectedColumns != "[]";
-    }
-
-    private static bool HasDetails(AuditListItem item)
-    {
-        return !string.IsNullOrEmpty(item.PrimaryKey)
-            || HasAffectedColumns(item)
-            || !string.IsNullOrEmpty(item.OldValues)
-            || !string.IsNullOrEmpty(item.NewValues);
+        var entity = item.Entity ?? item.Table;
+        return item.Name == null ? entity : $"{entity} · {item.Name}";
     }
 
     /// <summary>
