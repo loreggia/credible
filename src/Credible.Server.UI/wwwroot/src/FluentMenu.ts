@@ -10,7 +10,8 @@ interface FluentMenuElement extends HTMLElement {
 /**
  * Keeps a menu working when its element is moved, as Blazor does with a list's rows when they change places: the element
  * removes its trigger's and items' listeners when it's disconnected, but doesn't add them again when it's reconnected,
- * so its button no longer opens it.
+ * so its button no longer opens it. FluentMenuTest checks this with Fluent UI's real script, and tells when it's no longer
+ * needed.
  */
 async function reconnectMovedMenus() {
   const { prototype } = (await customElements.whenDefined("fluent-menu")) as unknown as {
