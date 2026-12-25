@@ -11,6 +11,8 @@ release.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
 ### Added
 
 - Admin UI: the secrets list flags a secret whose value for another environment expires soon or has expired with a
@@ -48,7 +50,6 @@ release.
 - Admin UI: the bar between the folder tree and the secrets list is a thin line, which shows its handle when the mouse is
   over it.
 - Admin UI: a changed setting in the home page's recent changes shows which one it is, and links to the settings.
-
 - Admin UI: every list (secrets, environments, clients, users, user groups, roles) shows the same row actions, Edit
   and a "More actions" menu with the others as labelled items (e.g. Download, Revoke, Manage keys, Reset password,
   Delete), instead of a different row of icon buttons per page. On file secrets, Edit and Delete were cut off.
@@ -382,7 +383,8 @@ The first versioned release.
 - The password of a new admin user isn't logged.
 - The CLI has no committed client credentials, and its `appsettings.json` is optional.
 
-[Unreleased]: https://github.com/loreggia/credible/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/loreggia/credible/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/loreggia/credible/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/loreggia/credible/compare/v0.4.0...v0.5.1
 [0.5.0]: https://github.com/loreggia/credible/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/loreggia/credible/compare/v0.3.0...v0.4.0
