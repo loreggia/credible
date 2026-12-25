@@ -19,6 +19,6 @@
     "@fluentui/tokens": "1.0.0-alpha.25",
     "esbuild": "0.28.2",
     "sass": "1.109.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
