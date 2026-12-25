@@ -339,7 +339,7 @@ jobs:
         run: ./scripts/Get-ReleaseNotes.ps1 -Version $env:VERSION | Out-File release-notes.md
 
       - name: Create release
-        uses: softprops/action-gh-release@v3.0.6
+        uses: softprops/action-gh-release@v3.1.0
         with:
           body_path: release-notes.md
           prerelease: ${{ needs.version.outputs.prerelease }}
