@@ -59,7 +59,7 @@ public partial class ClientKeysDialog
                 }
 
                 _newKey = new NewClientKey();
-                await Notifications.ShowSuccessAsync("Key added.");
+                await Notifications.ShowSuccessAsync(ClientsTexts.KeyAdded);
             }
         }
         catch (Exception ex)
@@ -75,9 +75,9 @@ public partial class ClientKeysDialog
     private async Task RemoveAsync(ClientKeyInfo key)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Remove key",
-            "Are you sure you want to remove the key? Applications using it will no longer be able to authenticate.",
-            "Remove"
+            ClientsTexts.RemoveKey,
+            ClientsTexts.RemoveKeyQuestion,
+            CommonTexts.Remove
         );
 
         if (!confirmed)
@@ -98,7 +98,7 @@ public partial class ClientKeysDialog
             if (_error is null)
             {
                 _keys.Remove(key);
-                await Notifications.ShowSuccessAsync("Key removed.");
+                await Notifications.ShowSuccessAsync(ClientsTexts.KeyRemoved);
             }
         }
         catch (Exception ex)

@@ -67,7 +67,7 @@ public partial class EditClientDialog
 
             if (_error is null)
             {
-                await Notifications.ShowSuccessAsync("Changes saved.");
+                await Notifications.ShowSuccessAsync(CommonTexts.ChangesSaved);
                 await Dialog.CloseAsync(DialogResult.Ok(result));
             }
 

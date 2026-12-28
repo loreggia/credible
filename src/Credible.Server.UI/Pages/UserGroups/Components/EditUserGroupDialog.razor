@@ -6,10 +6,10 @@
         <EditForm id="@_formId" Model="@UserGroup" OnValidSubmit="@Submit">
             <DataAnnotationsValidator />
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
-                <FluentTextInput Label="Name" @bind-Value="@UserGroup.Name" Required="true" Immediate="true" Width="100%" Autofocus="true" />
+                <FluentTextInput Label="@CommonTexts.Name" @bind-Value="@UserGroup.Name" Required="true" Immediate="true" Width="100%" Autofocus="true" />
                 <FluentSelect TOption="User"
                               TValue="Guid"
-                              Label="Users"
+                              Label="@CommonTexts.Users"
                               Multiple="true"
                               Width="100%"
                               Items="@Users"
@@ -19,7 +19,7 @@
                               SelectedItemsChanged="@OnSelectedUsersChanged" />
                 <FluentSelect TOption="RoleListItem"
                               TValue="Guid"
-                              Label="Roles"
+                              Label="@CommonTexts.Roles"
                               Multiple="true"
                               Width="100%"
                               Items="@Roles"
@@ -32,7 +32,7 @@
         <Loader IsLoading="@_isLoading" />
     </ChildContent>
     <ActionTemplate>
-        <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
-        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@_isLoading">@(UserGroup.Uid == null ? "Create" : "Save")</FluentButton>
+        <FluentButton OnClick="@CancelAsync">@CommonTexts.Cancel</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@_isLoading">@(UserGroup.Uid == null ? CommonTexts.Create : CommonTexts.Save)</FluentButton>
     </ActionTemplate>
 </FluentDialogBody>

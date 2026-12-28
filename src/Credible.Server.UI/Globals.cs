@@ -1,4 +1,6 @@
+global using System.Globalization;
 global using Credible.Server.UI;
+global using Credible.Server.UI.Resources;
 global using Credible.Server.UI.Utilities;
 global using Credible.Shared;
 global using Microsoft.AspNetCore.Components;

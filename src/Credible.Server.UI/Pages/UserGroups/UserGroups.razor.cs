@@ -99,15 +99,15 @@ public partial class UserGroups
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("Create user group", new UserGroup());
+        await ShowEditDialogAsync(UserGroupsTexts.Create, new UserGroup());
     }
 
     private async Task DeleteAsync(UserGroup group)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete user group",
-            $"Are you sure you want to delete the user group '{group.Name}'?",
-            "Delete"
+            UserGroupsTexts.Delete,
+            string.Format(CultureInfo.CurrentCulture, UserGroupsTexts.DeleteQuestion, group.Name),
+            CommonTexts.Delete
         );
 
         if (!confirmed)
@@ -136,7 +136,7 @@ public partial class UserGroups
 
     private async Task EditAsync(UserGroup group)
     {
-        await ShowEditDialogAsync("Edit user group", group);
+        await ShowEditDialogAsync(UserGroupsTexts.Edit, group);
     }
 
     private async ValueTask<GridItemsProviderResult<UserGroup>> GetDataAsync(

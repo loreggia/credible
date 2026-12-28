@@ -63,7 +63,7 @@ public partial class FederatedCredentialsDialog
             FederatedProvider.AzureDevOps => "Azure DevOps",
             FederatedProvider.Bitbucket => "Bitbucket",
             FederatedProvider.TeamCity => "TeamCity",
-            _ => "Other",
+            _ => FederatedCredentialsTexts.ProviderOther,
         };
 
     private static string SubjectText(FederatedCredentialInfo credential)
@@ -79,7 +79,7 @@ public partial class FederatedCredentialsDialog
 
     private async Task AddAsync()
     {
-        var result = await ShowEditDialogAsync("Add federated credential", null);
+        var result = await ShowEditDialogAsync(FederatedCredentialsTexts.Add, null);
         if (result != null)
         {
             _credentials.Add(result);
@@ -88,7 +88,10 @@ public partial class FederatedCredentialsDialog
 
     private async Task EditAsync(FederatedCredentialInfo credential)
     {
-        var result = await ShowEditDialogAsync($"Edit {credential.Name}", credential);
+        var result = await ShowEditDialogAsync(
+            string.Format(CultureInfo.CurrentCulture, FederatedCredentialsTexts.EditItem, credential.Name),
+            credential
+        );
         if (result != null)
         {
             var index = _credentials.IndexOf(credential);
@@ -113,9 +116,9 @@ public partial class FederatedCredentialsDialog
     private async Task RemoveAsync(FederatedCredentialInfo credential)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Remove federated credential",
-            $"Are you sure you want to remove {credential.Name}? Pipelines using it will no longer be able to authenticate.",
-            "Remove"
+            FederatedCredentialsTexts.RemoveTitle,
+            string.Format(CultureInfo.CurrentCulture, FederatedCredentialsTexts.RemoveQuestion, credential.Name),
+            CommonTexts.Remove
         );
 
         if (!confirmed)
@@ -136,7 +139,7 @@ public partial class FederatedCredentialsDialog
             if (_error is null)
             {
                 _credentials.Remove(credential);
-                await Notifications.ShowSuccessAsync("Federated credential removed.");
+                await Notifications.ShowSuccessAsync(FederatedCredentialsTexts.Removed);
             }
         }
         catch (Exception ex)

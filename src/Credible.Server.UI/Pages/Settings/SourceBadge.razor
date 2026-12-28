@@ -1,24 +1,24 @@
 ﻿@* Shows where a runtime setting's value comes from, or that it will be reset on save. *@
 @if (Model.IsResetPending)
 {
-    <FluentBadge Color="BadgeColor.Warning" Appearance="BadgeAppearance.Tint" Content="Reset on save" data-source="reset" />
+    <FluentBadge Color="BadgeColor.Warning" Appearance="BadgeAppearance.Tint" Content="@SettingsTexts.SourceReset" data-source="reset" />
 }
 else
 {
     switch (Model.Setting.Source)
     {
         case RuntimeSettingSource.Environment:
-            <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="Set by environment"
+            <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="@SettingsTexts.SourceEnvironment"
                          IconStart="@(new Icons.Regular.Size12.LockClosed())" data-source="environment" />
             break;
         case RuntimeSettingSource.Database:
-            <FluentBadge Color="BadgeColor.Brand" Appearance="BadgeAppearance.Outline" Content="Changed here" data-source="database" />
+            <FluentBadge Color="BadgeColor.Brand" Appearance="BadgeAppearance.Outline" Content="@SettingsTexts.SourceDatabase" data-source="database" />
             break;
         case RuntimeSettingSource.File:
-            <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="Configuration file" data-source="file" />
+            <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="@SettingsTexts.SourceConfiguration" data-source="file" />
             break;
         default:
-            <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="Default" data-source="default" />
+            <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="@SettingsTexts.SourceDefault" data-source="default" />
             break;
     }
 }

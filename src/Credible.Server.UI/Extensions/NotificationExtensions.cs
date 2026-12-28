@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace Credible.Server.UI.Extensions;
 
 /// <summary>
@@ -50,7 +52,8 @@ public static class NotificationExtensions
             return;
         }
 
-        var message = response.RequestMessage?.Method == HttpMethod.Delete ? "Item removed." : "Changes saved.";
+        var message =
+            response.RequestMessage?.Method == HttpMethod.Delete ? CommonTexts.ItemRemoved : CommonTexts.ChangesSaved;
         await notifications.ShowSuccessAsync(message);
     }
 
@@ -64,8 +67,9 @@ public static class NotificationExtensions
         return notifications.ShowToastAsync(options =>
         {
             options.Intent = intent;
-            options.Title = message;
-            options.Message = details;
+            // both are HTML to Fluent UI, which doesn't show the toast if a name in them looks like an unsafe tag
+            options.Title = WebUtility.HtmlEncode(message);
+            options.Message = WebUtility.HtmlEncode(details);
             options.AllowDismiss = true;
 
             // errors stay until they are dismissed, the others use the default lifetime

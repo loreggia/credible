@@ -6,10 +6,10 @@
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
             <FluentAutocomplete TOption="ObjectListItem"
                                 TValue="string"
-                                Label="New permission"
+                                Label="@CommonTexts.NewPermission"
                                 Multiple="false"
                                 Width="100%"
-                                Placeholder="Search users, groups and clients"
+                                Placeholder="@CommonTexts.SearchObjects"
                                 ImmediateDelay="500"
                                 ShowProgressIndicator="true"
                                 OnOptionsSearch="@LoadObjectsAsync"
@@ -25,7 +25,7 @@
             <FluentStack VerticalAlignment="VerticalAlignment.Center">
                 <PermissionLevelSelection @bind-Level="@_newPermissionLevel" Name="new-permission-level" />
                 <FluentSpacer />
-                <FluentButton OnClick="@AddPermissionAsync" Disabled="@(_newPermission == null)" Appearance="ButtonAppearance.Outline">Add</FluentButton>
+                <FluentButton OnClick="@AddPermissionAsync" Disabled="@(_newPermission == null)" Appearance="ButtonAppearance.Outline">@CommonTexts.Add</FluentButton>
             </FluentStack>
         </FluentStack>
 
@@ -35,8 +35,8 @@
                          ValueChanged="@OnSearchValueChanged"
                          Immediate="true"
                          ImmediateDelay="300"
-                         Placeholder="Search permissions"
-                         AriaLabel="Search permissions"
+                         Placeholder="@CommonTexts.SearchPermissions"
+                         AriaLabel="@CommonTexts.SearchPermissions"
                          Width="100%">
             <StartTemplate>
                 <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />
@@ -57,8 +57,8 @@
                             <FluentButton Appearance="ButtonAppearance.Transparent"
                                           IconOnly="true"
                                           IconStart="@(new Icons.Regular.Size20.Delete())"
-                                          Title="Remove"
-                                          aria-label="@($"Remove {permission.Name}")"
+                                          Title="@CommonTexts.Remove"
+                                          aria-label="@string.Format(CultureInfo.CurrentCulture, CommonTexts.RemoveItem, permission.Name)"
                                           OnClick="@(() => OnDeletePermissionAsync(permission))" />
                         </FluentStack>
                         @if (_environments.Count > 0)
@@ -70,8 +70,8 @@
                                           Items="@_environments"
                                           OptionText="@(e => e!.Name)"
                                           OptionValue="@(e => e!.Uid)"
-                                          Placeholder="All environments"
-                                          AriaLabel="@($"Environments of {permission.Name}")"
+                                          Placeholder="@CommonTexts.AllEnvironments"
+                                          AriaLabel="@string.Format(CultureInfo.CurrentCulture, CommonTexts.EnvironmentsOf, permission.Name)"
                                           Width="100%"
                                           SelectedItems="@SelectedEnvironments(permission)"
                                           SelectedItemsChanged="@(items => OnEnvironmentsChangedAsync(permission, items))" />
@@ -81,7 +81,7 @@
             }
             else
             {
-                <FluentText As="TextTag.Paragraph">@EmptyText</FluentText>
+                <FluentText As="TextTag.Paragraph">@(EmptyText ?? CommonTexts.NoRecords)</FluentText>
             }
 
             <Loader IsLoading="@_isLoadingPermissions" />

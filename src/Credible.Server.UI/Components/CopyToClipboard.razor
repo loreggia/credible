@@ -15,7 +15,7 @@ else if (Multiline)
         <FluentTextArea Value="@Text"
                         ReadOnly="true"
                         Label="@Label"
-                        AriaLabel="@(Label ?? "Copyable text")"
+                        AriaLabel="@(Label ?? CommonTexts.CopyableText)"
                         AutoResize="true"
                         Width="100%"
                         ControlStyle="@ControlStyle" />
@@ -27,7 +27,7 @@ else
     <FluentTextInput Value="@Text"
                      ReadOnly="true"
                      Label="@Label"
-                     AriaLabel="@(Label ?? "Copyable text")"
+                     AriaLabel="@(Label ?? CommonTexts.CopyableText)"
                      Width="@(FullWidth ? "100%" : null)"
                      Class="@Class"
                      Style="@Style"
@@ -46,7 +46,7 @@ else
         @<FluentButton Appearance="ButtonAppearance.Transparent"
                        IconOnly="true"
                        IconStart="@(_copied ? CopiedIcon : CopyIcon)"
-                       Title="Copy to clipboard"
-                       aria-label="Copy to clipboard"
+                       Title="@CommonTexts.CopyToClipboard"
+                       aria-label="@CommonTexts.CopyToClipboard"
                        OnClick="@OnCopy" />;
 }

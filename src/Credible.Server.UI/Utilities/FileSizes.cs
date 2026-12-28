@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Credible.Server.UI.Utilities;
 
 public static class FileSizes
@@ -20,6 +18,6 @@ public static class FileSizes
             unit++;
         }
 
-        return unit == 0 ? $"{bytes} B" : string.Create(CultureInfo.InvariantCulture, $"{size:0.#} {Units[unit]}");
+        return unit == 0 ? $"{bytes} B" : string.Create(CultureInfo.CurrentCulture, $"{size:0.#} {Units[unit]}");
     }
 }

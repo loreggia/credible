@@ -7,7 +7,10 @@ public class Client
 {
     public string? Id { get; init; }
 
-    [Required]
+    [Required(
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.NameRequired)
+    )]
     public string? Name { get; set; }
 
     /// <summary>

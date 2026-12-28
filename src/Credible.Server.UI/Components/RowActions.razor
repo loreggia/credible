@@ -1,7 +1,7 @@
 @* A table row's actions: Edit as an icon button, the other actions as labelled items of a "More actions" menu, so every row's actions have the same shape. *@
 @if (OnEdit.HasDelegate)
 {
-    <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="@EditText" OnClick="@OnEdit" />
+    <IconButton Icon="@(new Icons.Regular.Size20.Edit())" Text="@(EditText ?? CommonTexts.Edit)" OnClick="@OnEdit" />
 }
 @if (ChildContent != null)
 {
@@ -9,8 +9,8 @@
                   Appearance="ButtonAppearance.Transparent"
                   IconOnly="true"
                   IconStart="@(new Icons.Regular.Size20.MoreHorizontal())"
-                  Title="@MoreText"
-                  aria-label="@MoreText" />
+                  Title="@(MoreText ?? CommonTexts.MoreActions)"
+                  aria-label="@(MoreText ?? CommonTexts.MoreActions)" />
     @* the menu is rendered in the cell, so it would inherit the Actions column's end alignment *@
     <FluentMenu Trigger="@_triggerId" Style="text-align: start;">
         <FluentMenuList>
@@ -30,16 +30,16 @@
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
-    /// The accessible name and tooltip of the Edit button.
+    /// The accessible name and tooltip of the Edit button, "Edit" by default.
     /// </summary>
     [Parameter]
-    public string EditText { get; set; } = "Edit";
+    public string? EditText { get; set; }
 
     /// <summary>
-    /// The accessible name and tooltip of the menu button.
+    /// The accessible name and tooltip of the menu button, "More actions" by default.
     /// </summary>
     [Parameter]
-    public string MoreText { get; set; } = "More actions";
+    public string? MoreText { get; set; }
 
     /// <summary>
     /// Called when the Edit button is clicked; without it the Edit button isn't shown.

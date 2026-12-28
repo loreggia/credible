@@ -1,13 +1,13 @@
 @page "/environments"
 
-<PageHeader Title="Environments">
-    <SubtitleContent>Secret values can be overridden per environment. Pipelines pick one with <code>--environment</code>.</SubtitleContent>
+<PageHeader Title="@EnvironmentsTexts.Title">
+    <SubtitleContent>@TextMarkup.Format(EnvironmentsTexts.Subtitle)</SubtitleContent>
 </PageHeader>
 
 <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
     @if (_canWrite)
     {
-        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create environment</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">@EnvironmentsTexts.Create</FluentButton>
     }
 </GridToolbar>
 
@@ -17,8 +17,8 @@
            one that's cut off is in its tooltip *@
         <FluentDataGrid @ref="@_grid" TGridItem="EnvironmentListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(e => e.Uid)" GridTemplateColumns="minmax(8rem, 1fr) minmax(7rem, 2fr) max-content">
             <ChildContent>
-                <PropertyColumn Title="Name" Property="@(e => e.Name)" Sortable="false" />
-                <TemplateColumn Title="Description">
+                <PropertyColumn Title="@CommonTexts.Name" Property="@(e => e.Name)" Sortable="false" />
+                <TemplateColumn Title="@CommonTexts.Description">
                     @if (string.IsNullOrWhiteSpace(context.Description))
                     {
                         <EmptyValue />
@@ -28,15 +28,15 @@
                         <FluentText Class="clamp-lines" title="@context.Description">@context.Description</FluentText>
                     }
                 </TemplateColumn>
-                <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                <TemplateColumn Title="@CommonTexts.Actions" Align="DataGridCellAlignment.End">
                     @if (_canWrite)
                     {
                         <RowActions OnEdit="@(() => EditAsync(context))">
                             @* a search leaves out the environments it would move past *@
-                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.ArrowUp())" Disabled="@(IsSearching || context.Uid == _firstUid)" OnClick="@(_ => MoveAsync(context, -1))">Move up</FluentMenuItem>
-                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.ArrowDown())" Disabled="@(IsSearching || context.Uid == _lastUid)" OnClick="@(_ => MoveAsync(context, 1))">Move down</FluentMenuItem>
+                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.ArrowUp())" Disabled="@(IsSearching || context.Uid == _firstUid)" OnClick="@(_ => MoveAsync(context, -1))">@EnvironmentsTexts.MoveUp</FluentMenuItem>
+                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.ArrowDown())" Disabled="@(IsSearching || context.Uid == _lastUid)" OnClick="@(_ => MoveAsync(context, 1))">@EnvironmentsTexts.MoveDown</FluentMenuItem>
                             <FluentDivider />
-                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
+                            <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">@CommonTexts.Delete</FluentMenuItem>
                         </RowActions>
                     }
                 </TemplateColumn>
@@ -46,14 +46,14 @@
     <Empty>
         @if (IsSearching)
         {
-            <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching environments" Description="Try a different search." />
+            <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="@EnvironmentsTexts.NoMatches" Description="@CommonTexts.TryDifferentSearch" />
         }
         else
         {
-            <EmptyState Icon="@(new Icons.Regular.Size24.Server())" Title="No environments yet" Description="Secrets use their default values until you add an environment.">
+            <EmptyState Icon="@(new Icons.Regular.Size24.Server())" Title="@EnvironmentsTexts.Empty" Description="@EnvironmentsTexts.EmptyDescription">
                 @if (_canWrite)
                 {
-                    <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create environment</FluentButton>
+                    <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">@EnvironmentsTexts.Create</FluentButton>
                 }
             </EmptyState>
         }

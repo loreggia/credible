@@ -4,7 +4,7 @@
         <EditForm id="@_formId" Model="@Client" OnValidSubmit="@SubmitAsync">
             <DataAnnotationsValidator />
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px" Width="100%">
-                <FluentTextInput Label="Name" @bind-Value="@Client.Name" Required="true" Immediate="true" Width="100%" Autofocus="true" />
+                <FluentTextInput Label="@CommonTexts.Name" @bind-Value="@Client.Name" Required="true" Immediate="true" Width="100%" Autofocus="true" />
                 @if (Client.Id == null)
                 {
                     <ClientKeyInput Key="@_key" />
@@ -14,7 +14,7 @@
         <Loader IsLoading="@_isLoading" />
     </ChildContent>
     <ActionTemplate>
-        <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
-        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || (Client.Id == null && _key.IsMissing))">@(Client.Id == null ? "Create" : "Save")</FluentButton>
+        <FluentButton OnClick="@CancelAsync">@CommonTexts.Cancel</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || (Client.Id == null && _key.IsMissing))">@(Client.Id == null ? CommonTexts.Create : CommonTexts.Save)</FluentButton>
     </ActionTemplate>
 </FluentDialogBody>

@@ -1,4 +1,3 @@
-@using System.Globalization
 @using Credible.Shared.Models.Audit
 
 @* An audit entry's values as a list of fields, with the old and new value of each changed one, and the row's key to
@@ -13,12 +12,12 @@
                 @if (field is { Changed: true, Format: AuditFieldFormat.Hidden, OldValue: not null, Value: not null })
                 {
                     @* the audit log doesn't keep a hidden value, only that it changed *@
-                    <EmptyValue Text="Changed" />
+                    <EmptyValue Text="@AuditTexts.ValueChanged" />
                 }
                 else if (field.Changed)
                 {
                     <span data-old="">@Value(field, field.OldValue, muted: true)</span>
-                    <span aria-label="changed to" role="img" style="padding: 0 4px;">→</span>
+                    <span aria-label="@AuditTexts.ChangedTo" role="img" style="padding: 0 4px;">→</span>
                     <span data-new="">@Value(field, field.Value, muted: false)</span>
                 }
                 else
@@ -30,13 +29,13 @@
         @if (Entry.Fields.Count == 0 && Entry.Type == nameof(AuditType.Update))
         {
             @* e.g. only a concurrency token changed *@
-            <dt>Changes</dt>
-            <dd data-value="Changes"><EmptyValue Text="Only internal values" /></dd>
+            <dt>@AuditTexts.Changes</dt>
+            <dd data-value="Changes"><EmptyValue Text="@AuditTexts.OnlyInternalValues" /></dd>
         }
         @if (Entry.Key != null)
         {
             @* not just "Key": a setting has a value of that name *@
-            <dt>Row key</dt>
+            <dt>@AuditTexts.RowKey</dt>
             <dd data-testid="audit-key">
                 <CopyToClipboard Text="@Entry.Key" Inline="true" Monospace="true" />
             </dd>
@@ -64,7 +63,7 @@
         }
         else if (field.Format == AuditFieldFormat.Hidden)
         {
-            <EmptyValue Text="Hidden" />
+            <EmptyValue Text="@AuditTexts.Hidden" />
         }
         else if (field.Format == AuditFieldFormat.Date && DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date))
         {

@@ -88,7 +88,7 @@ public partial class Clients
     private async Task OnAdd()
     {
         var client = new Client();
-        var result = await ShowEditDialogAsync(client, "Create client");
+        var result = await ShowEditDialogAsync(client, ClientsTexts.Create);
         if (result?.PrivateKey != null)
         {
             await ShowPrivateKeyDialogAsync(result.Name, result.Id, result.PrivateKey);
@@ -98,9 +98,9 @@ public partial class Clients
     private async Task OnDelete(Client client)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete client",
-            $"Are you sure you want to delete the client {client.Name}?",
-            "Delete"
+            ClientsTexts.Delete,
+            string.Format(CultureInfo.CurrentCulture, ClientsTexts.DeleteQuestion, client.Name),
+            CommonTexts.Delete
         );
 
         if (confirmed)
@@ -113,22 +113,25 @@ public partial class Clients
 
     private async Task OnEdit(Client client)
     {
-        await ShowEditDialogAsync(client, "Edit client");
+        await ShowEditDialogAsync(client, ClientsTexts.Edit);
     }
 
     private async Task OnManageKeys(Client client)
     {
-        await DialogService.ShowPanelAsync<ClientKeysDialog>($"Keys of {client.Name}", options =>
-        {
-            options.Parameters.Add(nameof(ClientKeysDialog.Client), client);
-        });
+        await DialogService.ShowPanelAsync<ClientKeysDialog>(
+            string.Format(CultureInfo.CurrentCulture, ClientsTexts.KeysOf, client.Name),
+            options =>
+            {
+                options.Parameters.Add(nameof(ClientKeysDialog.Client), client);
+            }
+        );
         await _grid.RefreshDataAsync();
     }
 
     private async Task OnManageFederatedCredentials(Client client)
     {
         await DialogService.ShowPanelAsync<FederatedCredentialsDialog>(
-            $"Federated credentials of {client.Name}",
+            string.Format(CultureInfo.CurrentCulture, ClientsTexts.FederatedCredentialsOf, client.Name),
             options =>
             {
                 options.Parameters.Add(nameof(FederatedCredentialsDialog.Client), client);
@@ -145,10 +148,9 @@ public partial class Clients
         }
 
         var confirmed = await DialogService.ConfirmAsync(
-            "Regenerate key",
-            "Are you sure you want to regenerate the key? All of the client's keys are replaced by a new one, and "
-                + "applications using the current keys will no longer be able to authenticate.",
-            "Regenerate"
+            ClientsTexts.RegenerateKey,
+            ClientsTexts.RegenerateKeyQuestion,
+            ClientsTexts.Regenerate
         );
 
         if (!confirmed)
@@ -164,7 +166,7 @@ public partial class Clients
             await ShowPrivateKeyDialogAsync(
                 client.Name,
                 client.Id,
-                result?.PrivateKey ?? "Failed to fetch the private key."
+                result?.PrivateKey ?? ClientsTexts.PrivateKeyFailed
             );
         }
         else
@@ -194,7 +196,7 @@ public partial class Clients
     {
         await DialogService.ShowDialogAsync<PrivateKeyDialog>(options =>
         {
-            options.Header.Title = $"Private key of {name}";
+            options.SetTitle(string.Format(CultureInfo.CurrentCulture, ClientsTexts.PrivateKeyOf, name));
             options.Parameters.Add(nameof(PrivateKeyDialog.ClientId), clientId);
             options.Parameters.Add(nameof(PrivateKeyDialog.PrivateKey), privateKey);
         });
@@ -205,9 +207,9 @@ public partial class Clients
         var algorithms = string.Join(", ", client.Keys.Select(k => k.Algorithm).Distinct());
         return client.Keys.Count switch
         {
-            0 => "No key",
-            1 => $"1 key ({algorithms})",
-            var count => $"{count} keys ({algorithms})",
+            0 => ClientsTexts.KeysNone,
+            1 => string.Format(CultureInfo.CurrentCulture, ClientsTexts.KeysOne, algorithms),
+            var count => string.Format(CultureInfo.CurrentCulture, ClientsTexts.KeysMany, count, algorithms),
         };
     }
 }

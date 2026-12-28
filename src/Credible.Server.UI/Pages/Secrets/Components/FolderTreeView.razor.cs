@@ -124,12 +124,12 @@ public partial class FolderTreeView
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("New folder", new Folder());
+        await ShowEditDialogAsync(SecretsTexts.NewFolder, new Folder());
     }
 
     private async Task EditAsync(Folder folder)
     {
-        await ShowEditDialogAsync("Edit folder", folder);
+        await ShowEditDialogAsync(SecretsTexts.EditFolder, folder);
     }
 
     private void ExpandAll()
@@ -221,7 +221,7 @@ public partial class FolderTreeView
         {
             if (!folder.AllowEdit || target is { AllowEdit: false })
             {
-                await Notifications.ShowErrorAsync("Insufficient permissions.");
+                await Notifications.ShowErrorAsync(SecretsTexts.InsufficientPermissions);
             }
 
             return;

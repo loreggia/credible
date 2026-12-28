@@ -8,18 +8,18 @@ namespace Credible.Server.UI.Pages.Audit;
 
 public partial class Audit
 {
-    private static readonly IReadOnlyList<AuditFilterOption> TypeOptions =
+    private readonly IReadOnlyList<AuditFilterOption> _typeOptions =
     [
-        new("", "Any"),
+        new("", CommonTexts.Any),
         .. new[] { AuditType.Create, AuditType.Update, AuditType.Delete, AuditType.Login, AuditType.Read }.Select(
-            t => new AuditFilterOption(t.ToString("G"), t.ToString("G"))
+            t => new AuditFilterOption(t.ToString("G"), TypeText(t.ToString("G")))
         ),
     ];
 
-    private static readonly IReadOnlyList<AuditFilterOption> EntityOptions =
+    private readonly IReadOnlyList<AuditFilterOption> _entityOptions =
     [
-        new("", "Any"),
-        .. AuditEntities.Names.Select(n => new AuditFilterOption(n, n)),
+        new("", CommonTexts.Any),
+        .. AuditEntities.Tables.Select(t => new AuditFilterOption(t, AuditEntities.GetName(t)!)).OrderBy(o => o.Text),
     ];
 
     private readonly PaginationState _pagination = new() { ItemsPerPage = GridRequestExtensions.DefaultPageSize };
@@ -32,7 +32,7 @@ public partial class Audit
     private DateOnly? _to;
     private string _type = "";
     private string _user = "";
-    private IReadOnlyList<AuditFilterOption> _userOptions = [new("", "Any")];
+    private IReadOnlyList<AuditFilterOption> _userOptions = [new("", CommonTexts.Any)];
     private bool _usersLoaded;
 
     [Inject]
@@ -52,6 +52,17 @@ public partial class Audit
         var entity = item.Entity ?? item.Table;
         return item.Name == null ? entity : $"{entity} · {item.Name}";
     }
+
+    private static string TypeText(string type) =>
+        type switch
+        {
+            nameof(AuditType.Create) => AuditTexts.TypeCreate,
+            nameof(AuditType.Update) => AuditTexts.TypeUpdate,
+            nameof(AuditType.Delete) => AuditTexts.TypeDelete,
+            nameof(AuditType.Login) => AuditTexts.TypeLogin,
+            nameof(AuditType.Read) => AuditTexts.TypeRead,
+            _ => type,
+        };
 
     /// <summary>
     /// The start of <paramref name="date"/> in the browser's time zone.
@@ -146,7 +157,7 @@ public partial class Audit
             GeneratedJsonContext.Default.ListAuditUser,
             cancellationToken
         );
-        _userOptions = [new("", "Any"), .. users?.Select(u => new AuditFilterOption(u.Id, u.Name)) ?? []];
+        _userOptions = [new("", CommonTexts.Any), .. users?.Select(u => new AuditFilterOption(u.Id, u.Name)) ?? []];
         StateHasChanged();
     }
 

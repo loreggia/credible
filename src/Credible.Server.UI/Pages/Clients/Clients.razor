@@ -1,13 +1,13 @@
 @page "/clients"
 @using Credible.Shared.Models.Permissions
 
-<PageHeader Title="Clients" Subtitle="Clients are the pipelines and services that fetch secrets. They authenticate with a key pair or their CI job's identity token." />
+<PageHeader Title="@ClientsTexts.Title" Subtitle="@ClientsTexts.Subtitle" />
 
 <AreaAccess Area="@PermissionArea.Clients" Context="permissions">
     <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
         @if (permissions.CanWrite(PermissionArea.Clients))
         {
-            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@OnAdd">Create client</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@OnAdd">@ClientsTexts.Create</FluentButton>
         }
     </GridToolbar>
 
@@ -17,14 +17,14 @@
         <ChildContent>
             <FluentDataGrid @ref="@_grid" TGridItem="Client" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(c => c.Id!)" GridTemplateColumns="minmax(10rem, max-content) minmax(8rem, 1fr) max-content max-content max-content">
                 <ChildContent>
-                    <PropertyColumn Title="Name" Property="@(c => c.Name)" Sortable="false" />
-                    <TemplateColumn Title="Client ID">
+                    <PropertyColumn Title="@CommonTexts.Name" Property="@(c => c.Name)" Sortable="false" />
+                    <TemplateColumn Title="@ClientsTexts.ClientId">
                         <CopyToClipboard Text="@context.Id" Monospace="true" Inline="true" />
                     </TemplateColumn>
-                    <TemplateColumn Title="Keys">
+                    <TemplateColumn Title="@ClientsTexts.Keys">
                         <FluentText title="@string.Join(", ", context.Keys.Select(k => k.Id))">@KeysText(context)</FluentText>
                     </TemplateColumn>
-                    <TemplateColumn Title="Federated">
+                    <TemplateColumn Title="@ClientsTexts.Federated">
                         @if (context.FederatedCredentialCount == 0)
                         {
                             <EmptyValue />
@@ -34,15 +34,15 @@
                             <FluentText>@context.FederatedCredentialCount</FluentText>
                         }
                     </TemplateColumn>
-                    <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                    <TemplateColumn Title="@CommonTexts.Actions" Align="DataGridCellAlignment.End">
                         @if (permissions.CanWrite(PermissionArea.Clients))
                         {
                             <RowActions OnEdit="@(() => OnEdit(context))">
-                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.KeyMultiple())" OnClick="@(_ => OnManageKeys(context))">Manage keys</FluentMenuItem>
-                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.CloudLink())" OnClick="@(_ => OnManageFederatedCredentials(context))">Federated credentials</FluentMenuItem>
-                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.KeyReset())" OnClick="@(_ => OnRegenerateKey(context))">Regenerate key</FluentMenuItem>
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.KeyMultiple())" OnClick="@(_ => OnManageKeys(context))">@ClientsTexts.ManageKeys</FluentMenuItem>
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.CloudLink())" OnClick="@(_ => OnManageFederatedCredentials(context))">@ClientsTexts.FederatedCredentials</FluentMenuItem>
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.KeyReset())" OnClick="@(_ => OnRegenerateKey(context))">@ClientsTexts.RegenerateKey</FluentMenuItem>
                                 <FluentDivider />
-                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => OnDelete(context))">Delete</FluentMenuItem>
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => OnDelete(context))">@CommonTexts.Delete</FluentMenuItem>
                             </RowActions>
                         }
                     </TemplateColumn>
@@ -52,14 +52,14 @@
         <Empty>
             @if (!string.IsNullOrEmpty(_searchValue))
             {
-                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching clients" Description="Try a different search." />
+                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="@ClientsTexts.NoMatches" Description="@CommonTexts.TryDifferentSearch" />
             }
             else
             {
-                <EmptyState Icon="@(new Icons.Regular.Size24.Bot())" Title="No clients yet" Description="Clients let pipelines read secrets with a key pair or their CI system's identity.">
+                <EmptyState Icon="@(new Icons.Regular.Size24.Bot())" Title="@ClientsTexts.Empty" Description="@ClientsTexts.EmptyDescription">
                     @if (permissions.CanWrite(PermissionArea.Clients))
                     {
-                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@OnAdd">Create client</FluentButton>
+                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@OnAdd">@ClientsTexts.Create</FluentButton>
                     }
                 </EmptyState>
             }

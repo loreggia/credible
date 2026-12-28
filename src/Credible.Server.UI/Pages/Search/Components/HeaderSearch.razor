@@ -4,8 +4,8 @@
     <FluentButton Appearance="ButtonAppearance.Transparent"
                   IconOnly="true"
                   IconStart="@(new Icons.Regular.Size20.Search().WithColor(SystemColors.Neutral.ForegroundOnBrand))"
-                  Title="Search"
-                  aria-label="Search"
+                  Title="@CommonTexts.Search"
+                  aria-label="@CommonTexts.Search"
                   Class="fluent-header-hover"
                   OnClick="@Expand" />
 </div>
@@ -15,8 +15,8 @@
                      ValueChanged="@TextChangedAsync"
                      Immediate="true"
                      ImmediateDelay="300"
-                     Placeholder="Search (Ctrl+K)"
-                     AriaLabel="Search"
+                     Placeholder="@SearchTexts.Placeholder"
+                     AriaLabel="@CommonTexts.Search"
                      Width="100%"
                      autocomplete="off"
                      role="combobox"
@@ -31,7 +31,7 @@
     @if (_open && HasContent)
     {
         @* mousedown keeps the focus in the box, so clicking an option doesn't close the list first *@
-        <div class="header-search-popup" id="@ListId" role="listbox" aria-label="Search results" @onmousedown:preventDefault="true">
+        <div class="header-search-popup" id="@ListId" role="listbox" aria-label="@SearchTexts.Results" @onmousedown:preventDefault="true">
             @if (_error != null)
             {
                 <FluentText Color="Color.Error" Block="true" Class="header-search-message" data-testid="search-error">@_error</FluentText>
@@ -77,11 +77,11 @@
             }
             @if (_isLoading && _options.Count == 0)
             {
-                <FluentText Block="true" Class="header-search-message">Searching…</FluentText>
+                <FluentText Block="true" Class="header-search-message">@SearchTexts.Searching</FluentText>
             }
             else if (!_isLoading && _error == null && _response is { Groups.Count: 0 } && _suggestions.Count == 0)
             {
-                <FluentText Block="true" Class="header-search-message" data-testid="no-results">Nothing found</FluentText>
+                <FluentText Block="true" Class="header-search-message" data-testid="no-results">@SearchTexts.NothingFound</FluentText>
             }
         </div>
     }

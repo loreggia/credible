@@ -1,13 +1,13 @@
 @page "/usergroups"
 @using Credible.Shared.Models.Permissions
 
-<PageHeader Title="User groups" Subtitle="Group users to give them roles and folder permissions together." />
+<PageHeader Title="@UserGroupsTexts.Title" Subtitle="@UserGroupsTexts.Subtitle" />
 
 <AreaAccess Area="@PermissionArea.UserGroups" Context="permissions">
     <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
         @if (permissions.CanWrite(PermissionArea.UserGroups))
         {
-            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create user group</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">@UserGroupsTexts.Create</FluentButton>
         }
     </GridToolbar>
 
@@ -15,12 +15,12 @@
         <ChildContent>
             <FluentDataGrid @ref="@_grid" TGridItem="UserGroup" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(g => g.Uid!)" GridTemplateColumns="minmax(8rem, 1fr) max-content">
                 <ChildContent>
-                    <PropertyColumn Title="Name" Property="@(g => g.Name)" Sortable="false" />
-                    <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                    <PropertyColumn Title="@CommonTexts.Name" Property="@(g => g.Name)" Sortable="false" />
+                    <TemplateColumn Title="@CommonTexts.Actions" Align="DataGridCellAlignment.End">
                         @if (permissions.CanWrite(PermissionArea.UserGroups))
                         {
                             <RowActions OnEdit="@(() => EditAsync(context))">
-                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">@CommonTexts.Delete</FluentMenuItem>
                             </RowActions>
                         }
                     </TemplateColumn>
@@ -30,14 +30,14 @@
         <Empty>
             @if (!string.IsNullOrEmpty(_searchValue))
             {
-                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching user groups" Description="Try a different search." />
+                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="@UserGroupsTexts.NoMatches" Description="@CommonTexts.TryDifferentSearch" />
             }
             else
             {
-                <EmptyState Icon="@(new Icons.Regular.Size24.People())" Title="No user groups yet" Description="Groups grant permissions to several users at once.">
+                <EmptyState Icon="@(new Icons.Regular.Size24.People())" Title="@UserGroupsTexts.Empty" Description="@UserGroupsTexts.EmptyDescription">
                     @if (permissions.CanWrite(PermissionArea.UserGroups))
                     {
-                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create user group</FluentButton>
+                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">@UserGroupsTexts.Create</FluentButton>
                     }
                 </EmptyState>
             }

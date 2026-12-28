@@ -138,9 +138,9 @@ public partial class Home
 
         return (int)(now - expiry.ExpiresAt).TotalDays switch
         {
-            0 => "Expired today",
-            1 => "Expired 1 day ago",
-            var days => $"Expired {days} days ago",
+            0 => HomeTexts.ExpiredToday,
+            1 => HomeTexts.ExpiredOneDayAgo,
+            var days => string.Format(CultureInfo.CurrentCulture, HomeTexts.ExpiredDaysAgo, days),
         };
     }
 }

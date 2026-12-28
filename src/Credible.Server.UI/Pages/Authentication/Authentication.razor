@@ -2,7 +2,15 @@
 
 @attribute [AllowAnonymous]
 
-<RemoteAuthenticatorView Action="@Action" />
+<RemoteAuthenticatorView Action="@Action">
+    <LoggingIn>@CommonTexts.LogInCheck</LoggingIn>
+    <CompletingLoggingIn>@CommonTexts.LogInCompleting</CompletingLoggingIn>
+    <LogInFailed>@string.Format(CultureInfo.CurrentCulture, CommonTexts.LogInFailed, context)</LogInFailed>
+    <LogOut>@CommonTexts.LogOutProcessing</LogOut>
+    <CompletingLogOut>@CommonTexts.LogOutProcessing</CompletingLogOut>
+    <LogOutFailed>@string.Format(CultureInfo.CurrentCulture, CommonTexts.LogOutFailed, context)</LogOutFailed>
+    <LogOutSucceeded>@CommonTexts.LogOutSucceeded</LogOutSucceeded>
+</RemoteAuthenticatorView>
 
 @code
 {

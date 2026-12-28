@@ -52,7 +52,7 @@ services.AddOidcAuthentication(options =>
 
 services.AddScoped<IPermissionsService, PermissionsService>();
 
-services.AddFluentUIComponents();
+services.AddFluentUIComponents(options => options.Localizer = new FluentLocalizer());
 services.AddSingleton<IconProvider>();
 
 var host = builder.Build();

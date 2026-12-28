@@ -101,10 +101,11 @@ jobs:
               exit 1
             fi
           done
-          for file in src/Credible.Server.UI/Resources/*Texts.*.resx; do
+          for file in src/Credible.Server.UI/Resources/*Texts.*.resx src/Credible.Shared/Resources/*Texts.*.resx; do
+            project=$(basename "$(dirname "$(dirname "$file")")")
             language=$(basename "$file" .resx)
             language=${language##*.}
-            if ! ls "$RUNNER_TEMP/server/wwwroot/_framework/$language"/Credible.Server.UI.resources.*.wasm > /dev/null; then
+            if ! ls "$RUNNER_TEMP/server/wwwroot/_framework/$language/$project".resources.*.wasm > /dev/null; then
               echo "::error file=$file::The published UI is missing the texts in the language '$language'"
               exit 1
             fi

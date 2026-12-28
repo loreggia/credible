@@ -3,13 +3,16 @@
     shown over a modal dialog can't be dismissed. Validation errors are listed below the message.
     A message alone uses the single-line layout (which still wraps): the multi-line one keeps a gap at the bottom for
     its actions row, even when there are no actions.
+    The title is HTML to Fluent UI, which throws if a name in it looks like an unsafe tag.
 *@
+@using System.Net
+
 @if (Error is not null)
 {
     <div @ref="_element" tabindex="-1" class="form-error" data-testid="form-error">
         <FluentMessageBar Intent="MessageBarIntent.Error"
                           Layout="@(Details.Count == 0 ? MessageBarLayout.SingleLine : MessageBarLayout.MultiLine)"
-                          Title="@Error.Message"
+                          Title="@WebUtility.HtmlEncode(Error.Message)"
                           AllowDismiss="false"
                           Margin="@Margin.Bottom3">
             @if (Details.Count == 1)

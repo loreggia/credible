@@ -63,7 +63,10 @@ public sealed class TransportSessionService : TransportSessionProvider, IAsyncDi
         }
         catch (JSException ex)
         {
-            throw new CryptographicException($"The transport encryption isn't available: {ex.Message}", ex);
+            throw new CryptographicException(
+                string.Format(CultureInfo.CurrentCulture, CommonTexts.TransportUnavailable, ex.Message),
+                ex
+            );
         }
 
         try
@@ -82,7 +85,10 @@ public sealed class TransportSessionService : TransportSessionProvider, IAsyncDi
         catch (JSException ex)
         {
             await ForgetAsync(keyPair.Id);
-            throw new CryptographicException($"The transport session couldn't be started: {ex.Message}", ex);
+            throw new CryptographicException(
+                string.Format(CultureInfo.CurrentCulture, CommonTexts.TransportSessionFailed, ex.Message),
+                ex
+            );
         }
         catch
         {
@@ -163,7 +169,8 @@ public sealed class TransportSessionService : TransportSessionProvider, IAsyncDi
             }
             catch (JSException ex)
             {
-                throw new CryptographicException($"The value couldn't be {function}ed: {ex.Message}", ex);
+                var text = function == "open" ? CommonTexts.TransportOpenFailed : CommonTexts.TransportSealFailed;
+                throw new CryptographicException(string.Format(CultureInfo.CurrentCulture, text, ex.Message), ex);
             }
         }
     }

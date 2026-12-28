@@ -14,7 +14,7 @@ public class CultureTest
         <script type="module">
           const result = {};
           try {
-            const { pick, getChosen, defaultCultures, defaultLanguage, followBrowser } = await import("/culture.js");
+            const { pick, getChosen, setErrorTexts, defaultCultures, defaultLanguage, followBrowser } = await import("/culture.js");
             Object.assign(result, { defaultCultures, defaultLanguage, followBrowser });
             const format = ({ language, culture }) => `${language} ${culture ?? "browser"}`;
             result.picked = [
@@ -37,6 +37,11 @@ public class CultureTest
             const readLanguage = (l) => read(encodeURIComponent(`c=${l}|uic=${l}`));
             result.chosen = [getChosen(), ...LANGUAGES.map(readLanguage)];
             result.invalid = [readLanguage("eo"), readLanguage("constructor"), read("x"), read("%")];
+
+            document.body.innerHTML =
+              '<div id="blazor-error-ui"><span class="message">Error</span> <a class="reload">Reload</a></div>';
+            setErrorTexts("Fehler", "Neu laden");
+            result.errorBar = document.getElementById("blazor-error-ui").textContent;
           } catch (error) {
             result.error = String(error);
           }
@@ -72,6 +77,7 @@ public class CultureTest
             .That(result.FollowBrowser)
             .IsEqualTo(Languages.IsSelectionEnabled)
             .Because("followBrowser and Languages.IsSelectionEnabled must be switched together");
+        await Assert.That(result.ErrorBar).IsEqualTo("Fehler Neu laden");
     }
 
     /// <summary>
@@ -83,6 +89,7 @@ public class CultureTest
     /// <param name="Invalid">The languages read from invalid cookies.</param>
     /// <param name="DefaultLanguage">The language used when none is chosen or supported.</param>
     /// <param name="FollowBrowser">Whether the browser's language is followed.</param>
+    /// <param name="ErrorBar">The error bar's text after it's set.</param>
     /// <param name="Error">What went wrong in the page.</param>
     private sealed record CultureResult(
         Dictionary<string, string> DefaultCultures,
@@ -91,6 +98,7 @@ public class CultureTest
         string?[] Invalid,
         string DefaultLanguage,
         bool FollowBrowser,
+        string ErrorBar,
         string? Error
     );
 }

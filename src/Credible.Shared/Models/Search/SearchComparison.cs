@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Credible.Shared.Resources;
 
 namespace Credible.Shared.Models.Search;
 
@@ -16,7 +17,7 @@ public readonly record struct SearchComparison(bool IsLess, TimeSpan? Duration, 
     /// <summary>
     /// How the value is written, for error messages.
     /// </summary>
-    public const string Format = "'<' or '>' and a date (2027-01-31) or a duration (12h, 14d, 2w)";
+    public static string Format => SearchQueryTexts.ComparisonFormat;
 
     public static bool TryParse(string? value, [NotNullWhen(true)] out SearchComparison? comparison)
     {

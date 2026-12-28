@@ -17,7 +17,10 @@ public class Folder
     public bool IsExpanded { get; set; }
     public int ItemCount { get; set; }
 
-    [Required]
+    [Required(
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.NameRequired)
+    )]
     public string? Name { get; set; }
     public Folder? Parent { get; set; }
     public Guid? ParentUid { get; set; }

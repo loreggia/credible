@@ -50,7 +50,9 @@ public static class SecretFiles
         }
         catch (JSException ex)
         {
-            throw new ErrorResponseException(new ErrorResponse($"The file couldn't be saved: {ex.Message}"));
+            throw new ErrorResponseException(
+                new ErrorResponse(string.Format(CultureInfo.CurrentCulture, CommonTexts.FileSaveFailed, ex.Message))
+            );
         }
     }
 

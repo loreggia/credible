@@ -22,6 +22,6 @@ public static class ExceptionExtensions
         {
             _ when ex.IsCancellation() => null,
             ErrorResponseException errorResponse => errorResponse.Error,
-            _ => new ErrorResponse($"An error occurred: {ex.Message}"),
+            _ => new ErrorResponse(string.Format(CultureInfo.CurrentCulture, CommonTexts.Error, ex.Message)),
         };
 }

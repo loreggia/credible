@@ -30,6 +30,7 @@ public static class HttpResponseMessageExtensions
             // e.g. an empty body or a proxy's error page
         }
 
-        return new ErrorResponse($"The request failed: {message.ReasonPhrase ?? message.StatusCode.ToString()}");
+        var reason = message.ReasonPhrase ?? message.StatusCode.ToString();
+        return new ErrorResponse(string.Format(CultureInfo.CurrentCulture, CommonTexts.RequestFailed, reason));
     }
 }

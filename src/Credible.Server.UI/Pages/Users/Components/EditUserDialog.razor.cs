@@ -95,7 +95,7 @@ public partial class EditUserDialog
 
             if (_error is null)
             {
-                await Notifications.ShowSuccessAsync("Changes saved.");
+                await Notifications.ShowSuccessAsync(CommonTexts.ChangesSaved);
                 if (User.Uid == null)
                 {
                     var created = await response.Content.ReadFromJsonAsync(
@@ -103,9 +103,7 @@ public partial class EditUserDialog
                     );
                     if (created is { SetPasswordMailSent: false })
                     {
-                        await Notifications.ShowWarningAsync(
-                            "The mail to set a password couldn't be sent. Use \"Reset password\" to give the user a password."
-                        );
+                        await Notifications.ShowWarningAsync(UsersTexts.SetPasswordMailFailed);
                     }
                 }
 

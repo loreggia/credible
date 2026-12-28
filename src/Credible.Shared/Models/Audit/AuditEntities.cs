@@ -1,3 +1,6 @@
+using System.Globalization;
+using Credible.Shared.Resources;
+
 namespace Credible.Shared.Models.Audit;
 
 /// <summary>
@@ -16,72 +19,76 @@ public static class AuditEntities
     /// </summary>
     public const string SystemUserName = "System";
 
-    private static readonly Dictionary<string, string> NamesByTable = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["AspNetRoleClaims"] = "Role claim",
-        ["AspNetRoles"] = "Role",
-        ["AspNetUserClaims"] = "User claim",
-        ["AspNetUserLogins"] = "External login",
-        ["AspNetUserRoles"] = "User role",
-        ["AspNetUserTokens"] = "User token",
-        ["AspNetUsers"] = "User",
-        ["DataKey"] = "Data key",
-        ["DataProtectionKeys"] = "Data protection key",
-        ["Environment"] = "Environment",
-        ["FederatedCredential"] = "Federated credential",
-        ["Folder"] = "Folder",
-        ["OpenIddictApplications"] = "Client",
-        ["OpenIddictAuthorizations"] = "Authorization",
-        ["OpenIddictScopes"] = "Scope",
-        ["OpenIddictTokens"] = "Token",
-        ["Permission"] = "Permission",
-        ["PermissionEnvironment"] = "Permission environment",
-        ["RolePermission"] = "Role permission",
-        ["Secret"] = "Secret",
-        ["SecretValue"] = "Secret value",
-        ["SecretValueVersion"] = "Secret version",
-        ["Setting"] = "Setting",
-        ["TokenCertificate"] = "Token certificate",
-        ["Transforms"] = "Transform",
-        ["TransformSteps"] = "Transform step",
-        ["User_UserGroup"] = "Group member",
-        ["UserGroup"] = "User group",
-        ["UserGroup_Role"] = "User group role",
-    };
-
     /// <summary>
-    /// The names of all entities, sorted.
+    /// The tables whose rows have a name, sorted. The names are the texts with the table's name as their key.
     /// </summary>
-    public static IReadOnlyList<string> Names { get; } = NamesByTable.Values.Distinct().Order().ToList();
+    public static IReadOnlyList<string> Tables { get; } =
+    [
+        "AspNetRoleClaims",
+        "AspNetRoles",
+        "AspNetUserClaims",
+        "AspNetUserLogins",
+        "AspNetUserRoles",
+        "AspNetUserTokens",
+        "AspNetUsers",
+        "DataKey",
+        "DataProtectionKeys",
+        "Environment",
+        "FederatedCredential",
+        "Folder",
+        "OpenIddictApplications",
+        "OpenIddictAuthorizations",
+        "OpenIddictScopes",
+        "OpenIddictTokens",
+        "Permission",
+        "PermissionEnvironment",
+        "RolePermission",
+        "Secret",
+        "SecretValue",
+        "SecretValueVersion",
+        "Setting",
+        "TokenCertificate",
+        "Transforms",
+        "TransformSteps",
+        "User_UserGroup",
+        "UserGroup",
+        "UserGroup_Role",
+    ];
 
     /// <summary>
     /// Gets the name of the entity stored in <paramref name="table"/>, or the table's name if it has none.
     /// </summary>
-    public static string? GetName(string? table) => table == null ? null : NamesByTable.GetValueOrDefault(table, table);
+    public static string? GetName(string? table) => GetName(table, CultureInfo.CurrentUICulture);
 
     /// <summary>
     /// Gets the tables of the entities whose name, or whose table's name, contains <paramref name="value"/>, ignoring
     /// case.
     /// </summary>
     public static IReadOnlyList<string> FindTables(string value) =>
-        NamesByTable
-            .Where(e =>
-                e.Value.Contains(value, StringComparison.OrdinalIgnoreCase)
-                || e.Key.Contains(value, StringComparison.OrdinalIgnoreCase)
+        Tables
+            .Where(t =>
+                GetName(t)!.Contains(value, StringComparison.OrdinalIgnoreCase)
+                || t.Contains(value, StringComparison.OrdinalIgnoreCase)
             )
-            .Select(e => e.Key)
             .ToList();
 
     /// <summary>
-    /// Gets the tables of the entity named <paramref name="name"/>, ignoring case; a name that isn't known is taken
-    /// as a table's name.
+    /// Gets the tables of the entity with the English name <paramref name="name"/>, ignoring case; a name that isn't
+    /// known is taken as a table's name.
     /// </summary>
     public static IReadOnlyList<string> GetTables(string name)
     {
-        var tables = NamesByTable
-            .Where(e => string.Equals(e.Value, name, StringComparison.OrdinalIgnoreCase))
-            .Select(e => e.Key)
+        var tables = Tables
+            .Where(t =>
+                string.Equals(GetName(t, CultureInfo.InvariantCulture), name, StringComparison.OrdinalIgnoreCase)
+            )
             .ToList();
         return tables.Count > 0 ? tables : [name];
+    }
+
+    private static string? GetName(string? table, CultureInfo culture)
+    {
+        var key = Tables.FirstOrDefault(t => string.Equals(t, table, StringComparison.OrdinalIgnoreCase));
+        return key == null ? table : AuditEntityTexts.ResourceManager.GetString(key, culture);
     }
 }

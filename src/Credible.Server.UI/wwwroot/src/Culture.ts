@@ -74,6 +74,13 @@ export function getLanguage(): string {
   return document.documentElement.lang;
 }
 
+/** Sets the texts of the error bar in index.html, which Blazor shows when it fails and so can't render itself. */
+export function setErrorTexts(message: string, reload: string) {
+  const bar = document.getElementById("blazor-error-ui");
+  bar?.querySelector(".message")?.replaceChildren(message);
+  bar?.querySelector(".reload")?.replaceChildren(reload);
+}
+
 /** Starts the app in the picked language. */
 export async function start() {
   let picked: ReturnType<typeof pick> = { language: defaultLanguage };

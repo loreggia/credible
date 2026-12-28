@@ -1,13 +1,13 @@
 ﻿@page "/users"
 @using Credible.Shared.Models.Permissions
 
-<PageHeader Title="Users" Subtitle="People who log in to this UI and the CLI. Their roles and user groups decide what they can see and change." />
+<PageHeader Title="@UsersTexts.Title" Subtitle="@UsersTexts.Subtitle" />
 
 <AreaAccess Area="@PermissionArea.Users" Context="permissions">
     <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
         @if (permissions.CanWrite(PermissionArea.Users))
         {
-            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create user</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">@UsersTexts.Create</FluentButton>
         }
     </GridToolbar>
 
@@ -17,22 +17,22 @@
                 <ChildContent>
                     @* only a few users are administrators, so the badge is next to the email rather than in a mostly empty
                        column; on a phone the email wraps to make room for it *@
-                    <TemplateColumn Title="Email">
+                    <TemplateColumn Title="@CommonTexts.Email">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <span title="@context.Email" style="min-width: 0; overflow: hidden; text-overflow: ellipsis;">@context.Email</span>
                             @if (context.IsAdmin)
                             {
-                                <FluentBadge Color="BadgeColor.Brand" Appearance="BadgeAppearance.Outline" Content="Administrator" Style="flex-shrink: 0;" />
+                                <FluentBadge Color="BadgeColor.Brand" Appearance="BadgeAppearance.Outline" Content="@CommonTexts.Administrator" Style="flex-shrink: 0;" />
                             }
                         </div>
                     </TemplateColumn>
-                    <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                    <TemplateColumn Title="@CommonTexts.Actions" Align="DataGridCellAlignment.End">
                         @if (permissions.CanWrite(PermissionArea.Users) && (permissions.IsAdmin || !context.IsAdmin))
                         {
                             <RowActions OnEdit="@(() => EditAsync(context))">
-                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Password())" OnClick="@(_ => ResetPasswordAsync(context))">Reset password</FluentMenuItem>
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Password())" OnClick="@(_ => ResetPasswordAsync(context))">@UsersTexts.ResetPassword</FluentMenuItem>
                                 <FluentDivider />
-                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">@CommonTexts.Delete</FluentMenuItem>
                             </RowActions>
                         }
                     </TemplateColumn>
@@ -42,14 +42,14 @@
         <Empty>
             @if (!string.IsNullOrEmpty(_searchValue))
             {
-                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching users" Description="Try a different search." />
+                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="@UsersTexts.NoMatches" Description="@CommonTexts.TryDifferentSearch" />
             }
             else
             {
-                <EmptyState Icon="@(new Icons.Regular.Size24.Person())" Title="No users yet">
+                <EmptyState Icon="@(new Icons.Regular.Size24.Person())" Title="@UsersTexts.Empty">
                     @if (permissions.CanWrite(PermissionArea.Users))
                     {
-                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create user</FluentButton>
+                        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">@UsersTexts.Create</FluentButton>
                     }
                 </EmptyState>
             }

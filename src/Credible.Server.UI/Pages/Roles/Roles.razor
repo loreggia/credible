@@ -1,10 +1,10 @@
 ﻿@page "/roles"
 
-<PageHeader Title="Roles" Subtitle="Roles grant access to the areas of this UI. Assign them to users and user groups; folders and secrets keep their own permissions." />
+<PageHeader Title="@RolesTexts.Title" Subtitle="@RolesTexts.Subtitle" />
 
 <AreaAccess Context="permissions">
     <GridToolbar SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
-        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create role</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">@RolesTexts.Create</FluentButton>
     </GridToolbar>
 
     <PagedList Pagination="@_pagination" IsLoading="@_isLoading">
@@ -13,11 +13,11 @@
                one that's cut off is in its tooltip *@
             <FluentDataGrid @ref="@_grid" TGridItem="RoleListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" ItemKey="@(r => r.Uid)" GridTemplateColumns="minmax(8rem, 1fr) minmax(7rem, 2fr) max-content">
                 <ChildContent>
-                    <PropertyColumn Title="Name" Property="@(r => r.Name)" Sortable="false" />
-                    <TemplateColumn Title="Description">
+                    <PropertyColumn Title="@CommonTexts.Name" Property="@(r => r.Name)" Sortable="false" />
+                    <TemplateColumn Title="@CommonTexts.Description">
                         @if (context.IsBuiltIn)
                         {
-                            <FluentText title="Full access to everything.">Full access to everything.</FluentText>
+                            <FluentText title="@RolesTexts.FullAccess">@RolesTexts.FullAccess</FluentText>
                         }
                         else if (string.IsNullOrWhiteSpace(context.Description))
                         {
@@ -28,17 +28,17 @@
                             <FluentText Class="clamp-lines" title="@context.Description">@context.Description</FluentText>
                         }
                     </TemplateColumn>
-                    <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                    <TemplateColumn Title="@CommonTexts.Actions" Align="DataGridCellAlignment.End">
                         @if (context.IsBuiltIn)
                         {
-                            <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="Built-in"
+                            <FluentBadge Color="BadgeColor.Informative" Appearance="BadgeAppearance.Outline" Content="@RolesTexts.BuiltIn"
                                          IconStart="@(new Icons.Regular.Size12.LockClosed())"
-                                         title="@BuiltInTooltip" data-built-in="" />
+                                         title="@RolesTexts.BuiltInTooltip" data-built-in="" />
                         }
                         else
                         {
                             <RowActions OnEdit="@(() => EditAsync(context))">
-                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">Delete</FluentMenuItem>
+                                <FluentMenuItem IconStart="@(new Icons.Regular.Size20.Delete())" OnClick="@(_ => DeleteAsync(context))">@CommonTexts.Delete</FluentMenuItem>
                             </RowActions>
                         }
                     </TemplateColumn>
@@ -48,12 +48,12 @@
         <Empty>
             @if (!string.IsNullOrEmpty(_searchValue))
             {
-                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="No matching roles" Description="Try a different search." />
+                <EmptyState Icon="@(new Icons.Regular.Size24.Search())" Title="@RolesTexts.NoMatches" Description="@CommonTexts.TryDifferentSearch" />
             }
             else
             {
-                <EmptyState Icon="@(new Icons.Regular.Size24.Shield())" Title="No roles yet">
-                    <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">Create role</FluentButton>
+                <EmptyState Icon="@(new Icons.Regular.Size24.Shield())" Title="@RolesTexts.Empty">
+                    <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@CreateAsync">@RolesTexts.Create</FluentButton>
                 </EmptyState>
             }
         </Empty>

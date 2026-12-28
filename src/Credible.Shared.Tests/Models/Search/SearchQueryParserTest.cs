@@ -1,3 +1,4 @@
+using System.Globalization;
 using Credible.Shared.Models.Search;
 
 namespace Credible.Shared.Tests.Models.Search;
@@ -86,6 +87,16 @@ public class SearchQueryParserTest
         await Assert.That(reason).IsEqualTo(error);
         await Assert.That(query.IsEmpty).IsTrue();
         await Assert.That(() => SearchQueryParser.Parse(text)).Throws<FormatException>();
+    }
+
+    [Test]
+    public async Task TryParse_Invalid_GivesTheReasonInTheUsersLanguage()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+
+        SearchQueryParser.TryParse("is:", out _, out var reason);
+
+        await Assert.That(reason).IsEqualTo("„is:“ benötigt einen Wert.");
     }
 
     [Test]

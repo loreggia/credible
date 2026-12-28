@@ -71,16 +71,21 @@ public partial class EditRoleDialog
     private static string GetHint(PermissionArea area) =>
         area switch
         {
-            PermissionArea.Folders => "Write: create root folders",
-            PermissionArea.Environments => "Write: manage environments",
-            PermissionArea.Audit => "Read: see the audit log",
-            _ => "Read: view, Write: change",
+            PermissionArea.Folders => RolesTexts.HintFolders,
+            PermissionArea.Environments => RolesTexts.HintEnvironments,
+            PermissionArea.Audit => RolesTexts.HintAudit,
+            _ => RolesTexts.HintDefault,
         };
 
     private static string GetLabel(PermissionArea area) =>
         area switch
         {
-            PermissionArea.UserGroups => "User groups",
+            PermissionArea.Audit => RolesTexts.AreaAudit,
+            PermissionArea.Clients => RolesTexts.AreaClients,
+            PermissionArea.Environments => RolesTexts.AreaEnvironments,
+            PermissionArea.Folders => RolesTexts.AreaFolders,
+            PermissionArea.UserGroups => CommonTexts.UserGroups,
+            PermissionArea.Users => CommonTexts.Users,
             _ => area.ToString(),
         };
 
@@ -126,7 +131,7 @@ public partial class EditRoleDialog
 
             if (_error is null)
             {
-                await Notifications.ShowSuccessAsync("Changes saved.");
+                await Notifications.ShowSuccessAsync(CommonTexts.ChangesSaved);
                 await Dialog.CloseAsync();
             }
 

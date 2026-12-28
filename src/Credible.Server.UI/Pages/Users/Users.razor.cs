@@ -77,15 +77,15 @@ public partial class Users
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("Create user", new User());
+        await ShowEditDialogAsync(UsersTexts.Create, new User());
     }
 
     private async Task DeleteAsync(User user)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete user",
-            $"Are you sure you want to delete the user '{user.Email}'?",
-            "Delete"
+            UsersTexts.Delete,
+            string.Format(CultureInfo.CurrentCulture, UsersTexts.DeleteQuestion, user.Email),
+            CommonTexts.Delete
         );
 
         if (!confirmed)
@@ -115,7 +115,7 @@ public partial class Users
 
     private async Task EditAsync(User user)
     {
-        await ShowEditDialogAsync("Edit user", user);
+        await ShowEditDialogAsync(UsersTexts.Edit, user);
     }
 
     private async ValueTask<GridItemsProviderResult<User>> GetDataAsync(GridItemsProviderRequest<User> gridRequest)
@@ -202,9 +202,9 @@ public partial class Users
     private async Task ResetPasswordAsync(User user)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Reset password",
-            $"Send '{user.Email}' a mail with a link to set a new password?",
-            "Send"
+            UsersTexts.ResetPassword,
+            string.Format(CultureInfo.CurrentCulture, UsersTexts.ResetPasswordQuestion, user.Email),
+            UsersTexts.Send
         );
 
         if (!confirmed)
@@ -225,7 +225,9 @@ public partial class Users
 
             if (response.SetPasswordMailSent)
             {
-                await Notifications.ShowSuccessAsync($"The mail was sent to '{user.Email}'.");
+                await Notifications.ShowSuccessAsync(
+                    string.Format(CultureInfo.CurrentCulture, UsersTexts.MailSent, user.Email)
+                );
                 return;
             }
 
@@ -233,10 +235,9 @@ public partial class Users
             StateHasChanged();
 
             var generate = await DialogService.ConfirmAsync(
-                "Reset password",
-                "The mail couldn't be sent, e.g. because email isn't configured. Generate a new password instead and "
-                    + "pass it on to the user?",
-                "Generate"
+                UsersTexts.ResetPassword,
+                UsersTexts.GeneratePasswordQuestion,
+                UsersTexts.Generate
             );
 
             if (!generate)
@@ -256,7 +257,7 @@ public partial class Users
             var password = response.Password;
             await DialogService.ShowDialogAsync<PasswordDialog>(options =>
             {
-                options.Header.Title = "New password";
+                options.SetTitle(UsersTexts.NewPassword);
                 options.Parameters.Add(nameof(PasswordDialog.User), user);
                 options.Parameters.Add(nameof(PasswordDialog.Password), password);
             });

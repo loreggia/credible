@@ -4,7 +4,10 @@ namespace Credible.Server.UI.Pages.Users.Models;
 
 public class User
 {
-    [Required]
+    [Required(
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.EmailRequired)
+    )]
     public string? Email { get; set; }
 
     public bool IsAdmin { get; set; }
