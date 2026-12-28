@@ -73,7 +73,10 @@ jobs:
         run: dotnet restore
 
       - name: Build
-        run: dotnet build --no-restore
+        run: |
+          dotnet build --no-restore
+          # a file-based app, which isn't in the solution
+          dotnet build scripts/Tolgee.cs
 
       - name: Test
         run: dotnet test --no-build --verbosity normal

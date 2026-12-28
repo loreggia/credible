@@ -365,3 +365,6 @@ MigrationBackup/
 # VitePress (docs/)
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+# The texts of the last push to or pull from Tolgee (scripts/Tolgee.cs)
+/.tolgee-sync.json
