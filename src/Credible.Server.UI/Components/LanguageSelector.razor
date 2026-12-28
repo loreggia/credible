@@ -13,13 +13,17 @@
     <FluentIcon Value="@(new Icons.Regular.Size20.LocalLanguage().WithColor(SystemColors.Neutral.ForegroundOnBrand))" />
 </FluentButton>
 
-<FluentMenu Trigger="language-selector" OnCheckedChanged="@OnCheckedChangedAsync">
+@* no radio items: those also report the checked one when they're shown, but not when it's clicked, which is needed when
+   the account's language is another one *@
+<FluentMenu Trigger="language-selector">
     <FluentMenuList>
-        <FluentMenuItem Id="@AutomaticId" Role="MenuItemRole.Radio" Checked="@(_chosen == null)">@LayoutTexts.LanguageAutomatic</FluentMenuItem>
+        <FluentMenuItem Id="language-automatic" IconStart="@GetIcon(null)" aria-current="@GetCurrent(null)" OnClick="@(_ => ChooseAsync(null))">
+            @LayoutTexts.LanguageAutomatic
+        </FluentMenuItem>
         @foreach (var language in Languages.All)
         {
             @* each language by its own name, so that it's found whatever the current one is *@
-            <FluentMenuItem Id="@GetId(language.Tag)" Role="MenuItemRole.Radio" Checked="@(language.Tag == _chosen)" lang="@language.Tag">
+            <FluentMenuItem Id="@($"language-{language.Tag}")" IconStart="@GetIcon(language.Tag)" aria-current="@GetCurrent(language.Tag)" lang="@language.Tag" OnClick="@(_ => ChooseAsync(language.Tag))">
                 @language.Name
             </FluentMenuItem>
         }
@@ -28,8 +32,6 @@
 
 @code
 {
-    private const string AutomaticId = "language-automatic";
-
     private string? _chosen;
     private IJSObjectReference? _module;
 
@@ -63,23 +65,20 @@
         }
     }
 
-    private static string GetId(string language) => $"language-{language}";
+    private Icon? GetIcon(string? language) => language == _chosen ? new Icons.Regular.Size20.Checkmark() : null;
 
-    private async Task OnCheckedChangedAsync(MenuItemEventArgs args)
+    private string? GetCurrent(string? language) => language == _chosen ? "true" : null;
+
+    private async Task ChooseAsync(string? language)
     {
-        var language = Languages.Supported.FirstOrDefault(l => GetId(l) == args.Id);
-        if (args.Checked != true || _module == null || (language == null && args.Id != AutomaticId))
+        if (_module == null)
         {
             return;
         }
 
-        var previous = _chosen;
-        _chosen = language;
-
-        if (!await TrySaveToAccountAsync(_chosen))
+        if (!await TrySaveToAccountAsync(language))
         {
             // otherwise the account's language would replace the choice at the next sign-in
-            _chosen = previous;
             await Notifications.ShowErrorAsync(LayoutTexts.LanguageSaveFailed);
             return;
         }
@@ -87,7 +86,7 @@
         try
         {
             // reloads the page
-            await _module.InvokeVoidAsync("choose", _chosen);
+            await _module.InvokeVoidAsync("choose", language);
         }
         catch (JSException ex)
         {

@@ -5,15 +5,18 @@ namespace Credible.Server.Tests.Services;
 public class IdentityEmailsTest
 {
     [Test]
+    [Arguments(1, "1 minute")]
     [Arguments(30, "30 minutes")]
     [Arguments(60, "1 hour")]
     [Arguments(24 * 60, "24 hours")]
     [Arguments(48 * 60, "48 hours")]
     [Arguments(72 * 60, "3 days")]
     [Arguments(75 * 60, "75 hours")]
-    public async Task DescribeLifetime_UsesHoursUpToTwoDays(int minutes, string expected)
+    public async Task LinkLifetimeNote_UsesHoursUpToTwoDays(int minutes, string expected)
     {
-        await Assert.That(IdentityEmails.DescribeLifetime(TimeSpan.FromMinutes(minutes))).IsEqualTo(expected);
+        await Assert
+            .That(IdentityEmails.LinkLifetimeNote(TimeSpan.FromMinutes(minutes)))
+            .IsEqualTo($"The link works for {expected}.");
     }
 
     [Test]

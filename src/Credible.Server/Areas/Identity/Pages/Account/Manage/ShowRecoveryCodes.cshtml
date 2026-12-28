@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = ManageAccountTexts.RecoveryCodes;
     ViewData["ActivePage"] = "TwoFactorAuthentication";
+    // the codes are shown only once
+    ViewData["HideLanguageMenu"] = true;
 }
 
 <partial name="_StatusAlert" model="new StatusMessageViewModel(Model.StatusMessage)" />

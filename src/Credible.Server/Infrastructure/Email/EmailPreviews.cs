@@ -1,15 +1,18 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using Credible.Server.Jobs;
 using Credible.Server.Services;
+using Credible.Shared;
 using Credible.Shared.Models.Secrets;
 
 namespace Credible.Server.Infrastructure.Email;
 
 /// <summary>
 /// Shows every mail the server sends, with sample data, rendered as it would be sent: <c>/dev/emails</c> lists them,
-/// <c>/dev/emails/{name}</c> shows the HTML part and <c>/dev/emails/{name}?format=text</c> the plain text part. Only
-/// mapped in development, to see changes to the mails without sending any.
+/// <c>/dev/emails/{name}</c> shows the HTML part and <c>/dev/emails/{name}?format=text</c> the plain text part, each in
+/// the language of the request or of <c>?lang=</c>. Only mapped in development, to see changes to the mails without
+/// sending any.
 /// </summary>
 public static class EmailPreviews
 {
@@ -35,18 +38,14 @@ public static class EmailPreviews
 
         return
         [
-            new(
-                "email-confirmation",
-                "Confirm an email address, after signing up or an administrator changed it",
+            new("email-confirmation", "Confirm an email address, after signing up or an administrator changed it", () =>
                 IdentityEmails.EmailConfirmation(
                     email,
                     $"{baseUrl}/Identity/Account/ConfirmEmail?userId=42&code={code}&returnUrl=%2F",
                     lifetime
                 )
             ),
-            new(
-                "email-change",
-                "Confirm a new email address, changed by the user",
+            new("email-change", "Confirm a new email address, changed by the user", () =>
                 IdentityEmails.EmailChangeConfirmation(
                     email,
                     "jane@example.org",
@@ -54,20 +53,14 @@ public static class EmailPreviews
                     lifetime
                 )
             ),
-            new("password-reset", "Forgot password", IdentityEmails.PasswordReset(email, resetUrl, lifetime)),
-            new(
-                "set-password-new",
-                "Set a password, for an account an administrator created",
+            new("password-reset", "Forgot password", () => IdentityEmails.PasswordReset(email, resetUrl, lifetime)),
+            new("set-password-new", "Set a password, for an account an administrator created", () =>
                 IdentityEmails.SetPassword(email, resetUrl, lifetime, isNewAccount: true)
             ),
-            new(
-                "set-password-reset",
-                "Set a password, after an administrator reset it",
+            new("set-password-reset", "Set a password, after an administrator reset it", () =>
                 IdentityEmails.SetPassword(email, resetUrl, lifetime, isNewAccount: false)
             ),
-            new(
-                "secret-expiring",
-                "A secret value expires soon, to the users with Write on its folder",
+            new("secret-expiring", "A secret value expires soon, to the users with Write on its folder", () =>
                 SecretExpiryEmail.Create(
                     "Apps/Payments/Db",
                     "staging",
@@ -78,9 +71,7 @@ public static class EmailPreviews
                     toConfiguredRecipients: false
                 )
             ),
-            new(
-                "secret-expired",
-                "A secret value has expired and is blocked, to the configured recipients",
+            new("secret-expired", "A secret value has expired and is blocked, to the configured recipients", () =>
                 SecretExpiryEmail.Create(
                     "Apps/Payments/Db",
                     null,
@@ -102,8 +93,20 @@ public static class EmailPreviews
     {
         var group = endpoints.MapGroup(Path).AllowAnonymous().ExcludeFromDescription();
 
-        group.MapGet("/", (HttpRequest request, TimeProvider timeProvider) =>
-            Results.Content(RenderIndex(Create(GetBaseUrl(request), timeProvider.GetUtcNow())), "text/html")
+        group.MapGet(
+            "/",
+            async (string? lang, HttpRequest request, TimeProvider timeProvider, EmailRenderer renderer) =>
+            {
+                var language = GetLanguage(lang);
+                var subjects = new List<(EmailPreview Preview, string Subject)>();
+                foreach (var preview in Create(GetBaseUrl(request), timeProvider.GetUtcNow()))
+                {
+                    var rendered = await renderer.RenderAsync(language, preview.CreateMessage);
+                    subjects.Add((preview, rendered.Subject));
+                }
+
+                return Results.Content(RenderIndex(subjects, language), "text/html", Encoding.UTF8);
+            }
         );
 
         group.MapGet(
@@ -111,6 +114,7 @@ public static class EmailPreviews
             async (
                 string name,
                 string? format,
+                string? lang,
                 HttpRequest request,
                 TimeProvider timeProvider,
                 EmailRenderer renderer
@@ -122,7 +126,7 @@ public static class EmailPreviews
                     return Results.NotFound();
                 }
 
-                var rendered = await renderer.RenderAsync(preview.Message);
+                var rendered = await renderer.RenderAsync(GetLanguage(lang), preview.CreateMessage);
                 return format == "text"
                     ? Results.Text(rendered.Text, "text/plain", Encoding.UTF8)
                     : Results.Content(rendered.Html, "text/html", Encoding.UTF8);
@@ -132,9 +136,12 @@ public static class EmailPreviews
         return endpoints;
     }
 
+    private static string GetLanguage(string? lang) =>
+        Languages.Supported.Contains(lang) ? lang! : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
     private static string GetBaseUrl(HttpRequest request) => $"{request.Scheme}://{request.Host}{request.PathBase}";
 
-    private static string RenderIndex(IReadOnlyList<EmailPreview> previews)
+    private static string RenderIndex(IReadOnlyList<(EmailPreview Preview, string Subject)> previews, string language)
     {
         var html = new StringBuilder();
         html.Append(
@@ -154,6 +161,7 @@ public static class EmailPreviews
             li strong { display: block; font-size: 14px; }
             li span { display: block; font-size: 12px; color: #616161; margin: 2px 0 4px; }
             a { color: #007075; font-size: 13px; margin-right: 12px; }
+            a[aria-current] { color: #242424; font-weight: 600; text-decoration: none; }
             iframe { flex: 1; border: 0; height: 100%; }
             </style>
             </head>
@@ -161,23 +169,34 @@ public static class EmailPreviews
             <nav>
             <h1>Mail previews</h1>
             <p>The mails the server sends, with sample data. Development only.</p>
-            <ul>
+            <p>
             """
         );
 
-        foreach (var preview in previews)
+        foreach (var other in Languages.All)
+        {
+            var current = other.Tag == language ? " aria-current=\"true\"" : "";
+            html.Append($"<a href=\"{Path}?lang={other.Tag}\"{current}>{HtmlEncoder.Default.Encode(other.Name)}</a>");
+        }
+
+        html.Append("</p><ul>");
+
+        foreach (var (preview, subject) in previews)
         {
             var name = HtmlEncoder.Default.Encode(preview.Name);
             html.Append(
                 $"""
-                <li><strong>{HtmlEncoder.Default.Encode(preview.Message.Subject)}</strong>
+                <li><strong>{HtmlEncoder.Default.Encode(subject)}</strong>
                 <span>{HtmlEncoder.Default.Encode(preview.Description)}</span>
-                <a href="{Path}/{name}" target="preview">HTML</a><a href="{Path}/{name}?format=text" target="preview">Text</a></li>
+                <a href="{Path}/{name}?lang={language}" target="preview">HTML</a><a href="{Path}/{name}?lang={language}&amp;format=text" target="preview">Text</a></li>
                 """
             );
         }
 
-        var first = previews.Count > 0 ? $"{Path}/{HtmlEncoder.Default.Encode(previews[0].Name)}" : "about:blank";
+        var first =
+            previews.Count > 0
+                ? $"{Path}/{HtmlEncoder.Default.Encode(previews[0].Preview.Name)}?lang={language}"
+                : "about:blank";
         html.Append(
             $"""
             </ul>
@@ -196,5 +215,5 @@ public static class EmailPreviews
 /// </summary>
 /// <param name="Name">The name in the URL, e.g. <c>password-reset</c>.</param>
 /// <param name="Description">When the mail is sent.</param>
-/// <param name="Message">The mail.</param>
-public sealed record EmailPreview(string Name, string Description, EmailMessage Message);
+/// <param name="CreateMessage">Creates the mail, in the current language.</param>
+public sealed record EmailPreview(string Name, string Description, Func<EmailMessage> CreateMessage);

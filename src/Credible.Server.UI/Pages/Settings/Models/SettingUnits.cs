@@ -78,6 +78,11 @@ public static class SettingUnits
             return ChoiceNames.GetValueOrDefault(value, value);
         }
 
+        if (type == RuntimeSettingType.Language)
+        {
+            return Languages.All.FirstOrDefault(l => l.Tag == value)?.Name ?? value;
+        }
+
         var units = For(type);
         if (units == null || Parse(type, value) is not { } number)
         {

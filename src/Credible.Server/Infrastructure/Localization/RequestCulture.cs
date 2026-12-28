@@ -29,16 +29,13 @@ public static class RequestCulture
     /// </summary>
     /// <param name="chosenLanguage">The language the user chose, or null for the browser's.</param>
     /// <param name="acceptLanguage">The request's <c>Accept-Language</c> header.</param>
-    /// <param name="followBrowser">Whether the browser's language is used if none was chosen.</param>
-    public static CultureInfo Pick(string? chosenLanguage, IList<string?> acceptLanguage, bool followBrowser)
+    public static CultureInfo Pick(string? chosenLanguage, IList<string?> acceptLanguage)
     {
         var preferred = GetPreferredCultures(acceptLanguage);
 
-        var language = Languages.Supported.Contains(chosenLanguage) ? chosenLanguage : null;
-        if (language == null && followBrowser)
-        {
-            language = preferred.FirstOrDefault()?.TwoLetterISOLanguageName;
-        }
+        var language = Languages.Supported.Contains(chosenLanguage)
+            ? chosenLanguage
+            : preferred.FirstOrDefault()?.TwoLetterISOLanguageName;
 
         if (language == null)
         {
@@ -49,7 +46,11 @@ public static class RequestCulture
             ?? GetDefaultCulture(language);
     }
 
-    private static CultureInfo GetDefaultCulture(string language) =>
+    /// <summary>
+    /// The culture of a language when no region is known.
+    /// </summary>
+    /// <param name="language">One of <see cref="Languages.Supported"/>.</param>
+    public static CultureInfo GetDefaultCulture(string language) =>
         CultureInfo.GetCultureInfo(Languages.All.Single(l => l.Tag == language).DefaultCulture);
 
     /// <summary>
@@ -66,10 +67,12 @@ public static class RequestCulture
         return values
             .Where(v => v.Quality != 0)
             .OrderByDescending(v => v.Quality ?? 1)
-            .Select(v =>
-                SupportedCultures.FirstOrDefault(c => v.Value.Equals(c.Name, StringComparison.OrdinalIgnoreCase))
-            )
+            // without the region if it's unknown, e.g. de-US
+            .Select(v => FindCulture(v.Value.ToString()) ?? FindCulture(v.Value.ToString().Split('-')[0]))
             .OfType<CultureInfo>()
             .ToList();
     }
+
+    private static CultureInfo? FindCulture(string name) =>
+        SupportedCultures.FirstOrDefault(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 }

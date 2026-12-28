@@ -24,14 +24,16 @@ public class TestEmailSender : IEmailSender
     /// </summary>
     public bool Fail { get; set; }
 
-    public async Task SendAsync(string email, EmailMessage message)
+    public async Task SendAsync(string email, string? language, Func<EmailMessage> createMessage)
     {
         if (Fail)
         {
             throw new InvalidOperationException("Sending failed.");
         }
 
-        Messages.Add(new SentEmail(email, message, await _renderer.RenderAsync(message)));
+        EmailMessage? message = null;
+        var rendered = await _renderer.RenderAsync(language, () => message = createMessage());
+        Messages.Add(new SentEmail(email, language, message!, rendered));
     }
 }
 
@@ -39,6 +41,7 @@ public class TestEmailSender : IEmailSender
 /// A mail sent through the <see cref="TestEmailSender"/>.
 /// </summary>
 /// <param name="Email">The recipient's address.</param>
+/// <param name="Language">The language it was sent in, or null for the default one.</param>
 /// <param name="Message">The mail.</param>
 /// <param name="Rendered">The mail as it would be sent.</param>
-public sealed record SentEmail(string Email, EmailMessage Message, RenderedEmail Rendered);
+public sealed record SentEmail(string Email, string? Language, EmailMessage Message, RenderedEmail Rendered);

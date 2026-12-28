@@ -8,9 +8,6 @@ export const defaultCultures: Record<string, string> = { en: "en-US", de: "de-DE
 /** The language used when none is chosen or supported (Languages.Default). */
 export const defaultLanguage = "en";
 
-/** Whether the browser's language is followed; not until all texts are translated (Languages.IsSelectionEnabled). */
-export const followBrowser = false;
-
 const cookieName = ".AspNetCore.Culture";
 
 declare const Blazor: { start(options: { applicationCulture?: string }): Promise<void> };
@@ -19,18 +16,8 @@ declare const Blazor: { start(options: { applicationCulture?: string }): Promise
  * Picks the language and the culture.
  * @param chosen The chosen language, or null for the browser's.
  * @param preferred The browser's languages, the most preferred first.
- * @param follow Whether the browser's language is used if none was chosen. If it isn't, the texts are in the default
- * language and the culture is left to Blazor, which formats dates and numbers as the browser does.
  */
-export function pick(
-  chosen: string | null,
-  preferred: readonly string[],
-  follow: boolean,
-): { language: string; culture?: string } {
-  if (!chosen && !follow) {
-    return { language: defaultLanguage };
-  }
-
+export function pick(chosen: string | null, preferred: readonly string[]): { language: string; culture: string } {
   const language =
     chosen ?? preferred.map(languageOf).find((l) => Object.hasOwn(defaultCultures, l)) ?? defaultLanguage;
   const culture = preferred.find((c) => languageOf(c) === language && /^[a-z]+-([a-z]{2}|\d{3})$/i.test(c));
@@ -83,9 +70,9 @@ export function setErrorTexts(message: string, reload: string) {
 
 /** Starts the app in the picked language. */
 export async function start() {
-  let picked: ReturnType<typeof pick> = { language: defaultLanguage };
+  let picked = { language: defaultLanguage, culture: defaultCultures[defaultLanguage] };
   try {
-    picked = pick(getChosen(), navigator.languages, followBrowser);
+    picked = pick(getChosen(), navigator.languages);
   } catch (error) {
     // the app works without it, in the default language
     console.error("The language couldn't be picked.", error);

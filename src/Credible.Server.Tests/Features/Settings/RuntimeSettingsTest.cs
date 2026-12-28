@@ -5,6 +5,8 @@ using Credible.Server.Features.Secrets;
 using Credible.Server.Features.Settings;
 using Credible.Server.Infrastructure.Configuration;
 using Credible.Server.Infrastructure.Email;
+using Credible.Server.Infrastructure.Localization;
+using Credible.Shared;
 using Credible.Shared.Models.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -18,6 +20,7 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
     private const string AllowRegistration = "Credible:Authentication:AllowRegistration";
     private const string ApiKey = "Credible:Email:SendGrid:ApiKey";
     private const string BlockExpired = "Credible:Secrets:BlockExpired";
+    private const string DefaultLanguage = "Credible:Localization:DefaultLanguage";
     private const string ExpiryWarningDays = "Credible:Secrets:ExpiryWarningDays";
     private const string FromAddress = "Credible:Email:FromAddress";
     private const string FromName = "Credible:Email:FromName";
@@ -64,6 +67,7 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
         services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.Section).ValidateDataAnnotations();
         services.AddSingleton<IPostConfigureOptions<EmailOptions>, EmailOptionsDefaults>();
         services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
+        services.AddCredibleLocalization();
         services.AddOptions<SecretsOptions>().BindConfiguration(SecretsOptions.Section).ValidateDataAnnotations();
     }
 
@@ -197,6 +201,7 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
     [Test]
     [Arguments(ExpiryWarningDays, "5000")]
     [Arguments(ExpiryWarningDays, "soon")]
+    [Arguments(DefaultLanguage, "eo")]
     [Arguments(ExpiryWarningDays, "3000000000")]
     [Arguments(AllowRegistration, "maybe")]
     [Arguments(Provider, "Pigeon")]
@@ -225,6 +230,18 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
         await Assert
             .That(ServiceProvider.GetRequiredService<IOptionsMonitor<EmailOptions>>().CurrentValue.FromAddress)
             .IsEqualTo("credible@localhost");
+    }
+
+    [Test]
+    public async Task Update_OfTheDefaultLanguage_AppliesToTheNextMail()
+    {
+        var response = await Handler.HandleAsync(Request((DefaultLanguage, "de")));
+
+        await Assert.That(Find(response, DefaultLanguage).Choices).IsEquivalentTo(Languages.Supported);
+        var rendered = await ServiceProvider
+            .GetRequiredService<EmailRenderer>()
+            .RenderAsync(null, () => new EmailMessage("Subject", "Heading"));
+        await Assert.That(rendered.Text).Contains("Gesendet von Credible");
     }
 
     [Test]

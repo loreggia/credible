@@ -109,27 +109,29 @@ public partial class SecretExpiryNotificationJob : IJob
     }
 
     private async Task<bool> TrySendAsync(
-        IReadOnlyCollection<string> recipients,
+        IReadOnlyCollection<Recipient> recipients,
         string path,
         SecretValueEntity value,
         DateTimeOffset now
     )
     {
-        var message = SecretExpiryEmail.Create(
-            path,
-            value.Environment?.Name,
-            _expiries.Of(value.ExpiresAt)!,
-            now,
-            _expiries.BlockExpired,
-            GetSecretUrl(value.Secret),
-            _options.CurrentValue.ExpiryNotificationRecipients.Length > 0
-        );
+        // called for each recipient, in their language
+        var createMessage = () =>
+            SecretExpiryEmail.Create(
+                path,
+                value.Environment?.Name,
+                _expiries.Of(value.ExpiresAt)!,
+                now,
+                _expiries.BlockExpired,
+                GetSecretUrl(value.Secret),
+                _options.CurrentValue.ExpiryNotificationRecipients.Length > 0
+            );
 
         try
         {
             foreach (var recipient in recipients)
             {
-                await _emailSender.SendAsync(recipient, message);
+                await _emailSender.SendAsync(recipient.Email, recipient.Language, createMessage);
             }
 
             return true;
@@ -161,9 +163,9 @@ public partial class SecretExpiryNotificationJob : IJob
 
     /// <summary>
     /// The configured recipients, else the mail addresses of the users with Write on the folder or a folder above it,
-    /// directly or through a group.
+    /// directly or through a group, with their languages.
     /// </summary>
-    private async Task<IReadOnlyCollection<string>> GetRecipientsAsync(
+    private async Task<IReadOnlyCollection<Recipient>> GetRecipientsAsync(
         Folder? folder,
         CancellationToken cancellationToken
     )
@@ -171,7 +173,18 @@ public partial class SecretExpiryNotificationJob : IJob
         var configured = _options.CurrentValue.ExpiryNotificationRecipients;
         if (configured.Length > 0)
         {
-            return configured;
+            // the language of those that have an account
+            var normalized = configured.Select(e => e.ToUpperInvariant()).ToList();
+            var languages = await _dbContext
+                .Users.Where(u => u.Language != null && normalized.Contains(u.NormalizedEmail!))
+                .Select(u => new { u.NormalizedEmail, u.Language })
+                .ToListAsync(cancellationToken);
+            return configured
+                .Select(e => new Recipient(
+                    e,
+                    languages.FirstOrDefault(l => l.NormalizedEmail == e.ToUpperInvariant())?.Language
+                ))
+                .ToList();
         }
 
         var userUids = new HashSet<Guid>();
@@ -193,10 +206,17 @@ public partial class SecretExpiryNotificationJob : IJob
 
         return await _dbContext
             .Users.Where(u => userUids.Contains(u.Uid) && u.Email != null)
-            .Select(u => u.Email!)
+            .Select(u => new Recipient(u.Email!, u.Language))
             .Distinct()
             .ToListAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// Who gets a mail.
+    /// </summary>
+    /// <param name="Email">The address.</param>
+    /// <param name="Language">The language of the account, or null for the default one.</param>
+    private sealed record Recipient(string Email, string? Language);
 
     [LoggerMessage(LogLevel.Warning, "Nobody to mail about the expiry of {Path}: no user has Write on its folder.")]
     private partial void LogNoRecipients(string path);

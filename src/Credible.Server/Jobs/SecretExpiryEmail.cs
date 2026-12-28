@@ -1,5 +1,6 @@
 using System.Globalization;
 using Credible.Server.Infrastructure.Email;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Secrets;
 
 namespace Credible.Server.Jobs;
@@ -33,39 +34,56 @@ public static class SecretExpiryEmail
     )
     {
         var name = environment == null ? path : $"{path} ({environment})";
-        var description = expiry.Describe(now);
         var expired = expiry.ExpiresAt <= now;
         var consequence = (expired, blockExpired) switch
         {
-            (true, true) => "Credible no longer hands it out: pipelines that use it fail until it has a new value.",
-            (true, false) => "Pipelines that use it still get it, with a warning.",
-            (false, true) => "Once it has expired, Credible no longer hands it out and pipelines that use it fail.",
-            (false, false) => "Once it has expired, pipelines that use it get a warning.",
+            (true, true) => EmailTexts.ExpiredBlocked,
+            (true, false) => EmailTexts.ExpiredWarned,
+            (false, true) => EmailTexts.ExpiringBlocked,
+            (false, false) => EmailTexts.ExpiringWarned,
         };
 
-        return new EmailMessage($"Credible: {name} {description}", $"A secret {description}")
+        // the date, or the days left
+        var date = expiry.ExpiresAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var daysLeft = expiry.DaysLeft(now);
+        var (subject, heading, text, when) = (expired, daysLeft) switch
+        {
+            (true, _) => (EmailTexts.ExpiredSubject, EmailTexts.ExpiredHeading, EmailTexts.ExpiredText, date),
+            (false, 1) => (
+                EmailTexts.ExpiresInOneDaySubject,
+                EmailTexts.ExpiresInOneDayHeading,
+                EmailTexts.ExpiresInOneDayText,
+                (object)daysLeft
+            ),
+            (false, _) => (
+                EmailTexts.ExpiresInDaysSubject,
+                EmailTexts.ExpiresInDaysHeading,
+                EmailTexts.ExpiresInDaysText,
+                daysLeft
+            ),
+        };
+
+        return new EmailMessage(
+            string.Format(CultureInfo.CurrentCulture, subject, name, when),
+            string.Format(CultureInfo.CurrentCulture, heading, when)
+        )
         {
             Paragraphs =
             [
-                $"The value of {name} {description}. {consequence}",
-                "Set a new value, or change its expiry, to stop these mails.",
+                $"{string.Format(CultureInfo.CurrentCulture, text, name, when)} {consequence}",
+                EmailTexts.ExpiryWhatToDo,
             ],
             Details =
             [
-                new EmailDetail("Secret", path),
-                new EmailDetail("Environment", environment ?? "All (default value)"),
+                new EmailDetail(EmailTexts.Secret, path),
+                new EmailDetail(EmailTexts.Environment, environment ?? EmailTexts.AllEnvironments),
                 new EmailDetail(
-                    expired ? "Expired" : "Expires",
+                    expired ? EmailTexts.Expired : EmailTexts.Expires,
                     string.Create(CultureInfo.InvariantCulture, $"{expiry.ExpiresAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC")
                 ),
             ],
-            Action = url == null ? null : new EmailAction("Open in Credible", url),
-            Notes =
-            [
-                toConfiguredRecipients
-                    ? "You get these mails because you are one of the configured expiry notification recipients."
-                    : "You get these mails because you can write to the secret's folder.",
-            ],
+            Action = url == null ? null : new EmailAction(EmailTexts.ExpiryAction, url),
+            Notes = [toConfiguredRecipients ? EmailTexts.ExpiryReasonRecipient : EmailTexts.ExpiryReasonWriter],
         };
     }
 }

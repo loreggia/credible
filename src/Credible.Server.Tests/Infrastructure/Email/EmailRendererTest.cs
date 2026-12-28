@@ -1,4 +1,6 @@
+using System.Globalization;
 using Credible.Server.Infrastructure.Email;
+using Credible.Server.Infrastructure.Localization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -84,14 +86,58 @@ public class EmailRendererTest
                 --
                 A note.
 
-                Sent by Credible at https://credible.example.com/
+                Sent by Credible at https://credible.example.com/.
                 """
             );
     }
 
+    [Test]
+    [Arguments(null, "en", "en")]
+    [Arguments(null, "de", "de")]
+    [Arguments("en", "de", "en")]
+    [Arguments("de", "en", "de")]
+    // no longer supported
+    [Arguments("eo", "de", "de")]
+    public async Task Language_IsTheRecipients_ElseTheDefaultOne(
+        string? language,
+        string defaultLanguage,
+        string expected
+    )
+    {
+        // whatever the language of the request is
+        var culture = CultureInfo.GetCultureInfo("fr-CH");
+        CultureInfo.CurrentUICulture = culture;
+
+        var rendered = await RenderAsync(
+            () => Full with { Heading = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName },
+            language: language,
+            defaultLanguage: defaultLanguage
+        );
+
+        await Assert.That(rendered.Html).Contains($"<html lang=\"{expected}\">");
+        await Assert.That(rendered.Text).StartsWith(expected);
+        await Assert
+            .That(rendered.Text)
+            .EndsWith(
+                expected == "de"
+                    ? "Gesendet von Credible unter https://credible.example.com/."
+                    : "Sent by Credible at https://credible.example.com/."
+            );
+        await Assert.That(CultureInfo.CurrentUICulture).IsEqualTo(culture);
+    }
+
     internal static async Task<RenderedEmail> RenderAsync(
         EmailMessage message,
-        string? authority = "https://credible.example.com"
+        string? authority = "https://credible.example.com",
+        string? language = null,
+        string defaultLanguage = "en"
+    ) => await RenderAsync(() => message, authority, language, defaultLanguage);
+
+    internal static async Task<RenderedEmail> RenderAsync(
+        Func<EmailMessage> createMessage,
+        string? authority = "https://credible.example.com",
+        string? language = null,
+        string defaultLanguage = "en"
     )
     {
         // the component services of the server (through MVC), with scope validation as in development: the renderer
@@ -111,8 +157,9 @@ public class EmailRendererTest
         var renderer = new EmailRenderer(
             services.GetRequiredService<IServiceScopeFactory>(),
             NullLoggerFactory.Instance,
-            Options.Create(new AuthenticationOptions { Authority = authority! })
+            Options.Create(new AuthenticationOptions { Authority = authority! }),
+            new TestOptions<LanguageOptions>(new LanguageOptions { DefaultLanguage = defaultLanguage })
         );
-        return await renderer.RenderAsync(message);
+        return await renderer.RenderAsync(language, createMessage);
     }
 }

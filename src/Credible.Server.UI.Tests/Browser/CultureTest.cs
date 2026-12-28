@@ -14,20 +14,17 @@ public class CultureTest
         <script type="module">
           const result = {};
           try {
-            const { pick, getChosen, setErrorTexts, defaultCultures, defaultLanguage, followBrowser } = await import("/culture.js");
-            Object.assign(result, { defaultCultures, defaultLanguage, followBrowser });
-            const format = ({ language, culture }) => `${language} ${culture ?? "browser"}`;
+            const { pick, getChosen, setErrorTexts, defaultCultures, defaultLanguage } = await import("/culture.js");
+            Object.assign(result, { defaultCultures, defaultLanguage });
+            const format = ({ language, culture }) => `${language} ${culture}`;
             result.picked = [
-              pick(null, ["de-CH", "de", "en"], true),
-              pick(null, ["de"], true),
-              pick(null, ["de", "de-CH"], true),
-              pick(null, ["eo-001", "en-GB"], true),
-              pick(null, ["eo"], true),
-              pick("de", ["en-GB"], true),
-              pick("en", ["de-CH", "en-GB"], true),
-              // while the browser's language isn't followed
-              pick(null, ["de-CH"], false),
-              pick("de", ["de-CH"], false),
+              pick(null, ["de-CH", "de", "en"]),
+              pick(null, ["de"]),
+              pick(null, ["de", "de-CH"]),
+              pick(null, ["eo-001", "en-GB"]),
+              pick(null, ["eo"]),
+              pick("de", ["en-GB"]),
+              pick("en", ["de-CH", "en-GB"]),
             ].map(format);
 
             const read = (value) => {
@@ -66,17 +63,13 @@ public class CultureTest
             .Because("Culture.ts must have the same languages as Languages.All");
         await Assert
             .That(string.Join(", ", result.Picked))
-            .IsEqualTo("de de-CH, de de-DE, de de-CH, en en-GB, en en-US, de de-DE, en en-GB, en browser, de de-CH");
+            .IsEqualTo("de de-CH, de de-DE, de de-CH, en en-GB, en en-US, de de-DE, en en-GB");
         string?[] chosen = [null, .. Languages.Supported];
         await Assert.That(string.Join(", ", result.Chosen)).IsEqualTo(string.Join(", ", chosen));
         string?[] invalid = [null, null, null, null];
         await Assert.That(string.Join(", ", result.Invalid)).IsEqualTo(string.Join(", ", invalid));
 
         await Assert.That(result.DefaultLanguage).IsEqualTo(Languages.Default);
-        await Assert
-            .That(result.FollowBrowser)
-            .IsEqualTo(Languages.IsSelectionEnabled)
-            .Because("followBrowser and Languages.IsSelectionEnabled must be switched together");
         await Assert.That(result.ErrorBar).IsEqualTo("Fehler Neu laden");
     }
 
@@ -88,7 +81,6 @@ public class CultureTest
     /// <param name="Chosen">The languages read from the cookie: without one, and of each language.</param>
     /// <param name="Invalid">The languages read from invalid cookies.</param>
     /// <param name="DefaultLanguage">The language used when none is chosen or supported.</param>
-    /// <param name="FollowBrowser">Whether the browser's language is followed.</param>
     /// <param name="ErrorBar">The error bar's text after it's set.</param>
     /// <param name="Error">What went wrong in the page.</param>
     private sealed record CultureResult(
@@ -97,7 +89,6 @@ public class CultureTest
         string?[] Chosen,
         string?[] Invalid,
         string DefaultLanguage,
-        bool FollowBrowser,
         string ErrorBar,
         string? Error
     );

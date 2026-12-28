@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AllEnvironments" xml:space="preserve">
+    <value>Alle (Standardwert)</value>
+  </data>
+  <data name="ConfirmEmailAction" xml:space="preserve">
+    <value>E-Mail-Adresse bestätigen</value>
+  </data>
+  <data name="ConfirmEmailText" xml:space="preserve">
+    <value>Bestätigen Sie, dass {0} Ihre Adresse ist, um die Einrichtung Ihres Credible-Kontos abzuschließen.</value>
+  </data>
+  <data name="ConfirmEmailTitle" xml:space="preserve">
+    <value>Bestätigen Sie Ihre E-Mail-Adresse</value>
+  </data>
+  <data name="ConfirmEmailUnexpected" xml:space="preserve">
+    <value>Wenn Sie diese E-Mail nicht erwartet haben, können Sie sie ignorieren.</value>
+  </data>
+  <data name="ConfirmNewEmailAction" xml:space="preserve">
+    <value>Neue Adresse bestätigen</value>
+  </data>
+  <data name="ConfirmNewEmailText" xml:space="preserve">
+    <value>Sie möchten die E-Mail-Adresse Ihres Credible-Kontos ändern. Bestätigen Sie die neue Adresse, um die Änderung abzuschließen: Bis dahin wird Ihre aktuelle Adresse weiter verwendet.</value>
+  </data>
+  <data name="ConfirmNewEmailTitle" xml:space="preserve">
+    <value>Bestätigen Sie Ihre neue E-Mail-Adresse</value>
+  </data>
+  <data name="ConfirmNewEmailUnexpected" xml:space="preserve">
+    <value>Wenn Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren: Ihre Adresse bleibt unverändert.</value>
+  </data>
+  <data name="CurrentAddress" xml:space="preserve">
+    <value>Aktuelle Adresse</value>
+  </data>
+  <data name="Environment" xml:space="preserve">
+    <value>Umgebung</value>
+  </data>
+  <data name="Expired" xml:space="preserve">
+    <value>Abgelaufen</value>
+  </data>
+  <data name="ExpiredBlocked" xml:space="preserve">
+    <value>Credible gibt ihn nicht mehr heraus: Pipelines, die ihn verwenden, schlagen fehl, bis er durch einen neuen ersetzt wird.</value>
+  </data>
+  <data name="ExpiredHeading" xml:space="preserve">
+    <value>Ein Secret ist am {0} abgelaufen</value>
+  </data>
+  <data name="ExpiredSubject" xml:space="preserve">
+    <value>Credible: {0} ist am {1} abgelaufen</value>
+  </data>
+  <data name="ExpiredText" xml:space="preserve">
+    <value>Der Wert von „{0}“ ist am {1} abgelaufen.</value>
+  </data>
+  <data name="ExpiredWarned" xml:space="preserve">
+    <value>Pipelines, die ihn verwenden, erhalten ihn weiterhin, mit einer Warnung.</value>
+  </data>
+  <data name="Expires" xml:space="preserve">
+    <value>Läuft ab</value>
+  </data>
+  <data name="ExpiresInDaysHeading" xml:space="preserve">
+    <value>Ein Secret läuft in {0} Tagen ab</value>
+  </data>
+  <data name="ExpiresInDaysSubject" xml:space="preserve">
+    <value>Credible: {0} läuft in {1} Tagen ab</value>
+  </data>
+  <data name="ExpiresInDaysText" xml:space="preserve">
+    <value>Der Wert von „{0}“ läuft in {1} Tagen ab.</value>
+  </data>
+  <data name="ExpiresInOneDayHeading" xml:space="preserve">
+    <value>Ein Secret läuft in 1 Tag ab</value>
+  </data>
+  <data name="ExpiresInOneDaySubject" xml:space="preserve">
+    <value>Credible: {0} läuft in 1 Tag ab</value>
+  </data>
+  <data name="ExpiresInOneDayText" xml:space="preserve">
+    <value>Der Wert von „{0}“ läuft in 1 Tag ab.</value>
+  </data>
+  <data name="ExpiringBlocked" xml:space="preserve">
+    <value>Sobald er abgelaufen ist, gibt Credible ihn nicht mehr heraus, und Pipelines, die ihn verwenden, schlagen fehl.</value>
+  </data>
+  <data name="ExpiringWarned" xml:space="preserve">
+    <value>Sobald er abgelaufen ist, erhalten Pipelines, die ihn verwenden, eine Warnung.</value>
+  </data>
+  <data name="ExpiryAction" xml:space="preserve">
+    <value>In Credible öffnen</value>
+  </data>
+  <data name="ExpiryReasonRecipient" xml:space="preserve">
+    <value>Sie erhalten diese E-Mails, weil Sie als Empfänger der Ablaufbenachrichtigungen konfiguriert sind.</value>
+  </data>
+  <data name="ExpiryReasonWriter" xml:space="preserve">
+    <value>Sie erhalten diese E-Mails, weil Sie Schreibzugriff auf den Ordner des Secrets haben.</value>
+  </data>
+  <data name="ExpiryWhatToDo" xml:space="preserve">
+    <value>Legen Sie einen neuen Wert fest oder ändern Sie das Ablaufdatum, um keine weiteren E-Mails dazu zu erhalten.</value>
+  </data>
+  <data name="LinkFallback" xml:space="preserve">
+    <value>Wenn die Schaltfläche nicht funktioniert, öffnen Sie diesen Link:</value>
+  </data>
+  <data name="LinkWorksForDays" xml:space="preserve">
+    <value>Der Link ist {0} Tage gültig.</value>
+  </data>
+  <data name="LinkWorksForHours" xml:space="preserve">
+    <value>Der Link ist {0} Stunden gültig.</value>
+  </data>
+  <data name="LinkWorksForMinutes" xml:space="preserve">
+    <value>Der Link ist {0} Minuten gültig.</value>
+  </data>
+  <data name="LinkWorksForOneHour" xml:space="preserve">
+    <value>Der Link ist 1 Stunde gültig.</value>
+  </data>
+  <data name="LinkWorksForOneMinute" xml:space="preserve">
+    <value>Der Link ist 1 Minute gültig.</value>
+  </data>
+  <data name="NewAddress" xml:space="preserve">
+    <value>Neue Adresse</value>
+  </data>
+  <data name="ResetPasswordAction" xml:space="preserve">
+    <value>Passwort zurücksetzen</value>
+  </data>
+  <data name="ResetPasswordHeading" xml:space="preserve">
+    <value>Setzen Sie Ihr Credible-Passwort zurück</value>
+  </data>
+  <data name="ResetPasswordSubject" xml:space="preserve">
+    <value>Setzen Sie Ihr Passwort zurück</value>
+  </data>
+  <data name="ResetPasswordText" xml:space="preserve">
+    <value>Jemand, hoffentlich Sie, möchte das Passwort des Credible-Kontos für {0} zurücksetzen.</value>
+  </data>
+  <data name="ResetPasswordUnexpected" xml:space="preserve">
+    <value>Wenn Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren: Ihr Passwort bleibt unverändert.</value>
+  </data>
+  <data name="Secret" xml:space="preserve">
+    <value>Secret</value>
+  </data>
+  <data name="SentBy" xml:space="preserve">
+    <value>Gesendet von Credible.</value>
+  </data>
+  <data name="SentByAt" xml:space="preserve">
+    <value>Gesendet von Credible unter {0}.</value>
+  </data>
+  <data name="SetPasswordAction" xml:space="preserve">
+    <value>Passwort festlegen</value>
+  </data>
+  <data name="SetPasswordExpired" xml:space="preserve">
+    <value>Wenn der Link abgelaufen ist, bitten Sie Ihren Credible-Administrator, Ihr Passwort erneut zurückzusetzen.</value>
+  </data>
+  <data name="SetPasswordHeading" xml:space="preserve">
+    <value>Legen Sie Ihr Credible-Passwort fest</value>
+  </data>
+  <data name="SetPasswordNewText" xml:space="preserve">
+    <value>Ein Administrator hat ein Credible-Konto für Sie erstellt ({0}). Legen Sie ein Passwort fest, um sich anzumelden.</value>
+  </data>
+  <data name="SetPasswordResetText" xml:space="preserve">
+    <value>Ein Administrator hat das Passwort Ihres Credible-Kontos zurückgesetzt ({0}). Legen Sie ein neues Passwort fest, um sich wieder anzumelden.</value>
+  </data>
+  <data name="SetPasswordSubject" xml:space="preserve">
+    <value>Legen Sie Ihr Passwort fest</value>
+  </data>
+</root>

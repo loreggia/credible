@@ -1,0 +1,19 @@
+@using Credible.Server.Infrastructure.Localization
+@using Credible.Shared
+@{
+    var chosen = LanguageCookie.Read(Context.Request);
+    var current = Languages.All.First(l => l.Tag == CultureInfo.CurrentUICulture.TwoLetterISOLanguageName).Name;
+    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+}
+
+@* a popover closes by itself on a click elsewhere or Escape, without a script *@
+<button type="button" class="nav-link" popovertarget="language-menu" title="@IdentityTexts.Language" aria-label="@string.Format(CultureInfo.CurrentCulture, IdentityTexts.LanguageCurrent, current)">@current</button>
+<form id="language-menu" class="language-menu" popover asp-area="Identity" asp-page="/Language" method="post">
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <button type="submit" name="language" value="" aria-current="@(chosen == null ? "true" : null)">@IdentityTexts.LanguageAutomatic</button>
+    @foreach (var language in Languages.All)
+    {
+        @* each language by its own name, so that it's found whatever the current one is *@
+        <button type="submit" name="language" value="@language.Tag" lang="@language.Tag" aria-current="@(chosen == language.Tag ? "true" : null)">@language.Name</button>
+    }
+</form>

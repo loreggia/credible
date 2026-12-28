@@ -19,7 +19,7 @@ public class EmailSender : IEmailSender
         _services = services;
     }
 
-    public async Task SendAsync(string email, EmailMessage message)
+    public async Task SendAsync(string email, string? language, Func<EmailMessage> createMessage)
     {
         IEmailProvider provider = _options.CurrentValue.Provider switch
         {
@@ -28,7 +28,7 @@ public class EmailSender : IEmailSender
             var type => throw new InvalidOperationException($"Invalid email provider {type}."),
         };
 
-        var rendered = await _renderer.RenderAsync(message);
+        var rendered = await _renderer.RenderAsync(language, createMessage);
         await provider.SendAsync(email, rendered);
     }
 }

@@ -3,7 +3,6 @@ using System.Net;
 using Credible.Server.UI.Components;
 using Credible.Shared;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.FluentUI.AspNetCore.Components;
 
 namespace Credible.Server.UI.Tests.Components;
 
@@ -30,8 +29,23 @@ public class LanguageSelectorTest : UiTest
         string[] names = ["Automatic", .. Languages.All.Select(l => l.Name)];
         await Assert.That(items.Select(i => i.TextContent.Trim())).IsEquivalentTo(names);
         await Assert
-            .That(items.Where(i => i.HasAttribute("checked")).Select(i => i.Id!))
+            .That(items.Where(i => i.HasAttribute("aria-current")).Select(i => i.Id!))
             .IsEquivalentTo(["language-de"]);
+    }
+
+    /// <summary>
+    /// The account may have another language, e.g. one that was chosen in another browser.
+    /// </summary>
+    [Test]
+    public async Task TheChosenLanguage_CanBeSavedToTheAccountAgain()
+    {
+        Context.AddAuthorization().SetAuthorized("user@localhost");
+        var component = Render<LanguageSelector>();
+
+        await ChooseAsync(component, "language-de");
+
+        await Assert.That(_api.Requests).IsEquivalentTo(["PUT /api/v1/Account/Language {\"language\":\"de\"}"]);
+        await Assert.That(ChosenLanguage()).IsEqualTo("de");
     }
 
     [Test]
@@ -71,22 +85,6 @@ public class LanguageSelectorTest : UiTest
     }
 
     [Test]
-    public async Task UnknownItem_IsIgnored()
-    {
-        Context.AddAuthorization().SetAuthorized("user@localhost");
-        var component = Render<LanguageSelector>();
-
-        // not through an item, as those raise the event only for their own ID
-        var menu = component.FindComponent<FluentMenu>().Instance;
-        await component.InvokeAsync(() =>
-            menu.OnCheckedChanged.InvokeAsync(new MenuItemEventArgs { Id = "unknown", Checked = true })
-        );
-
-        await Assert.That(_api.Requests).IsEmpty();
-        _module.VerifyNotInvoke("choose");
-    }
-
-    [Test]
     public async Task Texts_AreInTheCurrentLanguage()
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-CH");
@@ -98,19 +96,8 @@ public class LanguageSelectorTest : UiTest
 
     private object? ChosenLanguage() => _module.VerifyInvoke("choose").Arguments.Single();
 
-    private static Task ChooseAsync(IRenderedComponent<LanguageSelector> component, string id)
-    {
-        var item = component.Find($"#{id}");
-        return item.TriggerEventAsync(
-            "onmenuitemchange",
-            new MenuItemEventArgs
-            {
-                Id = id,
-                Text = item.TextContent.Trim(),
-                Checked = true,
-            }
-        );
-    }
+    private static Task ChooseAsync(IRenderedComponent<LanguageSelector> component, string id) =>
+        ClickMenuItemAsync(component.Find($"#{id}"));
 
     private sealed class ApiHandler : HttpMessageHandler
     {

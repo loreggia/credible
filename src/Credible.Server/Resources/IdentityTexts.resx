@@ -135,6 +135,15 @@
   <data name="Greeting" xml:space="preserve">
     <value>Hello {0}!</value>
   </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="LanguageCurrent" xml:space="preserve">
+    <value>Language: {0}</value>
+  </data>
   <data name="LogIn" xml:space="preserve">
     <value>Log in</value>
   </data>

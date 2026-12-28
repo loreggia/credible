@@ -3,7 +3,9 @@ using System.Numerics;
 using System.Reflection;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure.Email;
+using Credible.Server.Infrastructure.Localization;
 using Credible.Server.Resources;
+using Credible.Shared;
 using Credible.Shared.Models.Settings;
 using Microsoft.Extensions.Options;
 using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
@@ -27,7 +29,7 @@ public sealed record RuntimeSettingDefinition(
 )
 {
     /// <summary>
-    /// The values a <see cref="RuntimeSettingType.Choice"/> can have.
+    /// The values a <see cref="RuntimeSettingType.Choice"/> or <see cref="RuntimeSettingType.Language"/> can have.
     /// </summary>
     public IReadOnlyList<string> Choices { get; init; } = [];
 
@@ -125,7 +127,8 @@ public sealed record RuntimeSettingDefinition(
                 error = string.Format(CultureInfo.CurrentCulture, SettingsTexts.DurationInvalid, Name);
                 return false;
 
-            case RuntimeSettingType.Choice:
+            case RuntimeSettingType.Choice
+            or RuntimeSettingType.Language:
                 var choice = Choices.FirstOrDefault(c => c.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (choice == null)
                 {
@@ -281,6 +284,11 @@ public static class RuntimeSettingCatalog
         EmailOptions.Section
     );
 
+    private static readonly RuntimeSettingGroup Localization = new RuntimeSettingGroup<LanguageOptions>(
+        () => SettingsTexts.GroupLocalization,
+        LanguageOptions.Section
+    );
+
     private static readonly RuntimeSettingGroup Secrets = new RuntimeSettingGroup<SecretsOptions>(
         () => SettingsTexts.GroupSecrets,
         SecretsOptions.Section
@@ -391,6 +399,16 @@ public static class RuntimeSettingCatalog
             () => SettingsTexts.ExpiryWarningDaysDescription,
             RuntimeSettingType.Integer
         ),
+        new(
+            Localization,
+            nameof(LanguageOptions.DefaultLanguage),
+            () => SettingsTexts.DefaultLanguage,
+            () => SettingsTexts.DefaultLanguageDescription,
+            RuntimeSettingType.Language
+        )
+        {
+            Choices = Languages.Supported,
+        },
     ];
 
     /// <summary>

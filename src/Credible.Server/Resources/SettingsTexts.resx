@@ -147,6 +147,12 @@
   <data name="ChoiceInvalid" xml:space="preserve">
     <value>{0} must be one of {1}.</value>
   </data>
+  <data name="DefaultLanguage" xml:space="preserve">
+    <value>Default language</value>
+  </data>
+  <data name="DefaultLanguageDescription" xml:space="preserve">
+    <value>The language of mails to recipients who haven't chosen one, unless they ask for the mail themselves: then it's the language of the page.</value>
+  </data>
   <data name="DuplicateChange" xml:space="preserve">
     <value>Each setting can only be changed once.</value>
   </data>
@@ -185,6 +191,9 @@
   </data>
   <data name="GroupEmail" xml:space="preserve">
     <value>Email</value>
+  </data>
+  <data name="GroupLocalization" xml:space="preserve">
+    <value>Language</value>
   </data>
   <data name="GroupSecrets" xml:space="preserve">
     <value>Secrets</value>
