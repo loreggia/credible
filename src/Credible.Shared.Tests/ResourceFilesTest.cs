@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Resources.NetStandard;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -35,6 +37,25 @@ public partial class ResourceFilesTest
                     .IsEquivalentTo(Placeholders(text))
                     .Because($"{key} must have the same placeholders in {language}");
             }
+        }
+    }
+
+    [Test]
+    [MethodDataSource(nameof(EnglishFiles))]
+    public async Task Files_AreInTheFormThatTolgeePullWrites(string file)
+    {
+        foreach (var language in Languages.Supported)
+        {
+            var path = language == Languages.Default ? file : Path.ChangeExtension(file, $".{language}.resx");
+            var content = (await File.ReadAllTextAsync(Path.Combine(GetSourceDirectory(), path))).ReplaceLineEndings(
+                "\n"
+            );
+
+            // the comment that Visual Studio adds is kept by a pull, but not by the writer
+            content = HeaderCommentRegex().Replace(content, "");
+
+            // otherwise a pull changes more than the texts, see ResxFile.Serialize in scripts/Tolgee.cs
+            await Assert.That(content).IsEqualTo(Rewrite(content, withComments: language == Languages.Default));
         }
     }
 
@@ -95,11 +116,38 @@ public partial class ResourceFilesTest
         return texts;
     }
 
+    private static string Escape(string text) => text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
+
+    /// <summary>
+    /// Writes a file again as it should be.
+    /// </summary>
+    /// <param name="content">The file's content.</param>
+    /// <param name="withComments">Whether to keep the comments: they're for the key, so only the English file has them.</param>
+    private static string Rewrite(string content, bool withComments)
+    {
+        using var reader = ResXResourceReader.FromFileContents(content);
+        reader.UseResXDataNodes = true;
+        var output = new StringWriter { NewLine = "\n" };
+        using (var writer = new ResXResourceWriter(output))
+        {
+            foreach (var node in reader.Cast<DictionaryEntry>().Select(e => (ResXDataNode)e.Value!))
+            {
+                node.Comment = withComments ? node.Comment : null;
+                writer.AddResource(node);
+            }
+        }
+
+        return output.ToString().Replace("utf-16", "utf-8") + "\n";
+    }
+
     private static IEnumerable<string> Placeholders(string text) =>
         PlaceholderRegex().Matches(text.Replace("{{", "").Replace("}}", "")).Select(m => m.Value).Distinct();
 
     private static string GetSourceDirectory([CallerFilePath] string path = "") =>
         Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, ".."));
+
+    [GeneratedRegex(@"(?<=<root>\n)  <!--.*?-->\n", RegexOptions.Singleline)]
+    private static partial Regex HeaderCommentRegex();
 
     [GeneratedRegex(@"\{\d+[^}]*\}")]
     private static partial Regex PlaceholderRegex();

@@ -18,6 +18,26 @@ dotnet test
 `dotnet run --project src/Credible.AppHost` runs the server with PostgreSQL and MailPit through .NET Aspire. See
 [`AGENTS.md`](AGENTS.md) for the structure of the code and its conventions.
 
+## Translations
+
+The texts are in `Resources/<Area>Texts.resx` (English) and `<Area>Texts.<language>.resx` of each project, and those files
+are what counts. To edit the languages side by side, the AppHost has a local [Tolgee](https://tolgee.io):
+
+1. Start the `tolgee` resource in the Aspire dashboard. It keeps running when the AppHost stops, so stop it in the
+   dashboard when you're done.
+2. Run `tolgee-push` to copy the files into Tolgee. The first push sets everything up.
+3. Edit the texts at <http://localhost:8086>. There's no login.
+4. Run `tolgee-pull` to write them back to the files, and review them with `git diff`.
+
+The tools also run in a terminal: `dotnet scripts/Tolgee.cs push`, `pull` or `tag`.
+
+- If a push or pull would overwrite texts that were changed on the other side since the last one, it changes nothing and
+  lists them. Run the other direction first, or overwrite them with `dotnet scripts/Tolgee.cs push --force` (or `pull`).
+- Keys that differ from the last commit are tagged `uncommitted`, those that differ from `origin/main` `not-in-main`.
+  Every push and pull updates the tags; run `tolgee-tag` after a commit.
+- Tolgee's texts are only a copy: its project can be deleted and pushed again.
+- Don't use Tolgee's plurals, which .NET doesn't know. Use a key for each form.
+
 ## Pull requests
 
 - Keep a pull request to one change, with tests for it (TUnit for the server, CLI and libraries, bUnit for the admin
