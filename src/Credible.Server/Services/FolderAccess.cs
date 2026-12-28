@@ -1,5 +1,8 @@
+using System.Globalization;
+using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
 using Credible.Server.Models;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Permissions;
 
 namespace Credible.Server.Services;
@@ -68,11 +71,18 @@ public sealed class FolderAccess
 
         if (environmentUid == null)
         {
-            throw ApiException.Forbidden($"This needs {level} permission on the folder.");
+            throw ApiException.Forbidden(
+                string.Format(CultureInfo.CurrentCulture, PermissionsTexts.NeedsFolder, level.GetDisplayName())
+            );
         }
 
-        var who = _isClient ? "This client" : "You";
-        var what = level == PermissionLevel.Write ? "change" : "read";
-        throw ApiException.Forbidden($"{who} can't {what} values for {environmentName ?? "this environment"}.");
+        var message = (_isClient, level) switch
+        {
+            (true, PermissionLevel.Write) => PermissionsTexts.ClientCantChange,
+            (true, _) => PermissionsTexts.ClientCantRead,
+            (false, PermissionLevel.Write) => PermissionsTexts.YouCantChange,
+            _ => PermissionsTexts.YouCantRead,
+        };
+        throw ApiException.Forbidden(string.Format(CultureInfo.CurrentCulture, message, environmentName));
     }
 }

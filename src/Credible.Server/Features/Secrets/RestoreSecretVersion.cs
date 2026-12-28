@@ -1,5 +1,7 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -45,7 +47,7 @@ public static class RestoreSecretVersion
                 .Secrets.Include(s => s.Values)
                 .Include(s => s.Folder)
                 .FirstOrDefaultAsync(s => s.Uid == request.SecretUid, cancellationToken)
-                ?? throw ApiException.NotFound("The secret does not exist.");
+                ?? throw ApiException.NotFound(SecretsTexts.NotFound);
 
             var access = await _permissionService.GetFolderAccessAsync(secret.Folder.Uid, cancellationToken);
             access.Require(PermissionLevel.Read);
@@ -73,7 +75,9 @@ public static class RestoreSecretVersion
 
             if (version.RevokedAt != null)
             {
-                throw ApiException.BadRequest($"v{version.Version} is revoked and can't be restored.");
+                throw ApiException.BadRequest(
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.RestoreRevoked, version.Version)
+                );
             }
 
             await SecretValues.RestoreAsync(_dbContext, secret, version, cancellationToken);

@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Transport;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Transport;
 using Credible.Shared.Transport;
 using FluentValidation;
@@ -42,7 +44,7 @@ public static class CreateTransportSession
             }
             catch (CryptographicException)
             {
-                throw ApiException.BadRequest("The public key isn't a valid P-256 point.");
+                throw ApiException.BadRequest(ApiTexts.PublicKeyInvalid);
             }
 
             var (ticket, expiresAt) = _sessions.CreateTicket(key);
@@ -56,9 +58,8 @@ public static class CreateTransportSession
         {
             RuleFor(x => x.PublicKey)
                 .Must(IsPublicKey)
-                .WithMessage(
-                    $"The public key must be an uncompressed P-256 point ({TransportProtocol.PublicKeySize} bytes), "
-                        + "base64 encoded."
+                .WithMessage(_ =>
+                    string.Format(CultureInfo.CurrentCulture, ApiTexts.PublicKeyFormat, TransportProtocol.PublicKeySize)
                 );
         }
 

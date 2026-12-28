@@ -1,5 +1,7 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -51,7 +53,14 @@ public static class GetSecretValue
             {
                 folder = folder.Children.FirstOrDefault(f =>
                     string.Equals(f.Name, folderName, StringComparison.InvariantCultureIgnoreCase)
-                ) ?? throw ApiException.NotFound($"The folder {folder.Name}/{folderName} does not exist.");
+                )
+                    ?? throw ApiException.NotFound(
+                        string.Format(
+                            CultureInfo.CurrentCulture,
+                            FoldersTexts.NamedNotFound,
+                            $"{folder.Name}/{folderName}"
+                        )
+                    );
             }
 
             var access = await _permissionService.GetFolderAccessAsync(folder.Uid, cancellationToken);
@@ -61,7 +70,10 @@ public static class GetSecretValue
             var secret = await _dbContext.Secrets.FirstOrDefaultAsync(
                 s => s.FolderId == folder.Id && s.Name.ToLower() == lower,
                 cancellationToken
-            ) ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
+            )
+                ?? throw ApiException.NotFound(
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.NamedNotFound, $"{folder.Name}/{secretName}")
+                );
 
             if (request.Version is { } version)
             {
@@ -80,8 +92,13 @@ public static class GetSecretValue
             {
                 throw ApiException.NotFound(
                     environment == null
-                        ? $"The secret {folder.Name}/{secretName} has no value."
-                        : $"The secret {folder.Name}/{secretName} has no value for {environment.Name}."
+                        ? string.Format(CultureInfo.CurrentCulture, SecretsTexts.NoValue, $"{folder.Name}/{secretName}")
+                        : string.Format(
+                            CultureInfo.CurrentCulture,
+                            SecretsTexts.NoValueFor,
+                            $"{folder.Name}/{secretName}",
+                            environment.Name
+                        )
                 );
             }
 
@@ -89,8 +106,13 @@ public static class GetSecretValue
             {
                 throw ApiException.Gone(
                     environment == null || resolved.Source == SecretValueSource.Default
-                        ? $"{request.Path} is revoked."
-                        : $"{request.Path} is revoked for {environment.Name}."
+                        ? string.Format(CultureInfo.CurrentCulture, SecretsTexts.Revoked, request.Path)
+                        : string.Format(
+                            CultureInfo.CurrentCulture,
+                            SecretsTexts.RevokedFor,
+                            request.Path,
+                            environment.Name
+                        )
                 );
             }
 

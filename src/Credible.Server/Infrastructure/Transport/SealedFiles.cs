@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Security.Cryptography;
+using Credible.Server.Resources;
 using Credible.Shared.Transport;
 
 namespace Credible.Server.Infrastructure.Transport;
@@ -38,7 +40,7 @@ public static class SealedFiles
         if (key == null)
         {
             return files.Any(f => f.ContentType == TransportProtocol.SealedContentType)
-                ? throw ApiException.BadRequest("A sealed file needs a transport session.")
+                ? throw ApiException.BadRequest(ApiTexts.SealedFileNeedsSession)
                 : files;
         }
 
@@ -47,7 +49,9 @@ public static class SealedFiles
         {
             if (file.ContentType != TransportProtocol.SealedContentType)
             {
-                throw ApiException.BadRequest($"The file '{file.FileName}' must be sealed with a transport session.");
+                throw ApiException.BadRequest(
+                    string.Format(CultureInfo.CurrentCulture, ApiTexts.FileNotSealed, file.FileName)
+                );
             }
 
             await using var stream = new MemoryStream();
@@ -62,7 +66,9 @@ public static class SealedFiles
             }
             catch (Exception ex) when (ex is CryptographicException or FormatException)
             {
-                throw ApiException.BadRequest($"The sealed file '{file.FileName}' can't be opened.");
+                throw ApiException.BadRequest(
+                    string.Format(CultureInfo.CurrentCulture, ApiTexts.FileSealInvalid, file.FileName)
+                );
             }
 
             opened.Add(

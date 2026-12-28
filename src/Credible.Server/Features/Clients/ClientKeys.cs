@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using System.Text.Json;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Shared;
 using Credible.Shared.Authentication;
 using Credible.Shared.Models.Clients;
@@ -100,7 +101,7 @@ public static class ClientKeys
         }
         catch (OpenIddictExceptions.ConcurrencyException)
         {
-            throw ApiException.Conflict("The client was changed meanwhile; reload it and try again.");
+            throw ApiException.Conflict(ClientsTexts.Changed);
         }
     }
 
@@ -121,7 +122,7 @@ public static class ClientKeys
         descriptor.JsonWebKeySet ??= new JsonWebKeySet();
         if (descriptor.JsonWebKeySet.Keys.Any(k => k.Kid == key.Thumbprint))
         {
-            throw ApiException.Conflict("The client already has this key.");
+            throw ApiException.Conflict(ClientsTexts.KeyExists);
         }
 
         descriptor.JsonWebKeySet.Keys.Add(key.ToPublicJsonWebKey());
@@ -142,13 +143,11 @@ public static class ClientKeys
     public static void RemoveKey(OpenIddictApplicationDescriptor descriptor, string keyId)
     {
         var keys = descriptor.JsonWebKeySet?.Keys ?? [];
-        var key = keys.FirstOrDefault(k => k.Kid == keyId) ?? throw ApiException.NotFound("The key doesn't exist.");
+        var key = keys.FirstOrDefault(k => k.Kid == keyId) ?? throw ApiException.NotFound(ClientsTexts.KeyNotFound);
 
         if (keys.Count == 1)
         {
-            throw ApiException.Conflict(
-                "A client's last key can't be removed; add another key first, or regenerate the key."
-            );
+            throw ApiException.Conflict(ClientsTexts.LastKey);
         }
 
         keys.Remove(key);
@@ -226,22 +225,19 @@ public static class ClientKeys
         );
     }
 
-    private const string PrivateKeyMessage =
-        "This is a private key: paste the public key only, and keep the private key where the client runs.";
-
     private static ClientKey ImportPublicKey(string text)
     {
         // ClientKey refuses RSA private JWKs with a message about the format; here the point is that it's private
         if (IsPrivateJsonWebKey(text))
         {
-            throw new FormatException(PrivateKeyMessage);
+            throw new FormatException(ClientsTexts.PrivateKey);
         }
 
         var key = ClientKey.Import(text);
         if (key.HasPrivateKey)
         {
             key.Dispose();
-            throw new FormatException(PrivateKeyMessage);
+            throw new FormatException(ClientsTexts.PrivateKey);
         }
 
         return key;

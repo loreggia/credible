@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Secrets;
 
 namespace Credible.Server.Features.Transforms;
@@ -74,13 +76,13 @@ public sealed partial class SecretPlaceholders
                 );
                 if (secret.Kind == SecretKind.File)
                 {
-                    throw ApiException.BadRequest("It's a file secret, which can't be inserted into text.");
+                    throw ApiException.BadRequest(TransformsTexts.SecretIsFile);
                 }
 
                 if (secret.Expiry is { } expiry && (expiry.IsExpired || expiry.IsExpiring))
                 {
                     var name = secret.Source == SecretValueSource.Override ? $"{path} ({_environment})" : path;
-                    var warning = $"{name} {expiry.Describe(DateTimeOffset.UtcNow)}.";
+                    var warning = SecretExpiries.WarningMessage(name, expiry, DateTimeOffset.UtcNow);
                     if (expiry.IsExpired && _failOnExpired)
                     {
                         throw ApiException.BadRequest(warning);
@@ -93,12 +95,14 @@ public sealed partial class SecretPlaceholders
             }
             catch (ApiException ex) when (_skipRevoked && ex.StatusCode == HttpStatusCode.Gone)
             {
-                // e.g. "Apps/Db is revoked." becomes "Apps/Db is revoked, skipped."
-                _skipped[path] = $"{ex.Message.TrimEnd('.')}, skipped.";
+                _skipped[path] = string.Format(CultureInfo.CurrentCulture, TransformsTexts.SecretSkipped, ex.Message);
             }
             catch (ApiException ex)
             {
-                throw new SecretPlaceholderException($"The secret '{path}' can't be read: {ex.Message}", ex);
+                throw new SecretPlaceholderException(
+                    string.Format(CultureInfo.CurrentCulture, TransformsTexts.SecretUnreadable, path, ex.Message),
+                    ex
+                );
             }
         }
 

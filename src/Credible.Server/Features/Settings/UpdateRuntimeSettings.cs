@@ -1,8 +1,10 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Configuration;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Settings;
 using FluentValidation;
@@ -77,7 +79,9 @@ public static class UpdateRuntimeSettings
                 var definition = RuntimeSettingCatalog.Find(change.Key)!;
                 if (values.GetCurrent(definition).Source == RuntimeSettingSource.Environment)
                 {
-                    errors.Add($"{definition.Name} is set by an environment variable or the command line.");
+                    errors.Add(
+                        string.Format(CultureInfo.CurrentCulture, SettingsTexts.SetByEnvironment, definition.Name)
+                    );
                     continue;
                 }
 
@@ -97,7 +101,7 @@ public static class UpdateRuntimeSettings
 
             if (errors.Count > 0)
             {
-                throw ApiException.BadRequest("The settings can't be changed.", errors.ToArray());
+                throw ApiException.BadRequest(SettingsTexts.CantChange, errors.ToArray());
             }
 
             Validate(values, changes);
@@ -131,7 +135,7 @@ public static class UpdateRuntimeSettings
                 .ToArray();
             if (failures.Length > 0)
             {
-                throw ApiException.BadRequest("The settings are invalid.", failures);
+                throw ApiException.BadRequest(SettingsTexts.Invalid, failures);
             }
         }
 
@@ -187,13 +191,13 @@ public static class UpdateRuntimeSettings
         public RequestValidator()
         {
             // a null Changes, change or key is refused when the JSON is bound (RequestJson)
-            RuleFor(x => x.Changes).NotEmpty().WithMessage("At least one setting has to be changed.");
+            RuleFor(x => x.Changes).NotEmpty().WithMessage(_ => SettingsTexts.NothingToChange);
             RuleForEach(x => x.Changes)
                 .Must(c => RuntimeSettingCatalog.Find(c.Key) != null)
-                .WithMessage((_, c) => $"'{c.Key}' can't be changed at runtime.");
+                .WithMessage((_, c) => string.Format(CultureInfo.CurrentCulture, SettingsTexts.NotChangeable, c.Key));
             RuleFor(x => x.Changes)
                 .Must(c => c.Select(x => x.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count() == c.Count)
-                .WithMessage("Each setting can only be changed once.");
+                .WithMessage(_ => SettingsTexts.DuplicateChange);
         }
     }
 }

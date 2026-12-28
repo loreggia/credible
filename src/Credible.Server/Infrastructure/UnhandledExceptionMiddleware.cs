@@ -1,4 +1,5 @@
 using System.Net;
+using Credible.Server.Resources;
 using Credible.Shared.Models;
 using ValidationException = FluentValidation.ValidationException;
 
@@ -28,7 +29,7 @@ public class UnhandledExceptionMiddleware : IMiddleware
         catch (ValidationException ex) when (LogValidationException(ex))
         {
             var errorResponse = new ErrorResponse(
-                "Invalid request",
+                ApiTexts.InvalidRequest,
                 ex.Errors.Select(e => new ErrorDetail(e.ErrorMessage, e.PropertyName)).ToArray()
             );
             context.Response.StatusCode = (int)HttpStatusCode.BadRequest;

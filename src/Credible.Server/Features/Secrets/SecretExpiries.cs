@@ -1,4 +1,5 @@
 using System.Globalization;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Secrets;
 using Microsoft.Extensions.Options;
 
@@ -63,9 +64,35 @@ public sealed class SecretExpiries
     /// <param name="expiresAt">When it expired.</param>
     public static string ExpiredMessage(string path, string? environment, DateTimeOffset expiresAt) =>
         environment == null
-            ? string.Create(CultureInfo.InvariantCulture, $"{path} expired on {expiresAt:yyyy-MM-dd}.")
-            : string.Create(
-                CultureInfo.InvariantCulture,
-                $"{path} expired on {expiresAt:yyyy-MM-dd} for {environment}."
+            ? string.Format(CultureInfo.CurrentCulture, SecretsTexts.Expired, path, FormatDate(expiresAt))
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                SecretsTexts.ExpiredFor,
+                path,
+                FormatDate(expiresAt),
+                environment
             );
+
+    /// <summary>
+    /// The message for a value that has expired or expires soon, e.g. <c>Apps/Db expires in 6 days.</c>
+    /// </summary>
+    /// <param name="path">The secret's path.</param>
+    /// <param name="expiry">When the value expires.</param>
+    /// <param name="now">The current time.</param>
+    public static string WarningMessage(string path, SecretExpiry expiry, DateTimeOffset now)
+    {
+        if (expiry.IsExpired || expiry.ExpiresAt <= now)
+        {
+            return ExpiredMessage(path, null, expiry.ExpiresAt);
+        }
+
+        return expiry.DaysLeft(now) switch
+        {
+            1 => string.Format(CultureInfo.CurrentCulture, SecretsTexts.ExpiresInOneDay, path),
+            var days => string.Format(CultureInfo.CurrentCulture, SecretsTexts.ExpiresInDays, path, days),
+        };
+    }
+
+    // the same in every language, as the CLI shows it
+    private static string FormatDate(DateTimeOffset date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }

@@ -188,7 +188,7 @@ public class CommandTests
     {
         _host.Api.Transforms["t"] = new ExecuteTransformResponse(true, "output")
         {
-            Warnings = ["Apps/Db is revoked, skipped."],
+            Warnings = ["Apps/Db is revoked. It was skipped."],
         };
         var file = _host.PathIn("in.json");
         await File.WriteAllTextAsync(file, "input");

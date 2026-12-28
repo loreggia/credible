@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using Credible.Server.Resources;
 using Credible.Shared.Models;
 using Credible.Shared.Transport;
 using Microsoft.AspNetCore.Mvc.Controllers;
@@ -44,12 +45,7 @@ public sealed class SensitiveDataFilter : IAsyncActionFilter
         )
         {
             context.HttpContext.Response.Headers[TransportProtocol.ErrorHeader] = TransportProtocol.Errors.Required;
-            context.Result = new ObjectResult(
-                new ErrorResponse(
-                    "This request sends or receives sensitive values, which this server only accepts encrypted: use "
-                        + "the Credible CLI or admin UI."
-                )
-            )
+            context.Result = new ObjectResult(new ErrorResponse(ApiTexts.SensitiveValuesUnencrypted))
             {
                 StatusCode = StatusCodes.Status400BadRequest,
             };

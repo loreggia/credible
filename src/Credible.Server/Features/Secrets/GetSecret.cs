@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -70,7 +71,7 @@ public static class GetSecret
                         .ToList(),
                 })
                 .SingleOrDefaultAsync(s => s.Uid == request.Uid, cancellationToken)
-                ?? throw ApiException.NotFound("The secret does not exist.");
+                ?? throw ApiException.NotFound(SecretsTexts.NotFound);
 
             var access = await _permissionService.GetFolderAccessAsync(secret.FolderUid, cancellationToken);
             access.Require(PermissionLevel.Read);

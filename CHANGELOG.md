@@ -18,6 +18,10 @@ release.
   clearly.
 - Account pages (login, registration, account management): the messages for missing and invalid values and some titles
   and hints are worded more clearly.
+- API and CLI: some messages are worded more clearly: a transform's warning for a skipped secret, the question before an
+  environment with values or permissions is deleted, and those with the name of an area, e.g. `User groups` instead of
+  `UserGroups`.
+- Settings: an invalid value is refused with a message about the setting, without the names of the server's classes.
 
 ### Fixed
 

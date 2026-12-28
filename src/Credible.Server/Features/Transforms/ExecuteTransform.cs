@@ -1,8 +1,10 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Server.Models;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
@@ -115,7 +117,9 @@ public static class ExecuteTransform
             if (Guid.TryParse(uidOrPath, out var uid))
             {
                 return await transforms.FirstOrDefaultAsync(t => t.Uid == uid, cancellationToken)
-                    ?? throw ApiException.NotFound($"The transform {uidOrPath} does not exist.");
+                    ?? throw ApiException.NotFound(
+                        string.Format(CultureInfo.CurrentCulture, TransformsTexts.NamedNotFound, uidOrPath)
+                    );
             }
 
             var path = uidOrPath.Trim('/');
@@ -126,12 +130,17 @@ public static class ExecuteTransform
             {
                 var root = await _folderService.GetFolderTreeAsync(Guid.Empty, cancellationToken);
                 var folder = root?.FindByPath(path[..separator].Split('/'))
-                    ?? throw ApiException.NotFound($"The transform {path} does not exist.");
+                    ?? throw ApiException.NotFound(
+                        string.Format(CultureInfo.CurrentCulture, TransformsTexts.NamedNotFound, path)
+                    );
 
                 return await transforms.FirstOrDefaultAsync(
                     t => t.FolderId == folder.Id && t.Name.ToLower() == name,
                     cancellationToken
-                ) ?? throw ApiException.NotFound($"The transform {path} does not exist.");
+                )
+                    ?? throw ApiException.NotFound(
+                        string.Format(CultureInfo.CurrentCulture, TransformsTexts.NamedNotFound, path)
+                    );
             }
 
             var candidates = await transforms.Where(t => t.Name.ToLower() == name).ToListAsync(cancellationToken);
@@ -148,9 +157,11 @@ public static class ExecuteTransform
             return readable.Count switch
             {
                 1 => readable[0],
-                0 => throw ApiException.NotFound($"The transform {path} does not exist."),
+                0 => throw ApiException.NotFound(
+                    string.Format(CultureInfo.CurrentCulture, TransformsTexts.NamedNotFound, path)
+                ),
                 _ => throw ApiException.BadRequest(
-                    $"There are several transforms named {path}; use the path of one, e.g. Folder/{path}."
+                    string.Format(CultureInfo.CurrentCulture, TransformsTexts.Ambiguous, path)
                 ),
             };
         }

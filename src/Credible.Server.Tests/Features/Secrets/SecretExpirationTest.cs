@@ -414,6 +414,6 @@ public class BlockedSecretExpirationTest : SecretExpirationTestBase
 
         await Assert.That(failed.Success).IsFalse();
         await Assert.That(skipped.Output).IsEqualTo("${secret:Db}");
-        await Assert.That(skipped.Warnings.Single()).EndsWith(", skipped.");
+        await Assert.That(skipped.Warnings.Single()).EndsWith(". It was skipped.");
     }
 }

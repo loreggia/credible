@@ -1,7 +1,9 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -53,7 +55,10 @@ public static class CreateSecret
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(
                 f => f.Uid == request.FolderUid,
                 cancellationToken
-            ) ?? throw ApiException.NotFound($"Folder {request.FolderUid} not found.");
+            )
+                ?? throw ApiException.NotFound(
+                    string.Format(CultureInfo.CurrentCulture, FoldersTexts.NamedNotFound, request.FolderUid)
+                );
 
             await SecretNames.EnsureNameIsFreeAsync(_dbContext, folder.Id, request.Name, null, cancellationToken);
 

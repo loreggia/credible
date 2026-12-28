@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Permissions;
@@ -96,7 +98,7 @@ public static class UpdateEnvironment
             )
         )
         {
-            throw ApiException.BadRequest($"An environment named '{name}' already exists.");
+            throw ApiException.BadRequest(string.Format(CultureInfo.CurrentCulture, EnvironmentsTexts.NameTaken, name));
         }
     }
 }

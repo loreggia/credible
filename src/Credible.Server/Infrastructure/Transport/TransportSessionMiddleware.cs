@@ -1,3 +1,4 @@
+using Credible.Server.Resources;
 using Credible.Shared.Models;
 using Credible.Shared.Transport;
 
@@ -32,9 +33,7 @@ public sealed class TransportSessionMiddleware : IMiddleware
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
             context.Response.Headers[TransportProtocol.ErrorHeader] = TransportProtocol.Errors.Session;
-            await context.Response.WriteAsJsonAsync(
-                new ErrorResponse("The transport session is invalid or expired: start a new one.")
-            );
+            await context.Response.WriteAsJsonAsync(new ErrorResponse(ApiTexts.TransportSessionInvalid));
             return;
         }
 

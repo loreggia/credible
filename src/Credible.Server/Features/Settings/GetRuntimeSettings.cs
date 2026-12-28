@@ -1,5 +1,6 @@
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Configuration;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Settings;
 
@@ -15,7 +16,7 @@ public static class GetRuntimeSettings
     {
         if (!permissionService.IsAdmin)
         {
-            throw ApiException.Forbidden("Only administrators can manage the runtime settings.");
+            throw ApiException.Forbidden(SettingsTexts.ManageForbidden);
         }
     }
 

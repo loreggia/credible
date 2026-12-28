@@ -2,6 +2,7 @@ using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Roles;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Models.Permissions;
@@ -52,7 +53,7 @@ public static class CreateUser
 
             if (request.IsAdmin && !_permissionService.IsAdmin)
             {
-                throw ApiException.Forbidden("Only administrators can create administrators.");
+                throw ApiException.Forbidden(UsersTexts.CreateAdministratorsForbidden);
             }
 
             if (request.Groups != null)
@@ -83,10 +84,7 @@ public static class CreateUser
 
             if (!result.Succeeded)
             {
-                throw ApiException.Error(
-                    "Failed to create the user.",
-                    result.Errors.Select(e => e.Description).ToArray()
-                );
+                throw ApiException.Error(UsersTexts.CreateFailed, result.Errors.Select(e => e.Description).ToArray());
             }
 
             if (request.Groups != null)

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Encryption;
 using Credible.Server.Features.Secrets;
@@ -157,8 +158,46 @@ public class RuntimeSettingsTest : FeatureTest<UpdateRuntimeSettings.Handler>
     }
 
     [Test]
+    public async Task Get_IsInTheLanguageOfTheRequest()
+    {
+        await GetHandler.HandleAsync();
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+
+        var setting = Find(await GetHandler.HandleAsync(), FromName);
+
+        await Assert
+            .That((setting.Group, setting.Name, setting.Description))
+            .IsEqualTo(("E-Mail", "Absendername", "Der Name, unter dem E-Mails gesendet werden."));
+    }
+
+    [Test]
+    [Arguments(ExpiryWarningDays, "5000", "Die Ablaufwarnung muss zwischen 0 und 3650 Tagen liegen.")]
+    [Arguments(FromAddress, "not an address", "Die Absenderadresse ist keine gültige E-Mail-Adresse.")]
+    [Arguments("Credible:Email:Timeout", "00:00:00", "Das Zeitlimit für E-Mails muss größer als 0 sein.")]
+    [Arguments(ExpiryWarningDays, "soon", "„Ablaufwarnung (Tage)“ muss eine ganze Zahl sein.")]
+    [Arguments(
+        MaxVersions,
+        "3000000000",
+        "Die Zahl für „Aufzubewahrende Versionen“ liegt außerhalb des zulässigen Bereichs."
+    )]
+    [Arguments(Provider, "Pigeon", "„Anbieter“ muss einer dieser Werte sein: Smtp, SendGrid.")]
+    public async Task Update_WithAnInvalidValue_SaysWhyInTheLanguageOfTheRequest(
+        string key,
+        string value,
+        string expected
+    )
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+
+        var ex = await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(Request((key, value))));
+
+        await Assert.That(ex!.Errors).IsEquivalentTo([expected]);
+    }
+
+    [Test]
     [Arguments(ExpiryWarningDays, "5000")]
     [Arguments(ExpiryWarningDays, "soon")]
+    [Arguments(ExpiryWarningDays, "3000000000")]
     [Arguments(AllowRegistration, "maybe")]
     [Arguments(Provider, "Pigeon")]
     [Arguments(FromAddress, "not an address")]

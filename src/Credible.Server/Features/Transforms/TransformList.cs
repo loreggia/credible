@@ -1,6 +1,8 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
 using Credible.Server.Models;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
@@ -50,7 +52,9 @@ public static class TransformList
             if (!string.IsNullOrWhiteSpace(request.Folder))
             {
                 start = root.FindByPath(request.Folder.Trim('/').Split('/'))
-                    ?? throw ApiException.NotFound($"The folder {request.Folder} does not exist.");
+                    ?? throw ApiException.NotFound(
+                        string.Format(CultureInfo.CurrentCulture, FoldersTexts.NamedNotFound, request.Folder)
+                    );
             }
 
             // the folder tree is cached, so checking each folder doesn't query the database

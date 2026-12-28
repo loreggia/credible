@@ -1,4 +1,5 @@
 using System.Net;
+using Credible.Server.Resources;
 
 namespace Credible.Server.Infrastructure;
 
@@ -20,29 +21,29 @@ public sealed class ApiException : Exception
 
     public HttpStatusCode StatusCode { get; }
 
-    public static ApiException BadRequest(string message = "Bad request", params string[] errors) =>
-        new(HttpStatusCode.BadRequest, message, errors);
+    public static ApiException BadRequest(string? message = null, params string[] errors) =>
+        new(HttpStatusCode.BadRequest, message ?? ApiTexts.BadRequest, errors);
 
-    public static ApiException Conflict(string message = "Conflict", params string[] errors) =>
-        new(HttpStatusCode.Conflict, message, errors);
+    public static ApiException Conflict(string? message = null, params string[] errors) =>
+        new(HttpStatusCode.Conflict, message ?? ApiTexts.Conflict, errors);
 
-    public static ApiException Error(string message = "Unknown error", params string[] errors) =>
-        new(HttpStatusCode.InternalServerError, message, errors);
+    public static ApiException Error(string? message = null, params string[] errors) =>
+        new(HttpStatusCode.InternalServerError, message ?? ApiTexts.UnknownError, errors);
 
     /// <summary>
     /// What was asked for existed but is gone for good, e.g. a revoked secret value.
     /// </summary>
     /// <param name="message">The error message.</param>
     /// <param name="errors">More details.</param>
-    public static ApiException Gone(string message = "Gone", params string[] errors) =>
-        new(HttpStatusCode.Gone, message, errors);
+    public static ApiException Gone(string? message = null, params string[] errors) =>
+        new(HttpStatusCode.Gone, message ?? ApiTexts.Gone, errors);
 
-    public static ApiException Forbidden(string message = "Forbidden", params string[] errors) =>
-        new(HttpStatusCode.Forbidden, message, errors);
+    public static ApiException Forbidden(string? message = null, params string[] errors) =>
+        new(HttpStatusCode.Forbidden, message ?? ApiTexts.Forbidden, errors);
 
-    public static ApiException NotFound(string message = "Not found", params string[] errors) =>
-        new(HttpStatusCode.NotFound, message, errors);
+    public static ApiException NotFound(string? message = null, params string[] errors) =>
+        new(HttpStatusCode.NotFound, message ?? ApiTexts.NotFound, errors);
 
-    public static ApiException Unauthorized(string message = "Unauthorized", params string[] errors) =>
-        new(HttpStatusCode.Unauthorized, message, errors);
+    public static ApiException Unauthorized(string? message = null, params string[] errors) =>
+        new(HttpStatusCode.Unauthorized, message ?? ApiTexts.Unauthorized, errors);
 }

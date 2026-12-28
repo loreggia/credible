@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Roles;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Users;
@@ -60,7 +61,7 @@ public static class ResetUserPassword
                 if (!updateResult.Succeeded)
                 {
                     throw ApiException.Error(
-                        "Password reset failed.",
+                        UsersTexts.PasswordResetFailed,
                         updateResult.Errors.Select(e => e.Description).ToArray()
                     );
                 }
@@ -78,7 +79,10 @@ public static class ResetUserPassword
 
             if (!result.Succeeded)
             {
-                throw ApiException.Error("Password reset failed.", result.Errors.Select(e => e.Description).ToArray());
+                throw ApiException.Error(
+                    UsersTexts.PasswordResetFailed,
+                    result.Errors.Select(e => e.Description).ToArray()
+                );
             }
 
             return new ResetUserPasswordResponse(user.Uid, false, password);

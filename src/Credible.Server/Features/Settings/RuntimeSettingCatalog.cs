@@ -1,7 +1,9 @@
 using System.Globalization;
+using System.Numerics;
 using System.Reflection;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure.Email;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Settings;
 using Microsoft.Extensions.Options;
 using AuthenticationOptions = Credible.Server.Authentication.AuthenticationOptions;
@@ -13,14 +15,14 @@ namespace Credible.Server.Features.Settings;
 /// </summary>
 /// <param name="Group">The options class it belongs to.</param>
 /// <param name="Path">The path within the group's section, e.g. <c>Smtp:EnableSsl</c>.</param>
-/// <param name="Name">The display name.</param>
-/// <param name="Description">What it does.</param>
+/// <param name="GetName">Gets the display name, in the language of the request.</param>
+/// <param name="GetDescription">Gets what it does, in the language of the request.</param>
 /// <param name="Type">The kind of value.</param>
 public sealed record RuntimeSettingDefinition(
     RuntimeSettingGroup Group,
     string Path,
-    string Name,
-    string Description,
+    Func<string> GetName,
+    Func<string> GetDescription,
     RuntimeSettingType Type
 )
 {
@@ -38,6 +40,16 @@ public sealed record RuntimeSettingDefinition(
     /// Whether the value is secret: stored encrypted, left out of the audit log and never returned.
     /// </summary>
     public bool IsSensitive { get; init; }
+
+    /// <summary>
+    /// The display name.
+    /// </summary>
+    public string Name => GetName();
+
+    /// <summary>
+    /// What it does.
+    /// </summary>
+    public string Description => GetDescription();
 
     /// <summary>
     /// The configuration key, e.g. <c>Credible:Email:Smtp:EnableSsl</c>.
@@ -71,11 +83,11 @@ public sealed record RuntimeSettingDefinition(
                 normalized = boolean ? "true" : "false";
                 return true;
             case RuntimeSettingType.Boolean:
-                error = $"{Name} must be true or false.";
+                error = string.Format(CultureInfo.CurrentCulture, SettingsTexts.BooleanInvalid, Name);
                 return false;
 
             case RuntimeSettingType.Integer
-                when long.TryParse(
+                when int.TryParse(
                     value.Trim(),
                     NumberStyles.AllowLeadingSign,
                     CultureInfo.InvariantCulture,
@@ -84,7 +96,17 @@ public sealed record RuntimeSettingDefinition(
                 normalized = number.ToString(CultureInfo.InvariantCulture);
                 return true;
             case RuntimeSettingType.Integer:
-                error = $"{Name} must be a whole number.";
+                var isNumber = BigInteger.TryParse(
+                    value.Trim(),
+                    NumberStyles.AllowLeadingSign,
+                    CultureInfo.InvariantCulture,
+                    out _
+                );
+                error = string.Format(
+                    CultureInfo.CurrentCulture,
+                    isNumber ? SettingsTexts.IntegerOutOfRange : SettingsTexts.IntegerInvalid,
+                    Name
+                );
                 return false;
 
             case RuntimeSettingType.ByteSize
@@ -92,7 +114,7 @@ public sealed record RuntimeSettingDefinition(
                 normalized = size.ToString(CultureInfo.InvariantCulture);
                 return true;
             case RuntimeSettingType.ByteSize:
-                error = $"{Name} must be a number of bytes.";
+                error = string.Format(CultureInfo.CurrentCulture, SettingsTexts.ByteSizeInvalid, Name);
                 return false;
 
             case RuntimeSettingType.Duration
@@ -100,14 +122,19 @@ public sealed record RuntimeSettingDefinition(
                 normalized = duration.ToString("c", CultureInfo.InvariantCulture);
                 return true;
             case RuntimeSettingType.Duration:
-                error = $"{Name} must be a duration such as 00:00:10.";
+                error = string.Format(CultureInfo.CurrentCulture, SettingsTexts.DurationInvalid, Name);
                 return false;
 
             case RuntimeSettingType.Choice:
                 var choice = Choices.FirstOrDefault(c => c.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (choice == null)
                 {
-                    error = $"{Name} must be one of {string.Join(", ", Choices)}.";
+                    error = string.Format(
+                        CultureInfo.CurrentCulture,
+                        SettingsTexts.ChoiceInvalid,
+                        Name,
+                        string.Join(", ", Choices)
+                    );
                     return false;
                 }
 
@@ -117,7 +144,12 @@ public sealed record RuntimeSettingDefinition(
             default:
                 if (value.Length > DataAccess.Entities.SettingEntity.MaxValueLength)
                 {
-                    error = $"{Name} can have at most {DataAccess.Entities.SettingEntity.MaxValueLength} characters.";
+                    error = string.Format(
+                        CultureInfo.CurrentCulture,
+                        SettingsTexts.TextTooLong,
+                        Name,
+                        DataAccess.Entities.SettingEntity.MaxValueLength
+                    );
                     return false;
                 }
 
@@ -141,16 +173,18 @@ public sealed record RuntimeSettingDefinition(
 /// </summary>
 public abstract class RuntimeSettingGroup
 {
-    protected RuntimeSettingGroup(string name, string section)
+    private readonly Func<string> _getName;
+
+    protected RuntimeSettingGroup(Func<string> getName, string section)
     {
-        Name = name;
+        _getName = getName;
         Section = section;
     }
 
     /// <summary>
     /// The display name, e.g. <c>Email</c>.
     /// </summary>
-    public string Name { get; }
+    public string Name => _getName();
 
     /// <summary>
     /// The configuration section of the options class, e.g. <c>Credible:Email</c>.
@@ -179,8 +213,8 @@ public abstract class RuntimeSettingGroup
 public sealed class RuntimeSettingGroup<TOptions> : RuntimeSettingGroup
     where TOptions : class, new()
 {
-    public RuntimeSettingGroup(string name, string section)
-        : base(name, section) { }
+    public RuntimeSettingGroup(Func<string> getName, string section)
+        : base(getName, section) { }
 
     public override object? GetDefault(string path)
     {
@@ -213,6 +247,16 @@ public sealed class RuntimeSettingGroup<TOptions> : RuntimeSettingGroup
             postConfigure.PostConfigure(Options.DefaultName, options);
         }
 
+        // the data annotations are checked first, for the messages alone: the framework's validator, which passes then,
+        // wraps them in an English sentence for developers
+        var failures = new List<ValidationResult>();
+        if (
+            !Validator.TryValidateObject(options, new ValidationContext(options), failures, validateAllProperties: true)
+        )
+        {
+            return failures.Select(f => f.ErrorMessage!).ToList();
+        }
+
         return services
             .GetServices<IValidateOptions<TOptions>>()
             .Select(v => v.Validate(Options.DefaultName, options))
@@ -228,17 +272,17 @@ public sealed class RuntimeSettingGroup<TOptions> : RuntimeSettingGroup
 public static class RuntimeSettingCatalog
 {
     private static readonly RuntimeSettingGroup Authentication = new RuntimeSettingGroup<AuthenticationOptions>(
-        "Authentication",
+        () => SettingsTexts.GroupAuthentication,
         AuthenticationOptions.Section
     );
 
     private static readonly RuntimeSettingGroup Email = new RuntimeSettingGroup<EmailOptions>(
-        "Email",
+        () => SettingsTexts.GroupEmail,
         EmailOptions.Section
     );
 
     private static readonly RuntimeSettingGroup Secrets = new RuntimeSettingGroup<SecretsOptions>(
-        "Secrets",
+        () => SettingsTexts.GroupSecrets,
         SecretsOptions.Section
     );
 
@@ -250,22 +294,22 @@ public static class RuntimeSettingCatalog
         new(
             Authentication,
             nameof(AuthenticationOptions.AllowRegistration),
-            "Allow registration",
-            "Whether visitors can create a local account on the registration page. When off, administrators create the users.",
+            () => SettingsTexts.AllowRegistration,
+            () => SettingsTexts.AllowRegistrationDescription,
             RuntimeSettingType.Boolean
         ),
         new(
             Authentication,
             "AzureAd:AllowRegistration",
-            "Allow Azure AD registration",
-            "Whether an Azure AD login without a matching account creates one. When off, only users that already exist (matched by email) can sign in with Azure AD.",
+            () => SettingsTexts.AzureAdAllowRegistration,
+            () => SettingsTexts.AzureAdAllowRegistrationDescription,
             RuntimeSettingType.Boolean
         ),
         new(
             Email,
             nameof(EmailOptions.Provider),
-            "Provider",
-            "How mails are sent: through an SMTP server (the connection string ConnectionStrings:Smtp) or through SendGrid.",
+            () => SettingsTexts.Provider,
+            () => SettingsTexts.ProviderDescription,
             RuntimeSettingType.Choice
         )
         {
@@ -274,29 +318,29 @@ public static class RuntimeSettingCatalog
         new(
             Email,
             nameof(EmailOptions.FromAddress),
-            "From address",
-            "The address mails are sent from. Without one, credible@ and the host of the authority.",
+            () => SettingsTexts.FromAddress,
+            () => SettingsTexts.FromAddressDescription,
             RuntimeSettingType.Text
         ),
         new(
             Email,
             nameof(EmailOptions.FromName),
-            "From name",
-            "The name mails are sent from.",
+            () => SettingsTexts.FromName,
+            () => SettingsTexts.FromNameDescription,
             RuntimeSettingType.Text
         ),
         new(
             Email,
             nameof(EmailOptions.Timeout),
-            "Timeout",
-            "How long sending a mail may take before it's cancelled. Mails are sent while the user waits, so this should be short.",
+            () => SettingsTexts.Timeout,
+            () => SettingsTexts.TimeoutDescription,
             RuntimeSettingType.Duration
         ),
         new(
             Email,
             "Smtp:EnableSsl",
-            "SMTP: use SSL",
-            "Whether the connection to the SMTP server is encrypted.",
+            () => SettingsTexts.SmtpEnableSsl,
+            () => SettingsTexts.SmtpEnableSslDescription,
             RuntimeSettingType.Boolean
         )
         {
@@ -308,8 +352,8 @@ public static class RuntimeSettingCatalog
         new(
             Email,
             "SendGrid:ApiKey",
-            "SendGrid: API key",
-            "The API key for sending mails through SendGrid.",
+            () => SettingsTexts.SendGridApiKey,
+            () => SettingsTexts.SendGridApiKeyDescription,
             RuntimeSettingType.Text
         )
         {
@@ -322,29 +366,29 @@ public static class RuntimeSettingCatalog
         new(
             Secrets,
             nameof(SecretsOptions.MaxFileSize),
-            "Maximum file size",
-            "The largest file a file secret can hold, per environment.",
+            () => SettingsTexts.MaxFileSize,
+            () => SettingsTexts.MaxFileSizeDescription,
             RuntimeSettingType.ByteSize
         ),
         new(
             Secrets,
             nameof(SecretsOptions.MaxVersions),
-            "Versions to keep",
-            "How many versions are kept of a secret's default value and of each override, the current one included; 0 keeps all.",
+            () => SettingsTexts.MaxVersions,
+            () => SettingsTexts.MaxVersionsDescription,
             RuntimeSettingType.Integer
         ),
         new(
             Secrets,
             nameof(SecretsOptions.BlockExpired),
-            "Block expired values",
-            "Whether expired values are refused like revoked ones. When off, they're still served, with a warning.",
+            () => SettingsTexts.BlockExpired,
+            () => SettingsTexts.BlockExpiredDescription,
             RuntimeSettingType.Boolean
         ),
         new(
             Secrets,
             nameof(SecretsOptions.ExpiryWarningDays),
-            "Expiry warning (days)",
-            "How many days before a value expires it's shown as expiring and a mail is sent.",
+            () => SettingsTexts.ExpiryWarningDays,
+            () => SettingsTexts.ExpiryWarningDaysDescription,
             RuntimeSettingType.Integer
         ),
     ];

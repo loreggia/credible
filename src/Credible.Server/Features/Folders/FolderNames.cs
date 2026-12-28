@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
@@ -28,7 +30,7 @@ public static class FolderNames
             .NotEmpty()
             .MaximumLength(255)
             .Must(n => n.IndexOfAny(Separators) < 0)
-            .WithMessage("A folder name can't contain a '/' or a '\\'.");
+            .WithMessage(_ => FoldersTexts.NameInvalid);
     }
 
     /// <summary>
@@ -56,7 +58,7 @@ public static class FolderNames
             )
         )
         {
-            throw ApiException.Conflict($"A folder named '{name}' already exists here.");
+            throw ApiException.Conflict(string.Format(CultureInfo.CurrentCulture, FoldersTexts.NameTaken, name));
         }
     }
 }

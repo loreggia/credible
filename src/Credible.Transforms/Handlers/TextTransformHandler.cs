@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
+using Credible.Transforms.Resources;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Credible.Transforms.Handlers;
@@ -57,7 +59,12 @@ public class TextTransformHandler : TransformHandler<TextTransformOptions>
             catch (RegexMatchTimeoutException ex)
             {
                 throw new InvalidOperationException(
-                    $"The regular expression '{options.Expression}' took longer than {_matchTimeout.TotalSeconds:0.###}s and was stopped.",
+                    string.Format(
+                        CultureInfo.CurrentCulture,
+                        TransformErrorTexts.RegexTimeout,
+                        options.Expression,
+                        _matchTimeout.TotalSeconds.ToString("0.###", CultureInfo.CurrentCulture)
+                    ),
                     ex
                 );
             }

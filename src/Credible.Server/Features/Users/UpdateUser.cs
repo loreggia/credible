@@ -2,6 +2,7 @@ using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Roles;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Models.Permissions;
@@ -60,7 +61,7 @@ public static class UpdateUser
             {
                 if (!_permissionService.IsAdmin)
                 {
-                    throw ApiException.Forbidden("Only administrators can change who is an administrator.");
+                    throw ApiException.Forbidden(UsersTexts.ChangeAdministratorsForbidden);
                 }
 
                 if (!request.IsAdmin)
@@ -117,7 +118,7 @@ public static class UpdateUser
                 if (!result.Succeeded)
                 {
                     throw ApiException.Error(
-                        "Failed to update the user.",
+                        UsersTexts.UpdateFailed,
                         result.Errors.Select(e => e.Description).ToArray()
                     );
                 }

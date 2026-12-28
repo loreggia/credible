@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Credible.Server.Authentication.Federation;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Clients;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -55,7 +57,7 @@ public static partial class FederatedCredentials
         return await dbContext.FederatedCredentials.FirstOrDefaultAsync(
             c => c.ApplicationId == applicationId && c.Uid == uid,
             cancellationToken
-        ) ?? throw ApiException.NotFound("The federated credential doesn't exist.");
+        ) ?? throw ApiException.NotFound(ClientsTexts.FederatedCredentialNotFound);
     }
 
     /// <summary>
@@ -106,7 +108,7 @@ public static partial class FederatedCredentials
             )
         )
         {
-            throw ApiException.Conflict("The client already has a federated credential with these values.");
+            throw ApiException.Conflict(ClientsTexts.FederatedCredentialExists);
         }
     }
 
@@ -142,34 +144,35 @@ public static partial class FederatedCredentials
                 .NotEmpty()
                 .MaximumLength(500)
                 .Must(issuer => issuers.IsAllowed(issuer?.Trim()))
-                .WithMessage(
-                    "The issuer isn't one of the server's allowed issuers (Credible:Authentication:FederatedIssuers)."
-                );
+                .WithMessage(_ => ClientsTexts.IssuerNotAllowed);
             RuleFor(x => x.Audience).NotEmpty().MaximumLength(500);
             RuleFor(x => x.Subject).MaximumLength(1000);
             RuleForEach(x => x.ClaimConditions)
                 .Must(p => !string.IsNullOrWhiteSpace(p.Key) && !string.IsNullOrWhiteSpace(p.Value))
-                .WithMessage("A claim condition needs a claim name and a value.")
+                .WithMessage(_ => ClientsTexts.ClaimConditionIncomplete)
                 .Must(p => string.IsNullOrWhiteSpace(p.Value) || !IsOnlyWildcards(p.Value))
-                .WithMessage("A claim condition of only * matches every value: narrow it, or leave it out.")
+                .WithMessage(_ => ClientsTexts.ClaimConditionWildcard)
                 .Must(p => p.Key == null || !ReservedClaims.Contains(p.Key.Trim()))
-                .WithMessage(
-                    "The issuer, audience, subject and the token's times aren't claim conditions: set the issuer, "
-                        + "audience and subject in their fields."
-                );
+                .WithMessage(_ => ClientsTexts.ClaimConditionReserved);
             RuleFor(x => x.ClaimConditions)
                 .Must(c =>
                     c == null || c.Keys.Select(k => k.Trim()).Distinct(StringComparer.Ordinal).Count() == c.Count
                 )
-                .WithMessage("Each claim may have only one condition.");
+                .WithMessage(_ => ClientsTexts.DuplicateClaim);
             RuleFor(x => x.ClaimConditions)
                 .Must(c => c == null || System.Text.Json.JsonSerializer.Serialize(c).Length <= MaxClaimConditionsLength)
-                .WithMessage($"The claim conditions may have at most {MaxClaimConditionsLength} characters.");
+                .WithMessage(_ =>
+                    string.Format(
+                        CultureInfo.CurrentCulture,
+                        ClientsTexts.ClaimConditionsTooLong,
+                        MaxClaimConditionsLength
+                    )
+                );
 
             RuleFor(x => x)
                 .Must(x => !string.IsNullOrWhiteSpace(x.Subject) || x.ClaimConditions is { Count: > 0 })
                 .WithName(nameof(SaveFederatedCredentialRequest.Subject))
-                .WithMessage("Set a subject or at least one claim condition.");
+                .WithMessage(_ => ClientsTexts.SubjectOrConditionRequired);
             RuleFor(x => x)
                 .Must(x =>
                     x.ClaimConditions is { Count: > 0 }
@@ -177,9 +180,7 @@ public static partial class FederatedCredentials
                     || x.Subject.Trim().Any(ch => ch != FederationPatterns.Wildcard)
                 )
                 .WithName(nameof(SaveFederatedCredentialRequest.Subject))
-                .WithMessage(
-                    "A subject of only * would trust every pipeline of the issuer: narrow it, or add claim conditions."
-                );
+                .WithMessage(_ => ClientsTexts.SubjectWildcard);
             RuleFor(x => x)
                 .Must(x =>
                     x.Provider != FederatedProvider.AzureDevOps
@@ -187,10 +188,7 @@ public static partial class FederatedCredentials
                     || !x.Subject.Contains(FederationPatterns.Wildcard)
                 )
                 .WithName(nameof(SaveFederatedCredentialRequest.Subject))
-                .WithMessage(
-                    "The subject must be the service connection's subject identifier as Azure DevOps shows it, "
-                        + "without *."
-                );
+                .WithMessage(_ => ClientsTexts.AzureDevOpsSubject);
             RuleFor(x => x)
                 .Must(x =>
                     x.Provider != FederatedProvider.Bitbucket
@@ -198,9 +196,12 @@ public static partial class FederatedCredentials
                     || BitbucketSubject().IsMatch(x.Subject.Trim())
                 )
                 .WithName(nameof(SaveFederatedCredentialRequest.Subject))
-                .WithMessage(
-                    "A Bitbucket subject must start with the repository's UUID in braces, without *, e.g. "
-                        + "{1de489be-ce6a-42a0-a8c8-eadbf1174ac7}:*."
+                .WithMessage(_ =>
+                    string.Format(
+                        CultureInfo.CurrentCulture,
+                        ClientsTexts.BitbucketSubject,
+                        "{1de489be-ce6a-42a0-a8c8-eadbf1174ac7}:*"
+                    )
                 );
             RuleFor(x => x)
                 .Must(x =>
@@ -209,17 +210,24 @@ public static partial class FederatedCredentials
                     || IsTeamCitySubject(x.Subject.Trim())
                 )
                 .WithName(nameof(SaveFederatedCredentialRequest.Subject))
-                .WithMessage(
-                    "Each part of a TeamCity subject (between the colons) must be an internal ID or *, e.g. "
-                        + "*:project32:* or *:bt32: a * within an ID would also match other projects' and personal "
-                        + "builds' IDs."
+                .WithMessage(_ =>
+                    string.Format(CultureInfo.CurrentCulture, ClientsTexts.TeamCitySubject, "*:project32:*", "*:bt32")
                 );
             RuleFor(x => x)
                 .Must(x => string.IsNullOrWhiteSpace(x.Subject) || HasLiteralOwner(x.Provider, x.Subject.Trim()))
                 .WithName(nameof(SaveFederatedCredentialRequest.Subject))
                 .WithMessage(x =>
-                    $"The subject must name the {OwnerName(x.Provider)} without *, e.g. {OwnerExample(x.Provider)}: "
-                    + "a * there would also match the pipelines of other owners."
+                    x.Provider == FederatedProvider.GitHub
+                        ? string.Format(
+                            CultureInfo.CurrentCulture,
+                            ClientsTexts.GitHubSubject,
+                            "repo:acme/web:ref:refs/heads/main"
+                        )
+                        : string.Format(
+                            CultureInfo.CurrentCulture,
+                            ClientsTexts.GitLabSubject,
+                            "project_path:acme/web:ref_type:branch:ref:main"
+                        )
                 );
         }
 
@@ -284,19 +292,5 @@ public static partial class FederatedCredentials
             var colon = rest.IndexOf(':');
             return slash > 0 && (wildcard < 0 || wildcard > slash) && (colon < 0 || colon > slash);
         }
-
-        private static string OwnerName(FederatedProvider provider) =>
-            provider switch
-            {
-                FederatedProvider.GitHub => "repository's owner",
-                _ => "project's group",
-            };
-
-        private static string OwnerExample(FederatedProvider provider) =>
-            provider switch
-            {
-                FederatedProvider.GitHub => "repo:acme/web:ref:refs/heads/main",
-                _ => "project_path:acme/web:ref_type:branch:ref:main",
-            };
     }
 }

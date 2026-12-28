@@ -1,4 +1,5 @@
 using System.Globalization;
+using Credible.Transforms.Resources;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -22,7 +23,9 @@ public class JsonTransformHandler : TransformHandler<JsonTransformOptions>
 
         if (token == null && !options.IgnoreInvalidPath)
         {
-            throw new InvalidOperationException($"Invalid path '{options.Path}'.");
+            throw new InvalidOperationException(
+                string.Format(CultureInfo.CurrentCulture, TransformErrorTexts.PathInvalid, options.Path)
+            );
         }
 
         if (token != null)

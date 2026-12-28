@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -51,7 +52,7 @@ public static class RoleAssignment
     {
         if (!permissionService.IsAdmin && IsAdmin(user))
         {
-            throw ApiException.Forbidden("Only administrators can change administrators.");
+            throw ApiException.Forbidden(RolesTexts.ChangeAdministratorsForbidden);
         }
     }
 
@@ -78,7 +79,7 @@ public static class RoleAssignment
         );
         if (otherAdmins == 0)
         {
-            throw ApiException.BadRequest("There must be at least one administrator.");
+            throw ApiException.BadRequest(RolesTexts.AdministratorRequired);
         }
     }
 
@@ -106,7 +107,7 @@ public static class RoleAssignment
 
         if (requested.Count != wanted.Count || requested.Any(r => r.Name == SharedGlobals.Roles.Admin))
         {
-            throw ApiException.BadRequest("Unknown role.");
+            throw ApiException.BadRequest(RolesTexts.Unknown);
         }
 
         var current = roles.Where(r => r.Name != SharedGlobals.Roles.Admin).ToList();
