@@ -1,3 +1,4 @@
+using System.Globalization;
 using Credible.Shared.Models.Secrets;
 using Microsoft.Extensions.Options;
 
@@ -62,6 +63,9 @@ public sealed class SecretExpiries
     /// <param name="expiresAt">When it expired.</param>
     public static string ExpiredMessage(string path, string? environment, DateTimeOffset expiresAt) =>
         environment == null
-            ? $"{path} expired on {expiresAt:yyyy-MM-dd}."
-            : $"{path} expired on {expiresAt:yyyy-MM-dd} for {environment}.";
+            ? string.Create(CultureInfo.InvariantCulture, $"{path} expired on {expiresAt:yyyy-MM-dd}.")
+            : string.Create(
+                CultureInfo.InvariantCulture,
+                $"{path} expired on {expiresAt:yyyy-MM-dd} for {environment}."
+            );
 }

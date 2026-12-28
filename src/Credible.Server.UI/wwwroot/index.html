@@ -49,10 +49,16 @@
     </div>
 
     <script src="_content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js"></script>
-    <!-- An import rather than a src, so that the import map applies -->
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js" autostart="false"></script>
+    <!-- Imports rather than a src, so that the import map applies; apart, so that the app starts without the first -->
     <script type="module">
       import "./js/FluentMenu.js";
     </script>
-    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script type="module">
+      import { start } from "./js/Culture.js";
+
+      // Blazor needs the culture when it starts, to load the data for it
+      await start();
+    </script>
   </body>
 </html>

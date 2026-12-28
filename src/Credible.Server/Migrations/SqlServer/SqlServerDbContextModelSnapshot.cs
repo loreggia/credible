@@ -16,7 +16,7 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215120104_AddFederatedCredentials";
+    public override string LastMigrationId => "20261226005518_AddUserLanguage";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -792,6 +792,10 @@ partial class SqlServerDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("EmailConfirmed")
                     .HasColumnType("bit");
+
+                b.Property<string>("Language")
+                    .HasMaxLength(16)
+                    .HasColumnType("nvarchar(16)");
 
                 b.Property<bool>("LockoutEnabled")
                     .HasColumnType("bit");

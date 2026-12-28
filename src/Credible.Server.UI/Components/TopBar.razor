@@ -8,9 +8,9 @@
             @* the popover works out its own initials from the full name unless it's given the menu's *@
             <FluentProfilePopover FullName="@context.User.Identity?.Name"
                                   ImageInitials="@GetInitials(context.User.Identity?.Name)"
-                                  HeaderLinkLabel="Log out"
+                                  HeaderLinkLabel="@LayoutTexts.LogOut"
                                   OnHeaderLinkClick="@SignOut"
-                                  FooterLinkLabel="Manage account"
+                                  FooterLinkLabel="@LayoutTexts.ManageAccount"
                                   OnFooterLinkClick="@ManageAccount"
                                   Width="300px" />
         </FluentProfileMenu>
@@ -19,11 +19,11 @@
         @if (_registrationEnabled)
         {
             <FluentAnchorButton Href="/authentication/register" Appearance="ButtonAppearance.Transparent" Class="fluent-header-hover" Color="var(--colorNeutralForegroundOnBrand)">
-                Register
+                @LayoutTexts.Register
             </FluentAnchorButton>
         }
         <FluentAnchorButton Href="/authentication/login" Appearance="ButtonAppearance.Transparent" Class="fluent-header-hover" Color="var(--colorNeutralForegroundOnBrand)">
-            Log in
+            @LayoutTexts.LogIn
         </FluentAnchorButton>
     </NotAuthorized>
 </AuthorizeView>

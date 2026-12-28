@@ -1,0 +1,120 @@
+@using Credible.Shared.Models.Account
+@implements IAsyncDisposable
+@inject HttpClient HttpClient
+@inject IJSRuntime JSRuntime
+@inject INotificationService Notifications
+@* Chooses the language: in this browser, and on the account if signed in, which applies it wherever the user signs in *@
+
+<FluentButton Id="language-selector"
+              Appearance="ButtonAppearance.Transparent"
+              IconOnly="true"
+              Class="fluent-header-hover"
+              Title="@LayoutTexts.Language">
+    <FluentIcon Value="@(new Icons.Regular.Size20.LocalLanguage().WithColor(SystemColors.Neutral.ForegroundOnBrand))" />
+</FluentButton>
+
+<FluentMenu Trigger="language-selector" OnCheckedChanged="@OnCheckedChangedAsync">
+    <FluentMenuList>
+        <FluentMenuItem Id="@AutomaticId" Role="MenuItemRole.Radio" Checked="@(_chosen == null)">@LayoutTexts.LanguageAutomatic</FluentMenuItem>
+        @foreach (var language in Languages.All)
+        {
+            @* each language by its own name, so that it's found whatever the current one is *@
+            <FluentMenuItem Id="@GetId(language.Tag)" Role="MenuItemRole.Radio" Checked="@(language.Tag == _chosen)" lang="@language.Tag">
+                @language.Name
+            </FluentMenuItem>
+        }
+    </FluentMenuList>
+</FluentMenu>
+
+@code
+{
+    private const string AutomaticId = "language-automatic";
+
+    private string? _chosen;
+    private IJSObjectReference? _module;
+
+    [CascadingParameter]
+    public Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (firstRender)
+        {
+            try
+            {
+                _module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", CultureModule.ModulePath);
+                _chosen = await _module.InvokeAsync<string?>("getChosen");
+                StateHasChanged();
+            }
+            catch (JSException ex)
+            {
+                await Notifications.HandleExceptionAsync(ex);
+            }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module != null)
+        {
+            await _module.DisposeAsync();
+        }
+    }
+
+    private static string GetId(string language) => $"language-{language}";
+
+    private async Task OnCheckedChangedAsync(MenuItemEventArgs args)
+    {
+        var language = Languages.Supported.FirstOrDefault(l => GetId(l) == args.Id);
+        if (args.Checked != true || _module == null || (language == null && args.Id != AutomaticId))
+        {
+            return;
+        }
+
+        var previous = _chosen;
+        _chosen = language;
+
+        if (!await TrySaveToAccountAsync(_chosen))
+        {
+            // otherwise the account's language would replace the choice at the next sign-in
+            _chosen = previous;
+            await Notifications.ShowErrorAsync(LayoutTexts.LanguageSaveFailed);
+            return;
+        }
+
+        try
+        {
+            // reloads the page
+            await _module.InvokeVoidAsync("choose", _chosen);
+        }
+        catch (JSException ex)
+        {
+            await Notifications.HandleExceptionAsync(ex);
+        }
+    }
+
+    private async Task<bool> TrySaveToAccountAsync(string? language)
+    {
+        var state = AuthenticationState != null ? await AuthenticationState : null;
+        if (state?.User.Identity?.IsAuthenticated != true)
+        {
+            return true;
+        }
+
+        try
+        {
+            var response = await HttpClient.PutAsJsonAsync(
+                "Account/Language",
+                new SetAccountLanguageRequest(language),
+                GeneratedJsonContext.Default.SetAccountLanguageRequest
+            );
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or AccessTokenNotAvailableException)
+        {
+            return false;
+        }
+    }
+}

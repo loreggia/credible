@@ -13,7 +13,7 @@ public static class EnumerableExtensions
     {
         if (!string.IsNullOrEmpty(request.Filter))
         {
-            var filterValue = toLower ? request.Filter.ToLower() : request.Filter;
+            var filterValue = toLower ? request.Filter.ToLowerInvariant() : request.Filter;
             return source.Where(filter(filterValue));
         }
 

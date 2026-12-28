@@ -9,13 +9,13 @@ public static class EnumExtensions
         var field = value.GetType().GetField(value.ToString());
         if (field is null)
         {
-            return value.ToString().ToLower();
+            return value.ToString().ToLowerInvariant();
         }
 
         return
             Attribute.GetCustomAttributes(field, typeof(DescriptionAttribute), false)
                 is DescriptionAttribute[] { Length: > 0 } attributes
             ? attributes[0].Description
-            : value.ToString().ToLower();
+            : value.ToString().ToLowerInvariant();
     }
 }

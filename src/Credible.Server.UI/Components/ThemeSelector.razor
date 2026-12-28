@@ -4,7 +4,7 @@
               Appearance="ButtonAppearance.Transparent"
               IconOnly="true"
               Class="fluent-header-hover"
-              Title="Theme">
+              Title="@LayoutTexts.Theme">
     <FluentIcon Class="hidden-if-light" Value="@(new Icons.Regular.Size20.WeatherMoon().WithColor(SystemColors.Neutral.ForegroundOnBrand))" />
     <FluentIcon Class="hidden-if-dark" Value="@(new Icons.Regular.Size20.WeatherSunny().WithColor(SystemColors.Neutral.ForegroundOnBrand))" />
 </FluentButton>
@@ -13,7 +13,7 @@
     <FluentMenuList>
         @foreach (var mode in Modes)
         {
-            <FluentMenuItem Role="MenuItemRole.Radio" Checked="@(mode == _mode)">@mode</FluentMenuItem>
+            <FluentMenuItem Id="@GetId(mode)" Role="MenuItemRole.Radio" Checked="@(mode == _mode)">@GetName(mode)</FluentMenuItem>
         }
     </FluentMenuList>
 </FluentMenu>
@@ -41,13 +41,25 @@
         }
     }
 
+    private static string GetId(ThemeMode mode) => $"theme-{mode}";
+
+    private static string GetName(ThemeMode mode) =>
+        mode switch
+        {
+            ThemeMode.Light => LayoutTexts.ThemeLight,
+            ThemeMode.Dark => LayoutTexts.ThemeDark,
+            _ => LayoutTexts.ThemeSystem,
+        };
+
     private async Task OnCheckedChangedAsync(MenuItemEventArgs args)
     {
-        if (args.Checked != true || !Enum.TryParse<ThemeMode>(args.Text, out var mode))
+        var index = Array.FindIndex(Modes, m => GetId(m) == args.Id);
+        if (args.Checked != true || index < 0)
         {
             return;
         }
 
+        var mode = Modes[index];
         _mode = mode;
 
         // The library stores the selected mode in the local storage and follows the system setting for "System".

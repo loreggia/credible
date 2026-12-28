@@ -26,7 +26,7 @@ internal static class AuditUserNames
             return [];
         }
 
-        var value = filter.ToLower();
+        var value = filter.ToLowerInvariant();
         var userIds = await dbContext
             .Users.Where(u => u.Email != null && u.Email.ToLower().Contains(value))
             .Select(u => u.Uid)

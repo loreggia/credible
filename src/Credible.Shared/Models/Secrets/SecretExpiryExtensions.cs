@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Credible.Shared.Models.Secrets;
 
 public static class SecretExpiryExtensions
@@ -19,7 +21,7 @@ public static class SecretExpiryExtensions
     {
         if (expiry.IsExpired || expiry.ExpiresAt <= now)
         {
-            return $"expired on {expiry.ExpiresAt:yyyy-MM-dd}";
+            return string.Create(CultureInfo.InvariantCulture, $"expired on {expiry.ExpiresAt:yyyy-MM-dd}");
         }
 
         return expiry.DaysLeft(now) switch

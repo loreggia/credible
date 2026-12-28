@@ -1,3 +1,4 @@
+using System.Globalization;
 using Credible.Server.Infrastructure.Email;
 using Credible.Shared.Models.Secrets;
 
@@ -55,7 +56,7 @@ public static class SecretExpiryEmail
                 new EmailDetail("Environment", environment ?? "All (default value)"),
                 new EmailDetail(
                     expired ? "Expired" : "Expires",
-                    $"{expiry.ExpiresAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC"
+                    string.Create(CultureInfo.InvariantCulture, $"{expiry.ExpiresAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC")
                 ),
             ],
             Action = url == null ? null : new EmailAction("Open in Credible", url),

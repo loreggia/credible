@@ -120,7 +120,7 @@ public static class ExecuteTransform
 
             var path = uidOrPath.Trim('/');
             var separator = path.LastIndexOf('/');
-            var name = path[(separator + 1)..].ToLower();
+            var name = path[(separator + 1)..].ToLowerInvariant();
 
             if (separator >= 0)
             {

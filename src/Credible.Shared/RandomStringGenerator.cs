@@ -62,7 +62,7 @@ public static class RandomStringGenerator
         if (characterClass.HasFlag(CharacterClass.Alphabetic))
         {
             result.Add(Alphabetic);
-            result.Add(Alphabetic.ToLower());
+            result.Add(Alphabetic.ToLowerInvariant());
         }
 
         if (characterClass.HasFlag(CharacterClass.Numeric))
