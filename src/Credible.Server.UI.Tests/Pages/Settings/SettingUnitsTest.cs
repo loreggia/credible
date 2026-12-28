@@ -1,3 +1,4 @@
+using System.Globalization;
 using Credible.Server.UI.Pages.Settings.Models;
 using Credible.Shared.Models.Settings;
 
@@ -25,13 +26,25 @@ public class SettingUnitsTest
     }
 
     [Test]
+    [Arguments(RuntimeSettingType.Duration, "00:01:00", "1 Minute")]
+    [Arguments(RuntimeSettingType.Duration, "00:00:01.5", "1,5 Sekunden")]
+    [Arguments(RuntimeSettingType.ByteSize, "5242880", "5 MB")]
+    public async Task Describe_IsInTheUsersLanguage(RuntimeSettingType type, string value, string expected)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+        CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture;
+
+        await Assert.That(SettingUnits.Describe(type, value)).IsEqualTo(expected);
+    }
+
+    [Test]
     [Arguments(RuntimeSettingType.Duration, "90", "00:01:30")]
     [Arguments(RuntimeSettingType.Duration, "172800", "2.00:00:00")]
     [Arguments(RuntimeSettingType.ByteSize, "1048576", "1048576")]
     [Arguments(RuntimeSettingType.ByteSize, "102.4", "102")]
     public async Task Format_GivesTheStoredValue(RuntimeSettingType type, string value, string expected)
     {
-        var number = decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+        var number = decimal.Parse(value, CultureInfo.InvariantCulture);
 
         await Assert.That(SettingUnits.Format(type, number)).IsEqualTo(expected);
     }

@@ -21,7 +21,10 @@ public class Transform
         }
     }
 
-    [Required]
+    [Required(
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.NameRequired)
+    )]
     public string? Name { get; set; }
     public List<TransformStep> Steps { get; } = [];
     public Guid? Uid { get; set; }

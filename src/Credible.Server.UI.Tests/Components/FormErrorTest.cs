@@ -9,6 +9,19 @@ namespace Credible.Server.UI.Tests.Components;
 public class FormErrorTest : UiTest
 {
     [Test]
+    [Arguments("a<b")]
+    [Arguments("<b>ü</b> & <img src=x onerror=alert(1)>")]
+    public async Task ShowsMarkupAsText(string text)
+    {
+        var component = Render<FormError>(parameters =>
+            parameters.Add(c => c.Error, new ErrorResponse($"Name: {text}", new ErrorDetail($"Detail: {text}", "Name")))
+        );
+
+        await Assert.That(FormErrorText(component)!).Contains($"Name: {text}");
+        await Assert.That(FormErrorText(component)!).Contains($"Detail: {text}");
+    }
+
+    [Test]
     public async Task NoError_ShowsNothing()
     {
         var component = Render<FormError>();

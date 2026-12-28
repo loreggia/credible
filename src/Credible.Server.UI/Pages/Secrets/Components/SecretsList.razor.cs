@@ -103,7 +103,7 @@ public partial class SecretsList : IAsyncDisposable
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync("Create secret", null, SecretKind.Value);
+        await ShowEditDialogAsync(SecretsTexts.Create, null, SecretKind.Value);
     }
 
     /// <summary>
@@ -156,9 +156,13 @@ public partial class SecretsList : IAsyncDisposable
     {
         var isTransform = item.Type == FolderItemType.Transform;
         var confirmed = await DialogService.ConfirmAsync(
-            isTransform ? "Delete transform" : "Delete secret",
-            $"Are you sure you want to delete the {(isTransform ? "transform" : "secret")} '{item.Name}'?",
-            "Delete"
+            isTransform ? SecretsTexts.DeleteTransform : SecretsTexts.Delete,
+            string.Format(
+                CultureInfo.CurrentCulture,
+                isTransform ? SecretsTexts.DeleteTransformQuestion : SecretsTexts.DeleteQuestion,
+                item.Name
+            ),
+            CommonTexts.Delete
         );
 
         if (!confirmed)
@@ -197,13 +201,13 @@ public partial class SecretsList : IAsyncDisposable
         switch (item.Type)
         {
             case FolderItemType.Transform:
-                await ShowTransformDialogAsync("Edit transform", item.Uid);
+                await ShowTransformDialogAsync(SecretsTexts.EditTransform, item.Uid);
                 break;
             case FolderItemType.File:
-                await ShowEditDialogAsync("Edit file", item.Uid, SecretKind.File);
+                await ShowEditDialogAsync(SecretsTexts.EditFile, item.Uid, SecretKind.File);
                 break;
             default:
-                await ShowEditDialogAsync("Edit secret", item.Uid, SecretKind.Value);
+                await ShowEditDialogAsync(SecretsTexts.Edit, item.Uid, SecretKind.Value);
                 break;
         }
 
@@ -226,7 +230,7 @@ public partial class SecretsList : IAsyncDisposable
         var environment = await GetValueEnvironmentAsync(item);
         await DialogService.ShowDialogAsync<RevokeSecretDialog>(options =>
         {
-            options.Header.Title = $"Revoke {item.Name}";
+            options.SetTitle(string.Format(CultureInfo.CurrentCulture, SecretsTexts.RevokeItem, item.Name));
             options.Parameters.Add(nameof(RevokeSecretDialog.SecretUid), item.Uid);
             options.Parameters.Add(nameof(RevokeSecretDialog.SecretName), item.Name);
             options.Parameters.Add(nameof(RevokeSecretDialog.Environment), environment);
@@ -263,7 +267,7 @@ public partial class SecretsList : IAsyncDisposable
 
     private async Task CreateTransformAsync()
     {
-        await ShowTransformDialogAsync("Create transform", null);
+        await ShowTransformDialogAsync(SecretsTexts.CreateTransform, null);
     }
 
     private async Task<string?> GetEnvironmentNameAsync()
@@ -330,7 +334,7 @@ public partial class SecretsList : IAsyncDisposable
 
     private async Task UploadAsync()
     {
-        await ShowEditDialogAsync("Upload file", null, SecretKind.File);
+        await ShowEditDialogAsync(SecretsTexts.UploadFile, null, SecretKind.File);
     }
 
     private async Task SearchValueChangedAsync(string? value)

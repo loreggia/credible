@@ -46,4 +46,12 @@
   <ItemGroup>
     <ProjectReference Include="..\Credible.Shared\Credible.Shared.csproj" />
   </ItemGroup>
+
+  <!-- The CLI is in English, so it leaves out the translations of the shared texts. -->
+  <Target Name="RemoveTranslations" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceSatellitePaths)" />
+      <ReferenceSatellitePaths Remove="@(ReferenceSatellitePaths)" />
+    </ItemGroup>
+  </Target>
 </Project>

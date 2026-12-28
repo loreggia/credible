@@ -50,8 +50,11 @@ public partial class PermissionSelection
     private PermissionLevel _newPermissionLevel;
     private string? _searchValue;
 
+    /// <summary>
+    /// Shown when there are no permissions, "No records found." by default.
+    /// </summary>
     [Parameter]
-    public string EmptyText { get; set; } = "No records found.";
+    public string? EmptyText { get; set; }
 
     [Parameter]
     public Guid? FolderUid { get; set; }

@@ -6,10 +6,10 @@
         <EditForm id="@_formId" Model="@User" OnValidSubmit="@Submit">
             <DataAnnotationsValidator />
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
-                <FluentTextInput Label="Email" TextInputType="TextInputType.Email" @bind-Value="@User.Email" Required="true" Immediate="true" Width="100%" Autofocus="true" />
+                <FluentTextInput Label="@CommonTexts.Email" TextInputType="TextInputType.Email" @bind-Value="@User.Email" Required="true" Immediate="true" Width="100%" Autofocus="true" />
                 <FluentSelect TOption="UserGroup"
                               TValue="Guid"
-                              Label="User groups"
+                              Label="@CommonTexts.UserGroups"
                               Multiple="true"
                               Width="100%"
                               Items="@UserGroups"
@@ -19,7 +19,7 @@
                               SelectedItemsChanged="@OnSelectedUserGroupsChanged" />
                 <FluentSelect TOption="RoleListItem"
                               TValue="Guid"
-                              Label="Roles"
+                              Label="@CommonTexts.Roles"
                               Multiple="true"
                               Width="100%"
                               Items="@Roles"
@@ -29,14 +29,14 @@
                               SelectedItemsChanged="@OnSelectedRolesChanged" />
                 @if (CanChangeAdmin)
                 {
-                    <FluentSwitch Label="Administrator" @bind-Value="@User.IsAdmin" Message="Gives the built-in Admin role: full access to everything." />
+                    <FluentSwitch Label="@CommonTexts.Administrator" @bind-Value="@User.IsAdmin" Message="@UsersTexts.AdministratorMessage" />
                 }
             </FluentStack>
         </EditForm>
         <Loader IsLoading="@_isLoading" />
     </ChildContent>
     <ActionTemplate>
-        <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
-        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@_isLoading">@(User.Uid == null ? "Create" : "Save")</FluentButton>
+        <FluentButton OnClick="@CancelAsync">@CommonTexts.Cancel</FluentButton>
+        <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@_isLoading">@(User.Uid == null ? CommonTexts.Create : CommonTexts.Save)</FluentButton>
     </ActionTemplate>
 </FluentDialogBody>

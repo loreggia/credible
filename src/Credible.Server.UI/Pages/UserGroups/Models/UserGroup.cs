@@ -4,7 +4,10 @@ namespace Credible.Server.UI.Pages.UserGroups.Models;
 
 public class UserGroup
 {
-    [Required]
+    [Required(
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.NameRequired)
+    )]
     public string? Name { get; set; }
 
     public IReadOnlyCollection<Guid>? Roles { get; set; }

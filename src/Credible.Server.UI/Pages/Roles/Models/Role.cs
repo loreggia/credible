@@ -5,7 +5,11 @@ namespace Credible.Server.UI.Pages.Roles.Models;
 
 public class Role
 {
-    [MaxLength(1000)]
+    [MaxLength(
+        1000,
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.TooLong)
+    )]
     public string? Description { get; set; }
 
     /// <summary>
@@ -14,7 +18,15 @@ public class Role
     public Dictionary<PermissionArea, PermissionLevel> Levels { get; } =
         Enum.GetValues<PermissionArea>().ToDictionary(a => a, _ => PermissionLevel.None);
 
-    [Required, MaxLength(256)]
+    [Required(
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.NameRequired)
+    )]
+    [MaxLength(
+        256,
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.TooLong)
+    )]
     public string? Name { get; set; }
 
     public Guid? Uid { get; set; }

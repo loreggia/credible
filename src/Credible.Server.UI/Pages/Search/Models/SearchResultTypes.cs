@@ -15,13 +15,30 @@ public static class SearchResultTypes
     public static string Title(SearchResultType type) =>
         type switch
         {
-            SearchResultType.Folder => "Folders",
-            SearchResultType.Secret => "Secrets",
-            SearchResultType.Transform => "Transforms",
-            SearchResultType.User => "Users",
-            SearchResultType.UserGroup => "User groups",
-            SearchResultType.Client => "Clients",
-            SearchResultType.Role => "Roles",
+            SearchResultType.Folder => SearchTexts.Folders,
+            SearchResultType.Secret => SearchTexts.Secrets,
+            SearchResultType.Transform => SearchTexts.Transforms,
+            SearchResultType.User => CommonTexts.Users,
+            SearchResultType.UserGroup => CommonTexts.UserGroups,
+            SearchResultType.Client => SearchTexts.Clients,
+            SearchResultType.Role => CommonTexts.Roles,
+            _ => type.ToString(),
+        };
+
+    /// <summary>
+    /// What a result is, e.g. "Secret".
+    /// </summary>
+    /// <param name="type">The type of the result.</param>
+    public static string Name(SearchResultType type) =>
+        type switch
+        {
+            SearchResultType.Folder => SearchTexts.Folder,
+            SearchResultType.Secret => SearchTexts.Secret,
+            SearchResultType.Transform => SearchTexts.Transform,
+            SearchResultType.User => SearchTexts.User,
+            SearchResultType.UserGroup => SearchTexts.UserGroup,
+            SearchResultType.Client => SearchTexts.Client,
+            SearchResultType.Role => SearchTexts.Role,
             _ => type.ToString(),
         };
 

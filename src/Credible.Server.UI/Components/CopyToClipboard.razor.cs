@@ -98,7 +98,7 @@ public partial class CopyToClipboard : IAsyncDisposable
         }
         catch (JSException)
         {
-            await Notifications.ShowErrorAsync("Could not copy to the clipboard.");
+            await Notifications.ShowErrorAsync(CommonTexts.ClipboardFailed);
             return;
         }
 

@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AllChanges" xml:space="preserve">
+    <value>All</value>
+    <comment>Link to all changes in the audit log</comment>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="CliExample" xml:space="preserve">
+    <value>CLI example</value>
+  </data>
+  <data name="CreateClient" xml:space="preserve">
+    <value>Created client</value>
+  </data>
+  <data name="CreateEnvironment" xml:space="preserve">
+    <value>Created environment</value>
+  </data>
+  <data name="CreateFolder" xml:space="preserve">
+    <value>Created folder</value>
+  </data>
+  <data name="CreatePermission" xml:space="preserve">
+    <value>Created permission on folder</value>
+  </data>
+  <data name="CreateRole" xml:space="preserve">
+    <value>Created role</value>
+  </data>
+  <data name="CreateSecret" xml:space="preserve">
+    <value>Created secret</value>
+  </data>
+  <data name="CreateSetting" xml:space="preserve">
+    <value>Created setting</value>
+  </data>
+  <data name="CreateTransform" xml:space="preserve">
+    <value>Created transform</value>
+  </data>
+  <data name="CreateUser" xml:space="preserve">
+    <value>Created user</value>
+  </data>
+  <data name="CreateUserGroup" xml:space="preserve">
+    <value>Created user group</value>
+  </data>
+  <data name="DeleteClient" xml:space="preserve">
+    <value>Deleted client</value>
+  </data>
+  <data name="DeleteEnvironment" xml:space="preserve">
+    <value>Deleted environment</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>Deleted folder</value>
+  </data>
+  <data name="DeletePermission" xml:space="preserve">
+    <value>Deleted permission on folder</value>
+  </data>
+  <data name="DeleteRole" xml:space="preserve">
+    <value>Deleted role</value>
+  </data>
+  <data name="DeleteSecret" xml:space="preserve">
+    <value>Deleted secret</value>
+  </data>
+  <data name="DeleteSetting" xml:space="preserve">
+    <value>Deleted setting</value>
+  </data>
+  <data name="DeleteTransform" xml:space="preserve">
+    <value>Deleted transform</value>
+  </data>
+  <data name="DeleteUser" xml:space="preserve">
+    <value>Deleted user</value>
+  </data>
+  <data name="DeleteUserGroup" xml:space="preserve">
+    <value>Deleted user group</value>
+  </data>
+  <data name="ExpiredDaysAgo" xml:space="preserve">
+    <value>Expired {0} days ago</value>
+  </data>
+  <data name="ExpiredOneDayAgo" xml:space="preserve">
+    <value>Expired 1 day ago</value>
+  </data>
+  <data name="ExpiredToday" xml:space="preserve">
+    <value>Expired today</value>
+  </data>
+  <data name="ExpiringFailed" xml:space="preserve">
+    <value>The expiring secrets couldn't be loaded.</value>
+  </data>
+  <data name="GettingStarted" xml:space="preserve">
+    <value>Getting started</value>
+  </data>
+  <data name="LinkClients" xml:space="preserve">
+    <value>Clients</value>
+    <comment>Inserted into StepClient</comment>
+  </data>
+  <data name="LinkDocumentation" xml:space="preserve">
+    <value>documentation</value>
+    <comment>Inserted into MoreHelp</comment>
+  </data>
+  <data name="LinkInstallCli" xml:space="preserve">
+    <value>Install the CLI</value>
+    <comment>Inserted into StepCli</comment>
+  </data>
+  <data name="LinkSecrets" xml:space="preserve">
+    <value>Secrets</value>
+    <comment>Inserted into StepSecrets</comment>
+  </data>
+  <data name="MoreHelp" xml:space="preserve">
+    <value>On your own machine, sign in with &lt;code&gt;credible login&lt;/code&gt; instead. See the {0} for the output formats for CI/CD pipelines, a project's &lt;code&gt;credible.json&lt;/code&gt;, file downloads and transforms.</value>
+    <comment>{0} is LinkDocumentation</comment>
+  </data>
+  <data name="NeedsAttention" xml:space="preserve">
+    <value>Needs attention</value>
+  </data>
+  <data name="NoChanges" xml:space="preserve">
+    <value>No changes yet.</value>
+  </data>
+  <data name="NothingNeedsAttention" xml:space="preserve">
+    <value>Nothing needs attention: no secret you can read has expired or expires soon.</value>
+  </data>
+  <data name="OverrideFor" xml:space="preserve">
+    <value>Override for {0}</value>
+    <comment>{0} is an environment</comment>
+  </data>
+  <data name="RecentChanges" xml:space="preserve">
+    <value>Recent changes</value>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Show all {0}</value>
+    <comment>{0} is the number of expiring secrets, more than one</comment>
+  </data>
+  <data name="StepCli" xml:space="preserve">
+    <value>{0} and use the client's ID and private key:</value>
+    <comment>{0} is LinkInstallCli</comment>
+  </data>
+  <data name="StepClient" xml:space="preserve">
+    <value>Create a client for each pipeline on the {0} page, and store its private key, e.g. as a pipeline secret (it's only shown once).</value>
+    <comment>{0} is LinkClients</comment>
+  </data>
+  <data name="StepPermission" xml:space="preserve">
+    <value>Give the client read permission on the folders it needs.</value>
+  </data>
+  <data name="StepSecrets" xml:space="preserve">
+    <value>Create a folder and add secrets to it on the {0} page.</value>
+    <comment>{0} is LinkSecrets</comment>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="UpdateClient" xml:space="preserve">
+    <value>Updated client</value>
+  </data>
+  <data name="UpdateEnvironment" xml:space="preserve">
+    <value>Updated environment</value>
+  </data>
+  <data name="UpdateFolder" xml:space="preserve">
+    <value>Updated folder</value>
+  </data>
+  <data name="UpdatePermission" xml:space="preserve">
+    <value>Updated permission on folder</value>
+  </data>
+  <data name="UpdateRole" xml:space="preserve">
+    <value>Updated role</value>
+  </data>
+  <data name="UpdateSecret" xml:space="preserve">
+    <value>Updated secret</value>
+  </data>
+  <data name="UpdateSetting" xml:space="preserve">
+    <value>Updated setting</value>
+  </data>
+  <data name="UpdateTransform" xml:space="preserve">
+    <value>Updated transform</value>
+  </data>
+  <data name="UpdateUser" xml:space="preserve">
+    <value>Updated user</value>
+  </data>
+  <data name="UpdateUserGroup" xml:space="preserve">
+    <value>Updated user group</value>
+  </data>
+</root>

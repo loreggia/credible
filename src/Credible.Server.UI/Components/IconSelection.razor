@@ -3,15 +3,15 @@
         <HeaderTemplate>
             <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px">
                 <FluentIcon Value="@(IconProvider.GetIcon(SelectedIcon) ?? DefaultIcon)" />
-                <span>Icon @SelectedIcon</span>
+                <span>@string.Format(CultureInfo.CurrentCulture, CommonTexts.Icon, SelectedIcon)</span>
             </FluentStack>
         </HeaderTemplate>
         <ChildContent>
             <FluentTextInput Value="@_searchValue"
                              ValueChanged="@OnSearchValueChanged"
                              Immediate="true"
-                             Placeholder="Search icons"
-                             AriaLabel="Search icons"
+                             Placeholder="@CommonTexts.SearchIcons"
+                             AriaLabel="@CommonTexts.SearchIcons"
                              Width="100%">
                 <StartTemplate>
                     <FluentIcon Value="@(new Icons.Regular.Size16.Search())" />

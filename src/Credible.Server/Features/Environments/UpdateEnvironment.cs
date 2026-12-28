@@ -70,7 +70,7 @@ public static class UpdateEnvironment
         Expression<Func<T, string?>> description
     )
     {
-        validator.RuleFor(name).NotEmpty().Must(EnvironmentNames.IsValid).WithMessage(EnvironmentNames.Rule);
+        validator.RuleFor(name).NotEmpty().Must(EnvironmentNames.IsValid).WithMessage(_ => EnvironmentNames.Rule);
         validator.RuleFor(description).MaximumLength(1000);
     }
 

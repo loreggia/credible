@@ -3,7 +3,7 @@
    A dash is announced as "None" by screen readers. *@
 @if (Text == null)
 {
-    <FluentText Style="@MutedStyle" role="img" aria-label="None" data-empty="" @attributes="@AdditionalAttributes">–</FluentText>
+    <FluentText Style="@MutedStyle" role="img" aria-label="@CommonTexts.NoValue" data-empty="" @attributes="@AdditionalAttributes">–</FluentText>
 }
 else
 {

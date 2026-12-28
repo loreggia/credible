@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Credible.Shared.Models.Environments;
+using Credible.Shared.Resources;
 
 namespace Credible.Server.UI.Pages.Environments.Models;
 
@@ -8,11 +9,27 @@ namespace Credible.Server.UI.Pages.Environments.Models;
 /// </summary>
 public class EnvironmentModel
 {
-    [MaxLength(1000)]
+    [MaxLength(
+        1000,
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.TooLong)
+    )]
     public string? Description { get; set; }
 
-    [Required, MaxLength(EnvironmentNames.MaxLength)]
-    [RegularExpression("^[A-Za-z0-9][A-Za-z0-9._-]*$", ErrorMessage = EnvironmentNames.Rule)]
+    [Required(
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.NameRequired)
+    )]
+    [MaxLength(
+        EnvironmentNames.MaxLength,
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.TooLong)
+    )]
+    [RegularExpression(
+        "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+        ErrorMessageResourceType = typeof(EnvironmentNameTexts),
+        ErrorMessageResourceName = nameof(EnvironmentNameTexts.Rule)
+    )]
     public string? Name { get; set; }
 
     /// <summary>

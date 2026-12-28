@@ -1,5 +1,9 @@
+using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Net;
 using Credible.Server.UI.Components;
+using Credible.Server.UI.Pages.Environments.Models;
+using Credible.Server.UI.Resources;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Permissions;
@@ -121,12 +125,45 @@ public class EnvironmentsTest : UiTest
     }
 
     [Test]
+    public async Task ShowsTheTextsInTheUsersLanguage()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+
+        var component = Render<EnvironmentsPage>();
+        await component.WaitForStateAsync(() => component.Markup.Contains("production"));
+
+        await Assert.That(component.Find("h1").TextContent).IsEqualTo("Umgebungen");
+        await Assert.That(component.Find("[data-testid='page-subtitle']").TextContent).StartsWith("Secrets können");
+        await Assert.That(FindMenuItems(component, "Nach oben")).IsNotEmpty();
+    }
+
+    [Test]
+    [Arguments("en", null, "Enter a name.")]
+    [Arguments("de", null, "Geben Sie einen Namen ein.")]
+    [Arguments(
+        "de",
+        "1234567890123456789012345678901234567890123456789012345678901234567890",
+        "Verwenden Sie höchstens 64 Zeichen."
+    )]
+    [Arguments("de", "a b", "Verwenden Sie Buchstaben (A–Z)")]
+    public async Task ValidationMessages_AreInTheUsersLanguage(string language, string? name, string expected)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        var model = new EnvironmentModel { Name = name };
+        var results = new List<ValidationResult>();
+
+        Validator.TryValidateObject(model, new ValidationContext(model), results, validateAllProperties: true);
+
+        await Assert.That(results.Single().ErrorMessage!).StartsWith(expected);
+    }
+
+    [Test]
     public async Task Selection_OffersTheDefaultAndEachEnvironment()
     {
         var component = Render<EnvironmentSelection>();
         await component.WaitForStateAsync(() => component.Markup.Contains("production"));
 
-        await Assert.That(component.Markup).Contains(EnvironmentSelection.DefaultText);
+        await Assert.That(component.Markup).Contains(CommonTexts.DefaultEnvironment);
         await Assert.That(component.Markup).Contains("staging");
     }
 

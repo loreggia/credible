@@ -187,7 +187,7 @@ public partial class HeaderSearch : IAsyncDisposable
     private void RebuildOptions()
     {
         var options = _suggestions
-            .Select(s => new Option(s.Label, s.Description, "Operators") { Suggestion = s })
+            .Select(s => new Option(s.Label, s.Description, SearchTexts.Operators) { Suggestion = s })
             .ToList();
 
         if (_response != null)
@@ -196,14 +196,22 @@ public partial class HeaderSearch : IAsyncDisposable
             {
                 var title = SearchResultTypes.Title(group.Type);
                 options.AddRange(
-                    group.Items.Select(r => new Option(r.Name, r.Path ?? title.TrimEnd('s'), title) { Result = r })
+                    group.Items.Select(r => new Option(r.Name, r.Path ?? SearchResultTypes.Name(group.Type), title)
+                    {
+                        Result = r,
+                    })
                 );
             }
 
             if (_response.Groups.Count > 0)
             {
                 var total = _response.Groups.Sum(g => g.TotalCount);
-                options.Add(new Option($"See all results ({total})", null, null) { IsShowAll = true });
+                options.Add(
+                    new Option(string.Format(CultureInfo.CurrentCulture, SearchTexts.AllResults, total), null, null)
+                    {
+                        IsShowAll = true,
+                    }
+                );
             }
         }
 

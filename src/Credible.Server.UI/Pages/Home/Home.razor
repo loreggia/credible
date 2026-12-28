@@ -1,7 +1,7 @@
 @page "/"
 @using Credible.Server.UI.Pages.Secrets.Models
 
-<PageHeader Title="Home" />
+<PageHeader Title="@HomeTexts.Title" />
 
 <FluentGrid Spacing="4">
     @if (_setup is { IsSetUp: false })
@@ -9,7 +9,7 @@
         @* a new server: the steps to set it up come first *@
         <FluentGridItem Xs="12">
             <FluentCard data-testid="getting-started">
-                <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold" Block="true">Getting started</FluentText>
+                <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold" Block="true">@HomeTexts.GettingStarted</FluentText>
                 @GettingStartedSteps
             </FluentCard>
         </FluentGridItem>
@@ -19,17 +19,17 @@
     <FluentGridItem Xs="12" Md="@(_showAudit ? 6 : 12)">
         <FluentCard data-testid="needs-attention">
             <FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
-                <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold">Needs attention</FluentText>
+                <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold">@HomeTexts.NeedsAttention</FluentText>
                 <FluentSpacer />
                 @if (_expiring is { Count: > NeedsAttentionCount } all)
                 {
                     @* the search lists them across all folders; the Secrets list shows one folder at a time *@
-                    <FluentLink Href="/search?q=is:expiring" data-testid="needs-attention-all">Show all @all.Count</FluentLink>
+                    <FluentLink Href="/search?q=is:expiring" data-testid="needs-attention-all">@string.Format(CultureInfo.CurrentCulture, HomeTexts.ShowAll, all.Count)</FluentLink>
                 }
             </FluentStack>
             @if (_expiringFailed)
             {
-                <FluentText>The expiring secrets couldn't be loaded.</FluentText>
+                <FluentText>@HomeTexts.ExpiringFailed</FluentText>
             }
             else if (_expiring == null)
             {
@@ -39,7 +39,7 @@
             {
                 <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" data-testid="nothing-needs-attention">
                     <FluentIcon Value="@(new Icons.Regular.Size20.CheckmarkCircle())" Color="Color.Success" />
-                    <FluentText>Nothing needs attention: no secret you can read has expired or expires soon.</FluentText>
+                    <FluentText>@HomeTexts.NothingNeedsAttention</FluentText>
                 </FluentStack>
             }
             else
@@ -53,7 +53,7 @@
                                     <FluentLink Href="@RecentChangeLinks.SecretHref(item.FolderUid, item.SecretUid, item.Kind)">@item.Path</FluentLink>
                                     @if (item.Environment != null)
                                     {
-                                        <FluentText Block="true" Size="TextSize.Size200">Override for @item.Environment</FluentText>
+                                        <FluentText Block="true" Size="TextSize.Size200">@string.Format(CultureInfo.CurrentCulture, HomeTexts.OverrideFor, item.Environment)</FluentText>
                                     }
                                 </td>
                                 <td>
@@ -76,9 +76,9 @@
         <FluentGridItem Xs="12" Md="6">
             <FluentCard>
                 <FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
-                    <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold">Recent changes</FluentText>
+                    <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold">@HomeTexts.RecentChanges</FluentText>
                     <FluentSpacer />
-                    <FluentLink Href="/audit">All</FluentLink>
+                    <FluentLink Href="/audit">@HomeTexts.AllChanges</FluentLink>
                 </FluentStack>
                 @if (_recentChanges == null)
                 {
@@ -86,7 +86,7 @@
                 }
                 else if (_recentChanges.Count == 0)
                 {
-                    <FluentText>No changes yet.</FluentText>
+                    <FluentText>@HomeTexts.NoChanges</FluentText>
                 }
                 else
                 {
@@ -128,7 +128,7 @@
                     <FluentAccordionItem HeadingLevel="2">
                         <HeaderTemplate>
                             @* looks like the other cards' headings; the item itself is the heading for screen readers *@
-                            <FluentText As="TextTag.Span" Size="TextSize.Size500" Weight="TextWeight.Semibold" Style="font-family: var(--credibleFontFamilyDisplay);">Getting started</FluentText>
+                            <FluentText As="TextTag.Span" Size="TextSize.Size500" Weight="TextWeight.Semibold" Style="font-family: var(--credibleFontFamilyDisplay);">@HomeTexts.GettingStarted</FluentText>
                         </HeaderTemplate>
                         <ChildContent>
                             @GettingStartedSteps
@@ -143,36 +143,26 @@
 @code
 {
     /// <summary>
-    /// How to set up a pipeline, with the CLI example. Links within a sentence are inline (underlined), so they don't
-    /// rely on their color to stand out; the links that stand alone on the page aren't.
+    /// How to set up a pipeline, with the CLI example.
     /// </summary>
     private RenderFragment GettingStartedSteps =>
         @<text>
             <ol>
-                <li>Create a folder and add secrets to it on the <FluentLink Href="/secrets" Inline="true">Secrets</FluentLink> page.</li>
-                <li>
-                    Create a client for each pipeline on the <FluentLink Href="/clients" Inline="true">Clients</FluentLink> page, and
-                    store its private key, e.g. as a pipeline secret (it's only shown once).
-                </li>
-                <li>Give the client read permission on the folders it needs.</li>
-                <li>
-                    <FluentLink Href="https://credible.lloreggia.ch/cli/installation" Target="LinkTarget.Blank" Inline="true">Install the CLI</FluentLink>
-                    and use the client's ID and private key:
-                </li>
+                <li><TextWithLinks Text="@HomeTexts.StepSecrets" Links="@([new TextLink("/secrets", HomeTexts.LinkSecrets)])" /></li>
+                <li><TextWithLinks Text="@HomeTexts.StepClient" Links="@([new TextLink("/clients", HomeTexts.LinkClients)])" /></li>
+                <li>@HomeTexts.StepPermission</li>
+                <li><TextWithLinks Text="@HomeTexts.StepCli" Links="@([new TextLink("https://credible.lloreggia.ch/cli/installation", HomeTexts.LinkInstallCli, IsExternal: true)])" /></li>
             </ol>
             @* scrolls sideways rather than wrapping a URL, with the copy button in the block *@
             <div class="home-cli" data-testid="cli-example">
                 @* focusable, so it can be scrolled with the keyboard *@
-                <pre role="region" aria-label="CLI example" tabindex="0"><code>@CliExample</code></pre>
+                <pre role="region" aria-label="@HomeTexts.CliExample" tabindex="0"><code>@CliExample</code></pre>
                 <div class="home-cli-copy">
                     <CopyToClipboard Text="@CliExample" ButtonOnly="true" />
                 </div>
             </div>
             <FluentText As="TextTag.Paragraph" Size="TextSize.Size200">
-                On your own machine, sign in with <code>credible login</code> instead. See the
-                <FluentLink Href="https://credible.lloreggia.ch/" Target="LinkTarget.Blank" Inline="true">documentation</FluentLink>
-                for the output formats for CI/CD pipelines, a project's <code>credible.json</code>, file downloads and
-                transforms.
+                <TextWithLinks Text="@HomeTexts.MoreHelp" Links="@([new TextLink("https://credible.lloreggia.ch/", HomeTexts.LinkDocumentation, IsExternal: true)])" />
             </FluentText>
         </text>;
 }

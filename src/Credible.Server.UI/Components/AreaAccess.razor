@@ -13,7 +13,7 @@ else if (Area is { } area ? _permissions.CanRead(area) : _permissions.IsAdmin)
 else
 {
     <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false">
-        You don't have access to this page. Ask an administrator for a role that grants it.
+        @CommonTexts.AccessDenied
     </FluentMessageBar>
 }
 

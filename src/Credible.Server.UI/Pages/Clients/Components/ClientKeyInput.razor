@@ -5,15 +5,15 @@
 *@
 <FluentStack Orientation="Orientation.Vertical" VerticalGap="12px" Width="100%">
     <FluentRadioGroup TValue="string"
-                      Label="Key"
+                      Label="@ClientsTexts.Key"
                       Orientation="Orientation.Vertical"
                       Items="@(new[] { GenerateValue, PasteValue })"
-                      RadioLabel="@(value => value == GenerateValue ? GenerateLabel : PasteLabel)"
+                      RadioLabel="@(value => value == GenerateValue ? ClientsTexts.GenerateKey : ClientsTexts.PasteKey)"
                       Value="@(Key.Generate ? GenerateValue : PasteValue)"
                       ValueChanged="@OnValueChanged" />
     @if (!Key.Generate)
     {
-        <FluentTextArea Label="Public key"
+        <FluentTextArea Label="@ClientsTexts.PublicKey"
                         @bind-Value="@Key.PublicKey"
                         Immediate="true"
                         Required="true"
@@ -21,15 +21,13 @@
                         Height="140px"
                         Spellcheck="false"
                         ControlStyle="font-family: var(--fontFamilyMonospace);"
-                        Placeholder="-----BEGIN PUBLIC KEY----- … or a JSON Web Key"
-                        Message="ECDSA P-256 or RSA (2048 bits or more), as PEM or JWK. Paste the public key only." />
+                        Placeholder="@ClientsTexts.PublicKeyPlaceholder"
+                        Message="@ClientsTexts.PublicKeyMessage" />
     }
 </FluentStack>
 
 @code
 {
-    public const string GenerateLabel = "Generate a key pair";
-    public const string PasteLabel = "Use my public key";
     public const string GenerateValue = "generate";
     public const string PasteValue = "paste";
 

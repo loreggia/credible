@@ -1,0 +1,15 @@
+@* A text with links inside its sentence, as one text in the resource file, so that translations can place the links as
+   their grammar needs it. Links within a sentence are underlined, so they don't rely on their color to stand out. *@
+@foreach (var part in PlaceholderRegex().Split(Text).Index())
+{
+    @* the odd parts are the numbers of the placeholders *@
+    @if (part.Index % 2 == 0)
+    {
+        @((MarkupString)part.Item)
+    }
+    else
+    {
+        var link = Links[int.Parse(part.Item, CultureInfo.InvariantCulture)];
+        <FluentLink Href="@link.Href" Target="@(link.IsExternal ? LinkTarget.Blank : null)" Inline="true">@link.Text</FluentLink>
+    }
+}

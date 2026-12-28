@@ -13,11 +13,11 @@
             <div style="width: 100%; overflow-x: auto;">
                 <FluentDataGrid TGridItem="ClientKeyInfo" Items="@_keys.AsQueryable()" ItemKey="@(k => k.Id)" GridTemplateColumns="minmax(8rem, 1fr) max-content max-content max-content">
                     <ChildContent>
-                        <TemplateColumn Title="Key ID">
+                        <TemplateColumn Title="@ClientsTexts.KeyId">
                             <CopyToClipboard Text="@context.Id" Monospace="true" Inline="true" />
                         </TemplateColumn>
-                        <PropertyColumn Title="Algorithm" Property="@(k => k.Algorithm)" Sortable="false" />
-                        <TemplateColumn Title="Added">
+                        <PropertyColumn Title="@ClientsTexts.Algorithm" Property="@(k => k.Algorithm)" Sortable="false" />
+                        <TemplateColumn Title="@ClientsTexts.Added">
                             @if (context.AddedAt is { } addedAt)
                             {
                                 <FluentText>@addedAt.ToLocalTime().ToString("g")</FluentText>
@@ -27,31 +27,31 @@
                                 <EmptyValue />
                             }
                         </TemplateColumn>
-                        <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                        <TemplateColumn Title="@CommonTexts.Actions" Align="DataGridCellAlignment.End">
                             @if (_keys.Count > 1)
                             {
-                                <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="@($"Remove key {context.Id}")" OnClick="@(() => RemoveAsync(context))" />
+                                <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="@string.Format(CultureInfo.CurrentCulture, ClientsTexts.RemoveKeyById, context.Id)" OnClick="@(() => RemoveAsync(context))" />
                             }
                         </TemplateColumn>
                     </ChildContent>
                 </FluentDataGrid>
             </div>
 
-            <FluentText As="TextTag.H3" Size="TextSize.Size400" Weight="TextWeight.Semibold">Add a key</FluentText>
+            <FluentText As="TextTag.H3" Size="TextSize.Size400" Weight="TextWeight.Semibold">@ClientsTexts.AddKeyHeading</FluentText>
             <ClientKeyInput Key="@_newKey" />
-            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@AddAsync" Disabled="@(_isLoading || _newKey.IsMissing)">Add key</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@AddAsync" Disabled="@(_isLoading || _newKey.IsMissing)">@ClientsTexts.AddKey</FluentButton>
 
             @if (_privateKey != null)
             {
                 <FluentMessageBar Intent="MessageBarIntent.Warning" Layout="MessageBarLayout.MultiLine">
-                    Store the private key somewhere safe now: it can't be viewed after closing this panel.
+                    @ClientsTexts.StorePrivateKey
                 </FluentMessageBar>
-                <CopyToClipboard Label="Private key" Text="@_privateKey" FullWidth="true" Monospace="true" Multiline="true" />
+                <CopyToClipboard Label="@ClientsTexts.PrivateKey" Text="@_privateKey" FullWidth="true" Monospace="true" Multiline="true" />
             }
         </FluentStack>
         <Loader IsLoading="@_isLoading" />
     </ChildContent>
     <ActionTemplate>
-        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Dialog.CloseAsync())">Close</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Dialog.CloseAsync())">@CommonTexts.Close</FluentButton>
     </ActionTemplate>
 </FluentDialogBody>

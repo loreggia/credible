@@ -100,7 +100,7 @@ public static class GetSecretValues
             RuleForEach(x => x.Secrets).ChildRules(secret => secret.RuleFor(s => s.Path).NotEmpty());
             RuleFor(x => x.Environment)
                 .Must(EnvironmentNames.IsValid)
-                .WithMessage(EnvironmentNames.Rule)
+                .WithMessage(_ => EnvironmentNames.Rule)
                 .When(x => x.Environment != null);
         }
     }

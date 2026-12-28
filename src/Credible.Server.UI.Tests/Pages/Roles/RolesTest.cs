@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using Credible.Server.UI.Resources;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Roles;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,7 +25,7 @@ public class RolesTest : UiTest
 
         var badge = component.Find("[data-built-in]");
         await Assert.That(badge.TextContent).Contains("Built-in");
-        await Assert.That(badge.GetAttribute("title")).IsEqualTo(RolesPage.BuiltInTooltip);
+        await Assert.That(badge.GetAttribute("title")).IsEqualTo(RolesTexts.BuiltInTooltip);
         await Assert.That(badge.QuerySelectorAll("svg")).Count().IsGreaterThan(0);
         // only the other role has actions
         await Assert.That(component.FindAll("[aria-label='Edit']")).Count().IsEqualTo(1);

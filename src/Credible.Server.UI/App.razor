@@ -1,4 +1,6 @@
-﻿<CascadingAuthenticationState>
+﻿@inject IJSRuntime JSRuntime
+
+<CascadingAuthenticationState>
     <Router AppAssembly="@typeof(App).Assembly">
         <Found Context="routeData">
             <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
@@ -10,7 +12,7 @@
                     else
                     {
                         <FluentMessageBar Intent="MessageBarIntent.Error" role="alert">
-                            You are not authorized to access this resource.
+                            @CommonTexts.NotAuthorized
                         </FluentMessageBar>
                     }
                 </NotAuthorized>
@@ -18,10 +20,21 @@
             <FocusOnNavigate RouteData="@routeData" Selector="h1" />
         </Found>
         <NotFound>
-            <PageTitle>Not found</PageTitle>
+            <PageTitle>@CommonTexts.NotFound</PageTitle>
             <LayoutView Layout="@typeof(MainLayout)">
-                <p role="alert">Sorry, there's nothing at this address.</p>
+                <p role="alert">@CommonTexts.NotFoundMessage</p>
             </LayoutView>
         </NotFound>
     </Router>
 </CascadingAuthenticationState>
+
+@code
+{
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await CultureModule.ApplyErrorTextsAsync(JSRuntime);
+        }
+    }
+}

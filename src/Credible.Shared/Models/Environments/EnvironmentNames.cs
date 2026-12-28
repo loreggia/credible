@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Credible.Shared.Resources;
 
 namespace Credible.Shared.Models.Environments;
 
@@ -11,8 +12,10 @@ public static partial class EnvironmentNames
 {
     public const int MaxLength = 64;
 
-    public const string Rule =
-        "Use letters, digits, '.', '-' and '_', starting with a letter or digit (at most 64 characters).";
+    /// <summary>
+    /// The rule, for error messages.
+    /// </summary>
+    public static string Rule => EnvironmentNameTexts.Rule;
 
     /// <summary>
     /// Whether <paramref name="name"/> is a valid environment name.

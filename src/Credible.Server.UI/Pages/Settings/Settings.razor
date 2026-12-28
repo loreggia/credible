@@ -2,7 +2,7 @@
 
 @* the cards scroll in their own region, which ends above the action bar, so the bar never covers a card *@
 <div class="fill-page">
-    <PageHeader Title="Settings" Subtitle="Change these settings without a restart. Values set by environment variables or the command line win and can't be changed here." />
+    <PageHeader Title="@SettingsTexts.Title" Subtitle="@SettingsTexts.Subtitle" />
 
     <AreaAccess Context="permissions">
         <div class="settings-cards">
@@ -32,7 +32,7 @@
                                             <SourceBadge Model="@model" />
                                             @if (!setting.IsLocked && setting.Source == RuntimeSettingSource.Database && !model.IsResetPending)
                                             {
-                                                <IconButton Icon="@(new Icons.Regular.Size20.ArrowReset())" Text="@($"Reset {setting.Name}")" OnClick="@model.Reset" />
+                                                <IconButton Icon="@(new Icons.Regular.Size20.ArrowReset())" Text="@string.Format(CultureInfo.CurrentCulture, SettingsTexts.Reset, setting.Name)" OnClick="@model.Reset" />
                                             }
                                         </FluentStack>
                                         @switch (setting.Type)
@@ -48,8 +48,9 @@
                                                                      TextInputType="TextInputType.Number" InputMode="TextInputMode.Decimal" AutoComplete="off"
                                                                      Message="@model.AmountError" MessageState="MessageState.Error"
                                                                      MessageCondition="@(_ => model.AmountError != null)" />
-                                                    <FluentSelect TOption="string" TValue="string" AriaLabel="@($"{setting.Name} unit")" Width="8rem"
-                                                                  Items="@model.Units.Select(u => u.Name)" Value="@model.Unit?.Name"
+                                                    <FluentSelect TOption="string" TValue="string" AriaLabel="@string.Format(CultureInfo.CurrentCulture, SettingsTexts.UnitOf, setting.Name)" Width="8rem"
+                                                                  Items="@model.Units.Select(u => u.Name)" OptionText="@(u => SettingUnits.UnitText(u!))"
+                                                                  Value="@model.Unit?.Name"
                                                                   ValueChanged="@(v => model.SetUnit(v))" Disabled="@setting.IsLocked" />
                                                 </FluentStack>
                                                 break;
@@ -83,8 +84,8 @@
             @* the actions, and whether anything is unsaved, always in view below the cards *@
             <div class="settings-action-bar" data-action-bar>
                 <FluentStack HorizontalGap="8px" VerticalAlignment="VerticalAlignment.Center">
-                    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@SaveAsync" Disabled="@(!CanSave)" Loading="@_isSaving">Save</FluentButton>
-                    <FluentButton OnClick="@Discard" Disabled="@(ChangeCount == 0 || _isSaving)">Discard changes</FluentButton>
+                    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@SaveAsync" Disabled="@(!CanSave)" Loading="@_isSaving">@CommonTexts.Save</FluentButton>
+                    <FluentButton OnClick="@Discard" Disabled="@(ChangeCount == 0 || _isSaving)">@SettingsTexts.Discard</FluentButton>
                     <FluentText Weight="@(ChangeCount == 0 ? TextWeight.Regular : TextWeight.Semibold)" data-unsaved="@ChangeCount">
                         @UnsavedText
                     </FluentText>

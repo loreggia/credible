@@ -15,22 +15,12 @@ public static class RecentChangeLinks
     public static string Title(RecentChange change) => change.Name ?? KindName(change);
 
     /// <summary>
-    /// What happened, e.g. <c>Updated secret</c>.
+    /// What happened, e.g. <c>Updated secret</c>: a text for each kind of change and of what was changed, or only what was
+    /// changed if there's none.
     /// </summary>
-    public static string Description(RecentChange change)
-    {
-        var verb = change.Type switch
-        {
-            nameof(AuditType.Create) => "Created",
-            nameof(AuditType.Update) => "Updated",
-            nameof(AuditType.Delete) => "Deleted",
-            _ => change.Type,
-        };
-        var kind = KindName(change);
-        return change.Kind == RecentChangeKind.Permission
-            ? $"{verb} permission on folder"
-            : $"{verb} {char.ToLowerInvariant(kind[0])}{kind[1..]}";
-    }
+    public static string Description(RecentChange change) =>
+        HomeTexts.ResourceManager.GetString($"{change.Type}{change.Kind}", CultureInfo.CurrentUICulture)
+        ?? KindName(change);
 
     /// <summary>
     /// The page that shows what was changed, or <c>null</c> if it no longer exists or has no page.
@@ -72,13 +62,7 @@ public static class RecentChangeLinks
     public static string SecretHref(Guid folder, Guid item, SecretKind kind) =>
         $"/secrets?folder={folder}&item={item}&type={(kind == SecretKind.File ? "File" : "Value")}";
 
-    private static string KindName(RecentChange change) =>
-        change.Kind switch
-        {
-            RecentChangeKind.UserGroup => "User group",
-            RecentChangeKind.Other => AuditEntities.GetName(change.Table) ?? "Change",
-            _ => change.Kind.ToString(),
-        };
+    private static string KindName(RecentChange change) => AuditEntities.GetName(change.Table) ?? HomeTexts.Change;
 
     private static string? Search(string page, string? name) =>
         name == null ? page : $"{page}?search={Uri.EscapeDataString(name)}";

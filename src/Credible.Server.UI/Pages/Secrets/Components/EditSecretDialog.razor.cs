@@ -115,10 +115,10 @@ public partial class EditSecretDialog : IAsyncDisposable
         _history = null;
     }
 
-    private void OpenHistory(string? environment, string subject)
+    private void OpenHistory(string? environment)
     {
         _error = null;
-        _history = new HistoryView(environment, subject);
+        _history = new HistoryView(environment);
     }
 
     /// <summary>
@@ -128,7 +128,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     {
         if (_fileDownloadModule == null)
         {
-            _error = new ErrorResponse("File download is not available.");
+            _error = new ErrorResponse(SecretsTexts.DownloadUnavailable);
             return;
         }
 
@@ -173,7 +173,7 @@ public partial class EditSecretDialog : IAsyncDisposable
     {
         if (_fileDownloadModule == null)
         {
-            _error = new ErrorResponse("File download is not available.");
+            _error = new ErrorResponse(SecretsTexts.DownloadUnavailable);
             return;
         }
 
@@ -249,7 +249,7 @@ public partial class EditSecretDialog : IAsyncDisposable
             }
             else
             {
-                await Notifications.ShowErrorAsync("Failed to load secret.");
+                await Notifications.ShowErrorAsync(SecretsTexts.LoadFailed);
                 await Dialog.CancelAsync();
             }
         }
@@ -344,7 +344,7 @@ public partial class EditSecretDialog : IAsyncDisposable
 
             if (_error is null)
             {
-                await Notifications.ShowSuccessAsync("Changes saved.");
+                await Notifications.ShowSuccessAsync(CommonTexts.ChangesSaved);
                 await Dialog.CloseAsync();
             }
 
@@ -378,6 +378,5 @@ public partial class EditSecretDialog : IAsyncDisposable
     /// The history the drawer shows instead of the form.
     /// </summary>
     /// <param name="Environment">The environment whose override's versions are shown, or null for the default's.</param>
-    /// <param name="Subject">What the versions are of.</param>
-    private sealed record HistoryView(string? Environment, string Subject);
+    private sealed record HistoryView(string? Environment);
 }

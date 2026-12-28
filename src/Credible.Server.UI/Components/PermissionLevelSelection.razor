@@ -1,15 +1,15 @@
 @using Credible.Shared.Models.Permissions
 
-<FluentRadioGroup TValue="PermissionLevel" Name="@Name" Value="@Level" ValueChanged="@OnValueChanged" AriaLabel="Permission level">
+<FluentRadioGroup TValue="PermissionLevel" Name="@Name" Value="@Level" ValueChanged="@OnValueChanged" AriaLabel="@CommonTexts.PermissionLevel">
     @if (Levels?.Contains(PermissionLevel.Read) != false)
     {
-        <FluentRadio Value="@PermissionLevel.Read" Label="Read" />
+        <FluentRadio Value="@PermissionLevel.Read" Label="@CommonTexts.PermissionRead" />
     }
     @if (Levels?.Contains(PermissionLevel.Write) != false)
     {
-        <FluentRadio Value="@PermissionLevel.Write" Label="Write" />
+        <FluentRadio Value="@PermissionLevel.Write" Label="@CommonTexts.PermissionWrite" />
     }
-    <FluentRadio Value="@PermissionLevel.None" Label="None" />
+    <FluentRadio Value="@PermissionLevel.None" Label="@CommonTexts.PermissionNone" />
 </FluentRadioGroup>
 
 @code

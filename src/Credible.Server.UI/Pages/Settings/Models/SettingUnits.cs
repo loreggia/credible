@@ -1,4 +1,3 @@
-using System.Globalization;
 using Credible.Shared.Models.Settings;
 
 namespace Credible.Server.UI.Pages.Settings.Models;
@@ -6,7 +5,7 @@ namespace Credible.Server.UI.Pages.Settings.Models;
 /// <summary>
 /// A unit a setting's value can be entered in.
 /// </summary>
-/// <param name="Name">The display name, e.g. <c>MB</c>.</param>
+/// <param name="Name">What identifies it, e.g. <c>MB</c>; <see cref="SettingUnits.UnitText"/> is what's shown.</param>
 /// <param name="Factor">How many of the stored unit (seconds, bytes) one of it is.</param>
 public sealed record SettingUnit(string Name, decimal Factor);
 
@@ -86,11 +85,39 @@ public static class SettingUnits
         }
 
         var unit = BestUnit(units, number);
-        var amount = ToAmount(number, unit);
-        // "1 second", "1 byte"
-        var name = amount == "1" && unit.Name.EndsWith('s') ? unit.Name[..^1] : unit.Name;
-        return $"{amount} {name}";
+        var amount = number / unit.Factor;
+        return string.Format(
+            CultureInfo.CurrentCulture,
+            AmountText(unit.Name, amount == 1),
+            amount.ToString("0.############", CultureInfo.CurrentCulture)
+        );
     }
+
+    /// <summary>
+    /// The unit as it's shown, e.g. <c>minutes</c>.
+    /// </summary>
+    /// <param name="name">The unit's <see cref="SettingUnit.Name"/>.</param>
+    public static string UnitText(string name) =>
+        name switch
+        {
+            "seconds" => SettingsTexts.UnitSeconds,
+            "minutes" => SettingsTexts.UnitMinutes,
+            "hours" => SettingsTexts.UnitHours,
+            "days" => SettingsTexts.UnitDays,
+            "bytes" => SettingsTexts.UnitBytes,
+            _ => name,
+        };
+
+    private static string AmountText(string name, bool isOne) =>
+        name switch
+        {
+            "seconds" => isOne ? SettingsTexts.OneSecond : SettingsTexts.ManySeconds,
+            "minutes" => isOne ? SettingsTexts.OneMinute : SettingsTexts.ManyMinutes,
+            "hours" => isOne ? SettingsTexts.OneHour : SettingsTexts.ManyHours,
+            "days" => isOne ? SettingsTexts.OneDay : SettingsTexts.ManyDays,
+            "bytes" => isOne ? SettingsTexts.OneByte : SettingsTexts.ManyBytes,
+            _ => $"{{0}} {name}",
+        };
 
     /// <summary>
     /// The stored value as a number in the stored unit (seconds, bytes), or null if it isn't valid.

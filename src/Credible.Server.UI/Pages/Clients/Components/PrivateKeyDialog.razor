@@ -4,16 +4,15 @@
 <FluentDialogBody>
     <ChildContent>
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="16px">
-            <CopyToClipboard Label="Client ID" Text="@ClientId" FullWidth="true" />
+            <CopyToClipboard Label="@ClientsTexts.ClientId" Text="@ClientId" FullWidth="true" />
             <FluentMessageBar Intent="MessageBarIntent.Warning" Layout="MessageBarLayout.MultiLine">
-                Store the private key somewhere safe now, e.g. as a pipeline secret: it can't be viewed after closing
-                this dialog. The CLI takes it with <code>--client-key</code> or <code>Credible__Authentication__ClientKey</code>.
+                @TextMarkup.Format(ClientsTexts.StorePrivateKeyDialog)
             </FluentMessageBar>
-            <CopyToClipboard Label="Private key" Text="@PrivateKey" FullWidth="true" Monospace="true" Multiline="true" />
+            <CopyToClipboard Label="@ClientsTexts.PrivateKey" Text="@PrivateKey" FullWidth="true" Monospace="true" Multiline="true" />
         </FluentStack>
     </ChildContent>
     <ActionTemplate>
-        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@CloseAsync">Close</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@CloseAsync">@CommonTexts.Close</FluentButton>
     </ActionTemplate>
 </FluentDialogBody>
 

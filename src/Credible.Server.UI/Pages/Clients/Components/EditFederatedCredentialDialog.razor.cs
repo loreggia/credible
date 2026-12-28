@@ -17,7 +17,9 @@ public partial class EditFederatedCredentialDialog
         nameof(FederatedProvider.Generic),
     ];
 
-    private static readonly string[] TeamCityScopes = ["Build configuration", "Project"];
+    private const string BuildConfigurationScope = "BuildConfiguration";
+    private const string ProjectScope = "Project";
+    private static readonly string[] TeamCityScopes = [BuildConfigurationScope, ProjectScope];
 
     private static readonly string[] GitHubKindNames =
     [
@@ -27,7 +29,9 @@ public partial class EditFederatedCredentialDialog
         nameof(GitHubRunKind.PullRequest),
     ];
 
-    private static readonly string[] RefTypes = ["Branch", "Tag"];
+    private const string BranchRef = "Branch";
+    private const string TagRef = "Tag";
+    private static readonly string[] RefTypes = [BranchRef, TagRef];
 
     private readonly string _formId = $"form-{Guid.NewGuid():N}";
     private ErrorResponse? _error;
@@ -64,13 +68,21 @@ public partial class EditFederatedCredentialDialog
 
     private string AudienceMessage =>
         Settings == null
-            ? "The aud the pipeline requests."
-            : $"The aud the pipeline requests; the CLI asks for {Settings.DefaultAudience} unless told otherwise.";
+            ? FederatedCredentialsTexts.AudienceMessage
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                FederatedCredentialsTexts.AudienceMessageDefault,
+                Settings.DefaultAudience
+            );
 
     private string IssuerMessage =>
         Settings == null || Settings.Issuers.Count == 0
-            ? "The id token's iss, one of the server's allowed issuers."
-            : $"The id token's iss, one of the server's allowed issuers: {string.Join(", ", Settings.Issuers.Values)} (* is one path segment).";
+            ? FederatedCredentialsTexts.IssuerMessage
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                FederatedCredentialsTexts.IssuerMessageAllowed,
+                string.Join(", ", Settings.Issuers.Values)
+            );
 
     protected override void OnInitialized()
     {
@@ -86,17 +98,23 @@ public partial class EditFederatedCredentialDialog
             nameof(FederatedProvider.AzureDevOps) => "Azure Pipelines",
             nameof(FederatedProvider.Bitbucket) => "Bitbucket Pipelines",
             nameof(FederatedProvider.TeamCity) => "TeamCity",
-            _ => "Other (any OIDC issuer)",
+            _ => FederatedCredentialsTexts.ProviderOtherIssuer,
         };
 
     private static string GitHubKindText(string kind) =>
         kind switch
         {
-            nameof(GitHubRunKind.Branch) => "Branch",
-            nameof(GitHubRunKind.Tag) => "Tag",
-            nameof(GitHubRunKind.Environment) => "Environment",
-            _ => "Pull requests",
+            nameof(GitHubRunKind.Branch) => FederatedCredentialsTexts.Branch,
+            nameof(GitHubRunKind.Tag) => FederatedCredentialsTexts.Tag,
+            nameof(GitHubRunKind.Environment) => CommonTexts.Environment,
+            _ => FederatedCredentialsTexts.PullRequests,
         };
+
+    private static string RefTypeText(bool isTag) =>
+        isTag ? FederatedCredentialsTexts.Tag : FederatedCredentialsTexts.Branch;
+
+    private static string TeamCityScopeText(bool isProject) =>
+        isProject ? FederatedCredentialsTexts.Project : FederatedCredentialsTexts.BuildConfiguration;
 
     private void OnProviderChanged(string? value)
     {
@@ -142,7 +160,7 @@ public partial class EditFederatedCredentialDialog
                 var result = await response.Content.ReadFromJsonAsync(
                     GeneratedJsonContext.Default.FederatedCredentialInfo
                 );
-                await Notifications.ShowSuccessAsync("Changes saved.");
+                await Notifications.ShowSuccessAsync(CommonTexts.ChangesSaved);
                 await Dialog.CloseAsync(DialogResult.Ok(result));
             }
         }

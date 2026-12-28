@@ -51,6 +51,19 @@ public class NotificationExtensionsTest : UiTest
     }
 
     [Test]
+    [Arguments("a<b")]
+    [Arguments("<b>ü</b> & <img src=x onerror=alert(1)>")]
+    public async Task ShowError_ShowsMarkupAsText(string text)
+    {
+        _ = Providers;
+
+        await Context.Services.GetRequiredService<INotificationService>().ShowErrorAsync(text, text);
+
+        await Assert.That(ToastMessages).IsEquivalentTo([text]);
+        await Assert.That(Providers.Find("fluent-toast-b [id$='-body']").TextContent.Trim()).IsEqualTo(text);
+    }
+
+    [Test]
     public async Task HandleResponse_NoErrorBody_ShowsTheStatus()
     {
         await HandleAsync(Response(HttpStatusCode.BadGateway, new StringContent("<html>proxy error</html>")));

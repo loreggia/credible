@@ -27,7 +27,7 @@ public sealed record AuditListRequest : ListRequest<AuditListItem>
     public string? User { get; init; }
 
     /// <summary>
-    /// Only the entries of this entity, by its name (see <see cref="AuditEntities.Names"/>) or its table.
+    /// Only the entries of this entity, by its English name or its table (see <see cref="AuditEntities"/>).
     /// </summary>
     public string? Entity { get; init; }
 }

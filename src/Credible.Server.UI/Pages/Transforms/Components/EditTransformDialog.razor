@@ -11,7 +11,7 @@
         {
             <EditForm id="@_formId" Model="@_transform" OnValidSubmit="@SubmitAsync">
                 <DataAnnotationsValidator />
-                <FluentTextInput Label="Name" @bind-Value="@_transform.Name" Required="true" Immediate="true" Width="100%" ReadOnly="@ReadOnly" />
+                <FluentTextInput Label="@CommonTexts.Name" @bind-Value="@_transform.Name" Required="true" Immediate="true" Width="100%" ReadOnly="@ReadOnly" />
             </EditForm>
         }
 
@@ -20,11 +20,11 @@
         <div class="transform-columns">
             <div class="transform-column">
                 <FluentStack VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
-                    <FluentText Weight="TextWeight.Semibold">Steps</FluentText>
+                    <FluentText Weight="TextWeight.Semibold">@TransformsTexts.Steps</FluentText>
                     <FluentSpacer />
                     @if (!ReadOnly)
                     {
-                        <FluentButton IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@HandleAddStep">Add step</FluentButton>
+                        <FluentButton IconStart="@(new Icons.Regular.Size20.Add())" OnClick="@HandleAddStep">@TransformsTexts.AddStep</FluentButton>
                     }
                 </FluentStack>
 
@@ -37,12 +37,12 @@
                                             Items="@_transform.Steps.OrderBy(s => s.Order)"
                                             ItemsChanged="@OnStepsReordered"
                                             Handle="true"
-                                            AriaLabel="Steps"
+                                            AriaLabel="@TransformsTexts.Steps"
                                             Style="--fluent-sortable-list-item-height: auto; --fluent-sortable-list-item-padding: var(--spacingVerticalS) var(--spacingHorizontalS); --fluent-sortable-list-item-spacing: var(--spacingVerticalS);">
                             <ItemTemplate Context="step">
                                 @if (!ReadOnly)
                                 {
-                                    <div class="sortable-grab" title="Drag to reorder">
+                                    <div class="sortable-grab" title="@TransformsTexts.DragToReorder">
                                         <FluentIcon Value="@(new Icons.Regular.Size20.ReOrderDotsVertical())" />
                                     </div>
                                 }
@@ -52,15 +52,15 @@
                                         <FluentSpacer />
                                         @if (!ReadOnly)
                                         {
-                                            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="Remove step" OnClick="@(() => HandleRemoveStep(step))" />
+                                            <IconButton Icon="@(new Icons.Regular.Size20.Delete())" Text="@TransformsTexts.RemoveStep" OnClick="@(() => HandleRemoveStep(step))" />
                                         }
                                     </FluentStack>
 
                                     <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
-                                        <FluentTextInput Label="Name" @bind-Value="@step.Name" Width="100%" />
+                                        <FluentTextInput Label="@CommonTexts.Name" @bind-Value="@step.Name" Width="100%" />
                                         <FluentSelect TOption="TransformHandlerListItem"
                                                       TValue="string"
-                                                      Label="Type"
+                                                      Label="@CommonTexts.Type"
                                                       Width="100%"
                                                       Items="@_handlers"
                                                       OptionText="@(h => h!.Name)"
@@ -112,19 +112,19 @@
             <FluentDivider />
             <div class="transform-column">
                 <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
-                    <FluentText Weight="TextWeight.Semibold">Preview</FluentText>
-                    <FluentTextArea Label="Input" @bind-Value="@_previewInput" Width="100%" Height="160px" />
-                    <FluentSwitch Label="Insert secret values" @bind-Value="@_previewReplaceSecrets" />
+                    <FluentText Weight="TextWeight.Semibold">@TransformsTexts.Preview</FluentText>
+                    <FluentTextArea Label="@TransformsTexts.Input" @bind-Value="@_previewInput" Width="100%" Height="160px" />
+                    <FluentSwitch Label="@TransformsTexts.InsertSecrets" @bind-Value="@_previewReplaceSecrets" />
                     @if (_previewReplaceSecrets)
                     {
                         <EnvironmentSelection Width="100%" @bind-Value="@_previewEnvironmentUid" />
                     }
-                    <FluentButton IconStart="@(new Icons.Regular.Size20.ArrowSync())" OnClick="@UpdatePreviewAsync">Refresh preview</FluentButton>
+                    <FluentButton IconStart="@(new Icons.Regular.Size20.ArrowSync())" OnClick="@UpdatePreviewAsync">@TransformsTexts.RefreshPreview</FluentButton>
                     @if (_previewError != null)
                     {
                         <FluentMessageBar Intent="MessageBarIntent.Error" Layout="MessageBarLayout.MultiLine">@_previewError</FluentMessageBar>
                     }
-                    <FluentTextArea Label="Output" Value="@_previewOutput" ReadOnly="true" Width="100%" Height="160px" />
+                    <FluentTextArea Label="@TransformsTexts.Output" Value="@_previewOutput" ReadOnly="true" Width="100%" Height="160px" />
                 </FluentStack>
             </div>
         </div>
@@ -133,12 +133,12 @@
     <ActionTemplate>
         @if (ReadOnly)
         {
-            <FluentButton OnClick="@CancelAsync">Close</FluentButton>
+            <FluentButton OnClick="@CancelAsync">@CommonTexts.Close</FluentButton>
         }
         else
         {
-            <FluentButton OnClick="@CancelAsync">Cancel</FluentButton>
-            <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _transform == null)">@(TransformUid == null ? "Create" : "Save")</FluentButton>
+            <FluentButton OnClick="@CancelAsync">@CommonTexts.Cancel</FluentButton>
+            <FluentButton Type="ButtonType.Submit" FormId="@_formId" Appearance="ButtonAppearance.Primary" Disabled="@(_isLoading || _transform == null)">@(TransformUid == null ? CommonTexts.Create : CommonTexts.Save)</FluentButton>
         }
     </ActionTemplate>
 </FluentDialogBody>

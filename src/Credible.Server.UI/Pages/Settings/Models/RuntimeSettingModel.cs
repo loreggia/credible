@@ -1,4 +1,3 @@
-using System.Globalization;
 using Credible.Shared.Models.Settings;
 
 namespace Credible.Server.UI.Pages.Settings.Models;
@@ -159,7 +158,7 @@ public sealed class RuntimeSettingModel
         )
         {
             // still a change, so the action bar shows it; it can't be saved until it's fixed
-            AmountError = "Enter a number of 0 or more.";
+            AmountError = SettingsTexts.AmountInvalid;
             Draft = Amount;
             return;
         }
@@ -170,7 +169,7 @@ public sealed class RuntimeSettingModel
         }
         catch (OverflowException)
         {
-            AmountError = "Enter a smaller number.";
+            AmountError = SettingsTexts.AmountTooLarge;
             Draft = Amount;
         }
     }

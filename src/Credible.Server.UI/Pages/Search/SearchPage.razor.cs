@@ -15,39 +15,39 @@ public partial class SearchPage : IDisposable
 {
     public const int Take = 50;
 
-    private static readonly IReadOnlyList<SearchFilterOption> StatusOptions =
+    private readonly IReadOnlyList<SearchFilterOption> _statusOptions =
     [
-        new("", "Any"),
-        new(Statuses.Active, "Active"),
-        new(Statuses.Expiring, "Expiring soon"),
-        new(Statuses.Expired, "Expired"),
-        new(Statuses.Revoked, "Revoked"),
+        new("", CommonTexts.Any),
+        new(Statuses.Active, SearchTexts.StatusActive),
+        new(Statuses.Expiring, SearchTexts.StatusExpiring),
+        new(Statuses.Expired, SearchTexts.StatusExpired),
+        new(Statuses.Revoked, SearchTexts.StatusRevoked),
     ];
 
-    private static readonly IReadOnlyList<SearchFilterOption> TypeOptions =
+    private readonly IReadOnlyList<SearchFilterOption> _typeOptions =
     [
-        new("", "Any"),
-        new(Types.Folder, "Folders"),
-        new(Types.Secret, "Secrets"),
-        new(Types.Value, "Values"),
-        new(Types.File, "Files"),
-        new(Types.Transform, "Transforms"),
-        new(Types.User, "Users"),
-        new(Types.Group, "User groups"),
-        new(Types.Client, "Clients"),
-        new(Types.Role, "Roles"),
+        new("", CommonTexts.Any),
+        new(Types.Folder, SearchTexts.Folders),
+        new(Types.Secret, SearchTexts.Secrets),
+        new(Types.Value, SearchTexts.Values),
+        new(Types.File, SearchTexts.Files),
+        new(Types.Transform, SearchTexts.Transforms),
+        new(Types.User, CommonTexts.Users),
+        new(Types.Group, CommonTexts.UserGroups),
+        new(Types.Client, SearchTexts.Clients),
+        new(Types.Role, CommonTexts.Roles),
     ];
 
-    private static readonly IReadOnlyList<SearchFilterOption> UpdatedOptions =
+    private readonly IReadOnlyList<SearchFilterOption> _updatedOptions =
     [
-        new("", "Any time"),
-        new("<1d", "Last day"),
-        new("<7d", "Last 7 days"),
-        new("<30d", "Last 30 days"),
-        new(">90d", "Over 90 days ago"),
+        new("", SearchTexts.UpdatedAnyTime),
+        new("<1d", SearchTexts.UpdatedLastDay),
+        new("<7d", SearchTexts.UpdatedLast7Days),
+        new("<30d", SearchTexts.UpdatedLast30Days),
+        new(">90d", SearchTexts.UpdatedOver90Days),
     ];
 
-    private IReadOnlyList<SearchFilterOption> _environmentOptions = [new("", "Any")];
+    private IReadOnlyList<SearchFilterOption> _environmentOptions = [new("", CommonTexts.Any)];
     private string? _error;
     private bool _isLoading;
     private SearchQuery _query = SearchQuery.Empty;
@@ -88,7 +88,7 @@ public partial class SearchPage : IDisposable
             );
             _environmentOptions =
             [
-                new("", "Any"),
+                new("", CommonTexts.Any),
                 .. response?.Items.Select(e => new SearchFilterOption(e.Name, e.Name)) ?? [],
             ];
         }

@@ -25,7 +25,10 @@ public class Secret
 
     public SecretKind Kind { get; set; }
 
-    [Required]
+    [Required(
+        ErrorMessageResourceType = typeof(ValidationTexts),
+        ErrorMessageResourceName = nameof(ValidationTexts.NameRequired)
+    )]
     public string? Name { get; set; }
 
     /// <summary>

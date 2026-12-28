@@ -48,15 +48,15 @@ public partial class Environments
 
     private async Task CreateAsync()
     {
-        await ShowEditDialogAsync(new EnvironmentModel(), "Create environment");
+        await ShowEditDialogAsync(new EnvironmentModel(), EnvironmentsTexts.Create);
     }
 
     private async Task DeleteAsync(EnvironmentListItem environment)
     {
         var confirmed = await DialogService.ConfirmAsync(
-            "Delete environment",
-            $"Are you sure you want to delete the environment '{environment.Name}'?",
-            "Delete"
+            EnvironmentsTexts.Delete,
+            string.Format(CultureInfo.CurrentCulture, EnvironmentsTexts.DeleteQuestion, environment.Name),
+            CommonTexts.Delete
         );
 
         if (!confirmed)
@@ -78,10 +78,13 @@ public partial class Environments
                 _isLoading = false;
 
                 var deleteOverrides = await DialogService.ConfirmAsync(
-                    "Delete overridden values",
-                    $"Secrets have values overridden for '{environment.Name}'. Deleting the environment deletes these "
-                        + "values too; the secrets keep their default values.",
-                    "Delete"
+                    EnvironmentsTexts.DeleteOverrides,
+                    string.Format(
+                        CultureInfo.CurrentCulture,
+                        EnvironmentsTexts.DeleteOverridesQuestion,
+                        environment.Name
+                    ),
+                    CommonTexts.Delete
                 );
                 if (!deleteOverrides)
                 {
@@ -112,7 +115,7 @@ public partial class Environments
 
     private async Task EditAsync(EnvironmentListItem environment)
     {
-        await ShowEditDialogAsync(EnvironmentModel.From(environment), "Edit environment");
+        await ShowEditDialogAsync(EnvironmentModel.From(environment), EnvironmentsTexts.Edit);
     }
 
     private async ValueTask<GridItemsProviderResult<EnvironmentListItem>> GetDataAsync(

@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text;
+using Credible.Shared.Resources;
 
 namespace Credible.Shared.Models.Search;
 
@@ -66,30 +68,34 @@ public static class SearchQueryParser
     /// <summary>
     /// The operators and the values to suggest for them, e.g. while typing.
     /// </summary>
-    public static IReadOnlyList<SearchOperator> Operators { get; } =
-    [
-        new(
-            Keys.Type,
-            "What it is",
-            [
-                Types.Folder,
-                Types.Secret,
-                Types.Value,
-                Types.File,
-                Types.Transform,
-                Types.User,
-                Types.Group,
-                Types.Client,
-                Types.Role,
-            ]
-        ),
-        new(Keys.In, "In a folder and its subfolders", []),
-        new(Keys.Env, "Has an override in an environment", []),
-        new(Keys.Is, "Status", [Statuses.Active, Statuses.Expiring, Statuses.Expired, Statuses.Revoked]),
-        new(Keys.Expires, "Expires before or after", ["<7d", "<14d", "<30d", ">30d"]),
-        new(Keys.Updated, "Changed before or after", ["<1d", "<7d", "<30d", ">90d"]),
-        new(Keys.By, "Created or changed by", []),
-    ];
+    public static IReadOnlyList<SearchOperator> Operators =>
+        [
+            new(
+                Keys.Type,
+                SearchQueryTexts.OperatorType,
+                [
+                    Types.Folder,
+                    Types.Secret,
+                    Types.Value,
+                    Types.File,
+                    Types.Transform,
+                    Types.User,
+                    Types.Group,
+                    Types.Client,
+                    Types.Role,
+                ]
+            ),
+            new(Keys.In, SearchQueryTexts.OperatorIn, []),
+            new(Keys.Env, SearchQueryTexts.OperatorEnv, []),
+            new(
+                Keys.Is,
+                SearchQueryTexts.OperatorIs,
+                [Statuses.Active, Statuses.Expiring, Statuses.Expired, Statuses.Revoked]
+            ),
+            new(Keys.Expires, SearchQueryTexts.OperatorExpires, ["<7d", "<14d", "<30d", ">30d"]),
+            new(Keys.Updated, SearchQueryTexts.OperatorUpdated, ["<1d", "<7d", "<30d", ">90d"]),
+            new(Keys.By, SearchQueryTexts.OperatorBy, []),
+        ];
 
     /// <summary>
     /// Parses a query.
@@ -144,7 +150,7 @@ public static class SearchQueryParser
                     var end = text.IndexOf('"', i + 1);
                     if (end < 0)
                     {
-                        error = "A quote isn't closed.";
+                        error = SearchQueryTexts.QuoteNotClosed;
                         return false;
                     }
 
@@ -169,7 +175,7 @@ public static class SearchQueryParser
                 var filter = ParseFilter(value[..c].ToLowerInvariant(), value[(c + 1)..], negated, out error);
                 if (filter == null)
                 {
-                    error ??= "Invalid operator.";
+                    error ??= SearchQueryTexts.InvalidOperator;
                     return false;
                 }
 
@@ -192,14 +198,18 @@ public static class SearchQueryParser
         var op = Operators.FirstOrDefault(o => o.Key == key);
         if (op == null)
         {
-            error = $"Unknown operator '{key}:'. Use {string.Join(", ", Operators.Select(o => o.Key + ":"))}.";
+            error = Format(
+                SearchQueryTexts.UnknownOperator,
+                key,
+                string.Join(", ", Operators.Select(o => o.Key + ":"))
+            );
             return null;
         }
 
         value = value.Trim();
         if (value.Length == 0)
         {
-            error = $"'{key}:' needs a value.";
+            error = Format(SearchQueryTexts.ValueMissing, key);
             return null;
         }
 
@@ -209,7 +219,7 @@ public static class SearchQueryParser
                 value = value.ToLowerInvariant();
                 if (!op.Values.Contains(value))
                 {
-                    error = $"Unknown value '{value}' of '{key}:'. Use {string.Join(", ", op.Values)}.";
+                    error = Format(SearchQueryTexts.UnknownValue, value, key, string.Join(", ", op.Values));
                     return null;
                 }
 
@@ -219,7 +229,7 @@ public static class SearchQueryParser
             or Keys.Updated:
                 if (!SearchComparison.TryParse(value, out _))
                 {
-                    error = $"Invalid value '{value}' of '{key}:'. Use {SearchComparison.Format}.";
+                    error = Format(SearchQueryTexts.InvalidValue, value, key, SearchComparison.Format);
                     return null;
                 }
 
@@ -229,7 +239,7 @@ public static class SearchQueryParser
                 value = value.Trim('/');
                 if (value.Length == 0)
                 {
-                    error = $"'{key}:' needs a folder path.";
+                    error = Format(SearchQueryTexts.FolderPathMissing, key);
                     return null;
                 }
 
@@ -238,6 +248,9 @@ public static class SearchQueryParser
 
         return new SearchFilter(key, value, negated);
     }
+
+    private static string Format(string text, params object[] arguments) =>
+        string.Format(CultureInfo.CurrentCulture, text, arguments);
 }
 
 /// <summary>

@@ -57,7 +57,13 @@ public partial class EditTransformDialog
         if (_transform != null)
         {
             var order = _transform.Steps.Count;
-            _transform.Steps.Add(new TransformStep { Name = $"Step {order + 1}", Order = order });
+            _transform.Steps.Add(
+                new TransformStep
+                {
+                    Name = string.Format(CultureInfo.CurrentCulture, TransformsTexts.StepName, order + 1),
+                    Order = order,
+                }
+            );
         }
     }
 
@@ -116,7 +122,7 @@ public partial class EditTransformDialog
         }
         else
         {
-            await Notifications.ShowErrorAsync("Failed to load transform types.");
+            await Notifications.ShowErrorAsync(TransformsTexts.TypesFailed);
             await Dialog.CancelAsync();
         }
     }
@@ -145,7 +151,7 @@ public partial class EditTransformDialog
         }
         else
         {
-            await Notifications.ShowErrorAsync("Failed to load transform.");
+            await Notifications.ShowErrorAsync(TransformsTexts.LoadFailed);
             await Dialog.CancelAsync();
         }
     }
@@ -161,7 +167,7 @@ public partial class EditTransformDialog
 
         if (_transform.Uid == null && _folderUid == null)
         {
-            _error = new ErrorResponse("Select a folder for the transform.");
+            _error = new ErrorResponse(TransformsTexts.FolderMissing);
             return;
         }
 
@@ -209,7 +215,7 @@ public partial class EditTransformDialog
 
             if (_error is null)
             {
-                await Notifications.ShowSuccessAsync("Changes saved.");
+                await Notifications.ShowSuccessAsync(CommonTexts.ChangesSaved);
                 await Dialog.CloseAsync();
             }
 

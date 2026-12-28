@@ -1,7 +1,7 @@
 ﻿@* Picks an environment, or the default value (no environment). *@
 <FluentSelect TOption="EnvironmentOption"
               TValue="Guid?"
-              Label="@Label"
+              Label="@(Label ?? CommonTexts.Environment)"
               LabelPosition="@LabelPosition"
               Width="@Width"
               Items="@_options"
@@ -14,8 +14,6 @@
 
 @code
 {
-    public const string DefaultText = "Default";
-
     private List<EnvironmentOption> _options = [];
 
     /// <summary>
@@ -27,8 +25,11 @@
     [Inject]
     public HttpClient HttpClient { get; set; } = null!;
 
+    /// <summary>
+    /// The label, "Environment" by default.
+    /// </summary>
     [Parameter]
-    public string? Label { get; set; } = "Environment";
+    public string? Label { get; set; }
 
     /// <summary>
     /// Where the label goes, e.g. <see cref="Microsoft.FluentUI.AspNetCore.Components.LabelPosition.Before"/> in a
@@ -62,7 +63,7 @@
             );
             _options =
             [
-                new EnvironmentOption(null, DefaultText),
+                new EnvironmentOption(null, CommonTexts.DefaultEnvironment),
                 .. (response?.Items ?? []).Select(e => new EnvironmentOption(e.Uid, e.Name)),
             ];
         }

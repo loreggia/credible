@@ -3,23 +3,23 @@
 @using Credible.Shared.Models.Audit
 @using Credible.Server.UI.Pages.Audit.Models
 
-<PageHeader Title="Audit" Subtitle="A record of every change: who made it, when and what changed." />
+<PageHeader Title="@AuditTexts.Title" Subtitle="@AuditTexts.Subtitle" />
 
 <AreaAccess Area="@PermissionArea.Audit" Context="permissions">
     @* the filters have labels, so the search box has one too, to line up with them *@
-    <GridToolbar SearchFirst="true" SearchLabel="Search" SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
+    <GridToolbar SearchFirst="true" SearchLabel="@CommonTexts.Search" SearchValue="@_searchValue" SearchValueChanged="@SearchValueChangedAsync">
         @* a dropdown is at least 160px wide inside its field, so the selects are at least 10rem: narrower, they spill
            into the next filter *@
         <Filters>
-            <FluentDatePicker TValue="DateOnly?" Label="From" Width="9rem" Value="@_from" ValueChanged="@FromChangedAsync" data-testid="filter-from" />
-            <FluentDatePicker TValue="DateOnly?" Label="To" Width="9rem" Value="@_to" ValueChanged="@ToChangedAsync" data-testid="filter-to" />
-            <FluentSelect TOption="AuditFilterOption" TValue="string" Label="Type" Width="10rem" Placeholder="Any" Items="@TypeOptions"
+            <FluentDatePicker TValue="DateOnly?" Label="@AuditTexts.From" Width="9rem" Value="@_from" ValueChanged="@FromChangedAsync" data-testid="filter-from" />
+            <FluentDatePicker TValue="DateOnly?" Label="@AuditTexts.To" Width="9rem" Value="@_to" ValueChanged="@ToChangedAsync" data-testid="filter-to" />
+            <FluentSelect TOption="AuditFilterOption" TValue="string" Label="@CommonTexts.Type" Width="10rem" Placeholder="@CommonTexts.Any" Items="@_typeOptions"
                           OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
                           Value="@_type" ValueChanged="@TypeChangedAsync" data-testid="filter-type" />
-            <FluentSelect TOption="AuditFilterOption" TValue="string" Label="User" Width="14rem" Placeholder="Any" Items="@_userOptions"
+            <FluentSelect TOption="AuditFilterOption" TValue="string" Label="@AuditTexts.User" Width="14rem" Placeholder="@CommonTexts.Any" Items="@_userOptions"
                           OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
                           Value="@_user" ValueChanged="@UserChangedAsync" data-testid="filter-user" />
-            <FluentSelect TOption="AuditFilterOption" TValue="string" Label="Entity" Width="12rem" Placeholder="Any" Items="@EntityOptions"
+            <FluentSelect TOption="AuditFilterOption" TValue="string" Label="@AuditTexts.Entity" Width="12rem" Placeholder="@CommonTexts.Any" Items="@_entityOptions"
                           OptionText="@(o => o!.Text)" OptionValue="@(o => o!.Value)"
                           Value="@_entity" ValueChanged="@EntityChangedAsync" data-testid="filter-entity" />
         </Filters>
@@ -27,18 +27,18 @@
 
     @if (IsDateRangeInvalid)
     {
-        <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false" data-testid="date-range-error">The To date is before the From date.</FluentMessageBar>
+        <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false" data-testid="date-range-error">@AuditTexts.DateRangeInvalid</FluentMessageBar>
     }
 
     @* expand and collapse act on the grid's rows, so they're right above it; clearing the filters is at the other end,
        below them all, since next to the last one it looks like a part of it. Where they don't fit side by side, it wraps
        to the line above, towards the filters. *@
     <div style="display: flex; flex-wrap: wrap-reverse; gap: 4px; margin-bottom: 8px;" data-testid="grid-actions">
-        <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Icons.Regular.Size20.ChevronDown())" OnClick="@ExpandAllAsync">Expand all</FluentButton>
-        <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Icons.Regular.Size20.ChevronUp())" OnClick="@CollapseAllAsync">Collapse all</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Icons.Regular.Size20.ChevronDown())" OnClick="@ExpandAllAsync">@CommonTexts.ExpandAll</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Icons.Regular.Size20.ChevronUp())" OnClick="@CollapseAllAsync">@CommonTexts.CollapseAll</FluentButton>
         @if (HasFilters)
         {
-            <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Icons.Regular.Size20.FilterDismiss())" OnClick="@ClearFiltersAsync" Style="margin-inline-start: auto;">Clear filters</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Icons.Regular.Size20.FilterDismiss())" OnClick="@ClearFiltersAsync" Style="margin-inline-start: auto;">@AuditTexts.ClearFilters</FluentButton>
         }
     </div>
 
@@ -48,24 +48,24 @@
         <FluentDataGrid @ref="@_grid" TGridItem="AuditListItem" ItemsProvider="@GetDataAsync" Pagination="@_pagination" HasRowDetails="@AuditEntryDetails.HasDetails" GridTemplateColumns="max-content max-content minmax(8rem, 1fr) minmax(8rem, 1fr)">
             <ChildContent>
                 @* in the browser's time zone and format; the exact time in UTC is in the tooltip *@
-                <TemplateColumn Title="Date">
+                <TemplateColumn Title="@AuditTexts.Date">
                     <span title="@context.Date.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff 'UTC'")">@context.Date.ToLocalTime().ToString("G")</span>
                 </TemplateColumn>
-                <PropertyColumn Title="Type" Property="@(a => a.Type)" Sortable="false" />
+                <TemplateColumn Title="@CommonTexts.Type">@TypeText(context.Type)</TemplateColumn>
                 @* the name of the user or client, System for the server itself, or its ID if it no longer exists; the ID is in
                    the tooltip *@
-                <TemplateColumn Title="User">
+                <TemplateColumn Title="@AuditTexts.User">
                     <span title="@context.UserId">@(context.UserName ?? context.UserId)</span>
                 </TemplateColumn>
                 @* the kind of entity and its name, e.g. "Client · Build pipeline"; its table is in the tooltip *@
-                <TemplateColumn Title="Entity">
+                <TemplateColumn Title="@AuditTexts.Entity">
                     <span title="@($"{EntityText(context)} ({context.Table})")">@EntityText(context)</span>
                 </TemplateColumn>
             </ChildContent>
             <RowDetails>
                 <AuditEntryDetails Entry="@context" />
             </RowDetails>
-            <EmptyContent>No matching records found</EmptyContent>
+            <EmptyContent>@AuditTexts.NoRecords</EmptyContent>
         </FluentDataGrid>
     </div>
     <FluentPaginator State="@_pagination" />

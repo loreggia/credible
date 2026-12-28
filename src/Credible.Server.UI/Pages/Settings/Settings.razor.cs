@@ -35,9 +35,9 @@ public partial class Settings
     private string UnsavedText =>
         ChangeCount switch
         {
-            0 => "No unsaved changes",
-            1 => "1 unsaved change",
-            var count => $"{count} unsaved changes",
+            0 => SettingsTexts.UnsavedNone,
+            1 => SettingsTexts.UnsavedOne,
+            var count => string.Format(CultureInfo.CurrentCulture, SettingsTexts.UnsavedMany, count),
         };
 
     protected override async Task OnInitializedAsync()
@@ -85,7 +85,7 @@ public partial class Settings
         var parts = new List<string?> { model.Setting.Description, DefaultHint(model) };
         if (model.Setting.RequiresRestart)
         {
-            parts.Add("Takes effect after a restart.");
+            parts.Add(SettingsTexts.RestartRequired);
         }
 
         return string.Join(" ", parts.Where(p => !string.IsNullOrEmpty(p)));
@@ -100,8 +100,12 @@ public partial class Settings
         }
 
         return string.IsNullOrEmpty(setting.DefaultValue)
-            ? "Resetting removes the value."
-            : $"Resetting goes back to {SettingUnits.Describe(setting.Type, setting.DefaultValue)}.";
+            ? SettingsTexts.ResetHintEmpty
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                SettingsTexts.ResetHint,
+                SettingUnits.Describe(setting.Type, setting.DefaultValue)
+            );
     }
 
     private static TextInputType InputType(RuntimeSetting setting) =>
@@ -114,9 +118,9 @@ public partial class Settings
         var setting = model.Setting;
         if (setting.IsSensitive)
         {
-            return model.IsResetPending ? "Removed on save"
-                : setting.HasValue ? "Set; enter a new value to change it"
-                : "Not set";
+            return model.IsResetPending ? SettingsTexts.RemovedOnSave
+                : setting.HasValue ? SettingsTexts.SetHidden
+                : SettingsTexts.NotSet;
         }
 
         return null;
@@ -150,7 +154,7 @@ public partial class Settings
             if (_error is null)
             {
                 Show(await response.Content.ReadFromJsonAsync(GeneratedJsonContext.Default.RuntimeSettingsResponse));
-                await Notifications.ShowSuccessAsync("Changes saved.");
+                await Notifications.ShowSuccessAsync(CommonTexts.ChangesSaved);
             }
         }
         catch (Exception ex)
