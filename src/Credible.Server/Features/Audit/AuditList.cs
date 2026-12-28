@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Audit;
@@ -138,7 +139,7 @@ public static class AuditList
             RuleFor(r => r.To)
                 .GreaterThan(r => r.From)
                 .When(r => r.From != null && r.To != null)
-                .WithMessage("'To' must be after 'From'.");
+                .WithMessage(_ => AuditTexts.DateRangeInvalid);
             RuleFor(r => r.Type).IsInEnum().NotEqual(AuditType.None);
             RuleFor(r => r.User).MaximumLength(256);
             RuleFor(r => r.Entity).MaximumLength(256);

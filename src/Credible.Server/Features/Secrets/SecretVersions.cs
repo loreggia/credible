@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Text.Json;
 using Credible.Server.Authentication;
 using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Audit;
 using Microsoft.EntityFrameworkCore;
 
@@ -71,8 +73,14 @@ internal static class SecretVersions
             )
             ?? throw ApiException.NotFound(
                 source == null
-                    ? $"The secret {secretName} has no version {version}."
-                    : $"The secret {secretName} has no version {version} for {environment!.Name}."
+                    ? string.Format(CultureInfo.CurrentCulture, SecretsTexts.NoVersion, secretName, version)
+                    : string.Format(
+                        CultureInfo.CurrentCulture,
+                        SecretsTexts.NoVersionFor,
+                        secretName,
+                        version,
+                        environment!.Name
+                    )
             );
     }
 

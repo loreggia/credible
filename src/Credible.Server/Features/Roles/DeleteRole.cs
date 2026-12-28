@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Models.Roles;
@@ -34,7 +35,7 @@ public static class DeleteRole
 
             if (role.Name == SharedGlobals.Roles.Admin)
             {
-                throw ApiException.BadRequest("The built-in Admin role can't be deleted.");
+                throw ApiException.BadRequest(RolesTexts.AdminRoleDelete);
             }
 
             _dbContext.Roles.Remove(role);

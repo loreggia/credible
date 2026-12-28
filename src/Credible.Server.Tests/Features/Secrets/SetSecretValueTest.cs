@@ -96,6 +96,20 @@ public class SetSecretValueTest : FeatureTest
             .IsEqualTo(HttpStatusCode.NotFound);
     }
 
+    /// <summary>
+    /// The CLI recognizes a missing folder by the start of the message (<c>SetSecretCommand</c>).
+    /// </summary>
+    [Test]
+    public async Task NoCreate_MissingFolder_IsNamedAsTheCliExpects()
+    {
+        var ex = await Assert.ThrowsAsync<ApiException>(() =>
+            Set.HandleAsync(new SetSecretValueRequest("Missing/Db", "x", Create: false))
+        );
+
+        await Assert.That(ex!.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert.That(ex.Message).StartsWith("The folder ");
+    }
+
     [Test]
     public async Task NoCreate_MissingSecret_IsNotFound()
     {

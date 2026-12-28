@@ -426,7 +426,7 @@ public class EnvironmentPermissionsTest : FeatureTest
             delete.HandleAsync(new DeleteEnvironmentRequest(_staging))
         );
         await Assert.That(exception!.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
-        await Assert.That(exception.Message).Contains("1 folder permission(s) limited to it");
+        await Assert.That(exception.Message).Contains("folder permissions limited to it (1)");
 
         await delete.HandleAsync(new DeleteEnvironmentRequest(_staging, Force: true));
 

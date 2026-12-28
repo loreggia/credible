@@ -1,5 +1,7 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -45,7 +47,9 @@ public static class MoveSecret
             if (request.FolderUid is { } folderUid && folderUid != folder.Uid)
             {
                 folder = await _dbContext.Folders.FirstOrDefaultAsync(f => f.Uid == folderUid, cancellationToken)
-                    ?? throw ApiException.NotFound($"Folder {folderUid} not found.");
+                    ?? throw ApiException.NotFound(
+                        string.Format(CultureInfo.CurrentCulture, FoldersTexts.NamedNotFound, folderUid)
+                    );
                 await _permissionService.RequireFolderPermissionAsync(
                     folder.Uid,
                     PermissionLevel.Write,
@@ -69,9 +73,7 @@ public static class MoveSecret
         {
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
             RuleFor(x => x.FolderUid).NotEqual(Guid.Empty);
-            RuleFor(x => x)
-                .Must(x => x.FolderUid != null || x.Name != null)
-                .WithMessage("Give a folder, a name or both.");
+            RuleFor(x => x).Must(x => x.FolderUid != null || x.Name != null).WithMessage(_ => SecretsTexts.MoveNothing);
             When(x => x.Name != null, () => SecretNames.AddRules(this, x => x.Name!));
         }
     }

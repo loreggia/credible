@@ -1,8 +1,10 @@
 using System.Collections;
+using System.Globalization;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.XPath;
+using Credible.Transforms.Resources;
 
 namespace Credible.Transforms.Handlers;
 
@@ -28,7 +30,9 @@ public class XmlTransformHandler : TransformHandler<XmlTransformOptions>
 
         if (document.XPathEvaluate(options.Path) is not IEnumerable result)
         {
-            throw new InvalidOperationException($"The path '{options.Path}' doesn't select nodes.");
+            throw new InvalidOperationException(
+                string.Format(CultureInfo.CurrentCulture, TransformErrorTexts.PathWithoutNodes, options.Path)
+            );
         }
 
         var nodes = result.Cast<XObject>().ToList();
@@ -40,7 +44,9 @@ public class XmlTransformHandler : TransformHandler<XmlTransformOptions>
                 return Task.FromResult(input);
             }
 
-            throw new InvalidOperationException($"Invalid path '{options.Path}'.");
+            throw new InvalidOperationException(
+                string.Format(CultureInfo.CurrentCulture, TransformErrorTexts.PathInvalid, options.Path)
+            );
         }
 
         var value = options.Value ?? string.Empty;
@@ -60,7 +66,12 @@ public class XmlTransformHandler : TransformHandler<XmlTransformOptions>
                     break;
                 default:
                     throw new InvalidOperationException(
-                        $"The path '{options.Path}' selects a {node.NodeType}, which can't be set."
+                        string.Format(
+                            CultureInfo.CurrentCulture,
+                            TransformErrorTexts.NodeNotSettable,
+                            options.Path,
+                            node.NodeType
+                        )
                     );
             }
         }

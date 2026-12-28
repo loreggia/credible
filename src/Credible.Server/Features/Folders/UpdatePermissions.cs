@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
@@ -51,7 +52,7 @@ public static class UpdatePermissions
                 .ToDictionaryAsync(e => e.Uid, cancellationToken);
             if (environments.Count != environmentUids.Count)
             {
-                throw ApiException.BadRequest("Unknown environment.");
+                throw ApiException.BadRequest(EnvironmentsTexts.Unknown);
             }
 
             foreach (var permissionItem in request.Permissions)
@@ -127,7 +128,7 @@ public static class UpdatePermissions
             RuleFor(x => x.Uid).NotEqual(Guid.Empty);
             RuleForEach(x => x.Permissions)
                 .Must(p => p.EnvironmentUids == null || p.EnvironmentUids.Distinct().Count() == p.EnvironmentUids.Count)
-                .WithMessage("Each environment can only be listed once.");
+                .WithMessage(_ => FoldersTexts.DuplicateEnvironment);
         }
     }
 }

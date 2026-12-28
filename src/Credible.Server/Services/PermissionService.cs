@@ -1,7 +1,10 @@
+using System.Globalization;
 using Credible.Server.Authentication;
 using Credible.Server.Authorization;
 using Credible.Server.DataAccess;
+using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Shared;
 using Credible.Shared.Models.Authentication;
 using Credible.Shared.Models.Permissions;
@@ -48,7 +51,7 @@ public class PermissionService : IPermissionService
 
         if (roles.Count != uids.Count)
         {
-            throw ApiException.BadRequest("Unknown role.");
+            throw ApiException.BadRequest(RolesTexts.Unknown);
         }
 
         if (IsAdmin)
@@ -61,7 +64,9 @@ public class PermissionService : IPermissionService
         {
             if (role.Name == SharedGlobals.Roles.Admin || role.Permissions.Any(p => p.Level > own[p.Area]))
             {
-                throw ApiException.Forbidden($"You can't assign the role '{role.Name}', it grants more than you have.");
+                throw ApiException.Forbidden(
+                    string.Format(CultureInfo.CurrentCulture, RolesTexts.AssignTooMuch, role.Name)
+                );
             }
         }
     }
@@ -118,7 +123,14 @@ public class PermissionService : IPermissionService
 
         if (permission < level)
         {
-            throw ApiException.Forbidden($"This needs {level} permission on {area}.");
+            throw ApiException.Forbidden(
+                string.Format(
+                    CultureInfo.CurrentCulture,
+                    PermissionsTexts.NeedsArea,
+                    level.GetDisplayName(),
+                    area.GetDisplayName()
+                )
+            );
         }
     }
 
@@ -132,7 +144,9 @@ public class PermissionService : IPermissionService
 
         if (permission < level)
         {
-            throw ApiException.Forbidden($"This needs {level} permission on the folder.");
+            throw ApiException.Forbidden(
+                string.Format(CultureInfo.CurrentCulture, PermissionsTexts.NeedsFolder, level.GetDisplayName())
+            );
         }
     }
 

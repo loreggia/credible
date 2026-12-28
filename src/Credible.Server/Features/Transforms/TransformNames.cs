@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,7 +27,7 @@ public static class TransformNames
             .NotEmpty()
             .MaximumLength(255)
             .Must(n => !n.Contains('/'))
-            .WithMessage("A transform name can't contain a '/'.");
+            .WithMessage(_ => TransformsTexts.NameInvalid);
     }
 
     /// <summary>
@@ -52,7 +54,7 @@ public static class TransformNames
             )
         )
         {
-            throw ApiException.BadRequest($"A transform named '{name}' already exists in this folder.");
+            throw ApiException.BadRequest(string.Format(CultureInfo.CurrentCulture, TransformsTexts.NameTaken, name));
         }
     }
 }

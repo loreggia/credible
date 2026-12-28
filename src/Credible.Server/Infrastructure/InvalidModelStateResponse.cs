@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json;
+using Credible.Server.Resources;
 using Credible.Shared.Models;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
@@ -26,14 +28,14 @@ public static class InvalidModelStateResponse
             errors.RemoveAll(x => x.Error.Exception is not JsonException);
         }
         var details = errors.Select(x => Describe(x.Key, x.Error)).ToArray();
-        return new BadRequestObjectResult(new ErrorResponse("Invalid request", details));
+        return new BadRequestObjectResult(new ErrorResponse(ApiTexts.InvalidRequest, details));
     }
 
     private static ErrorDetail Describe(string key, ModelError error)
     {
         if (error.Exception is not JsonException exception)
         {
-            var message = string.IsNullOrEmpty(error.ErrorMessage) ? "The value is not valid." : error.ErrorMessage;
+            var message = string.IsNullOrEmpty(error.ErrorMessage) ? ApiTexts.ValueInvalid : error.ErrorMessage;
             return new ErrorDetail(message, PropertyName(key));
         }
 
@@ -43,10 +45,10 @@ public static class InvalidModelStateResponse
         var description = jsonException switch
         {
             // the reader's own exception: the JSON isn't well-formed
-            { InnerException: JsonException } => "The request body isn't valid JSON.",
-            NullItemJsonException => $"'{propertyName}' can't contain null items.",
-            _ when propertyName == null => "The request body doesn't match the request.",
-            _ => $"'{propertyName}' can't be null or has the wrong type.",
+            { InnerException: JsonException } => ApiTexts.BodyInvalidJson,
+            NullItemJsonException => string.Format(CultureInfo.CurrentCulture, ApiTexts.NullItem, propertyName),
+            _ when propertyName == null => ApiTexts.BodyMismatch,
+            _ => string.Format(CultureInfo.CurrentCulture, ApiTexts.ValueNullOrWrongType, propertyName),
         };
         return new ErrorDetail(description, propertyName);
     }

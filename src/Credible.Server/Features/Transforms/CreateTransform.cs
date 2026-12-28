@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Transforms;
@@ -40,7 +41,7 @@ public static class CreateTransform
             var folder = await _dbContext.Folders.FirstOrDefaultAsync(
                 f => f.Uid == request.FolderUid,
                 cancellationToken
-            ) ?? throw ApiException.NotFound("The folder does not exist.");
+            ) ?? throw ApiException.NotFound(FoldersTexts.NotFound);
 
             await TransformNames.EnsureNameIsFreeAsync(_dbContext, folder.Id, request.Name, null, cancellationToken);
 

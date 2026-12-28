@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,7 +27,7 @@ public static class SecretNames
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .Must(n => !n.Contains('/'))
-            .WithMessage("A secret name can't contain a '/'.");
+            .WithMessage(_ => SecretsTexts.NameInvalid);
     }
 
     /// <summary>
@@ -52,7 +54,7 @@ public static class SecretNames
             )
         )
         {
-            throw ApiException.Conflict($"A secret named '{name}' already exists in this folder.");
+            throw ApiException.Conflict(string.Format(CultureInfo.CurrentCulture, SecretsTexts.NameTaken, name));
         }
     }
 }

@@ -1,3 +1,4 @@
+using Credible.Server.Resources;
 using Microsoft.Extensions.Options;
 
 namespace Credible.Server.Infrastructure.Email;
@@ -23,7 +24,10 @@ public class EmailOptions
     /// The address mails are sent from. Without one, <c>credible@</c> and the host of the
     /// <see cref="Authentication.AuthenticationOptions.Authority"/> (<see cref="EmailOptionsDefaults"/>).
     /// </summary>
-    [EmailAddress]
+    [EmailAddress(
+        ErrorMessageResourceType = typeof(SettingsTexts),
+        ErrorMessageResourceName = nameof(SettingsTexts.FromAddressInvalid)
+    )]
     public string? FromAddress { get; set; }
 
     public string? FromName { get; set; }
@@ -64,19 +68,17 @@ public class EmailOptionsValidator : IValidateOptions<EmailOptions>
         // set by EmailOptionsDefaults if the authority is a URL
         if (string.IsNullOrWhiteSpace(options.FromAddress))
         {
-            return ValidateOptionsResult.Fail(
-                "The email from address is required if it can't be derived from the authority."
-            );
+            return ValidateOptionsResult.Fail(SettingsTexts.FromAddressRequired);
         }
 
         if (options.Provider == EmailProviderType.SendGrid && string.IsNullOrWhiteSpace(options.SendGrid.ApiKey))
         {
-            return ValidateOptionsResult.Fail("The SendGrid API key is required to send mails through SendGrid.");
+            return ValidateOptionsResult.Fail(SettingsTexts.SendGridApiKeyRequired);
         }
 
         if (options.Timeout <= TimeSpan.Zero)
         {
-            return ValidateOptionsResult.Fail("The email timeout has to be positive.");
+            return ValidateOptionsResult.Fail(SettingsTexts.TimeoutInvalid);
         }
 
         return ValidateOptionsResult.Success;

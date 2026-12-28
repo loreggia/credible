@@ -1,7 +1,10 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Extensions;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Models.Permissions;
@@ -47,7 +50,7 @@ public static class UpdateRole
 
             if (role.Name == SharedGlobals.Roles.Admin)
             {
-                throw ApiException.BadRequest("The built-in Admin role can't be changed.");
+                throw ApiException.BadRequest(RolesTexts.AdminRoleChange);
             }
 
             role.Name = request.Name;
@@ -58,7 +61,7 @@ public static class UpdateRole
             if (!result.Succeeded)
             {
                 throw ApiException.BadRequest(
-                    "Failed to update the role.",
+                    RolesTexts.UpdateFailed,
                     result.Errors.Select(e => e.Description).ToArray()
                 );
             }
@@ -94,7 +97,7 @@ public static class UpdateRole
             .NotEmpty()
             .MaximumLength(256)
             .Must(n => !string.Equals(n, SharedGlobals.Roles.Admin, StringComparison.OrdinalIgnoreCase))
-            .WithMessage("This name is reserved.");
+            .WithMessage(_ => RolesTexts.NameReserved);
         validator.RuleFor(description).MaximumLength(1000);
         validator
             .RuleForEach(permissions)
@@ -104,19 +107,26 @@ public static class UpdateRole
                 p.RuleFor(x => x.Level).IsInEnum();
                 p.RuleFor(x => x)
                     .Must(x => PermissionAreaLevels.IsValid(x.Area, x.Level))
-                    .WithMessage(x => $"{x.Area} can't be granted {x.Level}.");
+                    .WithMessage(x =>
+                        string.Format(
+                            CultureInfo.CurrentCulture,
+                            RolesTexts.LevelInvalid,
+                            x.Area.GetDisplayName(),
+                            x.Level.GetDisplayName()
+                        )
+                    );
             });
         validator
             .RuleFor(permissions)
             .Must(p => p == null || p.Select(x => x.Area).Distinct().Count() == p.Count())
-            .WithMessage("Each area can only be listed once.");
+            .WithMessage(_ => RolesTexts.DuplicateArea);
     }
 
     internal static void RequireAdmin(IPermissionService permissionService)
     {
         if (!permissionService.IsAdmin)
         {
-            throw ApiException.Forbidden("Only administrators can manage roles.");
+            throw ApiException.Forbidden(RolesTexts.ManageForbidden);
         }
     }
 

@@ -1,8 +1,10 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Encryption;
 using Credible.Server.Features.Folders;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Folders;
 using Credible.Shared.Models.Permissions;
@@ -78,7 +80,9 @@ public static class SetSecretValue
             {
                 if (!request.Create)
                 {
-                    throw ApiException.NotFound($"The secret {request.Path} does not exist.");
+                    throw ApiException.NotFound(
+                        string.Format(CultureInfo.CurrentCulture, SecretsTexts.NamedNotFound, request.Path)
+                    );
                 }
 
                 // a new secret is a change of the folder, not only of an environment's value
@@ -91,11 +95,14 @@ public static class SetSecretValue
                 };
                 await _dbContext.Secrets.AddAsync(secret, cancellationToken);
             }
-            else if (request.Kind is { } kind && kind != secret.Kind)
+            else if (request.Kind != null && request.Kind != secret.Kind)
             {
                 throw ApiException.Conflict(
-                    $"{request.Path} is a {secret.Kind.ToString().ToLowerInvariant()} secret, not a "
-                        + $"{kind.ToString().ToLowerInvariant()} secret."
+                    string.Format(
+                        CultureInfo.CurrentCulture,
+                        secret.Kind == SecretKind.File ? SecretsTexts.IsFileNotValue : SecretsTexts.IsValueNotFile,
+                        request.Path
+                    )
                 );
             }
 
@@ -146,7 +153,9 @@ public static class SetSecretValue
 
                 if (!createFolders)
                 {
-                    throw ApiException.NotFound($"The folder {path} does not exist.");
+                    throw ApiException.NotFound(
+                        string.Format(CultureInfo.CurrentCulture, FoldersTexts.NamedNotFound, path)
+                    );
                 }
 
                 // checks Write on the parent (or on the Folders area for a top folder) itself
@@ -172,7 +181,10 @@ public static class SetSecretValue
             return await _dbContext.Environments.FirstOrDefaultAsync(
                 e => e.NormalizedName == normalized,
                 cancellationToken
-            ) ?? throw ApiException.NotFound($"The environment {name} does not exist.");
+            )
+                ?? throw ApiException.NotFound(
+                    string.Format(CultureInfo.CurrentCulture, EnvironmentsTexts.NamedNotFound, name)
+                );
         }
     }
 
@@ -183,9 +195,9 @@ public static class SetSecretValue
             RuleFor(x => x.Path)
                 .NotEmpty()
                 .Must(p => p.Contains('/'))
-                .WithMessage("A secret is in a folder: give its path, e.g. 'Apps/Db'.")
+                .WithMessage(_ => SecretsTexts.PathWithoutFolder)
                 .Must(p => p.Split('/').All(n => n.Trim().Length > 0))
-                .WithMessage("The path has an empty name.");
+                .WithMessage(_ => SecretsTexts.PathEmptyName);
             RuleFor(x => x.Kind).IsInEnum();
         }
     }

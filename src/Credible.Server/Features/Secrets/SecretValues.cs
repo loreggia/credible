@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Secrets;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -35,7 +37,7 @@ internal static class SecretValues
         validator
             .RuleFor(overrides)
             .Must(o => o == null || o.Select(x => x.EnvironmentUid).Distinct().Count() == o.Count())
-            .WithMessage("Each environment can only be overridden once.");
+            .WithMessage(_ => SecretsTexts.DuplicateOverride);
     }
 
     /// <summary>
@@ -79,12 +81,12 @@ internal static class SecretValues
         {
             if (files is { Count: > 0 })
             {
-                throw ApiException.BadRequest("Only file secrets take files.");
+                throw ApiException.BadRequest(SecretsTexts.FilesNotAllowed);
             }
 
             if (wanted?.Any(o => o.Value == null) == true)
             {
-                throw ApiException.BadRequest("An override needs a value; remove it instead.");
+                throw ApiException.BadRequest(SecretsTexts.OverrideValueRequired);
             }
 
             await SetTextAsync(protector, secret, null, value, changed, cancellationToken);
@@ -111,7 +113,7 @@ internal static class SecretValues
 
         if (value != null || wanted?.Any(o => o.Value != null) == true)
         {
-            throw ApiException.BadRequest("The values of a file secret are files; upload them instead.");
+            throw ApiException.BadRequest(SecretsTexts.ValuesAreFiles);
         }
 
         var uploads = await ReadUploadsAsync(files, maxFileSize, cancellationToken);
@@ -119,7 +121,7 @@ internal static class SecretValues
         if (uploads.Keys.FirstOrDefault(k => k != SecretFileParts.Default && !known.Contains(k)) is { } unknown)
         {
             throw ApiException.BadRequest(
-                $"The file '{uploads[unknown].FileName}' isn't for an override of the secret."
+                string.Format(CultureInfo.CurrentCulture, SecretsTexts.FileUnknownOverride, uploads[unknown].FileName)
             );
         }
 
@@ -140,14 +142,16 @@ internal static class SecretValues
                 }
                 else if (secret.Values.All(v => v.EnvironmentId != environment.Id))
                 {
-                    throw ApiException.BadRequest($"The override for {environment.Name} needs a file.");
+                    throw ApiException.BadRequest(
+                        string.Format(CultureInfo.CurrentCulture, SecretsTexts.OverrideFileRequired, environment.Name)
+                    );
                 }
             }
         }
 
         if (secret.Values.Count == 0)
         {
-            throw ApiException.BadRequest("A file secret needs a file.");
+            throw ApiException.BadRequest(SecretsTexts.FileRequired);
         }
 
         await SetExpiriesAsync(dbContext, secret, expiries, changed, cancellationToken);
@@ -187,12 +191,14 @@ internal static class SecretValues
         {
             if (files is { Count: > 0 })
             {
-                throw ApiException.Conflict($"{secret.Name} is a value secret: set a value instead of a file.");
+                throw ApiException.Conflict(
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.ValueNotAFile, secret.Name)
+                );
             }
 
             if (value == null)
             {
-                throw ApiException.BadRequest("A value is needed.");
+                throw ApiException.BadRequest(SecretsTexts.ValueRequired);
             }
 
             await SetTextAsync(protector, secret, environment, value, changed, cancellationToken, force: true);
@@ -201,13 +207,15 @@ internal static class SecretValues
         {
             if (value != null)
             {
-                throw ApiException.Conflict($"{secret.Name} is a file secret: upload a file instead of a value.");
+                throw ApiException.Conflict(
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.FileNotAValue, secret.Name)
+                );
             }
 
             var uploads = await ReadUploadsAsync(files, maxFileSize, cancellationToken);
             if (uploads.Count != 1)
             {
-                throw ApiException.BadRequest("A file secret needs one file.");
+                throw ApiException.BadRequest(SecretsTexts.OneFileRequired);
             }
 
             SetFile(protector, secret, environment, uploads.Values.Single(), changed);
@@ -363,7 +371,7 @@ internal static class SecretValues
 
         if (environments.Count != uids.Count)
         {
-            throw ApiException.BadRequest("Unknown environment.");
+            throw ApiException.BadRequest(EnvironmentsTexts.Unknown);
         }
 
         return environments;
@@ -381,13 +389,15 @@ internal static class SecretValues
             if (file.Length > maxFileSize)
             {
                 throw ApiException.BadRequest(
-                    $"The file '{file.FileName}' is larger than the maximum of {maxFileSize} bytes."
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.FileTooLarge, file.FileName, maxFileSize)
                 );
             }
 
             if (!uploads.TryAdd(file.Name, default!))
             {
-                throw ApiException.BadRequest($"More than one file was uploaded for '{file.Name}'.");
+                throw ApiException.BadRequest(
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.DuplicateFile, file.Name)
+                );
             }
 
             await using var ms = new MemoryStream();

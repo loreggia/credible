@@ -1,5 +1,7 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Environments;
 using Credible.Shared.Models.Permissions;
@@ -51,19 +53,29 @@ public static class DeleteEnvironment
 
             if ((overrides.Count > 0 || permissions.Count > 0) && !request.Force)
             {
-                var parts = new List<string>();
-                if (overrides.Count > 0)
-                {
-                    parts.Add($"{overrides.Count} overridden secret value(s)");
-                }
-
-                if (permissions.Count > 0)
-                {
-                    parts.Add($"{permissions.Count} folder permission(s) limited to it");
-                }
-
                 throw ApiException.Conflict(
-                    $"The environment {entity.Name} has {string.Join(" and ", parts)}. Delete them too?"
+                    (overrides.Count, permissions.Count) switch
+                    {
+                        (_, 0) => string.Format(
+                            CultureInfo.CurrentCulture,
+                            EnvironmentsTexts.DeleteOverrides,
+                            entity.Name,
+                            overrides.Count
+                        ),
+                        (0, _) => string.Format(
+                            CultureInfo.CurrentCulture,
+                            EnvironmentsTexts.DeletePermissions,
+                            entity.Name,
+                            permissions.Count
+                        ),
+                        _ => string.Format(
+                            CultureInfo.CurrentCulture,
+                            EnvironmentsTexts.DeleteOverridesAndPermissions,
+                            entity.Name,
+                            overrides.Count,
+                            permissions.Count
+                        ),
+                    }
                 );
             }
 

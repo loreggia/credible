@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Numerics;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
+using Credible.Shared.Resources;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Credible.Shared.Authentication;
@@ -105,9 +107,7 @@ public sealed class ClientKey : IDisposable
         {
             if (!PemEncoding.TryFind(pem.AsSpan(offset), out var fields))
             {
-                throw new FormatException(
-                    offset == 0 ? "The key isn't in PEM format." : "The PEM text contains no key."
-                );
+                throw new FormatException(offset == 0 ? ClientKeyTexts.NotPem : ClientKeyTexts.PemWithoutKey);
             }
 
             label = pem.AsSpan(offset)[fields.Label].ToString();
@@ -125,10 +125,10 @@ public sealed class ClientKey : IDisposable
         {
             "PRIVATE KEY" or "EC PRIVATE KEY" or "RSA PRIVATE KEY" => true,
             "PUBLIC KEY" or "RSA PUBLIC KEY" => false,
-            "ENCRYPTED PRIVATE KEY" => throw new FormatException(
-                "Encrypted private keys aren't supported; export the key without a password."
+            "ENCRYPTED PRIVATE KEY" => throw new FormatException(ClientKeyTexts.Encrypted),
+            _ => throw new FormatException(
+                string.Format(CultureInfo.CurrentCulture, ClientKeyTexts.PemTypeUnsupported, label)
             ),
-            _ => throw new FormatException($"Unsupported PEM type '{label}'; expected a private or public key."),
         };
 
         var ecdsa = ECDsa.Create();
@@ -154,7 +154,7 @@ public sealed class ClientKey : IDisposable
             rsa.Dispose();
         }
 
-        throw new FormatException("The key is neither an ECDSA nor an RSA key.");
+        throw new FormatException(ClientKeyTexts.NotEcdsaOrRsa);
     }
 
     /// <summary>
@@ -173,7 +173,7 @@ public sealed class ClientKey : IDisposable
         }
         catch (ArgumentException ex)
         {
-            throw new FormatException("The key isn't a valid JSON Web Key.", ex);
+            throw new FormatException(ClientKeyTexts.JwkInvalid, ex);
         }
 
         var hasPrivateKey = !string.IsNullOrEmpty(jwk.D);
@@ -184,7 +184,7 @@ public sealed class ClientKey : IDisposable
                 case JsonWebAlgorithmsKeyTypes.EllipticCurve:
                     if (jwk.Crv != JsonWebKeyECTypes.P256)
                     {
-                        throw new FormatException("Only ECDSA keys on the P-256 curve are supported.");
+                        throw new FormatException(ClientKeyTexts.CurveUnsupported);
                     }
 
                     var parameters = new ECParameters
@@ -198,14 +198,14 @@ public sealed class ClientKey : IDisposable
                 case JsonWebAlgorithmsKeyTypes.RSA:
                     if (hasPrivateKey)
                     {
-                        throw new FormatException("RSA private keys in JWK format aren't supported.");
+                        throw new FormatException(ClientKeyTexts.JwkRsaPrivate);
                     }
 
                     var modulus = Decode(jwk.N, "n");
                     if (modulus[0] == 0)
                     {
                         // RFC 7518 forbids them, and they would change the key's size and thumbprint
-                        throw new FormatException("The JSON Web Key's 'n' has leading zero bytes.");
+                        throw new FormatException(ClientKeyTexts.JwkLeadingZeros);
                     }
 
                     // checked before the key is created: OpenSSL refuses some invalid exponents itself, with a
@@ -219,12 +219,14 @@ public sealed class ClientKey : IDisposable
                     );
 
                 default:
-                    throw new FormatException($"Unsupported key type '{jwk.Kty}'; expected EC or RSA.");
+                    throw new FormatException(
+                        string.Format(CultureInfo.CurrentCulture, ClientKeyTexts.JwkTypeUnsupported, jwk.Kty)
+                    );
             }
         }
         catch (CryptographicException ex)
         {
-            throw new FormatException("The JSON Web Key isn't a valid key.", ex);
+            throw new FormatException(ClientKeyTexts.JwkKeyInvalid, ex);
         }
     }
 
@@ -316,7 +318,7 @@ public sealed class ClientKey : IDisposable
         if (curve.Oid?.Value != P256Oid && curve.Oid?.FriendlyName is not ("nistP256" or "ECDSA_P256"))
         {
             ecdsa.Dispose();
-            throw new FormatException("Only ECDSA keys on the P-256 curve are supported.");
+            throw new FormatException(ClientKeyTexts.CurveUnsupported);
         }
 
         return new ClientKey(ecdsa, hasPrivateKey);
@@ -330,7 +332,9 @@ public sealed class ClientKey : IDisposable
         if (size < MinRsaKeySize)
         {
             rsa.Dispose();
-            throw new FormatException($"RSA keys must have at least {MinRsaKeySize} bits; this one has {size}.");
+            throw new FormatException(
+                string.Format(CultureInfo.CurrentCulture, ClientKeyTexts.RsaTooSmall, MinRsaKeySize, size)
+            );
         }
 
         try
@@ -356,7 +360,7 @@ public sealed class ClientKey : IDisposable
         var value = new BigInteger(exponent, isUnsigned: true, isBigEndian: true);
         if (value < 3 || value.IsEven)
         {
-            throw new FormatException("The RSA key's public exponent isn't valid; it must be odd and at least 3.");
+            throw new FormatException(ClientKeyTexts.RsaExponentInvalid);
         }
     }
 
@@ -364,7 +368,7 @@ public sealed class ClientKey : IDisposable
     {
         if (string.IsNullOrEmpty(value))
         {
-            throw new FormatException($"The JSON Web Key has no '{name}'.");
+            throw new FormatException(string.Format(CultureInfo.CurrentCulture, ClientKeyTexts.JwkMissing, name));
         }
 
         try
@@ -373,7 +377,10 @@ public sealed class ClientKey : IDisposable
         }
         catch (Exception ex) when (ex is FormatException or ArgumentException)
         {
-            throw new FormatException($"The JSON Web Key's '{name}' isn't valid base64url.", ex);
+            throw new FormatException(
+                string.Format(CultureInfo.CurrentCulture, ClientKeyTexts.JwkBase64Invalid, name),
+                ex
+            );
         }
     }
 }

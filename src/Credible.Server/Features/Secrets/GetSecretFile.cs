@@ -1,7 +1,9 @@
+using System.Globalization;
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -62,14 +64,16 @@ public static class GetSecretFile
                     FolderUid = s.Folder.Uid,
                 })
                 .FirstOrDefaultAsync(cancellationToken)
-                ?? throw ApiException.NotFound("The secret does not exist.");
+                ?? throw ApiException.NotFound(SecretsTexts.NotFound);
 
             var access = await _permissionService.GetFolderAccessAsync(secret.FolderUid, cancellationToken);
             access.Require(PermissionLevel.Read);
 
             if (secret.Kind != SecretKind.File)
             {
-                throw ApiException.BadRequest($"The secret {secret.Name} is not a file secret.");
+                throw ApiException.BadRequest(
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.NotAFile, secret.Name)
+                );
             }
 
             var environment = await _resolver.FindEnvironmentAsync(request.Environment, cancellationToken);
@@ -87,12 +91,26 @@ public static class GetSecretFile
                 );
                 if (version.RevokedAt != null)
                 {
-                    throw ApiException.Gone($"v{version.Version} of {secret.Name} is revoked.");
+                    throw ApiException.Gone(
+                        string.Format(
+                            CultureInfo.CurrentCulture,
+                            SecretsTexts.VersionRevoked,
+                            version.Version,
+                            secret.Name
+                        )
+                    );
                 }
 
                 if (_expiries.IsBlocked(version.ExpiresAt))
                 {
-                    throw ApiException.Gone($"v{version.Version} of {secret.Name} has expired.");
+                    throw ApiException.Gone(
+                        string.Format(
+                            CultureInfo.CurrentCulture,
+                            SecretsTexts.VersionExpired,
+                            version.Version,
+                            secret.Name
+                        )
+                    );
                 }
 
                 await SecretVersions.AuditReadAsync(_dbContext, _claimsPrincipalAccessor, version, cancellationToken);
@@ -112,18 +130,27 @@ public static class GetSecretFile
             var file = await _resolver.ResolveFileAsync(secret.Id, environment?.Id, cancellationToken)
                 ?? throw ApiException.NotFound(
                     environment == null
-                        ? $"The secret {secret.Name} has no file."
-                        : $"The secret {secret.Name} has no file for {environment.Name}."
+                        ? string.Format(CultureInfo.CurrentCulture, SecretsTexts.NoFile, secret.Name)
+                        : string.Format(
+                            CultureInfo.CurrentCulture,
+                            SecretsTexts.NoFileFor,
+                            secret.Name,
+                            environment.Name
+                        )
                 );
 
             if (file.IsRevoked)
             {
-                throw ApiException.Gone($"The file of {secret.Name} is revoked.");
+                throw ApiException.Gone(
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.FileRevoked, secret.Name)
+                );
             }
 
             if (_expiries.IsBlocked(file.ExpiresAt))
             {
-                throw ApiException.Gone($"The file of {secret.Name} has expired.");
+                throw ApiException.Gone(
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.FileExpired, secret.Name)
+                );
             }
 
             return new GetSecretFileResponse(file.FileName, file.ContentType, file.Content);

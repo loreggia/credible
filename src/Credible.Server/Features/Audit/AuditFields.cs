@@ -1,7 +1,9 @@
-using System.Text;
+using System.Globalization;
 using System.Text.Json;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Extensions;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Audit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -15,21 +17,6 @@ namespace Credible.Server.Features.Audit;
 /// </summary>
 public static class AuditFields
 {
-    // the value of a secret without an environment
-    private const string DefaultEnvironment = "Default";
-
-    // words written in capitals in a label
-    private static readonly Dictionary<string, string> Acronyms = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["id"] = "ID",
-        ["ids"] = "IDs",
-        ["json"] = "JSON",
-        ["uid"] = "UID",
-        ["uri"] = "URI",
-        ["uris"] = "URIs",
-        ["url"] = "URL",
-    };
-
     /// <summary>
     /// Gets the fields of an entry: the changed values of an update, else the row's values that aren't empty. The
     /// columns of a key are only listed if there are several, e.g. the user and the role of a user's role.
@@ -80,7 +67,7 @@ public static class AuditFields
 
             fields.Add(
                 new AuditField(
-                    property == null ? Label(name) : Label(property),
+                    (property == null ? GetText(name) : GetLabel(property)) ?? name,
                     text,
                     oldText,
                     changed,
@@ -115,64 +102,16 @@ public static class AuditFields
     }
 
     /// <summary>
-    /// Turns a property's name into a label, e.g. <c>ExpiresAt</c> into <c>Expires at</c>.
+    /// Names a property by the text with its name as the key, or a foreign key by what it refers to, e.g. <c>Folder</c>.
+    /// <c>null</c> if it has no name.
     /// </summary>
-    public static string Label(string name)
-    {
-        var words = new List<string>();
-        var word = new StringBuilder();
-        for (var i = 0; i < name.Length; i++)
-        {
-            var c = name[i];
-            // a word starts at a capital after a small letter, or at the last capital of a run before a small letter
-            // (e.g. "JSONData")
-            var startsWord =
-                char.IsUpper(c)
-                && word.Length > 0
-                && (char.IsLower(name[i - 1]) || (i + 1 < name.Length && char.IsLower(name[i + 1])));
-            if (startsWord || c == '_')
-            {
-                words.Add(word.ToString());
-                word.Clear();
-            }
+    /// <param name="property">The property.</param>
+    internal static string? GetLabel(IReadOnlyProperty property) =>
+        GetText(property.Name)
+        ?? (AuditModel.GetReference(property) is { } target ? AuditEntities.GetName(target.GetTableName()) : null);
 
-            if (c != '_')
-            {
-                word.Append(c);
-            }
-        }
-
-        words.Add(word.ToString());
-        words = words
-            .Where(w => w.Length > 0)
-            .Select(
-                (w, i) =>
-                    Acronyms.TryGetValue(w, out var acronym) ? acronym
-                    : i == 0 ? char.ToUpperInvariant(w[0]) + w[1..]
-                    : w.ToLowerInvariant()
-            )
-            .ToList();
-        return string.Join(' ', words);
-    }
-
-    /// <summary>
-    /// Names a property: a foreign key by what it refers to, e.g. <c>Folder</c>, or <c>Parent folder</c> for a folder's.
-    /// </summary>
-    private static string Label(IReadOnlyProperty property)
-    {
-        if (AuditModel.IsGrantee(property))
-        {
-            return "Granted to";
-        }
-
-        if (AuditModel.GetReference(property) is not { } target)
-        {
-            return Label(property.Name);
-        }
-
-        var entity = AuditEntities.GetName(target.GetTableName()) ?? Label(property.Name);
-        return target == property.DeclaringType ? $"Parent {entity.ToLowerInvariant()}" : entity;
-    }
+    private static string? GetText(string name) =>
+        AuditFieldTexts.ResourceManager.GetString(name, CultureInfo.CurrentUICulture);
 
     private static bool IsRedacted(JsonElement? value) =>
         value is { ValueKind: JsonValueKind.String } text && text.GetString() == AuditRedaction.RedactedValue;
@@ -200,7 +139,7 @@ public static class AuditFields
         if (value.ValueKind == JsonValueKind.Null)
         {
             return entry.Is<ISecretValueData>() && target.ClrType == typeof(EnvironmentEntity)
-                ? DefaultEnvironment
+                ? AuditTexts.DefaultEnvironment
                 : null;
         }
 
@@ -216,7 +155,7 @@ public static class AuditFields
             && value.TryGetInt64(out var number)
         )
         {
-            return Enum.GetName(type, Enum.ToObject(type, number)) ?? value.GetRawText();
+            return ((Enum)Enum.ToObject(type, number)).GetDisplayName();
         }
 
         if (AuditModel.IsGrantee(property) && value.TryGetGuidText(out var uid))
@@ -231,8 +170,8 @@ public static class AuditFields
         value.ValueKind switch
         {
             JsonValueKind.Null or JsonValueKind.Undefined => null,
-            JsonValueKind.True => "Yes",
-            JsonValueKind.False => "No",
+            JsonValueKind.True => AuditTexts.Yes,
+            JsonValueKind.False => AuditTexts.No,
             JsonValueKind.String => value.GetString(),
             JsonValueKind.Array => Join(value.EnumerateArray().Select(FormatItem)),
             // e.g. a federated credential's claim conditions

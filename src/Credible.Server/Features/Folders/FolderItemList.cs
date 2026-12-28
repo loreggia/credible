@@ -1,6 +1,7 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Extensions;
 using Credible.Shared.Models;
@@ -62,7 +63,7 @@ public static class FolderItemList
                     .Environments.Where(e => e.Uid == environmentUid)
                     .Select(e => (long?)e.Id)
                     .FirstOrDefaultAsync(cancellationToken)
-                    ?? throw ApiException.NotFound("The environment does not exist.");
+                    ?? throw ApiException.NotFound(EnvironmentsTexts.NotFound);
             }
 
             // the names of both kinds are paged together, then the details of the secrets on the page are loaded

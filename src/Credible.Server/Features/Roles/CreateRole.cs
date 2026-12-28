@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Roles;
 using FluentValidation;
@@ -42,7 +43,7 @@ public static class CreateRole
             if (!result.Succeeded)
             {
                 throw ApiException.BadRequest(
-                    "Failed to create the role.",
+                    RolesTexts.CreateFailed,
                     result.Errors.Select(e => e.Description).ToArray()
                 );
             }

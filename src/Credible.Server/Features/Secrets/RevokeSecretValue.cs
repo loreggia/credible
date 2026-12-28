@@ -1,7 +1,9 @@
+using System.Globalization;
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -54,7 +56,7 @@ public static class RevokeSecretValue
 
             if (value.RevokedAt != null)
             {
-                throw ApiException.Conflict("The value is already revoked.");
+                throw ApiException.Conflict(SecretsTexts.AlreadyRevoked);
             }
 
             var revokedAt = DateTimeOffset.UtcNow;
@@ -120,7 +122,7 @@ public static class UnrevokeSecretValue
 
             if (value.RevokedAt == null)
             {
-                throw ApiException.Conflict("The value isn't revoked.");
+                throw ApiException.Conflict(SecretsTexts.NotRevoked);
             }
 
             SecretRevocations.Clear(value);
@@ -196,7 +198,7 @@ internal static class SecretRevocations
                 FolderUid = s.Folder.Uid,
             })
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw ApiException.NotFound("The secret does not exist.");
+            ?? throw ApiException.NotFound(SecretsTexts.NotFound);
 
         var access = await permissionService.GetFolderAccessAsync(secret.FolderUid, cancellationToken);
         access.Require(PermissionLevel.Read);
@@ -210,8 +212,13 @@ internal static class SecretRevocations
         )
             ?? throw ApiException.NotFound(
                 environmentEntity == null
-                    ? $"The secret {secret.Name} has no default value."
-                    : $"The secret {secret.Name} has no value for {environmentEntity.Name}."
+                    ? string.Format(CultureInfo.CurrentCulture, SecretsTexts.NoDefaultValue, secret.Name)
+                    : string.Format(
+                        CultureInfo.CurrentCulture,
+                        SecretsTexts.NoValueFor,
+                        secret.Name,
+                        environmentEntity.Name
+                    )
             );
 
         var version = await dbContext.SecretValueVersions.FirstOrDefaultAsync(

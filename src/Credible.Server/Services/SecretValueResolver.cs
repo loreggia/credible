@@ -1,8 +1,10 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Encryption;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Shared.Models.Secrets;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,7 +35,9 @@ public sealed class SecretValueResolver : ISecretValueResolver
         return await _dbContext
             .Environments.AsNoTracking()
             .FirstOrDefaultAsync(e => e.NormalizedName == normalized, cancellationToken)
-            ?? throw ApiException.NotFound($"The environment {name} does not exist.");
+            ?? throw ApiException.NotFound(
+                string.Format(CultureInfo.CurrentCulture, EnvironmentsTexts.NamedNotFound, name)
+            );
     }
 
     public async Task<ResolvedSecretValue> ResolveAsync(

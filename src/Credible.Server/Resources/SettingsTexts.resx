@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AllowRegistration" xml:space="preserve">
+    <value>Allow registration</value>
+  </data>
+  <data name="AllowRegistrationDescription" xml:space="preserve">
+    <value>Whether visitors can create a local account on the registration page. When off, administrators create the users.</value>
+  </data>
+  <data name="AzureAdAllowRegistration" xml:space="preserve">
+    <value>Allow Azure AD registration</value>
+  </data>
+  <data name="AzureAdAllowRegistrationDescription" xml:space="preserve">
+    <value>Whether an Azure AD login without a matching account creates one. When off, only users that already exist (matched by email) can sign in with Azure AD.</value>
+  </data>
+  <data name="BlockExpired" xml:space="preserve">
+    <value>Block expired values</value>
+  </data>
+  <data name="BlockExpiredDescription" xml:space="preserve">
+    <value>Whether expired values are refused like revoked ones. When off, they're still served, with a warning.</value>
+  </data>
+  <data name="BooleanInvalid" xml:space="preserve">
+    <value>{0} must be true or false.</value>
+  </data>
+  <data name="ByteSizeInvalid" xml:space="preserve">
+    <value>{0} must be a number of bytes.</value>
+  </data>
+  <data name="CantChange" xml:space="preserve">
+    <value>The settings can't be changed.</value>
+  </data>
+  <data name="ChoiceInvalid" xml:space="preserve">
+    <value>{0} must be one of {1}.</value>
+  </data>
+  <data name="DuplicateChange" xml:space="preserve">
+    <value>Each setting can only be changed once.</value>
+  </data>
+  <data name="DurationInvalid" xml:space="preserve">
+    <value>{0} must be a duration such as 00:00:10.</value>
+  </data>
+  <data name="ExpiryWarningDays" xml:space="preserve">
+    <value>Expiry warning (days)</value>
+  </data>
+  <data name="ExpiryWarningDaysDescription" xml:space="preserve">
+    <value>How many days before a value expires it's shown as expiring and a mail is sent.</value>
+  </data>
+  <data name="ExpiryWarningDaysInvalid" xml:space="preserve">
+    <value>The expiry warning must be between {1} and {2} days.</value>
+  </data>
+  <data name="FromAddress" xml:space="preserve">
+    <value>From address</value>
+  </data>
+  <data name="FromAddressDescription" xml:space="preserve">
+    <value>The address mails are sent from. Without one, credible@ and the host of the authority.</value>
+  </data>
+  <data name="FromAddressInvalid" xml:space="preserve">
+    <value>The from address isn't a valid email address.</value>
+  </data>
+  <data name="FromAddressRequired" xml:space="preserve">
+    <value>The email from address is required if it can't be derived from the authority.</value>
+  </data>
+  <data name="FromName" xml:space="preserve">
+    <value>From name</value>
+  </data>
+  <data name="FromNameDescription" xml:space="preserve">
+    <value>The name mails are sent from.</value>
+  </data>
+  <data name="GroupAuthentication" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="GroupEmail" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="GroupSecrets" xml:space="preserve">
+    <value>Secrets</value>
+  </data>
+  <data name="IntegerInvalid" xml:space="preserve">
+    <value>{0} must be a whole number.</value>
+  </data>
+  <data name="IntegerOutOfRange" xml:space="preserve">
+    <value>The number for {0} is outside the allowed range.</value>
+  </data>
+  <data name="Invalid" xml:space="preserve">
+    <value>The settings are invalid.</value>
+  </data>
+  <data name="ManageForbidden" xml:space="preserve">
+    <value>Only administrators can manage the runtime settings.</value>
+  </data>
+  <data name="MaxFileSize" xml:space="preserve">
+    <value>Maximum file size</value>
+  </data>
+  <data name="MaxFileSizeDescription" xml:space="preserve">
+    <value>The largest file a file secret can hold, per environment.</value>
+  </data>
+  <data name="MaxFileSizeInvalid" xml:space="preserve">
+    <value>The maximum file size must be at least 1 byte.</value>
+  </data>
+  <data name="MaxVersions" xml:space="preserve">
+    <value>Versions to keep</value>
+  </data>
+  <data name="MaxVersionsDescription" xml:space="preserve">
+    <value>How many versions are kept of a secret's default value and of each override, the current one included; 0 keeps all.</value>
+  </data>
+  <data name="MaxVersionsInvalid" xml:space="preserve">
+    <value>The number of versions to keep can't be negative.</value>
+  </data>
+  <data name="NotChangeable" xml:space="preserve">
+    <value>'{0}' can't be changed at runtime.</value>
+  </data>
+  <data name="NothingToChange" xml:space="preserve">
+    <value>At least one setting has to be changed.</value>
+  </data>
+  <data name="Provider" xml:space="preserve">
+    <value>Provider</value>
+  </data>
+  <data name="ProviderDescription" xml:space="preserve">
+    <value>How mails are sent: through an SMTP server (the connection string ConnectionStrings:Smtp) or through SendGrid.</value>
+  </data>
+  <data name="SendGridApiKey" xml:space="preserve">
+    <value>SendGrid: API key</value>
+  </data>
+  <data name="SendGridApiKeyDescription" xml:space="preserve">
+    <value>The API key for sending mails through SendGrid.</value>
+  </data>
+  <data name="SendGridApiKeyRequired" xml:space="preserve">
+    <value>The SendGrid API key is required to send mails through SendGrid.</value>
+  </data>
+  <data name="SetByEnvironment" xml:space="preserve">
+    <value>{0} is set by an environment variable or the command line.</value>
+  </data>
+  <data name="SmtpEnableSsl" xml:space="preserve">
+    <value>SMTP: use SSL</value>
+  </data>
+  <data name="SmtpEnableSslDescription" xml:space="preserve">
+    <value>Whether the connection to the SMTP server is encrypted.</value>
+  </data>
+  <data name="TextTooLong" xml:space="preserve">
+    <value>{0} can have at most {1} characters.</value>
+  </data>
+  <data name="Timeout" xml:space="preserve">
+    <value>Timeout</value>
+  </data>
+  <data name="TimeoutDescription" xml:space="preserve">
+    <value>How long sending a mail may take before it's cancelled. Mails are sent while the user waits, so this should be short.</value>
+  </data>
+  <data name="TimeoutInvalid" xml:space="preserve">
+    <value>The email timeout has to be positive.</value>
+  </data>
+</root>

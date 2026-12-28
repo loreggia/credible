@@ -196,7 +196,7 @@ public class SecretRevocationTest : FeatureTest
         await Assert.That(failed.Output).Contains("revoked");
         await Assert.That(skipped.Success).IsTrue();
         await Assert.That(skipped.Output).IsEqualTo("pw=${secret:Db}");
-        await Assert.That(skipped.Warnings).IsEquivalentTo(["Apps/Db is revoked, skipped."]);
+        await Assert.That(skipped.Warnings).IsEquivalentTo(["Apps/Db is revoked. It was skipped."]);
     }
 
     [Test]

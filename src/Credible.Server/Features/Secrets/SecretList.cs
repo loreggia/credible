@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models;
 using Credible.Shared.Models.Permissions;
@@ -52,7 +53,7 @@ public static class SecretList
                     .Environments.Where(e => e.Uid == environmentUid)
                     .Select(e => new { e.Id, e.Name })
                     .FirstOrDefaultAsync(cancellationToken)
-                    ?? throw ApiException.NotFound("The environment does not exist.");
+                    ?? throw ApiException.NotFound(EnvironmentsTexts.NotFound);
                 // refused rather than showing no value, which would look like the secret has none there
                 access.Require(PermissionLevel.Read, environmentUid, environment.Name);
                 environmentId = environment.Id;

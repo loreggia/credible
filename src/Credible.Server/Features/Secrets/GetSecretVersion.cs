@@ -1,7 +1,9 @@
+using System.Globalization;
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.Encryption;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Permissions;
 using Credible.Shared.Models.Secrets;
@@ -63,7 +65,7 @@ public static class GetSecretVersion
                     FolderUid = s.Folder.Uid,
                 })
                 .FirstOrDefaultAsync(cancellationToken)
-                ?? throw ApiException.NotFound("The secret does not exist.");
+                ?? throw ApiException.NotFound(SecretsTexts.NotFound);
 
             var access = await _permissionService.GetFolderAccessAsync(secret.FolderUid, cancellationToken);
             access.Require(PermissionLevel.Read);
@@ -81,12 +83,16 @@ public static class GetSecretVersion
 
             if (version.RevokedAt != null)
             {
-                throw ApiException.Gone($"v{version.Version} of {secret.Name} is revoked.");
+                throw ApiException.Gone(
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.VersionRevoked, version.Version, secret.Name)
+                );
             }
 
             if (_expiries.IsBlocked(version.ExpiresAt))
             {
-                throw ApiException.Gone($"v{version.Version} of {secret.Name} has expired.");
+                throw ApiException.Gone(
+                    string.Format(CultureInfo.CurrentCulture, SecretsTexts.VersionExpired, version.Version, secret.Name)
+                );
             }
 
             await SecretVersions.AuditReadAsync(_dbContext, _claimsPrincipalAccessor, version, cancellationToken);

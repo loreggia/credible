@@ -1,5 +1,6 @@
 using Credible.Server.DataAccess;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared;
 using Credible.Shared.Models;
@@ -72,7 +73,7 @@ public static class RoleList
             && permissions[PermissionArea.UserGroups] < PermissionLevel.Read
         )
         {
-            throw ApiException.Forbidden("This needs Read permission on Users or UserGroups.");
+            throw ApiException.Forbidden(PermissionsTexts.NeedsUsersOrUserGroups);
         }
     }
 }

@@ -1,9 +1,15 @@
+using System.Collections;
+using System.Globalization;
+using System.Resources;
+using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Audit;
+using Credible.Server.Resources;
 using Credible.Server.Tests.Features.Secrets;
 using Credible.Shared.Models.Audit;
 using Credible.Shared.Models.Permissions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Credible.Server.Tests.Features.Audit;
@@ -103,14 +109,47 @@ public class AuditListDetailsTest : FeatureTest<AuditList.Handler>
     }
 
     [Test]
-    [Arguments("ExpiresAt", "Expires at")]
-    [Arguments("ClientId", "Client ID")]
-    [Arguments("JsonWebKeySet", "JSON web key set")]
-    [Arguments("RedirectUris", "Redirect URIs")]
-    [Arguments("Name", "Name")]
-    public async Task Label_SplitsTheWords(string name, string expected)
+    public async Task Details_AreInTheLanguageOfTheRequest()
     {
-        await Assert.That(AuditFields.Label(name)).IsEqualTo(expected);
+        var folder = await ServiceProvider.CreateFolderAsync("App");
+        await ServiceProvider.CreateSecretAsync(folder.Uid, "db");
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+
+        var entry = await GetEntryAsync("Secret", "Create");
+
+        await Assert
+            .That(entry.Fields.Select(f => (f.Label, f.Value)))
+            .IsEquivalentTo(new (string, string?)[] { ("Ordner", "App"), ("Art", "Wert"), ("Name", "db") });
+    }
+
+    [Test]
+    public async Task EveryValue_HasALabel()
+    {
+        var unnamed = ShownProperties()
+            .Where(p => AuditFields.GetLabel(p) == null)
+            .Select(p => $"{p.DeclaringType.ClrType.Name}.{p.Name}");
+
+        await Assert.That(unnamed).IsEmpty().Because("Resources/AuditFieldTexts.resx has the names of the columns");
+    }
+
+    [Test]
+    public async Task EveryLabel_IsForAValue()
+    {
+        var names = ShownProperties().Select(p => p.Name).ToHashSet();
+
+        await Assert.That(GetKeys(AuditFieldTexts.ResourceManager).Where(k => !names.Contains(k))).IsEmpty();
+    }
+
+    [Test]
+    public async Task EveryEnumValue_HasAName()
+    {
+        var names = ShownProperties()
+            .Select(p => Nullable.GetUnderlyingType(p.ClrType) ?? p.ClrType)
+            .Where(t => t.IsEnum)
+            .Distinct()
+            .SelectMany(t => Enum.GetNames(t).Select(n => t.Name + n));
+
+        await Assert.That(GetKeys(EnumTexts.ResourceManager)).IsEquivalentTo(names);
     }
 
     [Test]
@@ -259,10 +298,10 @@ public class AuditListDetailsTest : FeatureTest<AuditList.Handler>
             .IsEquivalentTo([
                 new AuditField("Name", "[]"),
                 new AuditField("Folder", "99"),
-                new AuditField("Old name", "a"),
-                new AuditField("Old secret", "***", Format: AuditFieldFormat.Hidden),
+                new AuditField("OldName", "a"),
+                new AuditField("OldSecret", "***", Format: AuditFieldFormat.Hidden),
             ]);
-        await Assert.That(Entry("Gone").Fields).IsEquivalentTo([new AuditField("Some value", "Yes")]);
+        await Assert.That(Entry("Gone").Fields).IsEquivalentTo([new AuditField("SomeValue", "Yes")]);
         await Assert.That(Entry("Gone").Key).IsEqualTo("8");
         await Assert.That(Entry("Setting").Fields.Single(f => f.Label == "Sensitive value").Value).IsEqualTo("***");
         await Assert.That(Entry("Folder").Fields).IsEmpty();
@@ -328,4 +367,23 @@ public class AuditListDetailsTest : FeatureTest<AuditList.Handler>
         var entries = await GetEntriesAsync();
         return entries.Single(i => i.Table == table && i.Type == type);
     }
+
+    private IEnumerable<IProperty> ShownProperties() =>
+        DbContext
+            .Model.GetEntityTypes()
+            .Where(e =>
+                e.ClrType != typeof(AuditEntity) && !e.ClrType.IsDefined(typeof(ExcludeFromAuditAttribute), true)
+            )
+            // a key of a single column isn't a field
+            .SelectMany(e =>
+                e.GetProperties()
+                    .Where(p => !p.IsPrimaryKey() || e.FindPrimaryKey()!.Properties.Count > 1)
+                    .Where(p => !AuditModel.IsHidden(p))
+            );
+
+    private static IEnumerable<string> GetKeys(ResourceManager texts) =>
+        texts
+            .GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false)!
+            .Cast<DictionaryEntry>()
+            .Select(e => (string)e.Key);
 }

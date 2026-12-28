@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using Credible.Transforms.Resources;
 
 namespace Credible.Transforms.Handlers;
 
@@ -52,7 +54,9 @@ public partial class KeyValueTransformHandler : TransformHandler<KeyValueTransfo
             switch (options.MissingKey)
             {
                 case MissingKeyBehavior.Fail:
-                    throw new InvalidOperationException($"The key '{options.Key}' doesn't exist.");
+                    throw new InvalidOperationException(
+                        string.Format(CultureInfo.CurrentCulture, TransformErrorTexts.KeyNotFound, options.Key)
+                    );
                 case MissingKeyBehavior.Ignore:
                     return Task.FromResult(input);
                 case MissingKeyBehavior.Add:

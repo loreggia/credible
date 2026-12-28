@@ -2,6 +2,7 @@ using Credible.Server.DataAccess;
 using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Server.Models;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Credible.Shared.Models.Transforms;
 using Credible.Transforms;
@@ -61,7 +62,7 @@ public static class ExecuteTransformPreview
                         .Environments.Where(e => e.Uid == environmentUid)
                         .Select(e => e.Name)
                         .FirstOrDefaultAsync(cancellationToken)
-                        ?? throw ApiException.NotFound("The environment does not exist.");
+                        ?? throw ApiException.NotFound(EnvironmentsTexts.NotFound);
                 }
 
                 var placeholders = new SecretPlaceholders(_getSecretValue, environment, folder?.GetPath());
