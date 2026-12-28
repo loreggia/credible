@@ -96,6 +96,7 @@ namespace Credible.Shared.Models;
 [JsonSerializable(typeof(ListResponse<UserGroupListItem>))]
 [JsonSerializable(typeof(UserDetailResponse))]
 [JsonSerializable(typeof(AccountPermissionsResponse))]
+[JsonSerializable(typeof(SetAccountLanguageRequest))]
 [JsonSerializable(typeof(ListResponse<EnvironmentListItem>))]
 [JsonSerializable(typeof(CreateEnvironmentRequest))]
 [JsonSerializable(typeof(CreateEnvironmentResponse))]

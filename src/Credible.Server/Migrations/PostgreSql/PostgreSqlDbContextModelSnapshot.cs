@@ -16,7 +16,7 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215120106_AddFederatedCredentials";
+    public override string LastMigrationId => "20261226005518_AddUserLanguage";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -790,6 +790,10 @@ partial class PostgreSqlDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("EmailConfirmed")
                     .HasColumnType("boolean");
+
+                b.Property<string>("Language")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
 
                 b.Property<bool>("LockoutEnabled")
                     .HasColumnType("boolean");

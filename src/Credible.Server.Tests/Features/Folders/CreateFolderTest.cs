@@ -1,3 +1,4 @@
+using System.Globalization;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Features.Folders;
@@ -29,6 +30,17 @@ public class CreateFolderTest : FeatureTest<CreateFolder.Handler>
         var tree = await folders.GetFolderTreeAsync(Guid.Empty);
         var children = subfolder ? tree!.Children.Single(f => f.Uid == parent!.Uid).Children : tree!.Children;
         await Assert.That(children.Select(f => f.Uid)).Contains(response.Uid);
+    }
+
+    [Test]
+    public async Task ExistingName_IsRefusedInEveryLanguage()
+    {
+        UseAdminUser();
+        await Handler.HandleAsync(new CreateFolderRequest("Info", null, null));
+        // where the lower case of I is a dotless i
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+
+        await Assert.ThrowsAsync<ApiException>(() => Handler.HandleAsync(new CreateFolderRequest("INFO", null, null)));
     }
 
     [Test]

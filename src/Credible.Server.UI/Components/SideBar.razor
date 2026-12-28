@@ -3,60 +3,60 @@
 <FluentNav Style="height: 100%;" UseIcons="true">
     @* every group has a heading; signed out, Home is the only item and needs none *@
     <AuthorizeView>
-        <FluentNavSectionHeader Title="General" />
+        <FluentNavSectionHeader Title="@LayoutTexts.NavGeneral" />
     </AuthorizeView>
     <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Regular.Size20.Home())" IconActive="@(new Icons.Filled.Size20.Home())">
-        Home
+        @LayoutTexts.NavHome
     </FluentNavItem>
     <AuthorizeView>
         <FluentNavItem Href="/secrets" IconRest="@(new Icons.Regular.Size20.Key())" IconActive="@(new Icons.Filled.Size20.Key())">
-            Secrets
+            @LayoutTexts.NavSecrets
         </FluentNavItem>
         <FluentNavItem Href="/environments" IconRest="@(new Icons.Regular.Size20.Layer())" IconActive="@(new Icons.Filled.Size20.Layer())">
-            Environments
+            @LayoutTexts.NavEnvironments
         </FluentNavItem>
         @if (HasAccessItems)
         {
-            <FluentNavSectionHeader Title="Access" />
+            <FluentNavSectionHeader Title="@LayoutTexts.NavAccess" />
         }
         @if (_permissions.CanRead(PermissionArea.Clients))
         {
             <FluentNavItem Href="/clients" IconRest="@(new Icons.Regular.Size20.PlugConnected())" IconActive="@(new Icons.Filled.Size20.PlugConnected())">
-                Clients
+                @LayoutTexts.NavClients
             </FluentNavItem>
         }
         @if (_permissions.CanRead(PermissionArea.Users))
         {
             <FluentNavItem Href="/users" IconRest="@(new Icons.Regular.Size20.Person())" IconActive="@(new Icons.Filled.Size20.Person())">
-                Users
+                @LayoutTexts.NavUsers
             </FluentNavItem>
         }
         @if (_permissions.CanRead(PermissionArea.UserGroups))
         {
             <FluentNavItem Href="/usergroups" IconRest="@(new Icons.Regular.Size20.People())" IconActive="@(new Icons.Filled.Size20.People())">
-                User groups
+                @LayoutTexts.NavUserGroups
             </FluentNavItem>
         }
         @if (_permissions.IsAdmin)
         {
             <FluentNavItem Href="/roles" IconRest="@(new Icons.Regular.Size20.PersonKey())" IconActive="@(new Icons.Filled.Size20.PersonKey())">
-                Roles
+                @LayoutTexts.NavRoles
             </FluentNavItem>
         }
         @if (HasAdministrationItems)
         {
-            <FluentNavSectionHeader Title="Administration" />
+            <FluentNavSectionHeader Title="@LayoutTexts.NavAdministration" />
         }
         @if (_permissions.CanRead(PermissionArea.Audit))
         {
             <FluentNavItem Href="/audit" IconRest="@(new Icons.Regular.Size20.History())" IconActive="@(new Icons.Filled.Size20.History())">
-                Audit
+                @LayoutTexts.NavAudit
             </FluentNavItem>
         }
         @if (_permissions.IsAdmin)
         {
             <FluentNavItem Href="/settings" IconRest="@(new Icons.Regular.Size20.Settings())" IconActive="@(new Icons.Filled.Size20.Settings())">
-                Settings
+                @LayoutTexts.NavSettings
             </FluentNavItem>
         }
     </AuthorizeView>

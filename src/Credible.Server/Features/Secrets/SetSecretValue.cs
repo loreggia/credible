@@ -67,7 +67,7 @@ public static class SetSecretValue
             access.Require(PermissionLevel.Write, environment?.Uid, environment?.Name);
 
             var folder = await _dbContext.Folders.FirstAsync(f => f.Uid == folderUid, cancellationToken);
-            var lower = secretName.ToLower();
+            var lower = secretName.ToLowerInvariant();
             var secret = await _dbContext
                 .Secrets.Include(s => s.Values)
                 .FirstOrDefaultAsync(s => s.FolderId == folder.Id && s.Name.ToLower() == lower, cancellationToken);

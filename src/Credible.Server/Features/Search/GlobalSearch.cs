@@ -678,7 +678,11 @@ public static class GlobalSearch
 
         public async Task ResolveEnvironmentsAsync(ApplicationDbContext dbContext, CancellationToken cancellationToken)
         {
-            var names = Query.Filters.Where(f => f.Key == Keys.Env).Select(f => f.Value.ToLower()).Distinct().ToList();
+            var names = Query
+                .Filters.Where(f => f.Key == Keys.Env)
+                .Select(f => f.Value.ToLowerInvariant())
+                .Distinct()
+                .ToList();
             if (names.Count == 0)
             {
                 _environments = [];
@@ -750,7 +754,7 @@ public static class GlobalSearch
 
                 case Keys.Env:
                     return candidate.Values != null
-                        && _environments!.GetValueOrDefault(filter.Value.ToLower()) is { } environmentId
+                        && _environments!.GetValueOrDefault(filter.Value.ToLowerInvariant()) is { } environmentId
                         && candidate.Values.Any(v => v.EnvironmentId == environmentId);
 
                 case Keys.Is:
@@ -822,7 +826,7 @@ public static class GlobalSearch
 
             var environments = Query
                 .Get(Keys.Env)
-                .Select(f => _environments?.GetValueOrDefault(f.Value.ToLower()))
+                .Select(f => _environments?.GetValueOrDefault(f.Value.ToLowerInvariant()))
                 .ToList();
             return environments.Count == 0
                 ? candidate.Values

@@ -48,7 +48,7 @@ public static class FolderNames
         CancellationToken cancellationToken
     )
     {
-        var lower = name.ToLower();
+        var lower = name.ToLowerInvariant();
         if (
             await dbContext.Folders.AnyAsync(
                 f => f.ParentId == parentId && f.Name.ToLower() == lower && f.Id != exceptId,

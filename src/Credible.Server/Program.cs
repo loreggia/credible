@@ -7,6 +7,7 @@ using Credible.Server.Features.Secrets;
 using Credible.Server.Infrastructure;
 using Credible.Server.Infrastructure.Configuration;
 using Credible.Server.Infrastructure.Email;
+using Credible.Server.Infrastructure.Localization;
 using Credible.Server.Infrastructure.OpenApi;
 using Credible.Server.Infrastructure.Transport;
 using Credible.Server.Services;
@@ -70,6 +71,9 @@ try
 
     services.AddCredibleIdentity(configuration);
 
+    // the language of the pages and messages
+    services.AddCredibleLocalization();
+
     services.AddTransforms();
 
     services.AddSingleton<UnhandledExceptionMiddleware>();
@@ -119,6 +123,9 @@ try
             app.UseHsts();
         }
     }
+
+    // before the middleware that turns exceptions into messages
+    app.UseRequestLocalization();
 
     app.UseMiddleware<UnhandledExceptionMiddleware>();
     app.UseMiddleware<TransportSessionMiddleware>();

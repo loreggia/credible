@@ -1,3 +1,4 @@
+using System.Globalization;
 using Credible.Transforms.Handlers;
 
 namespace Credible.Transforms.Tests.Handlers;
@@ -29,6 +30,23 @@ public class JsonTransformHandlerTest
         var result = await handler.ExecuteAsync("{}", null);
 
         await Assert.That(result).IsEqualTo("{}");
+    }
+
+    [Test]
+    public async Task SetNumber_DoesNotDependOnTheCulture()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+        var options = new JsonTransformOptions
+        {
+            Path = "Property",
+            Value = "3.5",
+            Type = JsonValueType.Number,
+            Indented = false,
+        };
+
+        var result = await new JsonTransformHandler().ExecuteAsync("{\"Property\":1}", options);
+
+        await Assert.That(result).IsEqualTo("{\"Property\":3.5}");
     }
 
     [Test]

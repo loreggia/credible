@@ -17,6 +17,10 @@
                     <FluentSpacer />
                 </Authorized>
             </AuthorizeView>
+            @if (Languages.IsSelectionEnabled)
+            {
+                <LanguageSelector />
+            }
             <ThemeSelector />
             <TopBar />
         </FluentStack>

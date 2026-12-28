@@ -44,7 +44,7 @@ public static class TransformNames
         CancellationToken cancellationToken
     )
     {
-        var lower = name.ToLower();
+        var lower = name.ToLowerInvariant();
         if (
             await dbContext.Transforms.AnyAsync(
                 t => t.FolderId == folderId && t.Name.ToLower() == lower && t.Id != exceptId,

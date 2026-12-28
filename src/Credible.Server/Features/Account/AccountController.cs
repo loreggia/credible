@@ -18,4 +18,14 @@ public class AccountController : ApiController
     {
         return await handler.HandleAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// Sets the language the signed-in user sees Credible in.
+    /// </summary>
+    [HttpPut("Language")]
+    public Task SetLanguageAsync(
+        SetAccountLanguageRequest request,
+        [FromServices] SetAccountLanguage.Handler handler,
+        CancellationToken cancellationToken
+    ) => handler.HandleAsync(request, cancellationToken);
 }

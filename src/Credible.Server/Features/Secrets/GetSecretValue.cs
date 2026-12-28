@@ -57,8 +57,9 @@ public static class GetSecretValue
             var access = await _permissionService.GetFolderAccessAsync(folder.Uid, cancellationToken);
             access.Require(PermissionLevel.Read);
 
+            var lower = secretName.ToLowerInvariant();
             var secret = await _dbContext.Secrets.FirstOrDefaultAsync(
-                s => s.FolderId == folder.Id && s.Name.ToLower() == secretName.ToLower(),
+                s => s.FolderId == folder.Id && s.Name.ToLower() == lower,
                 cancellationToken
             ) ?? throw ApiException.NotFound($"The secret {folder.Name}/{secretName} does not exist.");
 

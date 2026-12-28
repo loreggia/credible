@@ -44,7 +44,7 @@ public static class SecretNames
         CancellationToken cancellationToken
     )
     {
-        var lower = name.ToLower();
+        var lower = name.ToLowerInvariant();
         if (
             await dbContext.Secrets.AnyAsync(
                 s => s.FolderId == folderId && s.Name.ToLower() == lower && s.Id != exceptId,

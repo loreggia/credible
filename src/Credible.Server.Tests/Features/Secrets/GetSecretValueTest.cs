@@ -1,3 +1,4 @@
+using System.Globalization;
 using Credible.Server.Features.Folders;
 using Credible.Server.Features.Secrets;
 using Credible.Shared.Models.Folders;
@@ -23,6 +24,18 @@ public class GetSecretValueTest : FeatureTest<GetSecretValue.Handler>
     }
 
     [Test]
+    public async Task GetSecretValue_ByPath_IgnoresCaseInEveryLanguage()
+    {
+        await CreateSecretsAsync("Mail-Id");
+        // where the lower case of I is a dotless i
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+
+        var response = await Handler.HandleAsync(new GetSecretValueRequest("Parent/Child/MAIL-ID"));
+
+        await Assert.That(response.Name).IsEqualTo("Mail-Id");
+    }
+
+    [Test]
     public async Task GetSecretValue_PartialName_IsNotFound()
     {
         await CreateSecretsAsync();
@@ -42,13 +55,13 @@ public class GetSecretValueTest : FeatureTest<GetSecretValue.Handler>
         );
     }
 
-    private async Task CreateSecretsAsync()
+    private async Task CreateSecretsAsync(string name = "My-Secret")
     {
         var createFolderHandler = ServiceProvider.GetRequiredService<CreateFolder.Handler>();
         var parent = await createFolderHandler.HandleAsync(new CreateFolderRequest("Parent", null, null));
         var child = await createFolderHandler.HandleAsync(new CreateFolderRequest("Child", parent.Uid, null));
 
         var createSecretHandler = ServiceProvider.GetRequiredService<CreateSecret.Handler>();
-        await createSecretHandler.HandleAsync(new CreateSecretRequest(child.Uid, "My-Secret", "Value"));
+        await createSecretHandler.HandleAsync(new CreateSecretRequest(child.Uid, name, "Value"));
     }
 }

@@ -1,4 +1,24 @@
 <Project>
+  <!--
+    The texts: Resources/<Area>Texts.resx (English) with a Resources/<Area>Texts.<language>.resx per translation
+    beside it. The build generates a class for each English file, e.g. LayoutTexts.LogIn, which reads the text in the
+    current UI culture.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Update="Resources/*Texts.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <PublicClass>true</PublicClass>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>$(RootNamespace).Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>%(Filename)</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)%(Filename).g.cs</StronglyTypedFileName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <!-- Generates the classes in design-time builds too, or IDEs and dotnet format don't know them. -->
+  <PropertyGroup>
+    <CoreCompileDependsOn>PrepareResources;$(CoreCompileDependsOn)</CoreCompileDependsOn>
+  </PropertyGroup>
+
   <PropertyGroup>
     <NpmInstallProject>$(MSBuildThisFileDirectory)build/NpmInstall.proj</NpmInstallProject>
   </PropertyGroup>

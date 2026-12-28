@@ -1,3 +1,4 @@
+using System.Globalization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -33,7 +34,7 @@ public class JsonTransformHandler : TransformHandler<JsonTransformOptions>
                 newValue = options.Type switch
                 {
                     JsonValueType.String => options.Value,
-                    JsonValueType.Number => double.Parse(options.Value),
+                    JsonValueType.Number => double.Parse(options.Value, CultureInfo.InvariantCulture),
                     JsonValueType.Boolean => bool.Parse(options.Value),
                     JsonValueType.Array => JArray.Parse(options.Value),
                     JsonValueType.Object => JObject.Parse(options.Value),

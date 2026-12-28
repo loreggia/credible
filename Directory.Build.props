@@ -1,6 +1,8 @@
 ﻿<Project>
   <PropertyGroup>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- The language of the texts compiled into the assemblies themselves, see the *Texts.resx in Directory.Build.targets -->
+    <NeutralLanguage>en</NeutralLanguage>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
