@@ -16,9 +16,13 @@ release.
 - Admin UI: dates and file sizes are shown in the format of the browser's region everywhere, also the date a secret
   expired on, and the messages for missing and too long values and those shown while logging in and out are worded more
   clearly.
+- Account pages (login, registration, account management): the messages for missing and invalid values and some titles
+  and hints are worded more clearly.
 
 ### Fixed
 
+- Account pages: a failed change, e.g. an external login that couldn't be added or removed, is shown as an error rather
+  than as a success.
 - Admin UI: a name with a `<` in it (e.g. `a<b`) no longer keeps the dialogs of the item, e.g. the confirmation to delete
   it, or an error message with the name from being shown.
 

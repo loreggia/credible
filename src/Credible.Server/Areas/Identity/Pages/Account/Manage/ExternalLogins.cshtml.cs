@@ -1,7 +1,9 @@
 // Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
+using System.Globalization;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Resources;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -44,6 +46,12 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
         public bool ShowRemoveButton { get; set; }
 
         /// <summary>
+        /// Whether <see cref="StatusMessage"/> is an error.
+        /// </summary>
+        [TempData]
+        public bool IsError { get; set; }
+
+        /// <summary>
         /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
         /// change or be removed in future releases.
         /// </summary>
@@ -55,7 +63,9 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
-                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+                return NotFound(
+                    string.Format(CultureInfo.CurrentCulture, IdentityTexts.UserNotFound, _userManager.GetUserId(User))
+                );
             }
 
             CurrentLogins = await _userManager.GetLoginsAsync(user);
@@ -78,7 +88,9 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
-                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+                return NotFound(
+                    string.Format(CultureInfo.CurrentCulture, IdentityTexts.UserNotFound, _userManager.GetUserId(User))
+                );
             }
 
             var userId = await _userManager.GetUserIdAsync(user);
@@ -91,15 +103,15 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var result = await _userManager.AddLoginAsync(user, info);
             if (!result.Succeeded)
             {
-                StatusMessage =
-                    "The external login was not added. External logins can only be associated with one account.";
+                StatusMessage = ManageAccountTexts.ExternalLoginAddFailed;
+                IsError = true;
                 return RedirectToPage();
             }
 
             // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
-            StatusMessage = "The external login was added.";
+            StatusMessage = ManageAccountTexts.ExternalLoginAdded;
             return RedirectToPage();
         }
 
@@ -123,18 +135,21 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
-                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+                return NotFound(
+                    string.Format(CultureInfo.CurrentCulture, IdentityTexts.UserNotFound, _userManager.GetUserId(User))
+                );
             }
 
             var result = await _userManager.RemoveLoginAsync(user, loginProvider, providerKey);
             if (!result.Succeeded)
             {
-                StatusMessage = "The external login was not removed.";
+                StatusMessage = ManageAccountTexts.ExternalLoginRemoveFailed;
+                IsError = true;
                 return RedirectToPage();
             }
 
             await _signInManager.RefreshSignInAsync(user);
-            StatusMessage = "The external login was removed.";
+            StatusMessage = ManageAccountTexts.ExternalLoginRemoved;
             return RedirectToPage();
         }
     }

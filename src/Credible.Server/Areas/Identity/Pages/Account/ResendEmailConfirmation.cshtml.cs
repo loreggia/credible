@@ -2,6 +2,7 @@
 #nullable disable
 
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -40,13 +41,13 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             var user = await _userManager.FindByEmailAsync(Input.Email);
             if (user == null)
             {
-                ModelState.AddModelError(string.Empty, "Verification email sent. Please check your email.");
+                ModelState.AddModelError(string.Empty, IdentityTexts.VerificationEmailSent);
                 return Page();
             }
 
             await _emailService.SendEmailConfirmationAsync(user);
 
-            ModelState.AddModelError(string.Empty, "Verification email sent. Please check your email.");
+            ModelState.AddModelError(string.Empty, IdentityTexts.VerificationEmailSent);
             return Page();
         }
 
@@ -60,8 +61,15 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API
             /// may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
+            [Required(
+                ErrorMessageResourceType = typeof(IdentityValidationTexts),
+                ErrorMessageResourceName = nameof(IdentityValidationTexts.Required)
+            )]
+            [EmailAddress(
+                ErrorMessageResourceType = typeof(IdentityValidationTexts),
+                ErrorMessageResourceName = nameof(IdentityValidationTexts.EmailInvalid)
+            )]
+            [Display(Name = nameof(IdentityTexts.Email), ResourceType = typeof(IdentityTexts))]
             public string Email { get; set; }
         }
     }

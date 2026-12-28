@@ -1,7 +1,9 @@
 // Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
+using System.Globalization;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -23,6 +25,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
         /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
         /// change or be removed in future releases.
         /// </summary>
+        [Display(Name = nameof(IdentityTexts.Email), ResourceType = typeof(IdentityTexts))]
         public string Email { get; set; }
 
         /// <summary>
@@ -50,7 +53,9 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
-                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+                return NotFound(
+                    string.Format(CultureInfo.CurrentCulture, IdentityTexts.UserNotFound, _userManager.GetUserId(User))
+                );
             }
 
             await LoadAsync(user);
@@ -62,7 +67,9 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
-                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+                return NotFound(
+                    string.Format(CultureInfo.CurrentCulture, IdentityTexts.UserNotFound, _userManager.GetUserId(User))
+                );
             }
 
             if (!ModelState.IsValid)
@@ -76,11 +83,11 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             {
                 await _emailService.SendEmailChangeConfirmationAsync(user, Input.NewEmail);
 
-                StatusMessage = "Confirmation link to change email sent. Please check your email.";
+                StatusMessage = ManageAccountTexts.EmailChangeSent;
                 return RedirectToPage();
             }
 
-            StatusMessage = "Your email is unchanged.";
+            StatusMessage = ManageAccountTexts.EmailUnchanged;
             return RedirectToPage();
         }
 
@@ -89,7 +96,9 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
-                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+                return NotFound(
+                    string.Format(CultureInfo.CurrentCulture, IdentityTexts.UserNotFound, _userManager.GetUserId(User))
+                );
             }
 
             if (!ModelState.IsValid)
@@ -100,7 +109,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
 
             await _emailService.SendEmailConfirmationAsync(user);
 
-            StatusMessage = "Verification email sent. Please check your email.";
+            StatusMessage = IdentityTexts.VerificationEmailSent;
             return RedirectToPage();
         }
 
@@ -124,9 +133,15 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API
             /// may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
-            [Display(Name = "New email")]
+            [Required(
+                ErrorMessageResourceType = typeof(IdentityValidationTexts),
+                ErrorMessageResourceName = nameof(IdentityValidationTexts.Required)
+            )]
+            [EmailAddress(
+                ErrorMessageResourceType = typeof(IdentityValidationTexts),
+                ErrorMessageResourceName = nameof(IdentityValidationTexts.EmailInvalid)
+            )]
+            [Display(Name = nameof(ManageAccountTexts.EmailNew), ResourceType = typeof(ManageAccountTexts))]
             public string NewEmail { get; set; }
         }
     }

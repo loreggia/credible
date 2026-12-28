@@ -3,7 +3,7 @@
 @inject Microsoft.Extensions.Options.IOptions<Credible.Server.Authentication.AuthenticationOptions> AuthenticationOptions
 
 @{
-    ViewData["Title"] = "Log in";
+    ViewData["Title"] = IdentityTexts.LogIn;
     // without external providers, the form is the only column: centered, with the title above it
     var hasExternalLogins = Model.ExternalLogins.Count > 0;
 }
@@ -22,17 +22,17 @@
             <form id="account" method="post">
                 @if (hasExternalLogins)
                 {
-                    <h3>Use a local account.</h3>
+                    <h3>@SignInTexts.UseLocalAccount</h3>
                     <hr />
                 }
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                 <div class="form-floating mb-3">
-                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="email" />
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder=" " />
                     <label asp-for="Input.Email" class="form-label"></label>
                     <span asp-validation-for="Input.Email" class="text-danger"></span>
                 </div>
                 <div class="form-floating mb-3">
-                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder=" " />
                     <label asp-for="Input.Password" class="form-label"></label>
                     <span asp-validation-for="Input.Password" class="text-danger"></span>
                 </div>
@@ -45,20 +45,20 @@
                     </div>
                 </div>
                 <div class="mb-3">
-                    <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
+                    <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">@IdentityTexts.LogIn</button>
                 </div>
                 <div>
                     <p>
-                        <a id="forgot-password" asp-page="./ForgotPassword">Forgot your password?</a>
+                        <a id="forgot-password" asp-page="./ForgotPassword">@SignInTexts.ForgotPassword</a>
                     </p>
                     @if (AuthenticationOptions.Value.AllowRegistration)
                     {
                         <p>
-                            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register as a new user</a>
+                            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">@SignInTexts.RegisterNewUser</a>
                         </p>
                     }
                     <p>
-                        <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Resend email confirmation</a>
+                        <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">@SignInTexts.ResendEmailConfirmation</a>
                     </p>
                 </div>
             </form>
@@ -68,14 +68,14 @@
     {
         <div class="col-md-6 col-md-offset-2">
             <section>
-                <h3>Use another service to log in.</h3>
+                <h3>@SignInTexts.UseExternalLogIn</h3>
                 <hr />
                 <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
                     <div>
                         <p>
                             @foreach (var provider in Model.ExternalLogins)
                             {
-                                <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
+                                <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="@string.Format(CultureInfo.CurrentCulture, SignInTexts.ExternalLoginLogIn, provider.DisplayName)">@provider.DisplayName</button>
                             }
                         </p>
                     </div>

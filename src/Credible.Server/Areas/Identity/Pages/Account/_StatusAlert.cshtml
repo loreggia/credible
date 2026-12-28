@@ -1,0 +1,10 @@
+@* not named _StatusMessage: the pages in the Manage folder would get the one of the Identity UI library *@
+@model StatusMessageViewModel
+
+@if (!string.IsNullOrEmpty(Model.Text))
+{
+    <div class="alert alert-@(Model.IsError ? "danger" : "success") alert-dismissible" role="alert">
+        <button type="button" class="btn-close" aria-label="@IdentityTexts.Close"></button>
+        @Model.Text
+    </div>
+}

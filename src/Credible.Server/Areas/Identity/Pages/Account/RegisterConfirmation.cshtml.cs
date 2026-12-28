@@ -1,7 +1,9 @@
 // Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
+using System.Globalization;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -26,7 +28,11 @@ namespace Credible.Server.Areas.Identity.Pages.Account
         /// change or be removed in future releases.
         /// </summary>
         [BindProperty]
-        [Required]
+        [Required(
+            ErrorMessageResourceType = typeof(IdentityValidationTexts),
+            ErrorMessageResourceName = nameof(IdentityValidationTexts.Required)
+        )]
+        [Display(Name = nameof(IdentityTexts.Email), ResourceType = typeof(IdentityTexts))]
         public string Email { get; set; }
 
         public async Task<IActionResult> OnGetAsync(string email)
@@ -39,7 +45,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             var user = await _userManager.FindByEmailAsync(email);
             if (user == null)
             {
-                return NotFound($"Unable to load user with email '{email}'.");
+                return NotFound(string.Format(CultureInfo.CurrentCulture, SignInTexts.UserEmailNotFound, email));
             }
 
             Email = email;
@@ -57,13 +63,13 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             var user = await _userManager.FindByEmailAsync(Email);
             if (user == null)
             {
-                ModelState.AddModelError(string.Empty, "Verification email sent. Please check your email.");
+                ModelState.AddModelError(string.Empty, IdentityTexts.VerificationEmailSent);
                 return Page();
             }
 
             await _emailService.SendEmailConfirmationAsync(user);
 
-            ModelState.AddModelError(string.Empty, "Verification email sent. Please check your email.");
+            ModelState.AddModelError(string.Empty, IdentityTexts.VerificationEmailSent);
             return Page();
         }
     }

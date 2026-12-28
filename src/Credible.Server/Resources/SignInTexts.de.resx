@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccessDenied" xml:space="preserve">
+    <value>Zugriff verweigert</value>
+  </data>
+  <data name="AccessDeniedMessage" xml:space="preserve">
+    <value>Sie haben keinen Zugriff auf diese Ressource.</value>
+  </data>
+  <data name="AuthenticatorCode" xml:space="preserve">
+    <value>Authenticator-Code</value>
+  </data>
+  <data name="AuthenticatorCodeInvalid" xml:space="preserve">
+    <value>Der Authenticator-Code ist ungültig.</value>
+  </data>
+  <data name="ConfirmEmail" xml:space="preserve">
+    <value>E-Mail-Adresse bestätigen</value>
+  </data>
+  <data name="ConfirmEmailChange" xml:space="preserve">
+    <value>Änderung der E-Mail-Adresse bestätigen</value>
+  </data>
+  <data name="ConfirmEmailChangeFailed" xml:space="preserve">
+    <value>Die E-Mail-Adresse konnte nicht geändert werden.</value>
+  </data>
+  <data name="ConfirmEmailChangeSucceeded" xml:space="preserve">
+    <value>Vielen Dank, die Änderung Ihrer E-Mail-Adresse ist bestätigt.</value>
+  </data>
+  <data name="ConfirmEmailChangeUserNameFailed" xml:space="preserve">
+    <value>Der Benutzername konnte nicht geändert werden.</value>
+  </data>
+  <data name="ConfirmEmailFailed" xml:space="preserve">
+    <value>Ihre E-Mail-Adresse konnte nicht bestätigt werden.</value>
+  </data>
+  <data name="ConfirmEmailSucceeded" xml:space="preserve">
+    <value>Vielen Dank, Ihre E-Mail-Adresse ist bestätigt.</value>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Erstellen Sie ein neues Konto.</value>
+  </data>
+  <data name="EnterEmail" xml:space="preserve">
+    <value>Geben Sie Ihre E-Mail-Adresse ein.</value>
+  </data>
+  <data name="ExternalLoginAssociate" xml:space="preserve">
+    <value>Verknüpfen Sie Ihr {0}-Konto.</value>
+  </data>
+  <data name="ExternalLoginConfirm" xml:space="preserve">
+    <value>Sie haben sich erfolgreich mit &lt;strong&gt;{0}&lt;/strong&gt; authentifiziert. Geben Sie unten eine E-Mail-Adresse für diese Website ein und klicken Sie auf „Registrieren“, um die Anmeldung abzuschließen.</value>
+  </data>
+  <data name="ExternalLoginLoadFailed" xml:space="preserve">
+    <value>Die Daten der externen Anmeldung konnten nicht geladen werden.</value>
+  </data>
+  <data name="ExternalLoginLogIn" xml:space="preserve">
+    <value>Mit Ihrem {0}-Konto anmelden</value>
+  </data>
+  <data name="ExternalLoginNoAccount" xml:space="preserve">
+    <value>Für diese E-Mail-Adresse gibt es kein Konto. Wenden Sie sich an einen Administrator.</value>
+  </data>
+  <data name="ExternalLoginNotConfirmed" xml:space="preserve">
+    <value>Sie können sich mit diesem Konto noch nicht anmelden. Bestätigen Sie zuerst Ihre E-Mail-Adresse.</value>
+  </data>
+  <data name="ExternalLoginProviderError" xml:space="preserve">
+    <value>Fehler des externen Anbieters: {0}</value>
+  </data>
+  <data name="ExternalLoginRegister" xml:space="preserve">
+    <value>Mit Ihrem {0}-Konto registrieren</value>
+  </data>
+  <data name="ForgotPassword" xml:space="preserve">
+    <value>Passwort vergessen?</value>
+  </data>
+  <data name="ForgotPasswordConfirmation" xml:space="preserve">
+    <value>Prüfen Sie Ihren Posteingang</value>
+  </data>
+  <data name="ForgotPasswordConfirmationMessage" xml:space="preserve">
+    <value>Falls es ein Konto mit dieser E-Mail-Adresse gibt, haben wir Ihnen eine E-Mail gesendet, mit der Sie Ihr Passwort zurücksetzen können.</value>
+  </data>
+  <data name="Lockout" xml:space="preserve">
+    <value>Konto gesperrt</value>
+  </data>
+  <data name="LockoutMessage" xml:space="preserve">
+    <value>Dieses Konto ist gesperrt. Bitte versuchen Sie es später erneut.</value>
+  </data>
+  <data name="LogInInvalid" xml:space="preserve">
+    <value>Die Anmeldung ist fehlgeschlagen.</value>
+  </data>
+  <data name="LogOutSucceeded" xml:space="preserve">
+    <value>Sie haben sich erfolgreich abgemeldet.</value>
+  </data>
+  <data name="RecoveryCode" xml:space="preserve">
+    <value>Wiederherstellungscode</value>
+  </data>
+  <data name="RecoveryCodeInvalid" xml:space="preserve">
+    <value>Der Wiederherstellungscode ist ungültig.</value>
+  </data>
+  <data name="RecoveryCodeMessage" xml:space="preserve">
+    <value>Sie möchten sich mit einem Wiederherstellungscode anmelden. Diese Anmeldung wird nicht gespeichert, bis Sie beim Anmelden einen Code der Authenticator-App eingeben oder 2FA deaktivieren und sich erneut anmelden.</value>
+  </data>
+  <data name="RecoveryCodeTitle" xml:space="preserve">
+    <value>Anmeldung mit Wiederherstellungscode</value>
+  </data>
+  <data name="RegisterConfirmation" xml:space="preserve">
+    <value>Bestätigen Sie Ihr Konto</value>
+  </data>
+  <data name="RegisterConfirmationMessage" xml:space="preserve">
+    <value>Wir haben Ihnen eine E-Mail gesendet, mit der Sie Ihr Konto bestätigen können.</value>
+  </data>
+  <data name="RegisterNewUser" xml:space="preserve">
+    <value>Als neuer Benutzer registrieren</value>
+  </data>
+  <data name="RememberMachine" xml:space="preserve">
+    <value>Dieses Gerät merken</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>Angemeldet bleiben?</value>
+  </data>
+  <data name="Resend" xml:space="preserve">
+    <value>Erneut senden</value>
+  </data>
+  <data name="ResendEmailConfirmation" xml:space="preserve">
+    <value>Bestätigungs-E-Mail erneut senden</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="ResetPassword" xml:space="preserve">
+    <value>Passwort zurücksetzen</value>
+  </data>
+  <data name="ResetPasswordCodeMissing" xml:space="preserve">
+    <value>Zum Zurücksetzen des Passworts ist ein Code erforderlich.</value>
+  </data>
+  <data name="ResetPasswordConfirmation" xml:space="preserve">
+    <value>Passwort zurückgesetzt</value>
+  </data>
+  <data name="ResetPasswordConfirmationMessage" xml:space="preserve">
+    <value>Ihr Passwort wurde zurückgesetzt. &lt;a href="{0}"&gt;Klicken Sie hier, um sich anzumelden&lt;/a&gt;.</value>
+  </data>
+  <data name="ResetPasswordPrompt" xml:space="preserve">
+    <value>Geben Sie ein neues Passwort ein.</value>
+  </data>
+  <data name="TwoFactor" xml:space="preserve">
+    <value>Zwei-Faktor-Authentifizierung</value>
+  </data>
+  <data name="TwoFactorMessage" xml:space="preserve">
+    <value>Ihre Anmeldung ist mit einer Authenticator-App geschützt. Geben Sie unten Ihren Authenticator-Code ein.</value>
+  </data>
+  <data name="TwoFactorNoDevice" xml:space="preserve">
+    <value>Haben Sie keinen Zugriff auf Ihr Authenticator-Gerät? Sie können sich &lt;a href="{0}"&gt;mit einem Wiederherstellungscode anmelden&lt;/a&gt;.</value>
+  </data>
+  <data name="UseExternalLogIn" xml:space="preserve">
+    <value>Verwenden Sie einen anderen Dienst zum Anmelden.</value>
+  </data>
+  <data name="UseExternalRegister" xml:space="preserve">
+    <value>Verwenden Sie einen anderen Dienst zum Registrieren.</value>
+  </data>
+  <data name="UseLocalAccount" xml:space="preserve">
+    <value>Verwenden Sie ein lokales Konto.</value>
+  </data>
+  <data name="UserEmailNotFound" xml:space="preserve">
+    <value>Der Benutzer mit der E-Mail-Adresse „{0}“ wurde nicht gefunden.</value>
+  </data>
+</root>

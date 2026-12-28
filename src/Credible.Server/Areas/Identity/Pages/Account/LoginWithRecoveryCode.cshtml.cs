@@ -2,6 +2,7 @@
 #nullable disable
 
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Resources;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -78,7 +79,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             else
             {
                 _logger.LogWarning("Invalid recovery code entered for user with ID '{UserId}' ", user.Id);
-                ModelState.AddModelError(string.Empty, "Invalid recovery code entered.");
+                ModelState.AddModelError(string.Empty, SignInTexts.RecoveryCodeInvalid);
                 return Page();
             }
         }
@@ -94,9 +95,12 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             /// may change or be removed in future releases.
             /// </summary>
             [BindProperty]
-            [Required]
+            [Required(
+                ErrorMessageResourceType = typeof(IdentityValidationTexts),
+                ErrorMessageResourceName = nameof(IdentityValidationTexts.Required)
+            )]
             [DataType(DataType.Text)]
-            [Display(Name = "Recovery code")]
+            [Display(Name = nameof(SignInTexts.RecoveryCode), ResourceType = typeof(SignInTexts))]
             public string RecoveryCode { get; set; }
         }
     }

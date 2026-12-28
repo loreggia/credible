@@ -1,12 +1,12 @@
 ﻿@page
 @model EmailModel
 @{
-    ViewData["Title"] = "Manage Email";
+    ViewData["Title"] = ManageAccountTexts.EmailManage;
     ViewData["ActivePage"] = ManageNavPages.Email;
 }
 
 <h3>@ViewData["Title"]</h3>
-<partial name="_StatusMessage" for="StatusMessage" />
+<partial name="_StatusAlert" model="new StatusMessageViewModel(Model.StatusMessage)" />
 <div class="row">
     <div class="col-md-6">
         <form id="email-form" method="post">
@@ -15,8 +15,8 @@
             {
                 <div class="form-floating mb-3">
                     <div class="input-group">
-                        <input asp-for="Email" class="form-control" placeholder="Please enter your email." disabled />
-                        <span class="input-group-text text-success" title="Confirmed" aria-label="Confirmed">✓</span>
+                        <input asp-for="Email" class="form-control" placeholder=" " disabled />
+                        <span class="input-group-text text-success" title="@ManageAccountTexts.EmailConfirmed" aria-label="@ManageAccountTexts.EmailConfirmed">✓</span>
                     </div>
                     <label asp-for="Email" class="form-label"></label>
                 </div>
@@ -24,17 +24,17 @@
             else
             {
                 <div class="form-floating mb-3">
-                    <input asp-for="Email" class="form-control" placeholder="Please enter your email." disabled />
+                    <input asp-for="Email" class="form-control" placeholder=" " disabled />
                     <label asp-for="Email" class="form-label"></label>
                 </div>
-                <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-link mb-3">Send verification email</button>
+                <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-link mb-3">@ManageAccountTexts.EmailSendVerification</button>
             }
             <div class="form-floating mb-3">
-                <input asp-for="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="Please enter new email." />
+                <input asp-for="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder=" " />
                 <label asp-for="Input.NewEmail" class="form-label"></label>
                 <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
             </div>
-            <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="w-100 btn btn-lg btn-primary">Change email</button>
+            <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="w-100 btn btn-lg btn-primary">@ManageAccountTexts.EmailChange</button>
         </form>
     </div>
 </div>

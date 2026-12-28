@@ -1,3 +1,4 @@
+using Credible.Server.Authentication;
 using Credible.Server.DataAccess;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Extensions;
@@ -14,6 +15,7 @@ public static class Extensions
 
         services
             .AddIdentity<UserEntity, RoleEntity>(options => options.ConfigureDefaults())
+            .AddErrorDescriber<LocalizedIdentityErrorDescriber>()
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 

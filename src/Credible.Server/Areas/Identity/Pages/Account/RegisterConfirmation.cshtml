@@ -1,17 +1,17 @@
 ﻿@page
 @model RegisterConfirmationModel
 @{
-    ViewData["Title"] = "Register confirmation";
+    ViewData["Title"] = SignInTexts.RegisterConfirmation;
 }
 
 <h1>@ViewData["Title"]</h1>
 <p>
-    Please check your email to confirm your account.
+    @SignInTexts.RegisterConfirmationMessage
 </p>
 <p>
     <form method="post">
         <div asp-validation-summary="All" class="text-danger" role="alert"></div>
         <input type="hidden" asp-for="Email" />
-        <button type="submit" class="btn btn-lg btn-primary">Resend</button>
+        <button type="submit" class="btn btn-lg btn-primary">@SignInTexts.Resend</button>
     </form>
 </p>
