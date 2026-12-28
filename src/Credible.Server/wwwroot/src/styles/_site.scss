@@ -125,6 +125,49 @@ kbd {
     form {
         margin: 0;
     }
+
+    // a popover, so it's above the page and placed relative to it: below its button, or in browsers without anchor
+    // positioning below the header, at its right end
+    .language-menu {
+        position: absolute;
+        inset: 48px var(--spacingHorizontalL) auto auto;
+        margin: 0;
+        min-width: 10rem;
+        padding: var(--spacingVerticalXS);
+        color: var(--colorNeutralForeground1);
+        background-color: var(--colorNeutralBackground1);
+        border: var(--strokeWidthThin) solid var(--colorNeutralStroke1);
+        border-radius: var(--borderRadiusMedium);
+        box-shadow: var(--shadow16);
+
+        @supports (position-area: block-end span-inline-start) {
+            inset: auto;
+            margin-block-start: var(--spacingVerticalXS);
+            position-area: block-end span-inline-start;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: var(--spacingVerticalSNudge) var(--spacingHorizontalS);
+            font: inherit;
+            text-align: start;
+            color: inherit;
+            background: none;
+            border: 0;
+            border-radius: var(--borderRadiusMedium);
+            cursor: pointer;
+
+            &:hover {
+                background-color: var(--colorNeutralBackground1Hover);
+            }
+
+            &[aria-current] {
+                font-weight: var(--fontWeightSemibold);
+                color: var(--colorBrandForeground1);
+            }
+        }
+    }
 }
 
 .container {

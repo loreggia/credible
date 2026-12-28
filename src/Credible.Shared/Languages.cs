@@ -20,12 +20,6 @@ public static class Languages
     /// The tags of <see cref="All"/>.
     /// </summary>
     public static IReadOnlyList<string> Supported { get; } = [.. All.Select(l => l.Tag)];
-
-    /// <summary>
-    /// Whether the language can be shown to users yet, while the texts are being translated: until then the languages
-    /// aren't offered, and the browser's language is ignored. The UI's <c>Culture.ts</c> has the same switch.
-    /// </summary>
-    public static bool IsSelectionEnabled { get; } = false;
 }
 
 /// <summary>

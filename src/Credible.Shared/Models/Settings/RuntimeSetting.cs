@@ -36,6 +36,11 @@ public enum RuntimeSettingType
     /// A size in bytes, a whole number, e.g. <c>5242880</c> for 5 MB.
     /// </summary>
     ByteSize,
+
+    /// <summary>
+    /// One of the setting's <see cref="RuntimeSetting.Choices"/>, the tags of <see cref="Languages.All"/>.
+    /// </summary>
+    Language,
 }
 
 /// <summary>
@@ -84,7 +89,7 @@ public sealed record RuntimeSettingCondition(string Key, string Value);
 public sealed record RuntimeSetting(string Key, string Group, string Name, string Description, RuntimeSettingType Type)
 {
     /// <summary>
-    /// The values a <see cref="RuntimeSettingType.Choice"/> can have; empty for the other types.
+    /// The values a <see cref="RuntimeSettingType.Choice"/> or <see cref="RuntimeSettingType.Language"/> can have; empty for the other types.
     /// </summary>
     public IReadOnlyList<string> Choices { get; init; } = [];
 

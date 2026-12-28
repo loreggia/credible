@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -30,6 +31,15 @@ public class LocalizationTest : FeatureTest
         var context = CreateContext("de", "de-CH,de;q=0.9");
 
         var (culture, uiCulture) = await RunRequestAsync(context);
+
+        await Assert.That(culture).IsEqualTo("de-CH");
+        await Assert.That(uiCulture).IsEqualTo("de-CH");
+    }
+
+    [Test]
+    public async Task Request_WithoutCookie_UsesTheBrowsersLanguage()
+    {
+        var (culture, uiCulture) = await RunRequestAsync(CreateContext(null, "de-CH,de;q=0.9"));
 
         await Assert.That(culture).IsEqualTo("de-CH");
         await Assert.That(uiCulture).IsEqualTo("de-CH");
@@ -66,14 +76,27 @@ public class LocalizationTest : FeatureTest
     }
 
     [Test]
-    public async Task SignIn_WithoutALanguageOnTheAccount_KeepsTheBrowsers()
+    [Arguments("de", "de")]
+    // the browser's own language isn't a choice
+    [Arguments(null, null)]
+    [Arguments("eo", null)]
+    public async Task SignIn_WithoutALanguageOnTheAccount_SavesTheOneChosenInTheBrowser(
+        string? cookieLanguage,
+        string? expected
+    )
     {
         var user = await EnsureUserAsync();
-        var context = CreateContext("de", null);
+        var context = CreateContext(cookieLanguage, "de-CH");
 
         await SignInAsync(context, user.Uid);
 
         await Assert.That(context.Response.Headers.SetCookie).IsEmpty();
+        var language = await DbContext
+            .Users.AsNoTracking()
+            .Where(u => u.Uid == user.Uid)
+            .Select(u => u.Language)
+            .SingleAsync();
+        await Assert.That(language).IsEqualTo(expected);
     }
 
     private DefaultHttpContext CreateContext(string? cookieLanguage, string? acceptLanguage)

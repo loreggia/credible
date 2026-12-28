@@ -22,6 +22,11 @@
             <img src="~/img/logo-symbol-white.svg" alt="" />
             Credible
         </a>
+        @* choosing a language loads the page again, which a page that can only be shown once doesn't allow *@
+        @if (ViewData["HideLanguageMenu"] is not true)
+        {
+            <partial name="~/Areas/Identity/Pages/Shared/_LanguageMenu.cshtml" />
+        }
         @{ await Html.RenderPartialAsync("~/Areas/Identity/Pages/Shared/_LoginPartial.cshtml"); }
     </header>
 

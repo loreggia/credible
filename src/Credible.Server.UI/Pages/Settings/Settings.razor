@@ -54,7 +54,7 @@
                                                                   ValueChanged="@(v => model.SetUnit(v))" Disabled="@setting.IsLocked" />
                                                 </FluentStack>
                                                 break;
-                                            case RuntimeSettingType.Choice:
+                                            case RuntimeSettingType.Choice or RuntimeSettingType.Language:
                                                 <FluentSelect TOption="string" TValue="string" AriaLabel="@setting.Name" Width="16rem" Items="@setting.Choices"
                                                               OptionText="@(c => SettingUnits.Describe(setting.Type, c))"
                                                               Value="@model.Draft" ValueChanged="@(v => model.SetDraft(v))" Disabled="@setting.IsLocked" />

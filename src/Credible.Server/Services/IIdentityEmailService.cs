@@ -3,7 +3,9 @@ using Credible.Server.DataAccess.Entities;
 namespace Credible.Server.Services;
 
 /// <summary>
-/// The mails of the user accounts, each with a link to an Identity page that carries a token.
+/// The mails of the user accounts, each with a link to an Identity page that carries a token. They're in the language of
+/// the user's account; without one, a mail the user asks for is in the language of the page, and a mail an administrator
+/// causes in the default language.
 /// </summary>
 public interface IIdentityEmailService
 {
@@ -11,7 +13,8 @@ public interface IIdentityEmailService
     /// Sends the user a mail with a link to confirm their email address.
     /// </summary>
     /// <param name="user">The user.</param>
-    Task SendEmailConfirmationAsync(UserEntity user);
+    /// <param name="isOwnRequest">Whether the user caused the mail, else an administrator did.</param>
+    Task SendEmailConfirmationAsync(UserEntity user, bool isOwnRequest = true);
 
     /// <summary>
     /// Sends a mail to the new address with a link that changes the user's address to it.

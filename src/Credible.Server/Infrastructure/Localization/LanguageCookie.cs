@@ -47,4 +47,11 @@ public static class LanguageCookie
             }
         );
     }
+
+    /// <summary>
+    /// Removes the chosen language, so the browser's is used.
+    /// </summary>
+    /// <param name="context">The HTTP context of the response.</param>
+    public static void Delete(HttpContext context) =>
+        context.Response.Cookies.Delete(Name, new CookieOptions { Path = "/" });
 }

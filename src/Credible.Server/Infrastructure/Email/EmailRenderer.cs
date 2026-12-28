@@ -1,5 +1,9 @@
+using System.Globalization;
 using System.Text;
 using Credible.Server.Infrastructure.Email.Templates;
+using Credible.Server.Infrastructure.Localization;
+using Credible.Server.Resources;
+using Credible.Shared;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Options;
@@ -14,26 +18,40 @@ namespace Credible.Server.Infrastructure.Email;
 public class EmailRenderer
 {
     private readonly IOptions<AuthenticationOptions> _authenticationOptions;
+    private readonly IOptionsMonitor<LanguageOptions> _languageOptions;
     private readonly ILoggerFactory _loggerFactory;
     private readonly IServiceScopeFactory _scopeFactory;
 
     public EmailRenderer(
         IServiceScopeFactory scopeFactory,
         ILoggerFactory loggerFactory,
-        IOptions<AuthenticationOptions> authenticationOptions
+        IOptions<AuthenticationOptions> authenticationOptions,
+        IOptionsMonitor<LanguageOptions> languageOptions
     )
     {
         _scopeFactory = scopeFactory;
         _loggerFactory = loggerFactory;
         _authenticationOptions = authenticationOptions;
+        _languageOptions = languageOptions;
     }
 
     /// <summary>
     /// Renders the mail.
     /// </summary>
-    /// <param name="message">The mail.</param>
-    public async Task<RenderedEmail> RenderAsync(EmailMessage message)
+    /// <param name="language">
+    /// The recipient's language, or null for the <see cref="LanguageOptions.DefaultLanguage"/>.
+    /// </param>
+    /// <param name="createMessage">Creates the mail; it's called with the language set.</param>
+    public async Task<RenderedEmail> RenderAsync(string? language, Func<EmailMessage> createMessage)
     {
+        // applies until this method returns: the caller keeps its culture, as this method is async
+        var culture = RequestCulture.GetDefaultCulture(
+            Languages.Supported.Contains(language) ? language! : _languageOptions.CurrentValue.DefaultLanguage
+        );
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+
+        var message = createMessage();
         var site = GetSite(_authenticationOptions.Value.Authority);
         var parameters = ParameterView.FromDictionary(
             new Dictionary<string, object?>
@@ -101,7 +119,11 @@ public class EmailRenderer
             text.AppendLine();
         }
 
-        text.Append(site == null ? "Sent by Credible." : $"Sent by Credible at {site.AbsoluteUri}");
+        text.Append(
+            site == null
+                ? EmailTexts.SentBy
+                : string.Format(CultureInfo.CurrentCulture, EmailTexts.SentByAt, site.AbsoluteUri)
+        );
         return text.ToString();
     }
 

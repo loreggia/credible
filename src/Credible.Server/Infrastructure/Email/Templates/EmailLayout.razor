@@ -3,8 +3,11 @@
     styles, no images (most clients block them until asked) and no web fonts. Razor components drop HTML comments, so
     there are no Outlook conditional comments either: the button is a padded table cell, which Outlook shows as well.
 *@
+@using System.Globalization
+@using System.Text.Encodings.Web
+@using Credible.Server.Resources
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -55,7 +58,7 @@
                                     </tr>
                                 </table>
                                 <p style="margin:0 0 16px;font-size:13px;line-height:20px;color:@Muted;">
-                                    If the button doesn't work, open this link:<br />
+                                    @EmailTexts.LinkFallback<br />
                                     <a href="@action.Url" target="_blank" style="color:@Brand;word-break:break-all;">@action.Url</a>
                                 </p>
                             }
@@ -75,11 +78,11 @@
                         <td align="center" style="padding:16px 32px;font-family:@FontFamily;font-size:12px;line-height:18px;color:@Muted;">
                             @if (SiteUrl != null)
                             {
-                                <text>Sent by Credible at </text><a href="@SiteUrl" target="_blank" style="color:@Muted;">@SiteName</a><text>.</text>
+                                @SentByAt
                             }
                             else
                             {
-                                <text>Sent by Credible.</text>
+                                @EmailTexts.SentBy
                             }
                         </td>
                     </tr>
@@ -118,6 +121,17 @@
     /// </summary>
     [Parameter]
     public string? SiteName { get; set; }
+
+    // the link is part of the sentence
+    private MarkupString SentByAt =>
+        new(
+            string.Format(
+                CultureInfo.CurrentCulture,
+                HtmlEncoder.Default.Encode(EmailTexts.SentByAt),
+                $"<a href=\"{HtmlEncoder.Default.Encode(SiteUrl!)}\" target=\"_blank\" style=\"color:{Muted};\">"
+                    + $"{HtmlEncoder.Default.Encode(SiteName!)}</a>"
+            )
+        );
 
     private string Preheader => Message.Preheader ?? Message.Paragraphs.FirstOrDefault() ?? "";
 }

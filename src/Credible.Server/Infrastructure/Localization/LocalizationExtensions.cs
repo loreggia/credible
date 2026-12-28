@@ -10,13 +10,24 @@ namespace Credible.Server.Infrastructure.Localization;
 public static class LocalizationExtensions
 {
     /// <summary>
-    /// Sets the language of the requests, see <see cref="RequestCulture"/>, and applies the account's language when a
-    /// user signs in. Everything outside of a request (logs, jobs) is in English, whatever the machine's language is.
+    /// Sets the language of the requests, see <see cref="RequestCulture"/>, and brings the account's and the
+    /// browser's language together when a user signs in. Everything outside of a request (logs, jobs) is in English,
+    /// whatever the machine's language is, except mails (<see cref="Email.EmailRenderer"/>).
     /// </summary>
     /// <param name="services">The services; the Identity cookies must have been added.</param>
     public static IServiceCollection AddCredibleLocalization(this IServiceCollection services)
     {
         CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo(Languages.Default);
+
+        services
+            .AddOptions<LanguageOptions>()
+            .BindConfiguration(LanguageOptions.Section)
+            .Validate(
+                o => Languages.Supported.Contains(o.DefaultLanguage),
+                $"{LanguageOptions.Section}:{nameof(LanguageOptions.DefaultLanguage)} must be one of: "
+                    + $"{string.Join(", ", Languages.Supported)}."
+            )
+            .ValidateOnStart();
 
         services.Configure<RequestLocalizationOptions>(options =>
         {
@@ -29,11 +40,7 @@ public static class LocalizationExtensions
                     Task.FromResult<ProviderCultureResult?>(
                         new ProviderCultureResult(
                             RequestCulture
-                                .Pick(
-                                    LanguageCookie.Read(context.Request),
-                                    context.Request.Headers.AcceptLanguage,
-                                    Languages.IsSelectionEnabled
-                                )
+                                .Pick(LanguageCookie.Read(context.Request), context.Request.Headers.AcceptLanguage)
                                 .Name
                         )
                     )
@@ -51,7 +58,7 @@ public static class LocalizationExtensions
                 }
 
                 var dbContext = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
-                await ApplyAccountLanguageAsync(context.HttpContext, dbContext, uid);
+                await SyncLanguageAsync(context.HttpContext, dbContext, uid);
             }
         );
 
@@ -59,24 +66,28 @@ public static class LocalizationExtensions
     }
 
     /// <summary>
-    /// Sets the browser's language to the account's. An account without one leaves the browser's as it is.
+    /// Sets the browser's language to the account's, or if the account has none, the account's to the one chosen in the
+    /// browser, e.g. on the login page.
     /// </summary>
     /// <param name="context">The HTTP context of the sign-in.</param>
     /// <param name="dbContext">The database context.</param>
     /// <param name="userUid">The user who signed in.</param>
-    internal static async Task ApplyAccountLanguageAsync(
-        HttpContext context,
-        ApplicationDbContext dbContext,
-        Guid userUid
-    )
+    internal static async Task SyncLanguageAsync(HttpContext context, ApplicationDbContext dbContext, Guid userUid)
     {
-        var language = await dbContext
-            .Users.Where(u => u.Uid == userUid)
-            .Select(u => u.Language)
-            .FirstOrDefaultAsync(context.RequestAborted);
-        if (Languages.Supported.Contains(language))
+        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Uid == userUid, context.RequestAborted);
+        if (user == null)
         {
-            LanguageCookie.Write(context, language!);
+            return;
+        }
+
+        if (Languages.Supported.Contains(user.Language))
+        {
+            LanguageCookie.Write(context, user.Language!);
+        }
+        else if (LanguageCookie.Read(context.Request) is { } chosen)
+        {
+            user.Language = chosen;
+            await dbContext.SaveChangesAsync(CancellationToken.None);
         }
     }
 }

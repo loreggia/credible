@@ -96,6 +96,24 @@ quotes, if it contains a double quote; a quote of the same kind inside the value
 then they must be percent-encoded (in PowerShell: `[uri]::EscapeDataString('<password>')`); `Username` and `Password`
 win over them.
 
+## Language
+
+The admin UI, the account pages, the server's messages and the mails are available in English and German. By default,
+everyone sees the language their browser asks for, or English if it isn't available, with dates and numbers in the
+browser's region. The language menu in the header, also on the login page, chooses another language: in this browser
+and on the account, so it also applies in other browsers after signing in there. A language chosen before signing in is
+saved to the account when signing in, unless the account already has one, which then applies.
+
+Mails are in the language chosen on the recipient's account. Without one, a mail that users ask for themselves, e.g. to
+reset their password, is in the language of the page, and any other mail in the default language:
+
+| Setting                                 | Default | Description                                                              |
+| --------------------------------------- | ------- | ------------------------------------------------------------------------ |
+| `Credible:Localization:DefaultLanguage` | `en`    | `en` or `de`: the language of mails to recipients who haven't chosen one |
+
+The CLI is in English, and so are the server's log and the messages the CLI and other API clients get, unless they ask
+for another language with an `Accept-Language` header.
+
 ## HTTP
 
 | Setting                                | Default | Description                                            |
@@ -120,8 +138,8 @@ See [Secrets](../concepts/secrets) for versions, revocation and expiry.
 ## Runtime settings
 
 Administrators can change some settings without a restart on the admin UI's **Settings** page: registration, the email
-settings (except `ConnectionStrings:Smtp`) and the `Credible:Secrets` settings, except the expiry notification
-recipients. The changes are stored in the database and take effect right away; other instances pick them up within a
+settings (except `ConnectionStrings:Smtp`), the `Credible:Secrets` settings, except the expiry notification
+recipients, and the default language of mails. The changes are stored in the database and take effect right away; other instances pick them up within a
 minute. They're validated like the configuration on startup, so an invalid value is refused instead of saved.
 
 The page shows only the settings of the selected email provider: the SMTP settings for `Smtp`, the SendGrid API key for

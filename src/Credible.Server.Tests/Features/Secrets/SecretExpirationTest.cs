@@ -334,6 +334,54 @@ public class SecretExpirationTest : SecretExpirationTestBase
     }
 
     [Test]
+    public async Task Notifications_AreInTheLanguageOfEachRecipient()
+    {
+        await CreateAsync("default", InDays(3));
+        var german = await EnsureUserAsync();
+        german.Language = "de";
+        var english = await EnsureUserAsync(Guid.NewGuid());
+        await DbContext.SaveChangesAsync();
+        var job = ActivatorUtilities.CreateInstance<SecretExpiryNotificationJob>(
+            ServiceProvider,
+            new TestOptions<SecretsOptions>(
+                new SecretsOptions
+                {
+                    ExpiryNotificationRecipients =
+                    [
+                        german.Email!.ToUpperInvariant(),
+                        english.Email!,
+                        "team@example.com",
+                    ],
+                }
+            )
+        );
+
+        await job.NotifyAsync();
+
+        await Assert
+            .That(EmailSender.Messages.Select(m => m.Message.Subject))
+            .IsEquivalentTo([
+                "Credible: Apps/Db läuft in 3 Tagen ab",
+                "Credible: Apps/Db expires in 3 days",
+                "Credible: Apps/Db expires in 3 days",
+            ]);
+        await Assert.That(EmailSender.Messages[0].Rendered.Html).Contains("<html lang=\"de\">");
+    }
+
+    [Test]
+    public async Task Notifications_ToAFolderWriter_AreInTheirLanguage()
+    {
+        await CreateAsync("default", InDays(-1));
+        (await EnsureUserAsync()).Language = "de";
+        await DbContext.SaveChangesAsync();
+        var job = ActivatorUtilities.CreateInstance<SecretExpiryNotificationJob>(ServiceProvider);
+
+        await job.NotifyAsync();
+
+        await Assert.That(EmailSender.Messages.Single().Message.Subject).EndsWith("abgelaufen");
+    }
+
+    [Test]
     public async Task Notifications_AreSentAgain_WhenTheExpiryChanges()
     {
         var uid = await CreateAsync("default", InDays(3));

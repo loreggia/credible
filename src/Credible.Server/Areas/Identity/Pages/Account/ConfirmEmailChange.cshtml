@@ -2,6 +2,8 @@
 @model ConfirmEmailChangeModel
 @{
     ViewData["Title"] = SignInTexts.ConfirmEmailChange;
+    // the link works only once
+    ViewData["HideLanguageMenu"] = true;
 }
 
 <h1>@ViewData["Title"]</h1>

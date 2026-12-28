@@ -1,4 +1,6 @@
+using System.Globalization;
 using Credible.Server.Infrastructure.Email;
+using Credible.Server.Resources;
 
 namespace Credible.Server.Services;
 
@@ -15,11 +17,11 @@ public static class IdentityEmails
     /// <param name="url">The confirmation link.</param>
     /// <param name="linkLifetime">How long the link works.</param>
     public static EmailMessage EmailConfirmation(string email, string url, TimeSpan linkLifetime) =>
-        new("Confirm your email address", "Confirm your email address")
+        new(EmailTexts.ConfirmEmailTitle, EmailTexts.ConfirmEmailTitle)
         {
-            Paragraphs = [$"Confirm that {email} is your address to finish setting up your Credible account."],
-            Action = new EmailAction("Confirm email address", url),
-            Notes = [LinkLifetimeNote(linkLifetime), "If you didn't expect this mail, you can ignore it."],
+            Paragraphs = [string.Format(CultureInfo.CurrentCulture, EmailTexts.ConfirmEmailText, email)],
+            Action = new EmailAction(EmailTexts.ConfirmEmailAction, url),
+            Notes = [LinkLifetimeNote(linkLifetime), EmailTexts.ConfirmEmailUnexpected],
         };
 
     /// <summary>
@@ -35,23 +37,19 @@ public static class IdentityEmails
         string url,
         TimeSpan linkLifetime
     ) =>
-        new("Confirm your new email address", "Confirm your new email address")
+        new(EmailTexts.ConfirmNewEmailTitle, EmailTexts.ConfirmNewEmailTitle)
         {
-            Paragraphs =
-            [
-                "You asked to change the email address of your Credible account. Confirm the new address to "
-                    + "finish the change: until then, your current address stays in use.",
-            ],
+            Paragraphs = [EmailTexts.ConfirmNewEmailText],
             Details =
                 currentEmail == null
-                    ? [new EmailDetail("New address", newEmail)]
-                    : [new EmailDetail("Current address", currentEmail), new EmailDetail("New address", newEmail)],
-            Action = new EmailAction("Confirm new address", url),
-            Notes =
-            [
-                LinkLifetimeNote(linkLifetime),
-                "If you didn't ask for this, you can ignore this mail: your address stays the same.",
-            ],
+                    ? [new EmailDetail(EmailTexts.NewAddress, newEmail)]
+                    :
+                    [
+                        new EmailDetail(EmailTexts.CurrentAddress, currentEmail),
+                        new EmailDetail(EmailTexts.NewAddress, newEmail),
+                    ],
+            Action = new EmailAction(EmailTexts.ConfirmNewEmailAction, url),
+            Notes = [LinkLifetimeNote(linkLifetime), EmailTexts.ConfirmNewEmailUnexpected],
         };
 
     /// <summary>
@@ -61,15 +59,11 @@ public static class IdentityEmails
     /// <param name="url">The reset link.</param>
     /// <param name="linkLifetime">How long the link works.</param>
     public static EmailMessage PasswordReset(string email, string url, TimeSpan linkLifetime) =>
-        new("Reset your password", "Reset your Credible password")
+        new(EmailTexts.ResetPasswordSubject, EmailTexts.ResetPasswordHeading)
         {
-            Paragraphs = [$"Someone, hopefully you, asked to reset the password of the Credible account for {email}."],
-            Action = new EmailAction("Reset password", url),
-            Notes =
-            [
-                LinkLifetimeNote(linkLifetime),
-                "If you didn't ask for this, you can ignore this mail: your password stays the same.",
-            ],
+            Paragraphs = [string.Format(CultureInfo.CurrentCulture, EmailTexts.ResetPasswordText, email)],
+            Action = new EmailAction(EmailTexts.ResetPasswordAction, url),
+            Notes = [LinkLifetimeNote(linkLifetime), EmailTexts.ResetPasswordUnexpected],
         };
 
     /// <summary>
@@ -80,43 +74,48 @@ public static class IdentityEmails
     /// <param name="linkLifetime">How long the link works.</param>
     /// <param name="isNewAccount">Whether the account was just created, else its password was reset.</param>
     public static EmailMessage SetPassword(string email, string url, TimeSpan linkLifetime, bool isNewAccount) =>
-        new("Set your password", "Set your Credible password")
+        new(EmailTexts.SetPasswordSubject, EmailTexts.SetPasswordHeading)
         {
             Paragraphs =
             [
-                isNewAccount
-                    ? $"An administrator created a Credible account for you ({email}). Set a password to sign in."
-                    : $"An administrator reset the password of your Credible account ({email}). Set a new "
-                        + "password to sign in again.",
+                string.Format(
+                    CultureInfo.CurrentCulture,
+                    isNewAccount ? EmailTexts.SetPasswordNewText : EmailTexts.SetPasswordResetText,
+                    email
+                ),
             ],
-            Action = new EmailAction("Set password", url),
-            Notes =
-            [
-                LinkLifetimeNote(linkLifetime),
-                "If the link has expired, ask your Credible administrator to reset your password again.",
-            ],
+            Action = new EmailAction(EmailTexts.SetPasswordAction, url),
+            Notes = [LinkLifetimeNote(linkLifetime), EmailTexts.SetPasswordExpired],
         };
 
     /// <summary>
-    /// Describes a link lifetime, e.g. <c>24 hours</c> or <c>3 days</c>.
+    /// How long a link works, e.g. <c>The link works for 24 hours.</c>
     /// </summary>
-    /// <param name="lifetime">The lifetime.</param>
-    public static string DescribeLifetime(TimeSpan lifetime)
+    /// <param name="lifetime">The link's lifetime.</param>
+    public static string LinkLifetimeNote(TimeSpan lifetime)
     {
         if (lifetime < TimeSpan.FromHours(1))
         {
-            return Plural((int)Math.Round(lifetime.TotalMinutes), "minute");
+            return Format(
+                (int)Math.Round(lifetime.TotalMinutes),
+                EmailTexts.LinkWorksForOneMinute,
+                EmailTexts.LinkWorksForMinutes
+            );
         }
 
         if (lifetime <= TimeSpan.FromHours(48) || lifetime.Hours != 0)
         {
-            return Plural((int)Math.Round(lifetime.TotalHours), "hour");
+            return Format(
+                (int)Math.Round(lifetime.TotalHours),
+                EmailTexts.LinkWorksForOneHour,
+                EmailTexts.LinkWorksForHours
+            );
         }
 
-        return Plural((int)lifetime.TotalDays, "day");
+        // more than two
+        return string.Format(CultureInfo.CurrentCulture, EmailTexts.LinkWorksForDays, (int)lifetime.TotalDays);
     }
 
-    private static string LinkLifetimeNote(TimeSpan lifetime) => $"The link works for {DescribeLifetime(lifetime)}.";
-
-    private static string Plural(int count, string unit) => count == 1 ? $"1 {unit}" : $"{count} {unit}s";
+    private static string Format(int count, string one, string many) =>
+        count == 1 ? one : string.Format(CultureInfo.CurrentCulture, many, count);
 }

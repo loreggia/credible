@@ -108,9 +108,9 @@ public abstract class FeatureTest : DbContextTest
             {
                 Uid = uid,
                 UserName = $"{uid:N}@example.com",
-                NormalizedUserName = $"{uid:N}@EXAMPLE.COM",
+                NormalizedUserName = $"{uid:N}@example.com".ToUpperInvariant(),
                 Email = $"{uid:N}@example.com",
-                NormalizedEmail = $"{uid:N}@EXAMPLE.COM",
+                NormalizedEmail = $"{uid:N}@example.com".ToUpperInvariant(),
             };
             DbContext.Users.Add(user);
             await DbContext.SaveChangesAsync();

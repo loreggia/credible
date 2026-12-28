@@ -1,4 +1,5 @@
 using Credible.Server.Infrastructure.Email;
+using Credible.Shared;
 
 namespace Credible.Server.Tests.Infrastructure.Email;
 
@@ -33,14 +34,25 @@ public class EmailPreviewsTest
     }
 
     [Test]
-    public async Task Previews_Render()
+    public async Task Previews_Render_InEveryLanguage()
     {
         foreach (var preview in Previews)
         {
-            var rendered = await EmailRendererTest.RenderAsync(preview.Message);
+            var subjects = new HashSet<string>();
+            foreach (var language in Languages.Supported)
+            {
+                EmailMessage? message = null;
+                var rendered = await EmailRendererTest.RenderAsync(
+                    () => message = preview.CreateMessage(),
+                    language: language
+                );
 
-            await Assert.That(rendered.Html).Contains(preview.Message.Action!.Label);
-            await Assert.That(rendered.Html).Contains("https://localhost:5000/");
+                await Assert.That(rendered.Text).Contains(message!.Action!.Label);
+                await Assert.That(rendered.Html).Contains("https://localhost:5000/");
+                subjects.Add(rendered.Subject);
+            }
+
+            await Assert.That(subjects).Count().IsEqualTo(Languages.All.Count);
         }
     }
 }

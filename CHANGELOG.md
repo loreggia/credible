@@ -11,6 +11,14 @@ release.
 
 ## [Unreleased]
 
+### Added
+
+- The admin UI, the account pages, the server's messages and the mails are available in German. By default they're in
+  the browser's language, with dates and numbers in its region; the language menu in the header, also on the login page,
+  chooses another one, which is saved on the account when signed in. The CLI stays in English.
+- Mails are in the language chosen on the recipient's account. The new setting `Credible:Localization:DefaultLanguage`,
+  also on the Settings page, is the language for recipients who haven't chosen one (English unless changed).
+
 ### Changed
 
 - Admin UI: dates and file sizes are shown in the format of the browser's region everywhere, also the date a secret

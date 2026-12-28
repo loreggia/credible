@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure.Email;
@@ -33,7 +34,7 @@ public partial class IdentityEmailService : IIdentityEmailService
         _tokenOptions = tokenOptions;
     }
 
-    public async Task SendEmailConfirmationAsync(UserEntity user)
+    public async Task SendEmailConfirmationAsync(UserEntity user, bool isOwnRequest = true)
     {
         var email = await _userManager.GetEmailAsync(user) ?? throw new InvalidOperationException("No email.");
         var userId = await _userManager.GetUserIdAsync(user);
@@ -49,7 +50,9 @@ public partial class IdentityEmailService : IIdentityEmailService
             }
         );
 
-        await _emailSender.SendAsync(email, IdentityEmails.EmailConfirmation(email, url, LinkLifetime));
+        await _emailSender.SendAsync(email, GetLanguage(user, isOwnRequest), () =>
+            IdentityEmails.EmailConfirmation(email, url, LinkLifetime)
+        );
     }
 
     public async Task SendEmailChangeConfirmationAsync(UserEntity user, string newEmail)
@@ -68,8 +71,7 @@ public partial class IdentityEmailService : IIdentityEmailService
             }
         );
 
-        await _emailSender.SendAsync(
-            newEmail,
+        await _emailSender.SendAsync(newEmail, GetLanguage(user, isOwnRequest: true), () =>
             IdentityEmails.EmailChangeConfirmation(email, newEmail, url, LinkLifetime)
         );
     }
@@ -79,7 +81,9 @@ public partial class IdentityEmailService : IIdentityEmailService
         var email = await _userManager.GetEmailAsync(user) ?? throw new InvalidOperationException("No email.");
         var url = await GetResetPasswordUrlAsync(user);
 
-        await _emailSender.SendAsync(email, IdentityEmails.PasswordReset(email, url, LinkLifetime));
+        await _emailSender.SendAsync(email, GetLanguage(user, isOwnRequest: true), () =>
+            IdentityEmails.PasswordReset(email, url, LinkLifetime)
+        );
     }
 
     public async Task<bool> TrySendSetPasswordMessageAsync(UserEntity user, bool isNewAccount)
@@ -89,7 +93,9 @@ public partial class IdentityEmailService : IIdentityEmailService
             var email = await _userManager.GetEmailAsync(user) ?? throw new InvalidOperationException("No email.");
             var url = await GetResetPasswordUrlAsync(user);
 
-            await _emailSender.SendAsync(email, IdentityEmails.SetPassword(email, url, LinkLifetime, isNewAccount));
+            await _emailSender.SendAsync(email, GetLanguage(user, isOwnRequest: false), () =>
+                IdentityEmails.SetPassword(email, url, LinkLifetime, isNewAccount)
+            );
 
             return true;
         }
@@ -105,6 +111,14 @@ public partial class IdentityEmailService : IIdentityEmailService
     /// confirmation, change email and password reset tokens.
     /// </summary>
     private TimeSpan LinkLifetime => _tokenOptions.Value.TokenLifespan;
+
+    /// <summary>
+    /// The language of a mail to the user, or null for the default one.
+    /// </summary>
+    /// <param name="user">The user.</param>
+    /// <param name="isOwnRequest">Whether the user caused the mail, so the request is in their language.</param>
+    private static string? GetLanguage(UserEntity user, bool isOwnRequest) =>
+        user.Language ?? (isOwnRequest ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName : null);
 
     private static string Encode(string token) => WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
