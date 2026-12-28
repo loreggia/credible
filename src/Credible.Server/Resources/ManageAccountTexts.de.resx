@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AuthenticatorAdd" xml:space="preserve">
+    <value>Authenticator-App hinzufügen</value>
+  </data>
+  <data name="AuthenticatorApp" xml:space="preserve">
+    <value>Authenticator-App</value>
+  </data>
+  <data name="AuthenticatorCodeInvalid" xml:space="preserve">
+    <value>Der Prüfcode ist ungültig.</value>
+  </data>
+  <data name="AuthenticatorConfigure" xml:space="preserve">
+    <value>Authenticator-App einrichten</value>
+  </data>
+  <data name="AuthenticatorIntro" xml:space="preserve">
+    <value>So verwenden Sie eine Authenticator-App:</value>
+  </data>
+  <data name="AuthenticatorQrLoading" xml:space="preserve">
+    <value>Wird geladen …</value>
+  </data>
+  <data name="AuthenticatorReset" xml:space="preserve">
+    <value>Authenticator-App zurücksetzen</value>
+  </data>
+  <data name="AuthenticatorSetUp" xml:space="preserve">
+    <value>Authenticator-App einrichten</value>
+  </data>
+  <data name="AuthenticatorStepCode" xml:space="preserve">
+    <value>Nachdem Sie den QR-Code gescannt oder den Schlüssel eingegeben haben, zeigt Ihnen die App einen einmaligen Code an. Geben Sie ihn unten ein.</value>
+  </data>
+  <data name="AuthenticatorStepDownload" xml:space="preserve">
+    <value>Laden Sie eine Authenticator-App herunter, z. B. Microsoft Authenticator für &lt;a href="{0}"&gt;Android&lt;/a&gt; und &lt;a href="{1}"&gt;iOS&lt;/a&gt; oder Google Authenticator für &lt;a href="{2}"&gt;Android&lt;/a&gt; und &lt;a href="{3}"&gt;iOS&lt;/a&gt;.</value>
+  </data>
+  <data name="AuthenticatorStepScan" xml:space="preserve">
+    <value>Scannen Sie den QR-Code oder geben Sie den Schlüssel &lt;kbd&gt;{0}&lt;/kbd&gt; in Ihre Authenticator-App ein. Leerzeichen sowie Groß- und Kleinschreibung spielen keine Rolle.</value>
+  </data>
+  <data name="AuthenticatorVerified" xml:space="preserve">
+    <value>Ihre Authenticator-App wurde überprüft.</value>
+  </data>
+  <data name="AuthenticatorVerify" xml:space="preserve">
+    <value>Überprüfen</value>
+  </data>
+  <data name="BrowserForget" xml:space="preserve">
+    <value>Diesen Browser vergessen</value>
+  </data>
+  <data name="BrowserForgotten" xml:space="preserve">
+    <value>Dieser Browser wurde vergessen. Wenn Sie sich das nächste Mal darin anmelden, werden Sie nach Ihrem 2FA-Code gefragt.</value>
+  </data>
+  <data name="ChangeSettings" xml:space="preserve">
+    <value>Kontoeinstellungen ändern</value>
+  </data>
+  <data name="CurrentPassword" xml:space="preserve">
+    <value>Aktuelles Passwort</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="DeleteAccount" xml:space="preserve">
+    <value>Daten löschen und mein Konto schließen</value>
+  </data>
+  <data name="DeletePersonalData" xml:space="preserve">
+    <value>Persönliche Daten löschen</value>
+  </data>
+  <data name="DeleteWarning" xml:space="preserve">
+    <value>Wenn Sie diese Daten löschen, wird Ihr Konto endgültig entfernt und kann nicht wiederhergestellt werden.</value>
+  </data>
+  <data name="Disable2fa" xml:space="preserve">
+    <value>2FA deaktivieren</value>
+  </data>
+  <data name="Disable2faHint" xml:space="preserve">
+    <value>Das Deaktivieren von 2FA ändert die Schlüssel in Authenticator-Apps nicht. Wenn Sie den Schlüssel in einer Authenticator-App ändern möchten, &lt;a href="{0}"&gt;setzen Sie Ihren Authenticator-Schlüssel zurück&lt;/a&gt;.</value>
+  </data>
+  <data name="Disable2faTitle" xml:space="preserve">
+    <value>Zwei-Faktor-Authentifizierung (2FA) deaktivieren</value>
+  </data>
+  <data name="Disable2faWarning" xml:space="preserve">
+    <value>Diese Aktion deaktiviert nur 2FA.</value>
+  </data>
+  <data name="Disabled2fa" xml:space="preserve">
+    <value>2FA wurde deaktiviert. Sie können 2FA wieder aktivieren, indem Sie eine Authenticator-App einrichten.</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="DownloadPersonalData" xml:space="preserve">
+    <value>Ihre Daten herunterladen</value>
+  </data>
+  <data name="EmailChange" xml:space="preserve">
+    <value>E-Mail-Adresse ändern</value>
+  </data>
+  <data name="EmailChangeSent" xml:space="preserve">
+    <value>Der Link zur Bestätigung der neuen E-Mail-Adresse wurde gesendet. Bitte prüfen Sie Ihren Posteingang.</value>
+  </data>
+  <data name="EmailConfirmed" xml:space="preserve">
+    <value>Bestätigt</value>
+  </data>
+  <data name="EmailManage" xml:space="preserve">
+    <value>E-Mail-Adresse verwalten</value>
+  </data>
+  <data name="EmailNew" xml:space="preserve">
+    <value>Neue E-Mail-Adresse</value>
+  </data>
+  <data name="EmailSendVerification" xml:space="preserve">
+    <value>Bestätigungs-E-Mail senden</value>
+  </data>
+  <data name="EmailUnchanged" xml:space="preserve">
+    <value>Ihre E-Mail-Adresse ist unverändert.</value>
+  </data>
+  <data name="ExternalLoginAdd" xml:space="preserve">
+    <value>Fügen Sie einen weiteren Dienst zum Anmelden hinzu.</value>
+  </data>
+  <data name="ExternalLoginAddFailed" xml:space="preserve">
+    <value>Die externe Anmeldung wurde nicht hinzugefügt. Externe Anmeldungen können nur mit einem Konto verknüpft sein.</value>
+  </data>
+  <data name="ExternalLoginAdded" xml:space="preserve">
+    <value>Die externe Anmeldung wurde hinzugefügt.</value>
+  </data>
+  <data name="ExternalLoginRemove" xml:space="preserve">
+    <value>Diese {0}-Anmeldung aus Ihrem Konto entfernen</value>
+  </data>
+  <data name="ExternalLoginRemoveFailed" xml:space="preserve">
+    <value>Die externe Anmeldung wurde nicht entfernt.</value>
+  </data>
+  <data name="ExternalLoginRemoved" xml:space="preserve">
+    <value>Die externe Anmeldung wurde entfernt.</value>
+  </data>
+  <data name="ExternalLogins" xml:space="preserve">
+    <value>Externe Anmeldungen</value>
+  </data>
+  <data name="ExternalLoginsManage" xml:space="preserve">
+    <value>Externe Anmeldungen verwalten</value>
+  </data>
+  <data name="ExternalLoginsRegistered" xml:space="preserve">
+    <value>Registrierte Anmeldungen</value>
+  </data>
+  <data name="PasswordChange" xml:space="preserve">
+    <value>Passwort ändern</value>
+  </data>
+  <data name="PasswordChanged" xml:space="preserve">
+    <value>Ihr Passwort wurde geändert.</value>
+  </data>
+  <data name="PasswordIncorrect" xml:space="preserve">
+    <value>Das Passwort ist falsch.</value>
+  </data>
+  <data name="PasswordSet" xml:space="preserve">
+    <value>Passwort festlegen</value>
+  </data>
+  <data name="PasswordSetHint" xml:space="preserve">
+    <value>Sie haben für diese Website keinen lokalen Benutzernamen und kein Passwort. Legen Sie ein Passwort fest, damit Sie sich ohne externe Anmeldung anmelden können.</value>
+  </data>
+  <data name="PasswordSetTitle" xml:space="preserve">
+    <value>Legen Sie Ihr Passwort fest</value>
+  </data>
+  <data name="PasswordUpdate" xml:space="preserve">
+    <value>Passwort aktualisieren</value>
+  </data>
+  <data name="PasswordWasSet" xml:space="preserve">
+    <value>Ihr Passwort wurde festgelegt.</value>
+  </data>
+  <data name="PersonalData" xml:space="preserve">
+    <value>Persönliche Daten</value>
+  </data>
+  <data name="PersonalDataHint" xml:space="preserve">
+    <value>Ihr Konto enthält persönliche Daten, die Sie uns gegeben haben. Auf dieser Seite können Sie diese Daten herunterladen oder löschen.</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Telefonnummer</value>
+  </data>
+  <data name="PhoneNumberFailed" xml:space="preserve">
+    <value>Die Telefonnummer konnte nicht gespeichert werden.</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="ProfileUpdated" xml:space="preserve">
+    <value>Ihr Profil wurde aktualisiert.</value>
+  </data>
+  <data name="RecoveryCodes" xml:space="preserve">
+    <value>Wiederherstellungscodes</value>
+  </data>
+  <data name="RecoveryCodesGenerate" xml:space="preserve">
+    <value>Wiederherstellungscodes generieren</value>
+  </data>
+  <data name="RecoveryCodesGenerateHint" xml:space="preserve">
+    <value>Das Generieren neuer Wiederherstellungscodes ändert die Schlüssel in Authenticator-Apps nicht. Wenn Sie den Schlüssel in einer Authenticator-App ändern möchten, &lt;a href="{0}"&gt;setzen Sie Ihren Authenticator-Schlüssel zurück&lt;/a&gt;.</value>
+  </data>
+  <data name="RecoveryCodesGenerateTitle" xml:space="preserve">
+    <value>Wiederherstellungscodes für die Zwei-Faktor-Authentifizierung (2FA) generieren</value>
+  </data>
+  <data name="RecoveryCodesGenerated" xml:space="preserve">
+    <value>Sie haben neue Wiederherstellungscodes generiert.</value>
+  </data>
+  <data name="RecoveryCodesKeepSafe" xml:space="preserve">
+    <value>Bewahren Sie diese Codes an einem sicheren Ort auf.</value>
+  </data>
+  <data name="RecoveryCodesLeft" xml:space="preserve">
+    <value>Sie haben noch {0} Wiederherstellungscodes.</value>
+  </data>
+  <data name="RecoveryCodesLeftHint" xml:space="preserve">
+    <value>Sie sollten &lt;a href="{0}"&gt;neue Wiederherstellungscodes generieren&lt;/a&gt;.</value>
+  </data>
+  <data name="RecoveryCodesLoss" xml:space="preserve">
+    <value>Wenn Sie Ihr Gerät verlieren und die Wiederherstellungscodes nicht haben, verlieren Sie den Zugriff auf Ihr Konto.</value>
+  </data>
+  <data name="RecoveryCodesNoneLeft" xml:space="preserve">
+    <value>Sie haben keine Wiederherstellungscodes mehr.</value>
+  </data>
+  <data name="RecoveryCodesNoneLeftHint" xml:space="preserve">
+    <value>Sie müssen &lt;a href="{0}"&gt;neue Wiederherstellungscodes generieren&lt;/a&gt;, bevor Sie sich mit einem Wiederherstellungscode anmelden können.</value>
+  </data>
+  <data name="RecoveryCodesOneLeft" xml:space="preserve">
+    <value>Sie haben noch 1 Wiederherstellungscode.</value>
+  </data>
+  <data name="RecoveryCodesOneLeftHint" xml:space="preserve">
+    <value>Sie können &lt;a href="{0}"&gt;neue Wiederherstellungscodes generieren&lt;/a&gt;.</value>
+  </data>
+  <data name="RecoveryCodesReset" xml:space="preserve">
+    <value>Wiederherstellungscodes zurücksetzen</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="ResetKey" xml:space="preserve">
+    <value>Authenticator-Schlüssel zurücksetzen</value>
+  </data>
+  <data name="ResetKeyDone" xml:space="preserve">
+    <value>Der Schlüssel Ihrer Authenticator-App wurde zurückgesetzt. Sie müssen die App mit dem neuen Schlüssel einrichten.</value>
+  </data>
+  <data name="ResetKeyHint" xml:space="preserve">
+    <value>Dieser Vorgang deaktiviert 2FA, bis Sie Ihre Authenticator-App überprüft haben. Wenn Sie die Einrichtung der App nicht abschließen, verlieren Sie möglicherweise den Zugriff auf Ihr Konto.</value>
+  </data>
+  <data name="ResetKeyWarning" xml:space="preserve">
+    <value>Wenn Sie Ihren Authenticator-Schlüssel zurücksetzen, funktioniert Ihre Authenticator-App erst wieder, wenn Sie sie neu eingerichtet haben.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="TwoFactor" xml:space="preserve">
+    <value>Zwei-Faktor-Authentifizierung</value>
+  </data>
+  <data name="TwoFactorTitle" xml:space="preserve">
+    <value>Zwei-Faktor-Authentifizierung (2FA)</value>
+  </data>
+  <data name="UserName" xml:space="preserve">
+    <value>Benutzername</value>
+  </data>
+  <data name="VerificationCode" xml:space="preserve">
+    <value>Prüfcode</value>
+  </data>
+</root>

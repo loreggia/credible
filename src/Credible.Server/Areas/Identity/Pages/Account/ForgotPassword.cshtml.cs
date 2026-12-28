@@ -2,6 +2,7 @@
 #nullable disable
 
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -55,8 +56,15 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API
             /// may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
+            [Required(
+                ErrorMessageResourceType = typeof(IdentityValidationTexts),
+                ErrorMessageResourceName = nameof(IdentityValidationTexts.Required)
+            )]
+            [EmailAddress(
+                ErrorMessageResourceType = typeof(IdentityValidationTexts),
+                ErrorMessageResourceName = nameof(IdentityValidationTexts.EmailInvalid)
+            )]
+            [Display(Name = nameof(IdentityTexts.Email), ResourceType = typeof(IdentityTexts))]
             public string Email { get; set; }
         }
     }

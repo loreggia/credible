@@ -1,8 +1,10 @@
 // Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
+using System.Globalization;
 using System.Security.Claims;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Resources;
 using Credible.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -15,11 +17,6 @@ namespace Credible.Server.Areas.Identity.Pages.Account
     [AllowAnonymous]
     public class ExternalLoginModel : PageModel
     {
-        /// <summary>
-        /// The error shown on the login page when an external login has no account and registration is off.
-        /// </summary>
-        public const string NoAccountMessage = "No account exists for this email; ask an administrator.";
-
         private readonly IOptionsSnapshot<AuthenticationOptions> _authenticationOptions;
         private readonly IIdentityEmailService _emailService;
         private readonly IUserEmailStore<UserEntity> _emailStore;
@@ -79,13 +76,17 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             returnUrl = returnUrl ?? Url.Content("~/");
             if (remoteError != null)
             {
-                ErrorMessage = $"Error from external provider: {remoteError}";
+                ErrorMessage = string.Format(
+                    CultureInfo.CurrentCulture,
+                    SignInTexts.ExternalLoginProviderError,
+                    remoteError
+                );
                 return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
             }
             var info = await _signInManager.GetExternalLoginInfoAsync();
             if (info == null)
             {
-                ErrorMessage = "Error loading external login information.";
+                ErrorMessage = SignInTexts.ExternalLoginLoadFailed;
                 return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
             }
 
@@ -125,7 +126,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
                         "{LoginProvider} login without an account was rejected because registration is off.",
                         info.LoginProvider
                     );
-                    ErrorMessage = NoAccountMessage;
+                    ErrorMessage = SignInTexts.ExternalLoginNoAccount;
                     return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
                 }
 
@@ -176,7 +177,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             var info = await _signInManager.GetExternalLoginInfoAsync();
             if (info == null)
             {
-                ErrorMessage = "Error loading external login information during confirmation.";
+                ErrorMessage = SignInTexts.ExternalLoginLoadFailed;
                 return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
             }
 
@@ -237,7 +238,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account
                 return RedirectToPage("./Lockout");
             }
 
-            ErrorMessage = "You can't sign in with this account yet. Confirm your email address first.";
+            ErrorMessage = SignInTexts.ExternalLoginNotConfirmed;
             return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
         }
 
@@ -295,8 +296,15 @@ namespace Credible.Server.Areas.Identity.Pages.Account
             /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API
             /// may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
+            [Required(
+                ErrorMessageResourceType = typeof(IdentityValidationTexts),
+                ErrorMessageResourceName = nameof(IdentityValidationTexts.Required)
+            )]
+            [EmailAddress(
+                ErrorMessageResourceType = typeof(IdentityValidationTexts),
+                ErrorMessageResourceName = nameof(IdentityValidationTexts.EmailInvalid)
+            )]
+            [Display(Name = nameof(IdentityTexts.Email), ResourceType = typeof(IdentityTexts))]
             public string Email { get; set; }
         }
     }

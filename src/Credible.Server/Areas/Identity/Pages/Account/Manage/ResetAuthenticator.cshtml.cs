@@ -1,7 +1,9 @@
 // Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
+using System.Globalization;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Resources;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -36,7 +38,9 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
-                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+                return NotFound(
+                    string.Format(CultureInfo.CurrentCulture, IdentityTexts.UserNotFound, _userManager.GetUserId(User))
+                );
             }
 
             return Page();
@@ -47,7 +51,9 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
-                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+                return NotFound(
+                    string.Format(CultureInfo.CurrentCulture, IdentityTexts.UserNotFound, _userManager.GetUserId(User))
+                );
             }
 
             await _userManager.SetTwoFactorEnabledAsync(user, false);
@@ -55,8 +61,7 @@ namespace Credible.Server.Areas.Identity.Pages.Account.Manage
             _logger.LogInformation("User with ID '{UserId}' has reset their authentication app key.", user.Id);
 
             await _signInManager.RefreshSignInAsync(user);
-            StatusMessage =
-                "Your authenticator app key has been reset, you will need to configure your authenticator app using the new key.";
+            StatusMessage = ManageAccountTexts.ResetKeyDone;
 
             return RedirectToPage("./EnableAuthenticator");
         }

@@ -3,6 +3,7 @@ using Credible.Server.Areas.Identity.ViewModels;
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
 using Credible.Server.Infrastructure;
+using Credible.Server.Resources;
 using Credible.Shared.Extensions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -369,12 +370,7 @@ public class AuthorizationController : Controller
             );
         }
 
-        return View(
-            new VerifyViewModel
-            {
-                Error = "The code is invalid or has expired. Check that you typed it correctly, or start again.",
-            }
-        );
+        return View(new VerifyViewModel { Error = ConsentTexts.CodeInvalid });
     }
 
     [Authorize, FormValueRequired("submit.Accept")]
@@ -387,13 +383,7 @@ public class AuthorizationController : Controller
         var result = await HttpContext.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         if (!result.Succeeded || string.IsNullOrEmpty(result.Principal.GetClaim(Claims.ClientId)))
         {
-            return View(
-                nameof(Verify),
-                new VerifyViewModel
-                {
-                    Error = "The code is invalid or has expired. Check that you typed it correctly, or start again.",
-                }
-            );
+            return View(nameof(Verify), new VerifyViewModel { Error = ConsentTexts.CodeInvalid });
         }
 
         var principal = await _signInManager.CreateUserPrincipalAsync(user);

@@ -2,25 +2,25 @@
 @model Credible.Server.Areas.Identity.Pages.ErrorModel
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.Name">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Error</title>
+    <title>@IdentityTexts.ErrorTitle</title>
     <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
 </head>
 
 <body>
     <div class="main">
         <div class="content px-4">
-            <h1 class="text-danger">Error.</h1>
-            <h2 class="text-danger">An error occurred while processing your request.</h2>
+            <h1 class="text-danger">@IdentityTexts.ErrorTitle</h1>
+            <h2 class="text-danger">@IdentityTexts.ErrorMessage</h2>
 
             @if (Model.ShowRequestId)
             {
                 <p>
-                    <strong>Request ID:</strong> <code>@Model.RequestId</code>
+                    <strong>@IdentityTexts.RequestId</strong> <code>@Model.RequestId</code>
                 </p>
             }
         </div>

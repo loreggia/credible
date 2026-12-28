@@ -3,6 +3,7 @@
 
 using Credible.Server.Authentication;
 using Credible.Server.DataAccess.Entities;
+using Credible.Server.Resources;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -120,7 +121,7 @@ public class LoginModel : PageModel
             }
             else
             {
-                ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                ModelState.AddModelError(string.Empty, SignInTexts.LogInInvalid);
                 return Page();
             }
         }
@@ -139,23 +140,34 @@ public class LoginModel : PageModel
         /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
         /// change or be removed in future releases.
         /// </summary>
-        [Required]
-        [EmailAddress]
+        [Required(
+            ErrorMessageResourceType = typeof(IdentityValidationTexts),
+            ErrorMessageResourceName = nameof(IdentityValidationTexts.Required)
+        )]
+        [EmailAddress(
+            ErrorMessageResourceType = typeof(IdentityValidationTexts),
+            ErrorMessageResourceName = nameof(IdentityValidationTexts.EmailInvalid)
+        )]
+        [Display(Name = nameof(IdentityTexts.Email), ResourceType = typeof(IdentityTexts))]
         public string Email { get; set; }
 
         /// <summary>
         /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
         /// change or be removed in future releases.
         /// </summary>
-        [Required]
+        [Required(
+            ErrorMessageResourceType = typeof(IdentityValidationTexts),
+            ErrorMessageResourceName = nameof(IdentityValidationTexts.Required)
+        )]
         [DataType(DataType.Password)]
+        [Display(Name = nameof(IdentityTexts.Password), ResourceType = typeof(IdentityTexts))]
         public string Password { get; set; }
 
         /// <summary>
         /// This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used directly from your code. This API may
         /// change or be removed in future releases.
         /// </summary>
-        [Display(Name = "Remember me?")]
+        [Display(Name = nameof(SignInTexts.RememberMe), ResourceType = typeof(SignInTexts))]
         public bool RememberMe { get; set; }
     }
 }

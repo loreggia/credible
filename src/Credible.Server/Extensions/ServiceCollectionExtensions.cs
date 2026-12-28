@@ -92,6 +92,7 @@ public static class ServiceCollectionExtensions
         services
             .AddDefaultIdentity<UserEntity>(options => options.ConfigureDefaults())
             .AddRoles<RoleEntity>()
+            .AddErrorDescriber<LocalizedIdentityErrorDescriber>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
 
         // add Quartz
