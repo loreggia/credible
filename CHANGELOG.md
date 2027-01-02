@@ -11,6 +11,8 @@ release.
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-02
+
 ### Added
 
 - The admin UI, the account pages, the server's messages and the mails are available in German. By default they're in
@@ -410,7 +412,8 @@ The first versioned release.
 - The password of a new admin user isn't logged.
 - The CLI has no committed client credentials, and its `appsettings.json` is optional.
 
-[Unreleased]: https://github.com/loreggia/credible/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/loreggia/credible/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/loreggia/credible/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/loreggia/credible/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/loreggia/credible/compare/v0.4.0...v0.5.1
 [0.5.0]: https://github.com/loreggia/credible/compare/v0.4.0...v0.5.0
