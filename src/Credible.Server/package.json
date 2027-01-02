@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@fluentui/tokens": "1.0.0-alpha.25",
-    "qr": "0.7.2",
+    "qr": "0.7.3",
     "jquery": "3.8.0",
     "jquery-validation": "1.23.0",
     "jquery-validation-unobtrusive": "4.0.0"
